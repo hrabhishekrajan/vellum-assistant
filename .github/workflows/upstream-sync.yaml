@@ -1,0 +1,127 @@
+name: Upstream Sync Watch
+
+# Watches vellum-ai/vellum-assistant (the upstream this fork rebrands) for new
+# commits on main. When the upstream head moves, opens an issue labeled
+# `upstream-sync` summarizing the new commits and the cross-update checklist
+# from docs/ci-cd.md. No sync, merge, or rebrand is automated — a human must
+# read the issue and drive the update, per docs/ci-cd.md.
+
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+concurrency:
+  group: upstream-sync-watch
+  cancel-in-progress: false
+
+jobs:
+  check-upstream:
+    name: Check upstream for new commits
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Detect upstream head movement
+        id: detect
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPSTREAM_REPO: vellum-ai/vellum-assistant
+          UPSTREAM_URL: https://github.com/vellum-ai/vellum-assistant.git
+        run: |
+          set -euo pipefail
+
+          NEW_SHA="$(git ls-remote "$UPSTREAM_URL" refs/heads/main | cut -f1)"
+          echo "Upstream main is at $NEW_SHA"
+
+          LAST_SHA="$(
+            gh issue list \
+              --repo "$GITHUB_REPOSITORY" \
+              --label upstream-sync \
+              --state all \
+              --limit 1 \
+              --json body \
+              --jq '.[0].body' 2>/dev/null \
+              | sed -n 's/.*Upstream head: \([0-9a-f]\{40\}\).*/\1/p' \
+              || true
+          )"
+          echo "Last recorded upstream head: ${LAST_SHA:-<none>}"
+
+          if [ -n "$LAST_SHA" ] && [ "$NEW_SHA" = "$LAST_SHA" ]; then
+            echo "No upstream movement since the last recorded head."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          rm -rf /tmp/upstream
+          git clone --filter=blob:none --no-checkout --quiet "$UPSTREAM_URL" /tmp/upstream
+
+          RANGE="${LAST_SHA:+$LAST_SHA..}$NEW_SHA"
+          COMMIT_LOG="$(git -C /tmp/upstream log --oneline --no-decorate -40 "$RANGE" || true)"
+          if [ -z "$COMMIT_LOG" ]; then
+            COMMIT_LOG="(commit log unavailable for range $RANGE — check the compare link below)"
+          fi
+
+          {
+            echo "changed=true"
+            echo "new_sha=$NEW_SHA"
+            echo "last_sha=$LAST_SHA"
+            echo "range=$RANGE"
+          } >> "$GITHUB_OUTPUT"
+
+          {
+            echo "## Upstream update detected"
+            echo ""
+            echo "Upstream head: $NEW_SHA"
+            if [ -n "$LAST_SHA" ]; then
+              echo "Previous head: $LAST_SHA"
+              echo ""
+              echo "Compare: https://github.com/$UPSTREAM_REPO/compare/$LAST_SHA...$NEW_SHA"
+            else
+              echo ""
+              echo "This is the first recorded observation (no previous head)."
+              echo ""
+              echo "Latest upstream commits:"
+            fi
+            echo ""
+            echo '```'
+            echo "$COMMIT_LOG"
+            echo '```'
+            echo ""
+            echo "## What to do next"
+            echo ""
+            echo "Follow the cross-update runbook in [docs/ci-cd.md](../blob/main/docs/ci-cd.md)."
+            echo "In short:"
+            echo ""
+            echo "1. Read the commit log above and flag every change touching brand-bearing code,"
+            echo "   the LLM provider catalog, gateway/assistant wire contracts, and CI workflows."
+            echo "2. Fetch upstream main, rebase or merge onto this fork's main."
+            echo "3. Re-apply the rebrand mapping to the incoming changes (see"
+            echo "   .github/copilot-instructions.md for the exact token table)."
+            echo "4. Regenerate derived artifacts: skills/catalog.json, assistant/openapi.yaml,"
+            echo "   meta/llm-provider-catalog.json (bun run sync:llm-catalog in assistant/),"
+            echo "   bundled copies (bun run meta/sync-bundled-copies.ts)."
+            echo "5. Recompute any golden test values that hash brand strings (AvatarCacheTest,"
+            echo "   ingressDeclarationDigest) and rerun the full PR CI matrix."
+            echo "6. Never cut a release automatically — see AGENTS.md."
+          } > /tmp/upstream-issue-body.md
+
+          cat /tmp/upstream-issue-body.md
+
+      - name: Open upstream-sync issue
+        if: steps.detect.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW_SHA: ${{ steps.detect.outputs.new_sha }}
+        run: |
+          gh issue create \
+            --repo "$GITHUB_REPOSITORY" \
+            --label upstream-sync \
+            --title "Upstream update detected: vellum-ai/vellum-assistant@${NEW_SHA:0:12}" \
+            --body-file /tmp/upstream-issue-body.md
