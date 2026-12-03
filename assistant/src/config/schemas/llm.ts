@@ -5,14 +5,14 @@ import {
   ROUTING_IDENTITY_PROVIDERS,
 } from "../../providers/inference/auth.js";
 import {
+  getManagedUpstream,
+  parseMementraModel,
+} from "../../providers/mementra-model-routing.js";
+import {
   catalogModelSupportsText,
   PROVIDER_CATALOG,
 } from "../../providers/model-catalog.js";
 import { isCodexSubscriptionModel } from "../../providers/openai/codex-models.js";
-import {
-  getManagedUpstream,
-  parseMementraModel,
-} from "../../providers/mementra-model-routing.js";
 import {
   AUTO_PROFILE_KEY,
   DEFAULT_PROFILE_KEYS,
@@ -77,6 +77,10 @@ export const KNOWN_LLM_PROVIDERS = [
   "ionet",
   "poolside",
   "typesafe",
+  "groq",
+  "cerebras",
+  "deepseek",
+  "mistral",
   // Routing identities: "mementra" = the platform-managed route (upstream
   // derived from the model at dispatch) and the catalog owner of
   // Mementra-hosted GPU models; "chatgpt" = the subscription route to OpenAI.

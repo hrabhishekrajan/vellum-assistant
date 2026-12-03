@@ -79,6 +79,10 @@ const PROVIDER_LABELS: Record<LlmProviderId, string> = {
   ionet: "IO Intelligence",
   poolside: "Poolside",
   typesafe: "TypeSafe",
+  groq: "Groq",
+  cerebras: "Cerebras",
+  deepseek: "DeepSeek",
+  mistral: "Mistral AI",
 };
 
 // litellm and opencode are deliberately excluded: they have no fixed default
@@ -99,6 +103,10 @@ export const HATCH_PROVIDER_CHOICES: readonly LlmProviderId[] = [
   "baseten",
   "ionet",
   "poolside",
+  "groq",
+  "cerebras",
+  "deepseek",
+  "mistral",
 ];
 
 export function formatProviderName(provider: LlmProviderId): string {
@@ -232,10 +240,16 @@ export function inferProviderFromModel(model: string): string | undefined {
     return "openrouter";
   }
   if (
-    model === "meta-llama/Llama-3.3-70B-Instruct" ||
-    model === "openai/gpt-oss-20b"
+    model === "openai/gpt-oss-120b" ||
+    model === "openai/gpt-oss-20b" ||
+    model === "qwen/qwen3-32b"
   ) {
-    // IO Intelligence (io.net) exclusives; the remaining meta-llama/ IDs
+    // Groq (the earlier catalog entry) carries these IDs, so it wins the
+    // first-provider tiebreak over io.net's copy of openai/gpt-oss-20b.
+    return "groq";
+  }
+  if (model === "meta-llama/Llama-3.3-70B-Instruct") {
+    // IO Intelligence (io.net) exclusive; the remaining meta-llama/ IDs
     // belong to OpenRouter.
     return "ionet";
   }

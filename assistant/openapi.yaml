@@ -6156,6 +6156,10 @@ paths:
                     - chatgpt
                     - mementra
                     - together
+                    - groq
+                    - cerebras
+                    - deepseek
+                    - mistral
                     - vercel-ai-gateway
                     - minimax
                     - atlascloud
@@ -17120,9 +17124,9 @@ paths:
           schema:
             type: string
           description:
-            "Filter by provider id. One of: anthropic, openai, gemini, ollama, fireworks, together, openrouter,
-            vercel-ai-gateway, litellm, opencode, openai-compatible, minimax, atlascloud, baseten, ionet, poolside,
-            typesafe, mementra"
+            "Filter by provider id. One of: anthropic, openai, gemini, ollama, fireworks, together, groq, cerebras,
+            deepseek, mistral, openrouter, vercel-ai-gateway, litellm, opencode, openai-compatible, minimax, atlascloud,
+            baseten, ionet, poolside, typesafe, mementra"
       responses:
         "200":
           description: Successful response
@@ -17393,9 +17397,9 @@ paths:
           schema:
             type: string
           description:
-            "Filter by provider. One of: anthropic, openai, gemini, ollama, fireworks, together, openrouter,
-            vercel-ai-gateway, litellm, opencode, openai-compatible, minimax, atlascloud, baseten, ionet, poolside,
-            typesafe, mementra, chatgpt"
+            "Filter by provider. One of: anthropic, openai, gemini, ollama, fireworks, together, groq, cerebras,
+            deepseek, mistral, openrouter, vercel-ai-gateway, litellm, opencode, openai-compatible, minimax, atlascloud,
+            baseten, ionet, poolside, typesafe, mementra, chatgpt"
       responses:
         "200":
           description: Successful response
@@ -17471,8 +17475,8 @@ paths:
       operationId: inference_providerconnections_by_name_delete
       summary: Delete a provider connection
       description:
-        Delete a provider connection. Fails with 400 for the Mementra-managed connection (mementra) which is re-seeded
-        on boot. Fails with 409 if any profile or call-site references the connection.
+        Delete a provider connection. Fails with 400 for the Mementra-managed connection (mementra) which is
+        re-seeded on boot. Fails with 409 if any profile or call-site references the connection.
       tags:
         - inference
       parameters:
@@ -18049,7 +18053,7 @@ paths:
       description:
         Probe the configured public ingress URL and report whether a tunnel is serving this assistant.
         `unconfigured` means no tunnel has ever been recorded (or the ingress is managed for this assistant, as it is
-        when platform-hosted or fronted by a Velay tunnel), `stopped` means a tunnel ran before and is not running now
+        when platform-hosted or fronted by a Aria tunnel), `stopped` means a tunnel ran before and is not running now
         (callback ingress is explicitly switched off, or its URL is gone), `healthy` means the URL answers and fronts
         this assistant's web app, `unpairable` means it answers but does not serve that app, so a pairing link minted
         against it would not open, `unreachable` means it does not answer, and `foreign` means it answers for a
@@ -27350,7 +27354,7 @@ paths:
       operationId: platform_status_get
       summary: Get platform deployment context and connection status
       description:
-        Aggregates platform context, credentials, assistant ID, and webhook secret. Velay tunnel status is reported
+        Aggregates platform context, credentials, assistant ID, and webhook secret. Aria tunnel status is reported
         separately by gateway_status.
       tags:
         - platform
@@ -39570,6 +39574,10 @@ components:
         - ollama
         - fireworks
         - together
+        - groq
+        - cerebras
+        - deepseek
+        - mistral
         - openrouter
         - vercel-ai-gateway
         - litellm
@@ -39846,6 +39854,10 @@ components:
                     - chatgpt
                     - mementra
                     - together
+                    - groq
+                    - cerebras
+                    - deepseek
+                    - mistral
                     - vercel-ai-gateway
                     - minimax
                     - atlascloud
@@ -40235,6 +40247,10 @@ components:
                 - chatgpt
                 - mementra
                 - together
+                - groq
+                - cerebras
+                - deepseek
+                - mistral
                 - vercel-ai-gateway
                 - minimax
                 - atlascloud

@@ -33,11 +33,22 @@ import { getLogger } from "../../util/logger.js";
 import { AnthropicProvider } from "../anthropic/client.js";
 import { AtlasCloudProvider } from "../atlascloud/client.js";
 import { BasetenProvider } from "../baseten/client.js";
+import { CerebrasProvider } from "../cerebras/client.js";
+import { DeepSeekProvider } from "../deepseek/client.js";
 import { FireworksProvider } from "../fireworks/client.js";
 import { GeminiProvider } from "../gemini/client.js";
+import { GroqProvider } from "../groq/client.js";
 import { IonetProvider } from "../ionet/client.js";
 import { JevProvider } from "../jev/client.js";
+import { MementraProvider } from "../mementra/client.js";
+import {
+  getManagedUpstream,
+  isMementraManagedConnection,
+  MANAGED_ROUTABLE_PROVIDERS,
+  MEMENTRA_MANAGED_PROVIDER,
+} from "../mementra-model-routing.js";
 import { MinimaxProvider } from "../minimax/client.js";
+import { MistralProvider } from "../mistral/client.js";
 import { PROVIDER_CATALOG } from "../model-catalog.js";
 import { OllamaProvider } from "../ollama/client.js";
 import { OpenAIChatCompletionsProvider } from "../openai/chat-completions-provider.js";
@@ -50,13 +61,6 @@ import { RetryProvider } from "../retry.js";
 import { TogetherProvider } from "../together/client.js";
 import type { Provider, SendMessageOptions } from "../types.js";
 import { UsageTrackingProvider } from "../usage-tracking.js";
-import { MementraProvider } from "../mementra/client.js";
-import {
-  getManagedUpstream,
-  isMementraManagedConnection,
-  MANAGED_ROUTABLE_PROVIDERS,
-  MEMENTRA_MANAGED_PROVIDER,
-} from "../mementra-model-routing.js";
 import { VercelAIGatewayProvider } from "../vercel-ai-gateway/client.js";
 import type { ResolvedAuth } from "./auth.js";
 import type { ProviderConnection } from "./auth.js";
@@ -199,6 +203,26 @@ const ADAPTER_FACTORIES: Record<string, AdapterFactory> = {
     }),
   baseten: ({ apiKey, model, streamTimeoutMs, baseURL }) =>
     new BasetenProvider(apiKey, model, {
+      streamTimeoutMs,
+      ...(baseURL ? { baseURL } : {}),
+    }),
+  groq: ({ apiKey, model, streamTimeoutMs, baseURL }) =>
+    new GroqProvider(apiKey, model, {
+      streamTimeoutMs,
+      ...(baseURL ? { baseURL } : {}),
+    }),
+  cerebras: ({ apiKey, model, streamTimeoutMs, baseURL }) =>
+    new CerebrasProvider(apiKey, model, {
+      streamTimeoutMs,
+      ...(baseURL ? { baseURL } : {}),
+    }),
+  deepseek: ({ apiKey, model, streamTimeoutMs, baseURL }) =>
+    new DeepSeekProvider(apiKey, model, {
+      streamTimeoutMs,
+      ...(baseURL ? { baseURL } : {}),
+    }),
+  mistral: ({ apiKey, model, streamTimeoutMs, baseURL }) =>
+    new MistralProvider(apiKey, model, {
       streamTimeoutMs,
       ...(baseURL ? { baseURL } : {}),
     }),
