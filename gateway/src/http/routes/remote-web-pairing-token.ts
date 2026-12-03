@@ -1,16 +1,16 @@
 import type {
   RemoteWebPairingTokenApprovedResponse,
   RemoteWebPairingTokenPendingResponse,
-} from "@vellumai/service-contracts/remote-web-pairing";
-import { resolveRemoteWebPairingPlatform } from "@vellumai/service-contracts/remote-web-pairing";
+} from "@mementra/service-contracts/remote-web-pairing";
+import { resolveRemoteWebPairingPlatform } from "@mementra/service-contracts/remote-web-pairing";
 
 import type { RefreshableTokenPair } from "../../auth/guardian-bootstrap.js";
 import {
-  ensureVellumGuardianBinding,
+  ensureMementraGuardianBinding,
   getExternalAssistantId,
   mintAndRecordBrowserTokenPair,
   mintAndRecordDeviceBoundTokenPair,
-  VellumGuardianMintRefusedError,
+  MementraGuardianMintRefusedError,
 } from "../../auth/guardian-bootstrap.js";
 import {
   claimRemoteWebPairingChallengeExchange,
@@ -113,7 +113,7 @@ export async function handleRemoteWebPairingToken(
   // token in the body, so there is no cookie to scope.
   let refreshCookiePath: string | undefined;
   try {
-    guardianPrincipalId = await ensureVellumGuardianBinding();
+    guardianPrincipalId = await ensureMementraGuardianBinding();
     if (deviceBound) {
       pair = mintAndRecordDeviceBoundTokenPair({
         guardianPrincipalId,
@@ -136,7 +136,7 @@ export async function handleRemoteWebPairingToken(
     // Release so the approved code stays exchangeable after the failure is
     // repaired (mint refusal) or retried (transient DB error).
     releaseRemoteWebPairingChallengeExchange(deviceCode);
-    if (err instanceof VellumGuardianMintRefusedError) {
+    if (err instanceof MementraGuardianMintRefusedError) {
       // Guardian rows lost but the DB shows prior onboarding: minting here
       // would diverge from prior clients' tokens. Fail closed with an
       // explicit repair-required response instead of an unhandled 500.

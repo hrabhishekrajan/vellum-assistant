@@ -17,8 +17,8 @@ let avatarSyncCalls = 0;
 let failSecureKeyWrites = false;
 
 const PLATFORM_BASE_URL = "https://platform.example.com";
-const ASSISTANT_API_KEY_PATH = credentialKey("vellum", "assistant_api_key");
-const PLATFORM_BASE_URL_PATH = credentialKey("vellum", "platform_base_url");
+const ASSISTANT_API_KEY_PATH = credentialKey("mementra", "assistant_api_key");
+const PLATFORM_BASE_URL_PATH = credentialKey("mementra", "platform_base_url");
 const MANAGED_PROVIDERS = [
   "anthropic",
   "openai",
@@ -119,7 +119,7 @@ mock.module("../plugins/defaults/memory/substrate/boot-maintenance.js", () => ({
   maybeReseedCapabilitiesAfterManagedCredential: async () => {},
 }));
 
-// Live platform registration (`vellum login` against a running assistant)
+// Live platform registration (`mementra login` against a running assistant)
 // must re-enqueue the name and avatar syncs that no-op'd at startup.
 mock.module("../platform/sync-identity.js", () => ({
   syncWorkspaceIdentityToPlatform: () => {
@@ -210,18 +210,18 @@ describe("secret routes managed proxy registry sync", () => {
     await initializeProviders(getConfig());
   });
 
-  test("adding vellum:assistant_api_key bootstraps managed fallback providers immediately", async () => {
+  test("adding mementra:assistant_api_key bootstraps managed fallback providers immediately", async () => {
     expect(listProviders()).toEqual([]);
 
     const result = await addCredential(
-      "vellum:assistant_api_key",
+      "mementra:assistant_api_key",
       "ast-managed-key",
     );
 
     expect(result).toEqual(expect.objectContaining({ success: true }));
     expect(secureKeyStore[ASSISTANT_API_KEY_PATH]).toBe("ast-managed-key");
     expect(metadataUpserts).toEqual([
-      { service: "vellum", field: "assistant_api_key" },
+      { service: "mementra", field: "assistant_api_key" },
     ]);
 
     const providers = listProviders();
@@ -271,7 +271,7 @@ describe("secret routes managed proxy registry sync", () => {
     expect(providerRefreshCalls).toBe(2);
   });
 
-  test("deleting a vellum credential is rejected without touching the vault", async () => {
+  test("deleting a mementra credential is rejected without touching the vault", async () => {
     secureKeyStore[ASSISTANT_API_KEY_PATH] = "ast-managed-key";
     secureKeyStore[PLATFORM_BASE_URL_PATH] = "https://managed.example.com";
     platformBaseUrlOverride = "https://managed.example.com";
@@ -279,13 +279,13 @@ describe("secret routes managed proxy registry sync", () => {
     await initializeProviders(getConfig());
 
     for (const name of [
-      "vellum:assistant_api_key",
-      "vellum:platform_base_url",
-      "vellum:webhook_secret",
-      "vellum:platform_assistant_id",
+      "mementra:assistant_api_key",
+      "mementra:platform_base_url",
+      "mementra:webhook_secret",
+      "mementra:platform_assistant_id",
     ]) {
       await expect(deleteCredential(name)).rejects.toThrow(
-        "Vellum credentials cannot be deleted",
+        "Mementra credentials cannot be deleted",
       );
     }
 
@@ -300,7 +300,7 @@ describe("secret routes managed proxy registry sync", () => {
   });
 
   test("managed proxy credential writes notify live-conversation refresh listeners", async () => {
-    await addCredential("vellum:assistant_api_key", "ast-managed-key");
+    await addCredential("mementra:assistant_api_key", "ast-managed-key");
 
     expect(providerRefreshCalls).toBe(1);
   });
@@ -348,8 +348,8 @@ describe("secret routes managed proxy registry sync", () => {
 
   test("storing a platform registration credential enqueues name and avatar syncs", async () => {
     for (const name of [
-      "vellum:assistant_api_key",
-      "vellum:platform_base_url",
+      "mementra:assistant_api_key",
+      "mementra:platform_base_url",
     ]) {
       identitySyncCalls = 0;
       avatarSyncCalls = 0;
@@ -370,36 +370,36 @@ describe("secret routes managed proxy registry sync", () => {
     failSecureKeyWrites = true;
 
     await expect(
-      addCredential("vellum:platform_base_url", "https://managed.example.com"),
+      addCredential("mementra:platform_base_url", "https://managed.example.com"),
     ).rejects.toThrow("Failed to store credential");
 
     expect(identitySyncCalls).toBe(0);
     expect(avatarSyncCalls).toBe(0);
   });
 
-  test("unknown vellum credentials are rejected without persisting or binding identity", async () => {
+  test("unknown mementra credentials are rejected without persisting or binding identity", async () => {
     platformAssistantIdOverride = "existing-asst";
     platformOrganizationIdOverride = "existing-org";
     platformUserIdOverride = "existing-user";
 
     await expect(
-      addCredential("vellum:platform_assistant_id", "asst-1"),
-    ).rejects.toThrow("Unknown vellum credential: platform_assistant_id");
+      addCredential("mementra:platform_assistant_id", "asst-1"),
+    ).rejects.toThrow("Unknown mementra credential: platform_assistant_id");
     await expect(
-      addCredential("vellum:platform_organization_id", "org-1"),
-    ).rejects.toThrow("Unknown vellum credential: platform_organization_id");
+      addCredential("mementra:platform_organization_id", "org-1"),
+    ).rejects.toThrow("Unknown mementra credential: platform_organization_id");
     await expect(
-      addCredential("vellum:platform_user_id", "user-1"),
-    ).rejects.toThrow("Unknown vellum credential: platform_user_id");
+      addCredential("mementra:platform_user_id", "user-1"),
+    ).rejects.toThrow("Unknown mementra credential: platform_user_id");
 
     expect(
-      secureKeyStore[credentialKey("vellum", "platform_assistant_id")],
+      secureKeyStore[credentialKey("mementra", "platform_assistant_id")],
     ).toBeUndefined();
     expect(
-      secureKeyStore[credentialKey("vellum", "platform_organization_id")],
+      secureKeyStore[credentialKey("mementra", "platform_organization_id")],
     ).toBeUndefined();
     expect(
-      secureKeyStore[credentialKey("vellum", "platform_user_id")],
+      secureKeyStore[credentialKey("mementra", "platform_user_id")],
     ).toBeUndefined();
     expect(metadataUpserts).toEqual([]);
     expect(platformAssistantIdOverride).toBe("existing-asst");
@@ -409,14 +409,14 @@ describe("secret routes managed proxy registry sync", () => {
     expect(avatarSyncCalls).toBe(0);
   });
 
-  test("an unknown vellum credential does not delete leftover vault copies", async () => {
-    const key = credentialKey("vellum", "platform_assistant_id");
+  test("an unknown mementra credential does not delete leftover vault copies", async () => {
+    const key = credentialKey("mementra", "platform_assistant_id");
     secureKeyStore[key] = "leftover-asst";
     platformAssistantIdOverride = "asst-1";
 
     await expect(
-      addCredential("vellum:platform_assistant_id", "   "),
-    ).rejects.toThrow("Unknown vellum credential: platform_assistant_id");
+      addCredential("mementra:platform_assistant_id", "   "),
+    ).rejects.toThrow("Unknown mementra credential: platform_assistant_id");
 
     expect(secureKeyStore[key]).toBe("leftover-asst");
     expect(platformAssistantIdOverride).toBe("asst-1");
@@ -425,9 +425,9 @@ describe("secret routes managed proxy registry sync", () => {
     expect(avatarSyncCalls).toBe(0);
   });
 
-  test("storing vellum:platform_base_url sets override and triggers initializeProviders", async () => {
+  test("storing mementra:platform_base_url sets override and triggers initializeProviders", async () => {
     await addCredential(
-      "vellum:platform_base_url",
+      "mementra:platform_base_url",
       "https://managed.example.com",
     );
 
@@ -436,20 +436,20 @@ describe("secret routes managed proxy registry sync", () => {
     );
     expect(platformBaseUrlOverride).toBe("https://managed.example.com");
     expect(metadataUpserts).toEqual([
-      { service: "vellum", field: "platform_base_url" },
+      { service: "mementra", field: "platform_base_url" },
     ]);
   });
 
-  test("storing both vellum:platform_base_url and vellum:assistant_api_key enables managed proxy", async () => {
+  test("storing both mementra:platform_base_url and mementra:assistant_api_key enables managed proxy", async () => {
     expect(listProviders()).toEqual([]);
 
     await addCredential(
-      "vellum:platform_base_url",
+      "mementra:platform_base_url",
       "https://managed.example.com",
     );
     expect(platformBaseUrlOverride).toBe("https://managed.example.com");
 
-    await addCredential("vellum:assistant_api_key", "ast-managed-key");
+    await addCredential("mementra:assistant_api_key", "ast-managed-key");
 
     const providers = listProviders();
     expect(providers).toHaveLength(MANAGED_PROVIDERS.length);

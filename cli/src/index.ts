@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import {
   resolveConfigDir,
   SigningKeyContinuityError,
-} from "@vellumai/local-mode";
+} from "@mementra/local-mode";
 
 import { emitCliError } from "./lib/cli-error.js";
 
@@ -93,11 +93,11 @@ const commands = {
 type CommandName = keyof typeof commands;
 
 function printHelp(): void {
-  console.log("Usage: vellum <command> [options]");
+  console.log("Usage: mementra <command> [options]");
   console.log("");
   console.log("Commands:");
   console.log("  backup   Export a backup of a running assistant");
-  console.log("  clean    Kill orphaned vellum processes");
+  console.log("  clean    Kill orphaned mementra processes");
   console.log("  client   Connect to a hatched assistant");
   console.log("  confirm  Resolve a pending tool confirmation on an assistant");
   console.log(
@@ -113,8 +113,8 @@ function printHelp(): void {
   console.log("  gateway  Gateway management commands");
   console.log("  hatch    Create a new assistant instance");
   console.log("  logs     View logs from an assistant instance");
-  console.log("  login    Log in to the Vellum platform");
-  console.log("  logout   Log out of the Vellum platform");
+  console.log("  login    Log in to the Mementra platform");
+  console.log("  logout   Log out of the Mementra platform");
   console.log("  message  Send a message to a running assistant");
   console.log(
     "  pair     Print a pairing link and QR code for another device [beta]",
@@ -133,7 +133,7 @@ function printHelp(): void {
   console.log("  sleep    Stop the assistant process");
   console.log("  ssh      SSH into a remote assistant instance");
   console.log(
-    "  debug-bundle  Send Vellum staff a debug bundle of a self-hosted assistant",
+    "  debug-bundle  Send Mementra staff a debug bundle of a self-hosted assistant",
   );
   console.log("  teleport Transfer assistant data between environments");
   console.log("  terminal Open a terminal into a managed assistant container");
@@ -170,11 +170,11 @@ function applyNoColorFlags(argv: string[]): void {
 }
 
 /**
- * Load env vars from the vellum config dotenv file into `process.env` so
- * that `vellum hatch` forwards provider API keys to containers and other
+ * Load env vars from the mementra config dotenv file into `process.env` so
+ * that `mementra hatch` forwards provider API keys to containers and other
  * commands have access to them.
  *
- * Reads `$XDG_CONFIG_HOME/vellum{-env}/.env` — the same config directory
+ * Reads `$XDG_CONFIG_HOME/mementra{-env}/.env` — the same config directory
  * the CLI uses for guardian tokens and environment state. The file is
  * written by remote-hatch scripts and can be user-managed.
  *
@@ -244,7 +244,7 @@ async function tryLaunchClient(): Promise<boolean> {
 }
 
 async function main() {
-  // Load $XDG_CONFIG_HOME/vellum/.env before any command runs so
+  // Load $XDG_CONFIG_HOME/mementra/.env before any command runs so
   // provider API keys and other config are available to hatch, exec, etc.
   loadConfigDotenv();
 
@@ -263,7 +263,7 @@ async function main() {
   process.argv = [...process.argv.slice(0, 2), ...filteredArgs];
 
   if (commandName === "--version" || commandName === "-v") {
-    console.log(`@vellumai/cli v${cliPkg.version}`);
+    console.log(`@mementra/cli v${cliPkg.version}`);
     process.exit(0);
   }
 

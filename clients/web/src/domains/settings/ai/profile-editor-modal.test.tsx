@@ -43,7 +43,7 @@ const initialLifecycleState = useAssistantLifecycleStore.getState();
 // does NOT fire a profile-create success toast itself — that toast belongs to
 // the surrounding surface (Settings via ProfileDetailPanel, composer via its
 // own quick-add), preventing a double-fire.
-mock.module("@vellumai/design-library/components/toast", () => ({
+mock.module("@mementra/design-library/components/toast", () => ({
   toast: {
     success: (message: string) => {
       toastSuccessCalls.push(message);
@@ -221,6 +221,10 @@ const UNCONNECTED_PROVIDER_LABELS = [
   "Ollama",
   "Fireworks",
   "Together AI",
+  "Groq",
+  "Cerebras",
+  "DeepSeek",
+  "Mistral AI",
   "OpenRouter",
   "Vercel AI Gateway",
   "MiniMax",
@@ -610,29 +614,29 @@ describe("ProfileEditorModal create mode — provider-first", () => {
     });
   });
 
-  test("the Vellum-managed connection leads, with the unconnected providers behind it", () => {
+  test("the Mementra-managed connection leads, with the unconnected providers behind it", () => {
     // A platform-hosted user's only connection is the single provider-agnostic
-    // `vellum` connection. It leads the list as one entry (never the managed
+    // `mementra` connection. It leads the list as one entry (never the managed
     // upstreams it routes to); BYOK providers follow as connect-me entries.
-    renderCreate([makeConnection("vellum-managed", "vellum")]);
+    renderCreate([makeConnection("mementra-managed", "mementra")]);
     fireEvent.click(providerTrigger());
-    expect(optionRows()[0]).toEqual({ label: "Vellum", meta: "Managed" });
+    expect(optionRows()[0]).toEqual({ label: "Mementra", meta: "Managed" });
     expect(optionLabels()).toEqual([
-      "Vellum",
+      "Mementra",
       ...UNCONNECTED_PROVIDER_LABELS,
       "+ Create new provider",
     ]);
   });
 
-  test("selecting Vellum saves the model's managed upstream bound to the vellum connection", async () => {
+  test("selecting Mementra saves the model's managed upstream bound to the mementra connection", async () => {
     const saveCalls: { name: string; entry: Record<string, unknown> }[] = [];
     const onSave = (name: string, entry: unknown) => {
       saveCalls.push({ name, entry: entry as Record<string, unknown> });
       return Promise.resolve();
     };
-    renderCreate([makeConnection("vellum-managed", "vellum")], onSave);
+    renderCreate([makeConnection("mementra-managed", "mementra")], onSave);
 
-    selectProvider("Vellum");
+    selectProvider("Mementra");
     selectModel("Claude Opus 4.8");
 
     await waitFor(() => {
@@ -643,20 +647,20 @@ describe("ProfileEditorModal create mode — provider-first", () => {
     await waitFor(() => {
       expect(saveCalls.length).toBe(1);
     });
-    // Legacy wire shape: upstream derived from the model, vellum binding.
+    // Legacy wire shape: upstream derived from the model, mementra binding.
     expect(saveCalls[0].entry.provider).toBe("anthropic");
-    expect(saveCalls[0].entry.provider_connection).toBe("vellum-managed");
+    expect(saveCalls[0].entry.provider_connection).toBe("mementra-managed");
   });
 
-  test("a Vellum fireworks-hosted model derives the fireworks upstream", async () => {
+  test("a Mementra fireworks-hosted model derives the fireworks upstream", async () => {
     const saveCalls: { name: string; entry: Record<string, unknown> }[] = [];
     const onSave = (name: string, entry: unknown) => {
       saveCalls.push({ name, entry: entry as Record<string, unknown> });
       return Promise.resolve();
     };
-    renderCreate([makeConnection("vellum-managed", "vellum")], onSave);
+    renderCreate([makeConnection("mementra-managed", "mementra")], onSave);
 
-    selectProvider("Vellum");
+    selectProvider("Mementra");
     selectModel("GLM 5.3");
 
     await waitFor(() => {
@@ -668,7 +672,7 @@ describe("ProfileEditorModal create mode — provider-first", () => {
       expect(saveCalls.length).toBe(1);
     });
     expect(saveCalls[0].entry.provider).toBe("fireworks");
-    expect(saveCalls[0].entry.provider_connection).toBe("vellum-managed");
+    expect(saveCalls[0].entry.provider_connection).toBe("mementra-managed");
   });
 
   test("catalog providers show no connection field, even with multiple keys", async () => {
@@ -734,7 +738,7 @@ describe("ProfileEditorModal create mode — provider-first", () => {
     expect(saveCalls[0].entry.model).toBe("model-1");
   });
 
-  test("a new-enough assistant gets the identity payload: provider vellum, no binding", async () => {
+  test("a new-enough assistant gets the identity payload: provider mementra, no binding", async () => {
     const { useAssistantIdentityStore } =
       await import("@/stores/assistant-identity-store");
     useAssistantIdentityStore
@@ -746,9 +750,9 @@ describe("ProfileEditorModal create mode — provider-first", () => {
         saveCalls.push({ name, entry: entry as Record<string, unknown> });
         return Promise.resolve();
       };
-      renderCreate([makeConnection("vellum-managed", "vellum")], onSave);
+      renderCreate([makeConnection("mementra-managed", "mementra")], onSave);
 
-      selectProvider("Vellum");
+      selectProvider("Mementra");
       selectModel("Claude Opus 4.8");
 
       await waitFor(() => {
@@ -759,7 +763,7 @@ describe("ProfileEditorModal create mode — provider-first", () => {
       await waitFor(() => {
         expect(saveCalls.length).toBe(1);
       });
-      expect(saveCalls[0].entry.provider).toBe("vellum");
+      expect(saveCalls[0].entry.provider).toBe("mementra");
       expect(saveCalls[0].entry.model).toBe("claude-opus-4-8");
       expect(saveCalls[0].entry.provider_connection).toBeUndefined();
     } finally {
@@ -777,9 +781,9 @@ describe("ProfileEditorModal create mode — provider-first", () => {
         saveCalls.push({ name, entry: entry as Record<string, unknown> });
         return Promise.resolve();
       };
-      renderCreate([makeConnection("vellum-managed", "vellum")], onSave);
+      renderCreate([makeConnection("mementra-managed", "mementra")], onSave);
 
-      selectProvider("Vellum");
+      selectProvider("Mementra");
       selectModel("Claude Opus 4.8");
 
       await waitFor(() => {
@@ -792,7 +796,7 @@ describe("ProfileEditorModal create mode — provider-first", () => {
       });
       expect(saveCalls[0].entry.provider).toBe("anthropic");
       expect(saveCalls[0].entry.model).toBe("claude-opus-4-8");
-      expect(saveCalls[0].entry.provider_connection).toBe("vellum-managed");
+      expect(saveCalls[0].entry.provider_connection).toBe("mementra-managed");
     } finally {
       useAssistantIdentityStore.getState().clearIdentity();
     }
@@ -837,9 +841,9 @@ describe("ProfileEditorModal create mode — provider-first", () => {
     });
   });
 
-  test("a legacy-shape managed profile presents as Vellum in edit mode", async () => {
+  test("a legacy-shape managed profile presents as Mementra in edit mode", async () => {
     // Managed profiles store their real upstream (anthropic) bound to the
-    // vellum connection; the editor must present them as "Vellum".
+    // mementra connection; the editor must present them as "Mementra".
     render(
       <Wrapper>
         <ProfileEditorModal
@@ -851,11 +855,11 @@ describe("ProfileEditorModal create mode — provider-first", () => {
               name: "my-managed",
               provider: "anthropic",
               model: "claude-opus-4-8",
-              provider_connection: "vellum",
+              provider_connection: "mementra",
             } as never
           }
           existingNames={["my-managed"]}
-          connections={[makeConnection("vellum", "vellum")]}
+          connections={[makeConnection("mementra", "mementra")]}
           assistantId={ASSISTANT_ID}
           onSave={() => Promise.resolve()}
           onCancel={() => {}}
@@ -864,12 +868,12 @@ describe("ProfileEditorModal create mode — provider-first", () => {
     );
 
     await waitFor(() => {
-      expect(optionLabel(providerTrigger())).toBe("Vellum");
+      expect(optionLabel(providerTrigger())).toBe("Mementra");
     });
     expect(document.body.textContent).not.toContain("Connection (optional)");
   });
 
-  test("editing a Vellum profile with a catalog-unknown model preserves the stored upstream", async () => {
+  test("editing a Mementra profile with a catalog-unknown model preserves the stored upstream", async () => {
     const saveCalls: { name: string; entry: Record<string, unknown> }[] = [];
     const onSave = (name: string, entry: unknown) => {
       saveCalls.push({ name, entry: entry as Record<string, unknown> });
@@ -886,11 +890,11 @@ describe("ProfileEditorModal create mode — provider-first", () => {
               name: "my-managed",
               provider: "fireworks",
               model: "accounts/fireworks/models/some-future-model",
-              provider_connection: "vellum",
+              provider_connection: "mementra",
             } as never
           }
           existingNames={["my-managed"]}
-          connections={[makeConnection("vellum", "vellum")]}
+          connections={[makeConnection("mementra", "mementra")]}
           assistantId={ASSISTANT_ID}
           onSave={onSave}
           onCancel={() => {}}
@@ -908,11 +912,11 @@ describe("ProfileEditorModal create mode — provider-first", () => {
     });
     // A harmless save must not clear the stored upstream.
     expect(saveCalls[0].entry.provider).toBe("fireworks");
-    expect(saveCalls[0].entry.provider_connection).toBe("vellum");
+    expect(saveCalls[0].entry.provider_connection).toBe("mementra");
   });
 
-  test("a user-owned connection merely named 'vellum' does not trigger Vellum mode", async () => {
-    // The daemon's seeder preserves a user row named "vellum" whose provider
+  test("a user-owned connection merely named 'mementra' does not trigger Mementra mode", async () => {
+    // The daemon's seeder preserves a user row named "mementra" whose provider
     // is not the sentinel; editing a profile bound to it must keep the real
     // provider and not corrupt the binding.
     const saveCalls: { name: string; entry: Record<string, unknown> }[] = [];
@@ -931,13 +935,13 @@ describe("ProfileEditorModal create mode — provider-first", () => {
               name: "my-local",
               provider: "openai-compatible",
               model: "my-model",
-              provider_connection: "vellum",
+              provider_connection: "mementra",
             } as never
           }
           existingNames={["my-local"]}
           connections={[
             {
-              ...makeConnection("vellum", "openai-compatible"),
+              ...makeConnection("mementra", "openai-compatible"),
               models: [{ id: "my-model" }],
             },
           ]}
@@ -949,9 +953,9 @@ describe("ProfileEditorModal create mode — provider-first", () => {
     );
 
     // The trigger renders the ENDPOINT entry (labeled by the row name) —
-    // not Vellum picker mode; the wire payload proves the distinction.
+    // not Mementra picker mode; the wire payload proves the distinction.
     await waitFor(() => {
-      expect(optionLabel(providerTrigger())).toBe("vellum");
+      expect(optionLabel(providerTrigger())).toBe("mementra");
     });
 
     await waitFor(() => {
@@ -962,7 +966,7 @@ describe("ProfileEditorModal create mode — provider-first", () => {
       expect(saveCalls.length).toBe(1);
     });
     expect(saveCalls[0].entry.provider).toBe("openai-compatible");
-    expect(saveCalls[0].entry.provider_connection).toBe("vellum");
+    expect(saveCalls[0].entry.provider_connection).toBe("mementra");
   });
 
   test("a routed model string is stripped to the upstream's native id on save", async () => {
@@ -982,11 +986,11 @@ describe("ProfileEditorModal create mode — provider-first", () => {
               name: "my-managed",
               provider: "fireworks",
               model: "fireworks/accounts/fireworks/models/kimi-k2p5",
-              provider_connection: "vellum",
+              provider_connection: "mementra",
             } as never
           }
           existingNames={["my-managed"]}
-          connections={[makeConnection("vellum", "vellum")]}
+          connections={[makeConnection("mementra", "mementra")]}
           assistantId={ASSISTANT_ID}
           onSave={onSave}
           onCancel={() => {}}
@@ -1005,7 +1009,7 @@ describe("ProfileEditorModal create mode — provider-first", () => {
     expect(saveCalls[0].entry.model).toBe(
       "accounts/fireworks/models/kimi-k2p5",
     );
-    expect(saveCalls[0].entry.provider_connection).toBe("vellum");
+    expect(saveCalls[0].entry.provider_connection).toBe("mementra");
   });
 
   test("a routed model resolves advanced controls from its native id", async () => {
@@ -1022,12 +1026,12 @@ describe("ProfileEditorModal create mode — provider-first", () => {
               name: "my-managed",
               provider: "openai",
               model: "openai/gpt-5.5",
-              provider_connection: "vellum",
+              provider_connection: "mementra",
               effort: "high",
             } as never
           }
           existingNames={["my-managed"]}
-          connections={[makeConnection("vellum", "vellum")]}
+          connections={[makeConnection("mementra", "mementra")]}
           assistantId={ASSISTANT_ID}
           onSave={() => Promise.resolve()}
           onCancel={() => {}}
@@ -1042,9 +1046,9 @@ describe("ProfileEditorModal create mode — provider-first", () => {
     });
   });
 
-  test("Vellum hides the Connection sub-dropdown", () => {
-    renderCreate([makeConnection("vellum-managed", "vellum")]);
-    selectProvider("Vellum");
+  test("Mementra hides the Connection sub-dropdown", () => {
+    renderCreate([makeConnection("mementra-managed", "mementra")]);
+    selectProvider("Mementra");
     expect(document.body.textContent).not.toContain("Connection (optional)");
     expect(
       Array.from(document.querySelectorAll("label")).some((l) =>
@@ -1474,9 +1478,9 @@ describe("ProfileEditorModal edit mode — catalog-absent bound model", () => {
     expect(getSaveBtn().disabled).toBe(false);
   });
 
-  test("treats the vellum connection as available for a managed-routable provider (no stale-clear)", () => {
+  test("treats the mementra connection as available for a managed-routable provider (no stale-clear)", () => {
     // A managed profile keeps its real provider (fireworks) but binds to the
-    // provider-agnostic `vellum` connection, whose own provider is the `vellum`
+    // provider-agnostic `mementra` connection, whose own provider is the `mementra`
     // sentinel. The editor must recognize that binding for managed-routable
     // providers instead of flagging it "not found" and auto-clearing it on save.
     renderEdit(
@@ -1485,14 +1489,14 @@ describe("ProfileEditorModal edit mode — catalog-absent bound model", () => {
         label: "Balanced",
         provider: "fireworks",
         model: "accounts/fireworks/models/kimi-k2p5",
-        provider_connection: "vellum",
+        provider_connection: "mementra",
         status: "active",
       },
-      makeConnection("vellum", "vellum"),
+      makeConnection("mementra", "mementra"),
     );
 
     // The binding resolves — the stale "(not found)" marker is absent.
-    expect(document.body.textContent).not.toContain("vellum (not found)");
+    expect(document.body.textContent).not.toContain("mementra (not found)");
     expect(getSaveBtn().disabled).toBe(false);
   });
 
@@ -2308,15 +2312,15 @@ describe("entries wire shape", () => {
     }
   });
 
-  test("a user row merely named vellum keeps the legacy shape under the gate", async () => {
+  test("a user row merely named mementra keeps the legacy shape under the gate", async () => {
     const store = await gateOn();
     try {
-      const userVellum = {
-        ...makeConnection("vellum"),
+      const userMementra = {
+        ...makeConnection("mementra"),
         provider: "anthropic",
       } as unknown as ProviderConnection;
       const { saveCalls, onSave } = collectSaves();
-      renderCreate([userVellum], onSave);
+      renderCreate([userMementra], onSave);
 
       selectProvider("Anthropic");
       selectModel("Claude Opus 4.8");
@@ -2329,10 +2333,10 @@ describe("entries wire shape", () => {
       await waitFor(() => {
         expect(saveCalls.length).toBe(1);
       });
-      // "vellum" as a provider value would flip the profile to the managed
+      // "mementra" as a provider value would flip the profile to the managed
       // identity, so the binding stays in the legacy field.
       expect(saveCalls[0].entry.provider).toBe("anthropic");
-      expect(saveCalls[0].entry.provider_connection).toBe("vellum");
+      expect(saveCalls[0].entry.provider_connection).toBe("mementra");
     } finally {
       store.getState().clearIdentity();
     }

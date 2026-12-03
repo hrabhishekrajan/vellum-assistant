@@ -1,9 +1,9 @@
-import { verifyVellumSignature } from "../http/vellum-signature.js";
+import { verifyMementraSignature } from "../http/mementra-signature.js";
 
 /**
- * Verify the Vellum-Signature header sent by the Vellum platform.
+ * Verify the Mementra-Signature header sent by the Mementra platform.
  *
- * The scheme itself lives in `http/vellum-signature.ts`, shared with the
+ * The scheme itself lives in `http/mementra-signature.ts`, shared with the
  * plugin webhook routes so one comparison serves both.
  */
 export function verifyEmailWebhookSignature(
@@ -11,5 +11,5 @@ export function verifyEmailWebhookSignature(
   rawBody: string,
   webhookSecret: string,
 ): boolean {
-  return verifyVellumSignature(headers, rawBody, webhookSecret);
+  return verifyMementraSignature(headers, rawBody, webhookSecret);
 }

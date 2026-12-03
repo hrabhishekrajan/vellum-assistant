@@ -4,8 +4,8 @@ import { join } from "node:path";
 
 import { describe, expect, test } from "bun:test";
 
-import type { SecureKeyBackend } from "@vellumai/credential-storage";
-import type { CredentialRecord } from "@vellumai/service-contracts/credential-rpc";
+import type { SecureKeyBackend } from "@mementra/credential-storage";
+import type { CredentialRecord } from "@mementra/service-contracts/credential-rpc";
 
 import { importWorkspaceMetadataMigration } from "../migrations/003-import-workspace-metadata.js";
 import {
@@ -108,10 +108,10 @@ describe("003-import-workspace-metadata", () => {
       }),
     );
 
-    const prevWorkspace = process.env.VELLUM_WORKSPACE_DIR;
+    const prevWorkspace = process.env.MEMENTRA_WORKSPACE_DIR;
     const prevMode = process.env.CES_MODE;
     const prevData = process.env.CES_DATA_DIR;
-    process.env.VELLUM_WORKSPACE_DIR = workspace;
+    process.env.MEMENTRA_WORKSPACE_DIR = workspace;
     process.env.CES_MODE = "managed";
     process.env.CES_DATA_DIR = cesData;
 
@@ -131,9 +131,9 @@ describe("003-import-workspace-metadata", () => {
       expect(existsSync(leftoverPath)).toBe(true);
     } finally {
       if (prevWorkspace === undefined) {
-        delete process.env.VELLUM_WORKSPACE_DIR;
+        delete process.env.MEMENTRA_WORKSPACE_DIR;
       } else {
-        process.env.VELLUM_WORKSPACE_DIR = prevWorkspace;
+        process.env.MEMENTRA_WORKSPACE_DIR = prevWorkspace;
       }
       if (prevMode === undefined) {
         delete process.env.CES_MODE;
@@ -171,10 +171,10 @@ describe("003-import-workspace-metadata", () => {
       }),
     );
 
-    const prevWorkspace = process.env.VELLUM_WORKSPACE_DIR;
+    const prevWorkspace = process.env.MEMENTRA_WORKSPACE_DIR;
     const prevMode = process.env.CES_MODE;
     const prevData = process.env.CES_DATA_DIR;
-    process.env.VELLUM_WORKSPACE_DIR = workspace;
+    process.env.MEMENTRA_WORKSPACE_DIR = workspace;
     process.env.CES_MODE = "managed";
     process.env.CES_DATA_DIR = cesData;
 
@@ -193,9 +193,9 @@ describe("003-import-workspace-metadata", () => {
       expect(existsSync(leftoverPath)).toBe(true);
     } finally {
       if (prevWorkspace === undefined) {
-        delete process.env.VELLUM_WORKSPACE_DIR;
+        delete process.env.MEMENTRA_WORKSPACE_DIR;
       } else {
-        process.env.VELLUM_WORKSPACE_DIR = prevWorkspace;
+        process.env.MEMENTRA_WORKSPACE_DIR = prevWorkspace;
       }
       if (prevMode === undefined) {
         delete process.env.CES_MODE;

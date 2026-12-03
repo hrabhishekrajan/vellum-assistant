@@ -11,11 +11,11 @@ import {
   withdrawVoiceShortcutConfirmation,
 } from "@/domains/chat/voice/voice-shortcut-confirmation";
 
-import type { DictationContext } from "@vellumai/assistant-api";
+import type { DictationContext } from "@mementra/assistant-api";
 import type {
   HotkeySelection,
   HotkeySelectionResult,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 
 import {
   VoiceInputButton,
@@ -63,10 +63,10 @@ import { companionIntroStaged } from "@/runtime/companion-intro-stage";
 import { subscribeToDictationOverlayStop } from "@/runtime/dictation-overlay";
 import { insertTextIntoFrontApp } from "@/runtime/text-insertion";
 import { isPopoutWindowLifetime } from "@/runtime/popout-window";
-import { useVellumCommands } from "@/runtime/vellum-commands";
+import { useMementraCommands } from "@/runtime/mementra-commands";
 import { frontmostApp } from "@/runtime/running-apps";
 import { useConversationStore } from "@/stores/conversation-store";
-import { toast } from "@vellumai/design-library/components/toast";
+import { toast } from "@mementra/design-library/components/toast";
 
 interface GlobalPushToTalkBridgeProps {
   assistantId: string | null;
@@ -275,7 +275,7 @@ export function GlobalPushToTalkBridge({
       withdrawVoiceShortcutConfirmation();
     };
   }, [enabled]);
-  useVellumCommands({
+  useMementraCommands({
     setUnplacedDictationOffer: (command) => {
       if (
         command.kind !== "setUnplacedDictationOffer" ||

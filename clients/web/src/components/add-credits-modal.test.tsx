@@ -85,13 +85,13 @@ mock.module("@/runtime/platform-detection", () => ({
   // Mirrors the real implementation: reads the window bridge, and a legacy
   // bridge without hostOS is a macOS host.
   detectElectronHostOS: () => {
-    const vellum = (
-      window as { vellum?: { platform?: string; hostOS?: string } }
-    ).vellum;
-    if (vellum?.platform !== "electron") {
+    const mementra = (
+      window as { mementra?: { platform?: string; hostOS?: string } }
+    ).mementra;
+    if (mementra?.platform !== "electron") {
       return null;
     }
-    return vellum.hostOS ?? "macos";
+    return mementra.hostOS ?? "macos";
   },
 }));
 
@@ -131,7 +131,7 @@ afterEach(() => {
   nativeAndroid = false;
   nativePlatform = false;
   openedUrl = null;
-  delete (window as { vellum?: unknown }).vellum;
+  delete (window as { mementra?: unknown }).mementra;
   checkoutCalls.length = 0;
   cleanup();
   __resetForTesting();
@@ -229,7 +229,7 @@ describe("AddCreditsModal checkout return_target", () => {
   });
 
   test('sends return_target "native" inside the Electron shell', async () => {
-    (window as { vellum?: unknown }).vellum = { platform: "electron" };
+    (window as { mementra?: unknown }).mementra = { platform: "electron" };
 
     const call = await submitCheckout();
 
@@ -237,7 +237,7 @@ describe("AddCreditsModal checkout return_target", () => {
   });
 
   test('sends return_target "native" on the Windows Electron shell', async () => {
-    (window as { vellum?: unknown }).vellum = {
+    (window as { mementra?: unknown }).mementra = {
       platform: "electron",
       hostOS: "windows",
     };

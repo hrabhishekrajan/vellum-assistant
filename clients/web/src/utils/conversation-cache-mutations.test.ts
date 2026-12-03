@@ -984,7 +984,7 @@ describe("adjustSectionUnreadCache", () => {
     expect(unreadOf(client, (s) => s.kind === "group")).toBe(1);
   });
 
-  test("unattributed and vellum rows adjust the Chats bucket", () => {
+  test("unattributed and mementra rows adjust the Chats bucket", () => {
     const client = new QueryClient();
     seedIndex(client);
 
@@ -997,7 +997,7 @@ describe("adjustSectionUnreadCache", () => {
     adjustSectionUnreadCache(
       client,
       ASSISTANT_ID,
-      makeConversation({ conversationId: "c2", originChannel: "vellum" }),
+      makeConversation({ conversationId: "c2", originChannel: "mementra" }),
       -1,
     );
 
@@ -1133,10 +1133,10 @@ describe("applySurfacedConversation", () => {
       conversationType: "background",
     });
     seedBackground(qc, [bg]);
-    // Chats section contents cache: {groupId: system:all, channel: vellum}.
+    // Chats section contents cache: {groupId: system:all, channel: mementra}.
     const chatsKey = conversationListQueryKey(ASSISTANT_ID, {
       groupId: "system:all",
-      originChannel: "vellum",
+      originChannel: "mementra",
     });
     qc.setQueryData(chatsKey, listPage([]));
 

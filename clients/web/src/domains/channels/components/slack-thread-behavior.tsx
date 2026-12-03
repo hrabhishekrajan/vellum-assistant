@@ -1,5 +1,5 @@
-import { Radio, RadioGroup } from "@vellumai/design-library/components/radio";
-import { Typography } from "@vellumai/design-library/components/typography";
+import { Radio, RadioGroup } from "@mementra/design-library/components/radio";
+import { Typography } from "@mementra/design-library/components/typography";
 
 import { useTranslation } from "@/i18n";
 import type { IntegrationsSlackChannelConfigGetResponse } from "@/generated/daemon/types.gen";

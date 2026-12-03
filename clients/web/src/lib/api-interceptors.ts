@@ -2,10 +2,10 @@
  * Request/response interceptors for the generated HeyAPI clients.
  *
  * For platform-bound requests, attaches:
- *   - `Vellum-Organization-Id` — selects the active org server-side.
+ *   - `Mementra-Organization-Id` — selects the active org server-side.
  *   - `X-CSRFToken` (mutations only) — required by Django's
  *     SessionAuthentication.
- *   - `X-Vellum-Client-Id` + `X-Vellum-Interface-Id` — identify the
+ *   - `X-Mementra-Client-Id` + `X-Mementra-Interface-Id` — identify the
  *     originating tab/interface to the daemon. Required by self-echo
  *     suppression: the daemon echoes the client id back on the resulting
  *     `sync_changed` so the originator's SSE subscriber can be skipped.
@@ -78,7 +78,7 @@ import {
 import { routes } from "@/utils/routes";
 
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
-const ELECTRON_RENDERER_ORIGIN_HEADER = "X-Vellum-Electron-Renderer-Origin";
+const ELECTRON_RENDERER_ORIGIN_HEADER = "X-Mementra-Electron-Renderer-Origin";
 const NGROK_SKIP_BROWSER_WARNING_HEADER = "ngrok-skip-browser-warning";
 
 function getRendererTupleOrigin(): string {
@@ -323,7 +323,7 @@ export async function rewriteForSelfHostedIngress(
   // suppression once the SSE wiring lands on the same path.
   const headers = new Headers(request.headers);
   headers.delete("X-CSRFToken");
-  headers.delete("Vellum-Organization-Id");
+  headers.delete("Mementra-Organization-Id");
   if (isRemoteGatewayMode()) {
     // Ngrok free tunnels return an HTML interstitial to browser-shaped API
     // requests unless this bypass header is present.
@@ -398,7 +398,7 @@ export function authorizeRemoteGatewayRequest(
 
   const headers = new Headers(request.headers);
   headers.delete("X-CSRFToken");
-  headers.delete("Vellum-Organization-Id");
+  headers.delete("Mementra-Organization-Id");
   headers.set(NGROK_SKIP_BROWSER_WARNING_HEADER, "true");
   applySelfHostedBearer(headers);
 
@@ -556,12 +556,12 @@ function createInterceptor({
 
     const organizationId = getActiveOrganizationIdForRequests();
     if (organizationId) {
-      newRequest.headers.set("Vellum-Organization-Id", organizationId);
+      newRequest.headers.set("Mementra-Organization-Id", organizationId);
     }
 
     const deviceId = getDeviceId();
     if (deviceId) {
-      newRequest.headers.set("Vellum-Device-Id", deviceId);
+      newRequest.headers.set("Mementra-Device-Id", deviceId);
     }
 
     // Electron app provides a session token header. This is no-ops on web.
@@ -727,8 +727,8 @@ export function daemonUnreachableInterceptor(
  * the bottom of this file. Platform-client 401s belong to
  * {@link platformAuthRecoveryInterceptor}.
  */
-const GW_401_RECOVERY_AT_KEY = "vellum:gw:401-reload-at";
-const GW_401_ATTEMPTS_KEY = "vellum:gw:401-reload-attempts";
+const GW_401_RECOVERY_AT_KEY = "mementra:gw:401-reload-at";
+const GW_401_ATTEMPTS_KEY = "mementra:gw:401-reload-attempts";
 const GW_401_COOLDOWN_MS = 600_000;
 const GW_401_MAX_ATTEMPTS = 3;
 
@@ -985,7 +985,7 @@ let platformAuthRecoveryFired = false;
  * session restores the budget; sessionStorage means a relaunch grants a fresh
  * one.
  */
-const PLATFORM_AUTH_REDIRECT_KEY = "vellum:platform:auth-redirect-attempts";
+const PLATFORM_AUTH_REDIRECT_KEY = "mementra:platform:auth-redirect-attempts";
 const PLATFORM_AUTH_MAX_REDIRECTS = 3;
 
 /** @internal Exposed for test teardown only. */
@@ -1034,9 +1034,9 @@ function clearPlatformAuthRedirectBudget(): void {
  * fail to settle (refreshSession throwing on a flaky network while the API
  * keeps rejecting). Quitting the app grants a fresh budget (sessionStorage).
  */
-const PLATFORM_RECOVERY_AT_KEY = "vellum:platform:recovery-attempt-at";
-const PLATFORM_RECOVERY_ATTEMPTS_KEY = "vellum:platform:recovery-attempts";
-const PLATFORM_RECOVERY_PATH_KEY = "vellum:platform:recovery-path";
+const PLATFORM_RECOVERY_AT_KEY = "mementra:platform:recovery-attempt-at";
+const PLATFORM_RECOVERY_ATTEMPTS_KEY = "mementra:platform:recovery-attempts";
+const PLATFORM_RECOVERY_PATH_KEY = "mementra:platform:recovery-path";
 const PLATFORM_RECOVERY_COOLDOWN_MS = 600_000;
 const PLATFORM_RECOVERY_MAX_ATTEMPTS = 3;
 
@@ -1351,7 +1351,7 @@ const PLATFORM_GATE_DENIALS: Record<
     abortMessage: "Platform routes disabled in remote-gateway mode",
   },
   deny_local: {
-    log: "VELLUM_DISABLE_PLATFORM is set, no-op platform request:",
+    log: "MEMENTRA_DISABLE_PLATFORM is set, no-op platform request:",
     abortMessage: "Platform features disabled in local mode",
   },
 };

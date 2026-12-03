@@ -76,17 +76,17 @@ mock.module("electron", () => ({
 let exists = true;
 // getMacHelperPath reads CFBundleExecutable from the bundle's Info.plist to
 // resolve the (per-environment) executable filename. getMacHelperAppPath
-// reads a sidecar (.vellum-mac-helper.bundle-name) to discover the .app
+// reads a sidecar (.mementra-mac-helper.bundle-name) to discover the .app
 // folder name — the same pattern, lifted one level. The default bundle name
-// is `vellum-mac-helper`, so tests that don't override it resolve the
-// `vellum-mac-helper.app` path.
-let helperExecutableName = "vellum-mac-helper";
-let helperBundleName = "vellum-mac-helper";
+// is `mementra-mac-helper`, so tests that don't override it resolve the
+// `mementra-mac-helper.app` path.
+let helperExecutableName = "mementra-mac-helper";
+let helperBundleName = "mementra-mac-helper";
 mock.module("node:fs", () => ({
   existsSync: () => exists,
   readFileSync: (target: unknown) => {
     const targetPath = String(target);
-    if (targetPath.endsWith(".vellum-mac-helper.bundle-name")) {
+    if (targetPath.endsWith(".mementra-mac-helper.bundle-name")) {
       return helperBundleName;
     }
     return `<plist><dict><key>CFBundleExecutable</key><string>${helperExecutableName}</string></dict></plist>`;
@@ -112,7 +112,7 @@ mock.module("./logger", () => ({
 
 mock.module("./app-origin", () => ({
   isAllowedOrigin: () => true,
-  resolveAllowedOrigin: () => ({ protocol: "app:", host: "vellum.ai" }),
+  resolveAllowedOrigin: () => ({ protocol: "app:", host: "mementra.ai" }),
 }));
 
 Object.defineProperty(process, "resourcesPath", {
@@ -150,7 +150,7 @@ const { getMacHelperAppPath, getMacHelperPath } =
 const CTRL_OPTION = { kind: "modifierOnly", modifiers: ["control", "option"] };
 
 const invokeSetModifierHoldFrom = (hold: unknown, sender: FakeWebContents) =>
-  handlers["vellum:helper:hotkey:setModifierHold"](
+  handlers["mementra:helper:hotkey:setModifierHold"](
     { sender },
     hold,
   ) as Promise<unknown>;
@@ -186,7 +186,7 @@ const OPTION_CHORDS = {
 };
 
 const invokeSetChords = (binding: unknown, sender: FakeWebContents) =>
-  handlers["vellum:helper:hotkey:setChords"](
+  handlers["mementra:helper:hotkey:setChords"](
     { sender },
     binding,
   ) as Promise<unknown>;
@@ -219,18 +219,18 @@ const emitChord = (key: string): void => {
 };
 
 const invokeReadFrontSelection = () =>
-  handlers["vellum:helper:hotkey:readFrontSelection"]({
+  handlers["mementra:helper:hotkey:readFrontSelection"]({
     sender: defaultSender,
   }) as Promise<unknown>;
 
 const invokePing = () =>
-  handlers["vellum:helper:ping"]({ sender: defaultSender }) as Promise<unknown>;
+  handlers["mementra:helper:ping"]({ sender: defaultSender }) as Promise<unknown>;
 
 const invokeGetState = () =>
-  handlers["vellum:helper:state:get"]({ sender: defaultSender }) as unknown;
+  handlers["mementra:helper:state:get"]({ sender: defaultSender }) as unknown;
 
 const invokeRestart = () =>
-  handlers["vellum:helper:restart"]({ sender: defaultSender }) as unknown;
+  handlers["mementra:helper:restart"]({ sender: defaultSender }) as unknown;
 
 const wait = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -243,8 +243,8 @@ beforeEach(() => {
   spawnCalls.length = 0;
   lastChild = null;
   exists = true;
-  helperExecutableName = "vellum-mac-helper";
-  helperBundleName = "vellum-mac-helper";
+  helperExecutableName = "mementra-mac-helper";
+  helperBundleName = "mementra-mac-helper";
   appState.isPackaged = false;
   appState.appPath = "/repo/clients/macos";
   nextWebContentsId = 1;
@@ -261,52 +261,52 @@ afterEach(() => {
 describe("getMacHelperPath", () => {
   test("resolves dev helper app from app path resources", () => {
     expect(getMacHelperAppPath()).toBe(
-      "/repo/clients/macos/resources/vellum-mac-helper.app",
+      "/repo/clients/macos/resources/mementra-mac-helper.app",
     );
   });
 
   test("resolves dev helper from app path resources", () => {
     expect(getMacHelperPath()).toBe(
-      "/repo/clients/macos/resources/vellum-mac-helper.app/Contents/MacOS/vellum-mac-helper",
+      "/repo/clients/macos/resources/mementra-mac-helper.app/Contents/MacOS/mementra-mac-helper",
     );
   });
 
   test("resolves packaged helper app from process.resourcesPath", () => {
     appState.isPackaged = true;
     expect(getMacHelperAppPath()).toBe(
-      "/mock/resources/bin/vellum-mac-helper.app",
+      "/mock/resources/bin/mementra-mac-helper.app",
     );
   });
 
   test("resolves packaged helper from process.resourcesPath", () => {
     appState.isPackaged = true;
     expect(getMacHelperPath()).toBe(
-      "/mock/resources/bin/vellum-mac-helper.app/Contents/MacOS/vellum-mac-helper",
+      "/mock/resources/bin/mementra-mac-helper.app/Contents/MacOS/mementra-mac-helper",
     );
   });
 
   test("resolves the per-environment executable name from CFBundleExecutable", () => {
-    helperExecutableName = "Vellum Helper Dev";
+    helperExecutableName = "Mementra Helper Dev";
     expect(getMacHelperPath()).toBe(
-      "/repo/clients/macos/resources/vellum-mac-helper.app/Contents/MacOS/Vellum Helper Dev",
+      "/repo/clients/macos/resources/mementra-mac-helper.app/Contents/MacOS/Mementra Helper Dev",
     );
   });
 
   test("resolves the per-environment bundle folder name from the sidecar", () => {
-    helperBundleName = "Vellum Helper Dev";
+    helperBundleName = "Mementra Helper Dev";
     expect(getMacHelperAppPath()).toBe(
-      "/repo/clients/macos/resources/Vellum Helper Dev.app",
+      "/repo/clients/macos/resources/Mementra Helper Dev.app",
     );
     expect(getMacHelperPath()).toBe(
-      "/repo/clients/macos/resources/Vellum Helper Dev.app/Contents/MacOS/vellum-mac-helper",
+      "/repo/clients/macos/resources/Mementra Helper Dev.app/Contents/MacOS/mementra-mac-helper",
     );
   });
 
   test("resolves the packaged bundle folder name from the sidecar", () => {
     appState.isPackaged = true;
-    helperBundleName = "Vellum Helper Staging";
+    helperBundleName = "Mementra Helper Staging";
     expect(getMacHelperAppPath()).toBe(
-      "/mock/resources/bin/Vellum Helper Staging.app",
+      "/mock/resources/bin/Mementra Helper Staging.app",
     );
   });
 });
@@ -320,7 +320,7 @@ describe("permission request launchers", () => {
     const args = spawnCalls[0]?.[1] ?? [];
     expect(args.slice(0, 4)).toEqual([
       "-n",
-      "/repo/clients/macos/resources/vellum-mac-helper.app",
+      "/repo/clients/macos/resources/mementra-mac-helper.app",
       "--args",
       "--permission-status",
     ]);
@@ -339,7 +339,7 @@ describe("permission request launchers", () => {
     expect(spawnCalls[0]?.[0]).toBe("open");
     expect(spawnCalls[0]?.[1]).toEqual([
       "-n",
-      "/repo/clients/macos/resources/vellum-mac-helper.app",
+      "/repo/clients/macos/resources/mementra-mac-helper.app",
       "--args",
       "--request-speech-recognition",
     ]);
@@ -354,7 +354,7 @@ describe("permission request launchers", () => {
     expect(spawnCalls[0]?.[0]).toBe("open");
     expect(spawnCalls[0]?.[1]).toEqual([
       "-n",
-      "/repo/clients/macos/resources/vellum-mac-helper.app",
+      "/repo/clients/macos/resources/mementra-mac-helper.app",
       "--args",
       "--request-input-monitoring",
     ]);
@@ -367,11 +367,11 @@ describe("permission request launchers", () => {
 describe("installHotkeyHelper", () => {
   test("registers the helper IPC handlers", () => {
     installHotkeyHelper();
-    expect(handlers["vellum:helper:ping"]).toBeDefined();
-    expect(handlers["vellum:helper:state:get"]).toBeDefined();
-    expect(handlers["vellum:helper:restart"]).toBeDefined();
-    expect(handlers["vellum:helper:hotkey:setModifierHold"]).toBeDefined();
-    expect(handlers["vellum:helper:hotkey:readFrontSelection"]).toBeDefined();
+    expect(handlers["mementra:helper:ping"]).toBeDefined();
+    expect(handlers["mementra:helper:state:get"]).toBeDefined();
+    expect(handlers["mementra:helper:restart"]).toBeDefined();
+    expect(handlers["mementra:helper:hotkey:setModifierHold"]).toBeDefined();
+    expect(handlers["mementra:helper:hotkey:readFrontSelection"]).toBeDefined();
   });
 
   test("pings the helper process", async () => {
@@ -399,7 +399,7 @@ describe("installHotkeyHelper", () => {
       state: { status: "running" },
     });
     expect(spawnCalls[0]?.[0]).toBe(
-      "/repo/clients/macos/resources/vellum-mac-helper.app/Contents/MacOS/vellum-mac-helper",
+      "/repo/clients/macos/resources/mementra-mac-helper.app/Contents/MacOS/mementra-mac-helper",
     );
   });
 
@@ -463,7 +463,7 @@ describe("installHotkeyHelper", () => {
     await wait(5);
 
     expect(spawnCalls[0]?.[0]).toBe(
-      "/repo/clients/macos/resources/vellum-mac-helper.app/Contents/MacOS/vellum-mac-helper",
+      "/repo/clients/macos/resources/mementra-mac-helper.app/Contents/MacOS/mementra-mac-helper",
     );
     expect(lastChild?.stdin.writes[0]).toContain('"jsonrpc":"2.0"');
     expect(lastChild?.stdin.writes[0]).toContain(
@@ -569,7 +569,7 @@ describe("installHotkeyHelper", () => {
     );
 
     expect(defaultSender.send).toHaveBeenCalledWith(
-      "vellum:helper:hotkey:event",
+      "mementra:helper:hotkey:event",
       { kind: "modifierHold", state: "down" },
     );
   });
@@ -611,11 +611,11 @@ describe("installHotkeyHelper", () => {
 
     const chord = { kind: "chord", state: "down", key: "s" };
     expect(owner.send).toHaveBeenCalledWith(
-      "vellum:helper:hotkey:event",
+      "mementra:helper:hotkey:event",
       chord,
     );
     expect(focused.send).not.toHaveBeenCalledWith(
-      "vellum:helper:hotkey:event",
+      "mementra:helper:hotkey:event",
       chord,
     );
   });
@@ -669,7 +669,7 @@ describe("installHotkeyHelper", () => {
     );
 
     expect(defaultSender.send).toHaveBeenCalledWith(
-      "vellum:helper:hotkey:event",
+      "mementra:helper:hotkey:event",
       { kind: "modifierHold", state: "up", reason: "chord" },
     );
   });
@@ -879,7 +879,7 @@ describe("installHotkeyHelper", () => {
   test("asks the helper which of the named apps are running", async () => {
     installHotkeyHelper();
 
-    const pending = handlers["vellum:helper:apps:running"](
+    const pending = handlers["mementra:helper:apps:running"](
       { sender: defaultSender },
       ["com.electron.wispr-flow", "com.example.other"],
     ) as Promise<unknown>;
@@ -901,7 +901,7 @@ describe("installHotkeyHelper", () => {
   test("reads a helper that cannot say as no apps running", async () => {
     installHotkeyHelper();
 
-    const pending = handlers["vellum:helper:apps:running"](
+    const pending = handlers["mementra:helper:apps:running"](
       { sender: defaultSender },
       ["com.electron.wispr-flow"],
     ) as Promise<unknown>;
@@ -919,14 +919,14 @@ describe("installHotkeyHelper", () => {
     installHotkeyHelper();
 
     expect(
-      await (handlers["vellum:helper:apps:quit"](
+      await (handlers["mementra:helper:apps:quit"](
         { sender: defaultSender },
         "com.example.editor",
       ) as Promise<unknown>),
     ).toBe(false);
     expect(lastChild).toBeNull();
     expect(
-      await (handlers["vellum:helper:apps:running"]({ sender: defaultSender }, [
+      await (handlers["mementra:helper:apps:running"]({ sender: defaultSender }, [
         "com.example.editor",
       ]) as Promise<unknown>),
     ).toEqual([]);
@@ -936,7 +936,7 @@ describe("installHotkeyHelper", () => {
   test("reads the application in front from the helper", async () => {
     installHotkeyHelper();
 
-    const pending = handlers["vellum:helper:apps:frontmost"]({
+    const pending = handlers["mementra:helper:apps:frontmost"]({
       sender: defaultSender,
     }) as Promise<unknown>;
     expect(lastChild?.stdin.writes[0]).toContain('"method":"apps.frontmost"');
@@ -964,7 +964,7 @@ describe("installHotkeyHelper", () => {
       Buffer.from('{"jsonrpc":"2.0","method":"input.activity"}\n'),
     );
     expect(defaultSender.send).not.toHaveBeenCalledWith(
-      "vellum:helper:input:activity",
+      "mementra:helper:input:activity",
     );
 
     setPointerOnCompanion(false);
@@ -973,7 +973,7 @@ describe("installHotkeyHelper", () => {
       Buffer.from('{"jsonrpc":"2.0","method":"input.activity"}\n'),
     );
     expect(defaultSender.send).toHaveBeenCalledWith(
-      "vellum:helper:input:activity",
+      "mementra:helper:input:activity",
     );
   });
 
@@ -986,7 +986,7 @@ describe("installHotkeyHelper", () => {
     installHotkeyHelper();
     expect(await registerHold()).toEqual({ ok: true, enabled: true });
 
-    const watch = handlers["vellum:helper:input:setActivityWatch"](
+    const watch = handlers["mementra:helper:input:setActivityWatch"](
       { sender: defaultSender },
       true,
     ) as Promise<unknown>;
@@ -1092,7 +1092,7 @@ describe("installHotkeyHelper", () => {
     installHotkeyHelper();
     expect(await registerHold()).toEqual({ ok: true, enabled: true });
 
-    const pending = handlers["vellum:helper:input:setActivityWatch"](
+    const pending = handlers["mementra:helper:input:setActivityWatch"](
       { sender: defaultSender },
       true,
     ) as Promise<unknown>;
@@ -1107,14 +1107,14 @@ describe("installHotkeyHelper", () => {
       Buffer.from('{"jsonrpc":"2.0","method":"input.activity"}\n'),
     );
     expect(defaultSender.send).toHaveBeenCalledWith(
-      "vellum:helper:input:activity",
+      "mementra:helper:input:activity",
     );
   });
 
   test("asks the helper to quit an app and reports whether it was asked", async () => {
     installHotkeyHelper();
 
-    const pending = handlers["vellum:helper:apps:quit"](
+    const pending = handlers["mementra:helper:apps:quit"](
       { sender: defaultSender },
       "com.electron.wispr-flow",
     ) as Promise<unknown>;
@@ -1150,7 +1150,7 @@ describe("installHotkeyHelper", () => {
     await wait(5);
 
     expect(defaultSender.send).toHaveBeenLastCalledWith(
-      "vellum:helper:hotkey:event",
+      "mementra:helper:hotkey:event",
       { kind: "modifierHold", state: "up", reason: "cancelled" },
     );
   });
@@ -1169,7 +1169,7 @@ describe("installHotkeyHelper", () => {
         '{"jsonrpc":"2.0","method":"hotkey.event","params":{"kind":"modifierHold","state":"down"}}\n',
       ),
     );
-    expect(second.send).toHaveBeenCalledWith("vellum:helper:hotkey:event", {
+    expect(second.send).toHaveBeenCalledWith("mementra:helper:hotkey:event", {
       kind: "modifierHold",
       state: "down",
     });

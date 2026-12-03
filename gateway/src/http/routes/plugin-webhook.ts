@@ -7,7 +7,7 @@
  * approval, so a route that is not yet servable is indistinguishable from
  * one that was never declared.
  *
- * Requests arrive from the public internet through the Velay tunnel, so
+ * Requests arrive from the public internet through the Aria tunnel, so
  * approval alone would only decide which paths exist, not who may call them.
  * Every request is therefore signature-checked before it is forwarded, and
  * a route whose secret is missing is refused rather than served unsigned.
@@ -33,7 +33,7 @@ import {
   meetsAdmissionFloor,
   PLUGIN_ADMISSION_DENIED_NOTICE_PATH,
   PluginAdmissionDeniedNoticeSchema,
-} from "@vellumai/gateway-client";
+} from "@mementra/gateway-client";
 
 import {
   findDeclaredRoute,
@@ -68,17 +68,17 @@ import {
 } from "../../credential-refresh.js";
 import { getLogger } from "../../logger.js";
 import { readLimitedBodyBytes } from "../read-limited-body.js";
-import { verifyVellumSignature } from "../vellum-signature.js";
-import { proxyForwardToResponse } from "@vellumai/assistant-client";
+import { verifyMementraSignature } from "../mementra-signature.js";
+import { proxyForwardToResponse } from "@mementra/assistant-client";
 
 const log = getLogger("plugin-webhook");
 
 /**
  * Credential holding the secret that signs this route.
  *
- * `vellum` routes verify against the platform's own webhook secret — the
+ * `mementra` routes verify against the platform's own webhook secret — the
  * same credential the email webhook uses — so a plugin that only ever hears
- * from Vellum needs no secret of its own. Everything else verifies against
+ * from Mementra needs no secret of its own. Everything else verifies against
  * the plugin's, stored under its own service name.
  *
  * A route declaring `verification` names its own field instead, but only the
@@ -97,7 +97,7 @@ function signingCredentialKey(
     return credentialKey(plugin, route.verification.secret.field);
   }
   return credentialKey(
-    route.signer === "vellum" ? "vellum" : plugin,
+    route.signer === "mementra" ? "mementra" : plugin,
     "webhook_secret",
   );
 }
@@ -244,7 +244,10 @@ async function notifyPluginAdmissionDenied(opts: {
     );
     const response = await proxyForwardToResponse(noticeReq, {
       baseUrl: forward.config.assistantRuntimeBaseUrl,
-      path: pluginRouteUpstreamPath(plugin, PLUGIN_ADMISSION_DENIED_NOTICE_PATH),
+      path: pluginRouteUpstreamPath(
+        plugin,
+        PLUGIN_ADMISSION_DENIED_NOTICE_PATH,
+      ),
       serviceToken: mintServiceToken(),
       timeoutMs: forward.config.runtimeTimeoutMs,
       fetchImpl: forward.fetchImpl,
@@ -373,7 +376,7 @@ export function createPluginWebhookHandler(deps: PluginWebhookHandlerDeps) {
       key: secretKey,
       verify: (candidate) => {
         if (!verification) {
-          return verifyVellumSignature(req.headers, body.bytes, candidate);
+          return verifyMementraSignature(req.headers, body.bytes, candidate);
         }
         const result = verifyDeclaredSignature({
           verification,
@@ -396,7 +399,7 @@ export function createPluginWebhookHandler(deps: PluginWebhookHandlerDeps) {
           plugin,
           path,
           signer: route.signer,
-          scheme: verification?.kind ?? "vellum",
+          scheme: verification?.kind ?? "mementra",
           rejection,
         },
         "Plugin webhook signature verification failed",
@@ -480,9 +483,7 @@ async function deliverGatedInbound(opts: {
   const { config, plugin, routePath, req, body } = forward;
 
   let parsed: unknown;
-  const contentType = (
-    req.headers.get("content-type") ?? ""
-  ).toLowerCase();
+  const contentType = (req.headers.get("content-type") ?? "").toLowerCase();
   if (contentType.includes("application/x-www-form-urlencoded")) {
     // A form-encoded delivery (Twilio's webhooks are always this shape).
     // Parsed into a flat record so the inbound declaration's field paths can

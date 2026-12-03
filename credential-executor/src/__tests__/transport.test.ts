@@ -17,12 +17,12 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { PassThrough } from "node:stream";
 
-import { resolveIpcEndpoint } from "@vellumai/ipc-server-utils";
+import { resolveIpcEndpoint } from "@mementra/ipc-server-utils";
 import {
   CES_PROTOCOL_VERSION,
   type HandshakeAck,
   type RpcEnvelope,
-} from "@vellumai/service-contracts/credential-rpc";
+} from "@mementra/service-contracts/credential-rpc";
 
 import {
   getCesDataRoot,
@@ -393,10 +393,10 @@ describe("CES data paths", () => {
     }
   });
 
-  test("local data root is under the Vellum root, not the workspace", () => {
+  test("local data root is under the Mementra root, not the workspace", () => {
     const root = getCesDataRoot("local");
-    // Must be under .vellum/protected/, NOT .vellum/workspace/
-    expect(root).toMatch(/\.vellum[/\\]protected[/\\]/);
+    // Must be under .mementra/protected/, NOT .mementra/workspace/
+    expect(root).toMatch(/\.mementra[/\\]protected[/\\]/);
     expect(root).not.toMatch(/workspace/);
   });
 
@@ -420,9 +420,9 @@ describe("CES data paths", () => {
 
   test("getBootstrapSocketPath uses CES_BOOTSTRAP_SOCKET_DIR via resolveIpcEndpoint", () => {
     const savedDir = process.env["CES_BOOTSTRAP_SOCKET_DIR"];
-    const savedWorkspace = process.env["VELLUM_WORKSPACE_DIR"];
+    const savedWorkspace = process.env["MEMENTRA_WORKSPACE_DIR"];
     process.env["CES_BOOTSTRAP_SOCKET_DIR"] = "/tmp/ces-bootstrap";
-    process.env["VELLUM_WORKSPACE_DIR"] = "/tmp/ces-ws";
+    process.env["MEMENTRA_WORKSPACE_DIR"] = "/tmp/ces-ws";
     try {
       expect(getBootstrapSocketPath()).toBe(
         resolveIpcEndpoint("ces", {
@@ -439,9 +439,9 @@ describe("CES data paths", () => {
         delete process.env["CES_BOOTSTRAP_SOCKET_DIR"];
       }
       if (savedWorkspace !== undefined) {
-        process.env["VELLUM_WORKSPACE_DIR"] = savedWorkspace;
+        process.env["MEMENTRA_WORKSPACE_DIR"] = savedWorkspace;
       } else {
-        delete process.env["VELLUM_WORKSPACE_DIR"];
+        delete process.env["MEMENTRA_WORKSPACE_DIR"];
       }
     }
   });

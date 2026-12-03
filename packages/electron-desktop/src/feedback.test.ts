@@ -21,7 +21,7 @@ const dependencies = (
   },
   readFile: async () => "",
   getVersionInfo: () => ({
-    appName: "Vellum",
+    appName: "Mementra",
     version: "1.2.3",
     commitSha: "abc1234",
     releaseChannel: "staging",
@@ -38,7 +38,7 @@ describe("collectDiagnostics", () => {
     const result = collectDiagnostics();
 
     expect(result.app).toEqual({
-      name: "Vellum",
+      name: "Mementra",
       version: "1.2.3",
       commitSha: "abc1234",
       releaseChannel: "staging",
@@ -66,7 +66,7 @@ describe("collectRedactedLogs", () => {
   test("skips unreadable files and redacts secrets and user paths", async () => {
     configureFeedback(
       dependencies({
-        getLogFilePaths: () => ["missing.log", "vellum.log"],
+        getLogFilePaths: () => ["missing.log", "mementra.log"],
         readFile: async (filePath) => {
           if (filePath === "missing.log") {
             throw new Error("missing");
@@ -74,7 +74,7 @@ describe("collectRedactedLogs", () => {
           return [
             "session_token=private-value",
             "user@example.com",
-            "C:\\Users\\Alice\\AppData\\Local\\Vellum",
+            "C:\\Users\\Alice\\AppData\\Local\\Mementra",
           ].join("\n");
         },
       }),
@@ -83,7 +83,7 @@ describe("collectRedactedLogs", () => {
 
     expect(result).toContain("session_token=[REDACTED]");
     expect(result).toContain("[REDACTED_EMAIL]");
-    expect(result).toContain("~\\AppData\\Local\\Vellum");
+    expect(result).toContain("~\\AppData\\Local\\Mementra");
     expect(result).not.toContain("private-value");
   });
 });

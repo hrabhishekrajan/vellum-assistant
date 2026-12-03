@@ -8,7 +8,7 @@ import {
   mock,
   test,
 } from "bun:test";
-import type { CompanionIntroBeat } from "@vellumai/ipc-contract";
+import type { CompanionIntroBeat } from "@mementra/ipc-contract";
 import type {
   SystemPermissionKind,
   SystemPermissionsState,
@@ -48,7 +48,7 @@ let setupSupported = false;
 const cancelGuide = mock(() => undefined);
 const beginGuide = mock(async (kind: SystemPermissionKind) => current[kind]);
 const foreground = mock(async () => undefined);
-const frontmost = mock(async (): Promise<string | null> => "com.example.vellum");
+const frontmost = mock(async (): Promise<string | null> => "com.example.mementra");
 mock.module("@/runtime/running-apps", () => ({
   frontmostApp: frontmost,
 }));
@@ -85,7 +85,7 @@ beforeEach(() => {
   foreground.mockReset();
   foreground.mockImplementation(async () => undefined);
   frontmost.mockReset();
-  frontmost.mockImplementation(async () => "com.example.vellum");
+  frontmost.mockImplementation(async () => "com.example.mementra");
   current = permissions("not-determined");
   read.mockReset();
   read.mockImplementation(async () => current);
@@ -375,7 +375,7 @@ describe("companion tour permission setup", () => {
       await act(async () => jest.advanceTimersByTime(60_000));
       expect(companionIntroNeedsPermission(view.result.current)).toBe(false);
       expect(foreground).not.toHaveBeenCalled();
-      frontmost.mockResolvedValue("com.example.vellum");
+      frontmost.mockResolvedValue("com.example.mementra");
       await act(async () => jest.advanceTimersByTime(2_000));
       expect(foreground).toHaveBeenCalledTimes(1);
       await act(async () => jest.advanceTimersByTime(2_000));
@@ -403,7 +403,7 @@ describe("companion tour permission setup", () => {
     frontmost.mockReturnValueOnce(checked.promise);
     act(() => listener?.(permissions("granted")));
     view.rerender({ beat: null });
-    await act(async () => checked.resolve("com.example.vellum"));
+    await act(async () => checked.resolve("com.example.mementra"));
     expect(foreground).not.toHaveBeenCalled();
   });
   test("does not return if access is revoked during a foreground check", async () => {
@@ -416,7 +416,7 @@ describe("companion tour permission setup", () => {
     act(() => listener?.(permissions("granted")));
     act(() => listener?.(permissions("denied")));
     expect(frontmost).toHaveBeenCalledTimes(1);
-    await act(async () => checked.resolve("com.example.vellum"));
+    await act(async () => checked.resolve("com.example.mementra"));
     expect(foreground).not.toHaveBeenCalled();
   });
   test("waits for the requested permission rather than an unrelated grant", async () => {

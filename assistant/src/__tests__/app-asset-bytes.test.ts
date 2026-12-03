@@ -1,7 +1,7 @@
 /**
  * Guard tests for `readAppFileBytes` — the byte-reading helper behind the app
  * asset endpoint (`GET /v1/apps/:appId/asset/:path*`, served to sandboxed apps
- * via `window.vellum.asset`).
+ * via `window.mementra.asset`).
  *
  *   - Bytes round-trip intact (the point of the helper: utf-8 decoding would
  *     corrupt binary media).
@@ -25,9 +25,9 @@ let testDir: string;
 beforeEach(() => {
   testDir = join(
     tmpdir(),
-    `vellum-app-asset-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    `mementra-app-asset-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
   );
-  process.env.VELLUM_WORKSPACE_DIR = testDir;
+  process.env.MEMENTRA_WORKSPACE_DIR = testDir;
 });
 
 afterEach(() => {

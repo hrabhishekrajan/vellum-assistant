@@ -47,15 +47,15 @@ import { isElectron } from "@/runtime/is-electron";
 import { saveFile } from "@/runtime/native-file";
 import { Trans, useTranslation } from "@/i18n";
 import { useAuthStore } from "@/stores/auth-store";
-import { VELLUM_COMMUNITY_URL } from "@/utils/external-urls";
-import { Button } from "@vellumai/design-library/components/button";
+import { MEMENTRA_COMMUNITY_URL } from "@/utils/external-urls";
+import { Button } from "@mementra/design-library/components/button";
 import {
   Select,
   type SelectOption,
-} from "@vellumai/design-library/components/select";
-import { Input, Textarea } from "@vellumai/design-library/components/input";
-import { Notice } from "@vellumai/design-library/components/notice";
-import { Toggle } from "@vellumai/design-library/components/toggle";
+} from "@mementra/design-library/components/select";
+import { Input, Textarea } from "@mementra/design-library/components/input";
+import { Notice } from "@mementra/design-library/components/notice";
+import { Toggle } from "@mementra/design-library/components/toggle";
 import type { FeedbackReason } from "@/components/share-feedback-types";
 
 const BACKDROP_CLASS =
@@ -532,8 +532,8 @@ async function buildClientLogsFile(
   try {
     const debugApi =
       typeof window !== "undefined"
-        ? (window as unknown as { _vellumDebug?: { chat?: ChatDebugApi } })
-            ._vellumDebug?.chat
+        ? (window as unknown as { _mementraDebug?: { chat?: ChatDebugApi } })
+            ._mementraDebug?.chat
         : null;
     if (debugApi) {
       const clientMessages = debugApi.getClientMessages?.() ?? null;
@@ -586,9 +586,9 @@ async function buildClientLogsFile(
       typeof window !== "undefined"
         ? (
             window as unknown as {
-              _vellumDebug?: { events?: ChatDebugEventsApi };
+              _mementraDebug?: { events?: ChatDebugEventsApi };
             }
-          )._vellumDebug?.events
+          )._mementraDebug?.events
         : null;
     if (eventsApi) {
       const triagePayload = {
@@ -623,9 +623,9 @@ async function buildClientLogsFile(
     // chat page hasn't mounted the API yet.
   }
 
-  if (isElectron() && window.vellum?.feedback) {
+  if (isElectron() && window.mementra?.feedback) {
     try {
-      const electronDiagnostics = await window.vellum.feedback.diagnostics();
+      const electronDiagnostics = await window.mementra.feedback.diagnostics();
       const diagBytes = new TextEncoder().encode(
         JSON.stringify(electronDiagnostics, null, 2),
       );
@@ -635,7 +635,7 @@ async function buildClientLogsFile(
     }
 
     try {
-      const redactedLogs = await window.vellum.feedback.logs();
+      const redactedLogs = await window.mementra.feedback.logs();
       if (redactedLogs) {
         const logBytes = new TextEncoder().encode(redactedLogs);
         tarParts.push(buildTarEntry("electron-main-logs.txt", logBytes));
@@ -914,7 +914,7 @@ export function ShareFeedbackModal({
       if (feedbackClient === "electron") {
         try {
           clientVersion =
-            (await window.vellum?.app.versionInfo())?.version ?? clientVersion;
+            (await window.mementra?.app.versionInfo())?.version ?? clientVersion;
         } catch {
           // The web bundle version remains a safe fallback for older shells.
         }
@@ -1138,7 +1138,7 @@ export function ShareFeedbackModal({
                     components={{
                       discordLink: (
                         <ExternalAnchor
-                          href={VELLUM_COMMUNITY_URL}
+                          href={MEMENTRA_COMMUNITY_URL}
                           tone="quiet"
                           className="text-[var(--content-default)]"
                           glyph={false}
@@ -1157,7 +1157,7 @@ export function ShareFeedbackModal({
                     components={{
                       roadmapLink: (
                         <ExternalAnchor
-                          href="https://vellum.ai/roadmap"
+                          href="https://mementra.ai/roadmap"
                           tone="quiet"
                           className="text-[var(--content-default)]"
                           glyph={false}

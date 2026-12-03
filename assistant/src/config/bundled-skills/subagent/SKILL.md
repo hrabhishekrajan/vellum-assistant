@@ -1,10 +1,10 @@
 ---
 name: subagent
 description: Spawn and manage autonomous background agents for parallel work
-compatibility: "Designed for Vellum personal assistants"
+compatibility: "Designed for Mementra personal assistants"
 metadata:
   emoji: "🤖"
-  vellum:
+  mementra:
     display-name: "Subagent"
     category: "system"
     activation-hints:

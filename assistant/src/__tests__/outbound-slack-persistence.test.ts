@@ -193,7 +193,7 @@ import { setConfig } from "./helpers/set-config.js";
 function makeDeps(
   conversationId: string,
   overrides: {
-    assistantMessageChannel?: "slack" | "vellum" | "telegram" | "discord";
+    assistantMessageChannel?: "slack" | "mementra" | "telegram" | "discord";
     requesterChatId?: string;
     requesterTimezoneLabel?: string;
     clientTimezone?: string;
@@ -232,11 +232,11 @@ function makeDeps(
     } as EventHandlerDeps["turnChannelContext"],
     turnInterfaceContext: {
       userMessageInterface:
-        assistantMessageChannel === "vellum"
+        assistantMessageChannel === "mementra"
           ? "macos"
           : assistantMessageChannel,
       assistantMessageInterface:
-        assistantMessageChannel === "vellum"
+        assistantMessageChannel === "mementra"
           ? "macos"
           : assistantMessageChannel,
     } as EventHandlerDeps["turnInterfaceContext"],
@@ -514,21 +514,21 @@ describe("outbound assistant Slack metadata persistence", () => {
   });
 
   test("does NOT stamp slackMeta on non-Slack outbound assistant messages", async () => {
-    const conversationId = "conv-vellum";
+    const conversationId = "conv-mementra";
     const deps = makeDeps(conversationId, {
-      assistantMessageChannel: "vellum",
+      assistantMessageChannel: "mementra",
     });
     await handleLlmCallStarted(state, deps);
     await handleMessageComplete(
       state,
       deps,
-      makeMessageCompleteEvent("vellum reply"),
+      makeMessageCompleteEvent("mementra reply"),
     );
 
     const persisted = lastAssistantPersisted();
     expect(persisted.metadata).toBeDefined();
     // Non-Slack channels must leave the existing metadata shape untouched,
-    // and a vellum turn is not a provider message, so it gets no neutral
+    // and a mementra turn is not a provider message, so it gets no neutral
     // envelope either.
     expect(persisted.metadata?.slackMeta).toBeUndefined();
     expect(persisted.metadata?.providerMeta).toBeUndefined();

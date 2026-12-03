@@ -1,10 +1,10 @@
 ---
 name: slack-app-setup
-description: Connect a Slack app to the Vellum Assistant via Socket Mode. Use whenever the user wants to set up Slack for their assistant, connect a workspace, or get the assistant talking in Slack — opens a guided setup wizard in the side panel so the user can create the app, generate tokens, and connect in one flow.
-compatibility: "Designed for Vellum personal assistants"
+description: Connect a Slack app to the Mementra Assistant via Socket Mode. Use whenever the user wants to set up Slack for their assistant, connect a workspace, or get the assistant talking in Slack — opens a guided setup wizard in the side panel so the user can create the app, generate tokens, and connect in one flow.
+compatibility: "Designed for Mementra personal assistants"
 metadata:
   emoji: "💬"
-  vellum:
+  mementra:
     category: "messaging"
     display-name: "Slack App Setup"
     includes: ["guardian-verify-setup", "slack"]

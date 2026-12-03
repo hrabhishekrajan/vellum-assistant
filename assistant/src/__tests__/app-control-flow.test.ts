@@ -135,7 +135,7 @@ function buildContext(
   return asConversation({
     conversationId,
     trustContext: {
-      sourceChannel: "vellum",
+      sourceChannel: "mementra",
       trustClass: "guardian",
       guardianPrincipalId: "user-1",
     },

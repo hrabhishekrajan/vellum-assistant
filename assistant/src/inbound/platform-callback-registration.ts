@@ -10,7 +10,7 @@
  * connect` or the ensure-registration bootstrap).
  *
  * The platform endpoint is:
- *   POST {VELLUM_PLATFORM_URL}/v1/internal/gateway/callback-routes/register/
+ *   POST {MEMENTRA_PLATFORM_URL}/v1/internal/gateway/callback-routes/register/
  *
  * It accepts { assistant_id, callback_path, type } and returns a stable
  * callback_url that external services should use. Self-hosted assistants
@@ -29,12 +29,12 @@ import {
   getSecureKeyResultAsync,
 } from "../security/secure-keys.js";
 import { getLogger } from "../util/logger.js";
+import { isAriaWebhooksEnabled } from "./aria-webhooks-gate.js";
 import { resolveClaimedPodWebhookUrl } from "./pod-webhook-claim.js";
 import {
   PublicIngressDisabledError,
   tryGetPublicBaseUrl,
 } from "./public-ingress-urls.js";
-import { isVelayWebhooksEnabled } from "./velay-webhooks-gate.js";
 
 const log = getLogger("platform-callback-registration");
 
@@ -57,8 +57,8 @@ export async function resolvePlatformCallbackRegistrationContext(): Promise<Plat
   const platform = getIsPlatform();
   const [storedBaseUrlRaw, storedAssistantApiKey, assistantId] =
     await Promise.all([
-      getSecureKeyAsync(credentialKey("vellum", "platform_base_url")),
-      getSecureKeyResultAsync(credentialKey("vellum", "assistant_api_key")),
+      getSecureKeyAsync(credentialKey("mementra", "platform_base_url")),
+      getSecureKeyResultAsync(credentialKey("mementra", "assistant_api_key")),
       resolvePlatformAssistantId(),
     ]);
 
@@ -193,7 +193,7 @@ function resolveSelfHostedCallbackBaseUrl(): string | undefined {
 }
 
 /**
- * Claim a webhook subpath on the gateway so the Velay tunnel forwards it.
+ * Claim a webhook subpath on the gateway so the Aria tunnel forwards it.
  *
  * The registry matches paths exactly, so query parameters a caller appends to
  * the resolved URL play no part. Returns false when the gateway declines the
@@ -240,9 +240,9 @@ export async function registerLocalWebhookRoute(
  * `runtime/routes/webhook-routes.ts` and `hasWebhookRoutingConfigured` in
  * `config/webhook-routing.ts`:
  *
- *   1. **Platform pods** (`IS_PLATFORM`) with the `velay-webhooks` flag off
+ *   1. **Platform pods** (`IS_PLATFORM`) with the `aria-webhooks` flag off
  *      always register with the platform gateway. With the flag on, they try
- *      the direct supplier first — the gateway's Velay client publishes the
+ *      the direct supplier first — the gateway's Aria client publishes the
  *      tunnel URL into `ingress.publicBaseUrl` — and fall back to platform
  *      registration on any failure, including an explicit
  *      `ingress.enabled: false`: a pod owner toggling that flag must not
@@ -286,7 +286,7 @@ export async function resolveCallbackUrl(
   sourceIdentifier?: string,
 ): Promise<string> {
   if (getIsPlatform()) {
-    if (isVelayWebhooksEnabled()) {
+    if (isAriaWebhooksEnabled()) {
       const claimed = await resolveClaimedPodWebhookUrl(directUrl, () =>
         registerLocalWebhookRoute(callbackPath, type, sourceIdentifier),
       );

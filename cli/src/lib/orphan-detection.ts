@@ -14,59 +14,59 @@ export interface RemoteProcess {
   command: string;
 }
 
-const VELLUM_PROCESS_MARKER = /vellum|qdrant|openclaw/;
+const MEMENTRA_PROCESS_MARKER = /mementra|qdrant|openclaw/;
 
 export function classifyProcess(command: string): string {
   if (/qdrant/.test(command)) return "qdrant";
-  if (/vellum-gateway/.test(command)) return "gateway";
+  if (/mementra-gateway/.test(command)) return "gateway";
   if (
-    /vellum-openclaw-adapter|openclaw-runtime-server|openclaw-http-server/.test(
+    /mementra-openclaw-adapter|openclaw-runtime-server|openclaw-http-server/.test(
       command,
     )
   )
     return "openclaw-adapter";
-  if (/vellum-daemon|[\\/]daemon[\\/]main/.test(command)) return "assistant";
+  if (/mementra-daemon|[\\/]daemon[\\/]main/.test(command)) return "assistant";
   if (/daemon\s+(start|restart)/.test(command)) return "assistant";
-  if (/vellum-cli|[\\/]vellum(?:-cli)?\.exe/.test(command)) return "vellum";
+  if (/mementra-cli|[\\/]mementra(?:-cli)?\.exe/.test(command)) return "mementra";
   // Exclude macOS desktop app processes — their path contains .app/Contents/MacOS/
   // but they are not background service processes.
   if (/\.app\/Contents\/MacOS\//.test(command)) return "unknown";
-  // Match vellum CLI commands (e.g. "vellum hatch", "vellum sleep") but NOT
+  // Match mementra CLI commands (e.g. "mementra hatch", "mementra sleep") but NOT
   // unrelated processes whose working directory or repo path happens to contain
-  // "vellum" (e.g. /Users/runner/work/vellum-assistant/vellum-assistant/...).
-  // We require a word boundary before "vellum" to avoid matching repo paths.
-  if (/(?:^|\/)vellum(?:\s|$)/.test(command)) return "vellum";
+  // "mementra" (e.g. /Users/runner/work/mementra-assistant/mementra-assistant/...).
+  // We require a word boundary before "mementra" to avoid matching repo paths.
+  if (/(?:^|\/)mementra(?:\s|$)/.test(command)) return "mementra";
   return "unknown";
 }
 
 /**
  * True when the command line is a deliberate long-running interactive CLI
- * session (e.g. a live `vellum tunnel` in someone's terminal). Such sessions
- * have no PID-file registration, so `vellum clean` would otherwise kill them
- * mid-session. The command line may be "bun /path/to/bin/vellum tunnel ...",
- * so match the subcommand right after the vellum binary/script path (allowing
+ * session (e.g. a live `mementra tunnel` in someone's terminal). Such sessions
+ * have no PID-file registration, so `mementra clean` would otherwise kill them
+ * mid-session. The command line may be "bun /path/to/bin/mementra tunnel ...",
+ * so match the subcommand right after the mementra binary/script path (allowing
  * only the known global flags in between; see GLOBAL_FLAGS in cli/src/index.ts).
- * Later argv tokens (e.g. "vellum hatch --name logs") must not match.
+ * Later argv tokens (e.g. "mementra hatch --name logs") must not match.
  *
  * `detectOrphanedProcesses` consults this before classification so that
- * service-like substrings in later argv (e.g. `vellum exec -it --service
- * vellum-gateway -- /bin/sh`) cannot re-flag a live session, while
- * `classifyProcess` stays a pure display label for `vellum ps`.
+ * service-like substrings in later argv (e.g. `mementra exec -it --service
+ * mementra-gateway -- /bin/sh`) cannot re-flag a live session, while
+ * `classifyProcess` stays a pure display label for `mementra ps`.
  *
- * Also spared: bare `vellum` (no subcommand launches the implicit TUI client
- * via tryLaunchClient) and `vellum wake --foreground` (stays attached with
+ * Also spared: bare `mementra` (no subcommand launches the implicit TUI client
+ * via tryLaunchClient) and `mementra wake --foreground` (stays attached with
  * logs in the terminal).
  */
 export function isInteractiveCliSession(command: string): boolean {
-  const vellumToken =
-    /(?:^|[\\/])vellum(?:-cli)?(?:\.exe)?["']?(?:\s+--(?:no-color|plain))*/;
+  const mementraToken =
+    /(?:^|[\\/])mementra(?:-cli)?(?:\.exe)?["']?(?:\s+--(?:no-color|plain))*/;
   const interactiveSubcommand = new RegExp(
-    vellumToken.source +
+    mementraToken.source +
       String.raw`\s+(?:tunnel|events|logs|client|terminal|ssh|exec|message|workflows)\b`,
   );
-  const implicitTuiClient = new RegExp(vellumToken.source + String.raw`\s*$`);
+  const implicitTuiClient = new RegExp(mementraToken.source + String.raw`\s*$`);
   const foregroundWake = new RegExp(
-    vellumToken.source + String.raw`\s+wake\b(?:\s+\S+)*\s--foreground\b`,
+    mementraToken.source + String.raw`\s+wake\b(?:\s+\S+)*\s--foreground\b`,
   );
   return (
     interactiveSubcommand.test(command) ||
@@ -129,12 +129,12 @@ export function getKnownPidsFromAssistants(
   const pids = new Set<string>();
   for (const entry of entries) {
     if (entry.cloud === "local" && entry.resources) {
-      const vellumDir = join(entry.resources.instanceDir, ".vellum");
+      const mementraDir = join(entry.resources.instanceDir, ".mementra");
       const candidates = [
         getDaemonPidPath(entry.resources),
-        join(vellumDir, "gateway.pid"),
-        join(vellumDir, "workspace", "data", "qdrant", "qdrant.pid"),
-        join(vellumDir, "workspace", "embed-worker.pid"),
+        join(mementraDir, "gateway.pid"),
+        join(mementraDir, "workspace", "data", "qdrant", "qdrant.pid"),
+        join(mementraDir, "workspace", "embed-worker.pid"),
       ];
       for (const file of candidates) {
         const pid = readPidFile(file);
@@ -188,8 +188,8 @@ export async function detectOrphanedProcesses(
   const seenPids = new Set<string>();
 
   // PIDs that belong to a known assistant in *any* environment are not
-  // orphans. Without this filter, running `vellum ps` from an env that has
-  // no assistants — or `vellum clean` from any env — would flag (or kill)
+  // orphans. Without this filter, running `mementra ps` from an env that has
+  // no assistants — or `mementra clean` from any env — would flag (or kill)
   // another env's healthy services as orphans.
   const knownPids =
     options.excludePids ??
@@ -208,7 +208,7 @@ export async function detectOrphanedProcesses(
     for (const p of procs) {
       if (p.pid === ownPid || seenPids.has(p.pid)) continue;
       if (knownPids.has(p.pid)) continue;
-      if (!VELLUM_PROCESS_MARKER.test(p.command)) continue;
+      if (!MEMENTRA_PROCESS_MARKER.test(p.command)) continue;
       // Live interactive sessions are spared before classification so that
       // service substrings in their argv cannot mark them as orphans.
       if (isInteractiveCliSession(p.command)) {

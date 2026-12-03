@@ -110,24 +110,24 @@ function fakeCredentialCache(
 
 function defaultCredentials(): Record<string, string> {
   return {
-    "credential/vellum/platform_base_url": "https://platform.vellum.ai",
-    "credential/vellum/assistant_api_key": "test-api-key",
+    "credential/mementra/platform_base_url": "https://platform.mementra.ai",
+    "credential/mementra/assistant_api_key": "test-api-key",
   };
 }
 
 // ---------------------------------------------------------------------------
 // Setup / teardown
 // ---------------------------------------------------------------------------
-const savedVellumPlatformUrl = process.env.VELLUM_PLATFORM_URL;
+const savedMementraPlatformUrl = process.env.MEMENTRA_PLATFORM_URL;
 const savedAssistantCredential = process.env.ASSISTANT_API_KEY;
-const savedDisablePlatform = process.env.VELLUM_DISABLE_PLATFORM;
+const savedDisablePlatform = process.env.MEMENTRA_DISABLE_PLATFORM;
 
 beforeEach(() => {
   // Clear env vars that the production code falls back to, so tests remain
   // deterministic unless they explicitly set them.
-  delete process.env.VELLUM_PLATFORM_URL;
+  delete process.env.MEMENTRA_PLATFORM_URL;
   delete process.env.ASSISTANT_API_KEY;
-  delete process.env.VELLUM_DISABLE_PLATFORM;
+  delete process.env.MEMENTRA_DISABLE_PLATFORM;
   mkdirSync(protectedDir, { recursive: true });
   // Write the test registry and point resolution at it
   writeFileSync(testRegistryPath, JSON.stringify(TEST_REGISTRY, null, 2));
@@ -147,9 +147,9 @@ afterEach(() => {
       process.env[key] = saved;
     }
   };
-  restoreEnv("VELLUM_PLATFORM_URL", savedVellumPlatformUrl);
+  restoreEnv("MEMENTRA_PLATFORM_URL", savedMementraPlatformUrl);
   restoreEnv("ASSISTANT_API_KEY", savedAssistantCredential);
-  restoreEnv("VELLUM_DISABLE_PLATFORM", savedDisablePlatform);
+  restoreEnv("MEMENTRA_DISABLE_PLATFORM", savedDisablePlatform);
   try {
     rmSync(protectedDir, { recursive: true, force: true });
     mkdirSync(protectedDir, { recursive: true });
@@ -168,7 +168,7 @@ afterEach(() => {
 describe("RemoteFeatureFlagSync", () => {
   test("skips sync when platform features are disabled", async () => {
     fetchMock = mock(async () => Response.json({ flags: { ff1: true } }));
-    process.env.VELLUM_DISABLE_PLATFORM = "true";
+    process.env.MEMENTRA_DISABLE_PLATFORM = "true";
 
     const sync = new RemoteFeatureFlagSync({
       credentials: fakeCredentialCache(defaultCredentials()),
@@ -183,8 +183,8 @@ describe("RemoteFeatureFlagSync", () => {
     fetchMock = mock(async () => Response.json({ flags: { ff1: true } }));
 
     const creds = defaultCredentials();
-    delete creds["credential/vellum/platform_base_url"];
-    delete process.env.VELLUM_PLATFORM_URL;
+    delete creds["credential/mementra/platform_base_url"];
+    delete process.env.MEMENTRA_PLATFORM_URL;
 
     const sync = new RemoteFeatureFlagSync({
       credentials: fakeCredentialCache(creds),
@@ -196,12 +196,12 @@ describe("RemoteFeatureFlagSync", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  test("falls back to VELLUM_PLATFORM_URL env var when platform_base_url is missing", async () => {
+  test("falls back to MEMENTRA_PLATFORM_URL env var when platform_base_url is missing", async () => {
     fetchMock = mock(async () => Response.json({ flags: {} }));
-    process.env.VELLUM_PLATFORM_URL = "https://env-platform.example.com";
+    process.env.MEMENTRA_PLATFORM_URL = "https://env-platform.example.com";
 
     const creds = defaultCredentials();
-    delete creds["credential/vellum/platform_base_url"];
+    delete creds["credential/mementra/platform_base_url"];
 
     const sync = new RemoteFeatureFlagSync({
       credentials: fakeCredentialCache(creds),
@@ -220,7 +220,7 @@ describe("RemoteFeatureFlagSync", () => {
     fetchMock = mock(async () => Response.json({ flags: { ff1: true } }));
 
     const creds = defaultCredentials();
-    delete creds["credential/vellum/assistant_api_key"];
+    delete creds["credential/mementra/assistant_api_key"];
 
     const sync = new RemoteFeatureFlagSync({
       credentials: fakeCredentialCache(creds),
@@ -239,8 +239,8 @@ describe("RemoteFeatureFlagSync", () => {
     fetchMock = mock(async () => Response.json({ flags: { ff1: true } }));
 
     const creds = {
-      "credential/vellum/platform_base_url": "https://platform.example.com",
-      "credential/vellum/assistant_api_key": "test-api-key",
+      "credential/mementra/platform_base_url": "https://platform.example.com",
+      "credential/mementra/assistant_api_key": "test-api-key",
     };
 
     const sync = new RemoteFeatureFlagSync({
@@ -257,7 +257,7 @@ describe("RemoteFeatureFlagSync", () => {
     process.env.ASSISTANT_API_KEY = "env-key";
 
     const creds = {
-      "credential/vellum/platform_base_url": "https://platform.example.com",
+      "credential/mementra/platform_base_url": "https://platform.example.com",
     };
 
     const sync = new RemoteFeatureFlagSync({
@@ -300,8 +300,8 @@ describe("RemoteFeatureFlagSync", () => {
     // immediately, rather than serving the previous identity's (or registry
     // default) values until the next ~5-min poll.
     const cache = fakeCredentialCache({
-      "credential/vellum/platform_base_url": "https://platform.example.com",
-      "credential/vellum/assistant_api_key": "old-assistant-key",
+      "credential/mementra/platform_base_url": "https://platform.example.com",
+      "credential/mementra/assistant_api_key": "old-assistant-key",
     });
 
     // Previous identity: self-intro-greeting OFF.
@@ -318,8 +318,8 @@ describe("RemoteFeatureFlagSync", () => {
     // Warm-pool claim: credentials now belong to the newly-assigned assistant,
     // whose flag evaluation returns self-intro-greeting ON.
     cache._setValues({
-      "credential/vellum/platform_base_url": "https://platform.example.com",
-      "credential/vellum/assistant_api_key": "new-assistant-key",
+      "credential/mementra/platform_base_url": "https://platform.example.com",
+      "credential/mementra/assistant_api_key": "new-assistant-key",
     });
     fetchMock = mock(async () =>
       Response.json({ flags: { "self-intro-greeting": true } }),
@@ -347,8 +347,8 @@ describe("RemoteFeatureFlagSync", () => {
     // the re-entrancy guard — it must trigger one more fetch so the final
     // identity's flags are cached, not the stale ones.
     const cache = fakeCredentialCache({
-      "credential/vellum/platform_base_url": "https://platform.example.com",
-      "credential/vellum/assistant_api_key": "old-assistant-key",
+      "credential/mementra/platform_base_url": "https://platform.example.com",
+      "credential/mementra/assistant_api_key": "old-assistant-key",
     });
 
     let fetchCount = 0;
@@ -376,8 +376,8 @@ describe("RemoteFeatureFlagSync", () => {
     // Warm-pool claim: identity changes, then a second syncNow arrives while
     // the first fetch is still in flight.
     cache._setValues({
-      "credential/vellum/platform_base_url": "https://platform.example.com",
-      "credential/vellum/assistant_api_key": "new-assistant-key",
+      "credential/mementra/platform_base_url": "https://platform.example.com",
+      "credential/mementra/assistant_api_key": "new-assistant-key",
     });
     await sync.syncNow(); // returns immediately, records pendingResync
     await first; // first loop settles, then runs the coalesced follow-up
@@ -474,7 +474,7 @@ describe("RemoteFeatureFlagSync", () => {
     const apiKey = "my-secret-key-42";
     const creds = {
       ...defaultCredentials(),
-      "credential/vellum/assistant_api_key": apiKey,
+      "credential/mementra/assistant_api_key": apiKey,
     };
     const sync = new RemoteFeatureFlagSync({
       credentials: fakeCredentialCache(creds),
@@ -493,7 +493,7 @@ describe("RemoteFeatureFlagSync", () => {
 
     const creds = {
       ...defaultCredentials(),
-      "credential/vellum/platform_base_url": "https://platform.example.com",
+      "credential/mementra/platform_base_url": "https://platform.example.com",
     };
     const sync = new RemoteFeatureFlagSync({
       credentials: fakeCredentialCache(creds),
@@ -574,7 +574,7 @@ describe("RemoteFeatureFlagSync", () => {
 
     const creds = {
       ...defaultCredentials(),
-      "credential/vellum/platform_base_url": "https://platform.example.com///",
+      "credential/mementra/platform_base_url": "https://platform.example.com///",
     };
     const sync = new RemoteFeatureFlagSync({
       credentials: fakeCredentialCache(creds),
@@ -726,8 +726,8 @@ describe("RemoteFeatureFlagSync", () => {
     fetchMock = mock(async () => Response.json({ flags: {} }));
 
     const creds = {
-      "credential/vellum/platform_base_url": "  https://platform.example.com  ",
-      "credential/vellum/assistant_api_key": "  trimmed-key  ",
+      "credential/mementra/platform_base_url": "  https://platform.example.com  ",
+      "credential/mementra/assistant_api_key": "  trimmed-key  ",
     };
     const sync = new RemoteFeatureFlagSync({
       credentials: fakeCredentialCache(creds),
@@ -898,7 +898,7 @@ describe("RemoteFeatureFlagSync", () => {
     );
 
     const creds = fakeCredentialCache({
-      "credential/vellum/assistant_api_key": "test-api-key",
+      "credential/mementra/assistant_api_key": "test-api-key",
     });
 
     const sync = new RemoteFeatureFlagSync({
@@ -950,7 +950,7 @@ describe("RemoteFeatureFlagSync", () => {
 
     // Simulate transient API key loss (CES hiccup) — platform URL still present
     cache._setValues({
-      "credential/vellum/platform_base_url": "https://platform.vellum.ai",
+      "credential/mementra/platform_base_url": "https://platform.mementra.ai",
     });
     fetchMock = mock(async () =>
       Response.json({ flags: { "per-assistant-flag": false } }),

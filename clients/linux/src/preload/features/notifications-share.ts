@@ -1,17 +1,17 @@
 import { ipcRenderer } from "electron";
 
-import type { VellumBridge } from "@vellumai/ipc-contract";
+import type { MementraBridge } from "@mementra/ipc-contract";
 import type {
   BridgeCapabilityRegistry,
   CapabilityModule,
-} from "@vellumai/electron-desktop/capability-registry";
-import { createNotificationsBridge } from "@vellumai/electron-desktop/preload";
+} from "@mementra/electron-desktop/capability-registry";
+import { createNotificationsBridge } from "@mementra/electron-desktop/preload";
 
 // Renderer bridge for native notifications and file sharing, mirroring the
 // macOS preload surface channel-for-channel so the renderer's runtime
 // wrappers work unchanged.
 const notificationsShare: CapabilityModule<
-  BridgeCapabilityRegistry<VellumBridge>
+  BridgeCapabilityRegistry<MementraBridge>
 > = {
   id: "notifications-share",
   install: (bridge) => {
@@ -19,7 +19,7 @@ const notificationsShare: CapabilityModule<
     bridge.contribute("share", {
       shareFile: (bytes: Uint8Array, filename: string) =>
         ipcRenderer.invoke(
-          "vellum:share:file",
+          "mementra:share:file",
           bytes,
           filename,
         ) as Promise<void>,

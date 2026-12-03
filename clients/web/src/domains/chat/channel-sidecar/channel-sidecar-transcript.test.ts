@@ -9,7 +9,7 @@ import {
 import type { DisplayMessage } from "@/domains/chat/types/types";
 import type { Conversation } from "@/types/conversation-types";
 
-function vellumRow(id: string, text: string): DisplayMessage {
+function mementraRow(id: string, text: string): DisplayMessage {
   return {
     id,
     role: "user",
@@ -62,46 +62,46 @@ const telegramConversation: Pick<
 };
 
 describe("partitionChannelTranscript", () => {
-  test("moves attributable rows out of the Vellum lane", () => {
+  test("moves attributable rows out of the Mementra lane", () => {
     const messages = [
-      vellumRow("v1", "typed in Vellum"),
+      mementraRow("v1", "typed in Mementra"),
       slackRow("s1", "typed in Slack"),
-      vellumRow("v2", "also Vellum"),
+      mementraRow("v2", "also Mementra"),
     ];
 
-    const { vellumMessages, entries } = partitionChannelTranscript({
+    const { mementraMessages, entries } = partitionChannelTranscript({
       messages,
       conversation: slackConversation,
     });
 
-    expect(vellumMessages.map((m) => m.id)).toEqual(["v1", "v2"]);
+    expect(mementraMessages.map((m) => m.id)).toEqual(["v1", "v2"]);
     expect(entries.map((e) => e.id)).toEqual(["s1"]);
     expect(entries[0]!.text).toBe("typed in Slack");
     expect(entries[0]!.provenance.channelId).toBe("slack");
     expect(entries[0]!.provenance.senderName).toBe("Alice");
   });
 
-  test("leaves an ordinary Vellum conversation untouched, by reference", () => {
-    const messages = [vellumRow("v1", "hello")];
+  test("leaves an ordinary Mementra conversation untouched, by reference", () => {
+    const messages = [mementraRow("v1", "hello")];
 
-    const { vellumMessages, entries } = partitionChannelTranscript({
+    const { mementraMessages, entries } = partitionChannelTranscript({
       messages,
-      conversation: { originChannel: "vellum" },
+      conversation: { originChannel: "mementra" },
     });
 
-    expect(vellumMessages).toBe(messages);
+    expect(mementraMessages).toBe(messages);
     expect(entries).toEqual([]);
   });
 
   test("treats notification origins as native, not as a bound channel", () => {
-    const messages = [vellumRow("v1", "reminder fired")];
+    const messages = [mementraRow("v1", "reminder fired")];
 
-    const { vellumMessages, entries } = partitionChannelTranscript({
+    const { mementraMessages, entries } = partitionChannelTranscript({
       messages,
       conversation: { originChannel: "notification:slack" },
     });
 
-    expect(vellumMessages).toBe(messages);
+    expect(mementraMessages).toBe(messages);
     expect(entries).toEqual([]);
   });
 
@@ -109,14 +109,14 @@ describe("partitionChannelTranscript", () => {
     // Telegram is bound and eligible for the drawer, but the wire carries no
     // per-message envelope for it, so no row is attributable and the lane is
     // the unpartitioned transcript. Nothing is guessed out of it.
-    const messages = [vellumRow("v1", "hi"), vellumRow("v2", "there")];
+    const messages = [mementraRow("v1", "hi"), mementraRow("v2", "there")];
 
-    const { vellumMessages, entries } = partitionChannelTranscript({
+    const { mementraMessages, entries } = partitionChannelTranscript({
       messages,
       conversation: telegramConversation,
     });
 
-    expect(vellumMessages).toBe(messages);
+    expect(mementraMessages).toBe(messages);
     expect(entries).toEqual([]);
   });
 
@@ -126,12 +126,12 @@ describe("partitionChannelTranscript", () => {
     // conversation's own binding.
     const messages = [slackRow("s1", "stray envelope")];
 
-    const { vellumMessages, entries } = partitionChannelTranscript({
+    const { mementraMessages, entries } = partitionChannelTranscript({
       messages,
       conversation: telegramConversation,
     });
 
-    expect(vellumMessages).toBe(messages);
+    expect(mementraMessages).toBe(messages);
     expect(entries).toEqual([]);
   });
 
@@ -150,7 +150,7 @@ describe("partitionChannelTranscript", () => {
 
   test("keeps attributed rows the drawer cannot render losslessly", () => {
     // Rows carrying more than plain text (non-text blocks, attachments) stay
-    // in the Vellum lane even when the channel attributes them: moving them
+    // in the Mementra lane even when the channel attributes them: moving them
     // would drop the content the drawer's text row cannot show.
     const withThinking: DisplayMessage = {
       ...slackRow("s1", "final reply text"),
@@ -174,12 +174,12 @@ describe("partitionChannelTranscript", () => {
     };
     const plain = slackRow("s3", "plain text row");
 
-    const { vellumMessages, entries } = partitionChannelTranscript({
+    const { mementraMessages, entries } = partitionChannelTranscript({
       messages: [withThinking, withAttachment, plain],
       conversation: slackConversation,
     });
 
-    expect(vellumMessages.map((m) => m.id)).toEqual(["s1", "s2"]);
+    expect(mementraMessages.map((m) => m.id)).toEqual(["s1", "s2"]);
     expect(entries.map((e) => e.id)).toEqual(["s3"]);
   });
 
@@ -187,7 +187,7 @@ describe("partitionChannelTranscript", () => {
     // The end of the outbound chain: the reply posted to Slack carries the
     // envelope its row gained from post-send reconciliation, so the drawer
     // shows the assistant's message where the reader saw it. A tool-bearing
-    // row from the same turn stays in the Vellum lane.
+    // row from the same turn stays in the Mementra lane.
     const reply: DisplayMessage = {
       ...slackRow("a1", "here is the answer"),
       role: "assistant",
@@ -204,19 +204,19 @@ describe("partitionChannelTranscript", () => {
       ],
     };
 
-    const { vellumMessages, entries } = partitionChannelTranscript({
+    const { mementraMessages, entries } = partitionChannelTranscript({
       messages: [toolTurn, reply],
       conversation: slackConversation,
     });
 
-    expect(vellumMessages.map((m) => m.id)).toEqual(["a2"]);
+    expect(mementraMessages.map((m) => m.id)).toEqual(["a2"]);
     expect(entries.map((e) => e.id)).toEqual(["a1"]);
     expect(entries[0]!.provenance.externalMessageId).toBe("a1.000100");
   });
 
-  test("keeps an unattributed assistant reply in the Vellum lane", () => {
+  test("keeps an unattributed assistant reply in the Mementra lane", () => {
     // A row whose envelope never arrived (reconciliation lost, backfill not
-    // run) is indistinguishable to the client from a Vellum-only row. The
+    // run) is indistinguishable to the client from a Mementra-only row. The
     // classifier must not fill that gap from the conversation's binding or
     // from the row being an assistant reply: `null` provenance keeps the row
     // where it is, which is the conservative failure the partition relies on.
@@ -226,12 +226,12 @@ describe("partitionChannelTranscript", () => {
       contentBlocks: [{ type: "text", text: "posted, but unattributed" }],
     };
 
-    const { vellumMessages, entries } = partitionChannelTranscript({
+    const { mementraMessages, entries } = partitionChannelTranscript({
       messages: [unstamped],
       conversation: slackConversation,
     });
 
-    expect(vellumMessages.map((m) => m.id)).toEqual(["a3"]);
+    expect(mementraMessages.map((m) => m.id)).toEqual(["a3"]);
     expect(entries).toEqual([]);
   });
 
@@ -264,7 +264,7 @@ describe("resolveChannelSidecarTarget", () => {
     expect(
       resolveChannelSidecarTarget({
         conversationId: "conv-1",
-        conversation: { originChannel: "vellum" },
+        conversation: { originChannel: "mementra" },
         entries: [],
       }),
     ).toBeNull();

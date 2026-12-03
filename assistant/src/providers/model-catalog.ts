@@ -54,7 +54,7 @@ export interface CatalogModel {
    * When true, the model predates adaptive thinking and rejects
    * `thinking: { type: "adaptive" }` (Anthropic 400s such calls). It only
    * supports the legacy `{ type: "enabled", budget_tokens }` form, which
-   * Vellum never sends. The daemon drops an enabled thinking config for these
+   * Mementra never sends. The daemon drops an enabled thinking config for these
    * models before dispatching to the Anthropic wire. Mutually exclusive with
    * `adaptiveThinkingOnly`.
    */
@@ -94,7 +94,7 @@ export interface CatalogModel {
   pricing?: CatalogModelPricing;
   /**
    * Upper bound for `reasoning_effort` accepted by this model's upstream API.
-   * Used by providers (e.g. Fireworks) to clamp Vellum's `xhigh`/`max` tiers
+   * Used by providers (e.g. Fireworks) to clamp Mementra's `xhigh`/`max` tiers
    * down to whatever the model documents. Omit to inherit the provider
    * default.
    */
@@ -163,10 +163,10 @@ export interface ProviderCatalogEntry {
     linkLabel: string;
   };
   /**
-   * Whether this provider supports the `platform` auth type (Vellum-managed
+   * Whether this provider supports the `platform` auth type (Mementra-managed
    * keys routed through the platform proxy). Derived from
    * `PLATFORM_PROVIDER_META` at catalog build time so the two stay in lock
-   * step. Clients use this field to hide the "Platform (managed by Vellum)"
+   * step. Clients use this field to hide the "Platform (managed by Mementra)"
    * option from the auth-type dropdown for providers like Fireworks or
    * OpenRouter where managed keys are not available.
    */
@@ -1216,6 +1216,316 @@ const RAW_PROVIDER_CATALOG: ProviderCatalogEntry[] = [
     apiKeyPlaceholder: "...",
   },
   {
+    id: "groq",
+    displayName: "Groq",
+    subtitle:
+      "Open-weight models on Groq's fast LPU inference, with a generous free tier. Requires a Groq API key.",
+    setupMode: "api-key",
+    setupHint: "Enter your Groq API key to enable Groq models.",
+    envVar: "GROQ_API_KEY",
+    apiKeyPlaceholder: "gsk_...",
+    credentialsGuide: {
+      description:
+        "Sign in to the Groq Console, navigate to API Keys, and create a new key.",
+      url: "https://console.groq.com/keys",
+      linkLabel: "Open Groq Console",
+    },
+    models: [
+      {
+        id: "llama-3.3-70b-versatile",
+        displayName: "Llama 3.3 70B Versatile",
+        contextWindowTokens: 131072,
+        maxOutputTokens: 32768,
+        supportsThinking: false,
+        supportsCaching: false,
+        supportsVision: false,
+        supportsToolUse: true,
+        pricing: {
+          inputPer1mTokens: 0.59,
+          outputPer1mTokens: 0.79,
+        },
+      },
+      {
+        id: "llama-3.1-8b-instant",
+        displayName: "Llama 3.1 8B Instant",
+        contextWindowTokens: 131072,
+        maxOutputTokens: 8192,
+        supportsThinking: false,
+        supportsCaching: false,
+        supportsVision: false,
+        supportsToolUse: true,
+        pricing: {
+          inputPer1mTokens: 0.05,
+          outputPer1mTokens: 0.08,
+        },
+      },
+      {
+        id: "openai/gpt-oss-120b",
+        displayName: "GPT-OSS 120B",
+        contextWindowTokens: 131072,
+        maxOutputTokens: 65536,
+        supportsThinking: true,
+        supportsCaching: false,
+        supportsVision: false,
+        supportsToolUse: true,
+        pricing: {
+          inputPer1mTokens: 0.15,
+          outputPer1mTokens: 0.75,
+        },
+      },
+      {
+        id: "openai/gpt-oss-20b",
+        displayName: "GPT-OSS 20B",
+        contextWindowTokens: 131072,
+        maxOutputTokens: 65536,
+        supportsThinking: true,
+        supportsCaching: false,
+        supportsVision: false,
+        supportsToolUse: true,
+        pricing: {
+          inputPer1mTokens: 0.05,
+          outputPer1mTokens: 0.15,
+        },
+      },
+      {
+        id: "qwen/qwen3-32b",
+        displayName: "Qwen 3 32B",
+        contextWindowTokens: 131072,
+        maxOutputTokens: 40960,
+        supportsThinking: true,
+        supportsCaching: false,
+        supportsVision: false,
+        supportsToolUse: true,
+        pricing: {
+          inputPer1mTokens: 0.29,
+          outputPer1mTokens: 0.59,
+        },
+      },
+    ],
+    defaultModel: "llama-3.3-70b-versatile",
+    apiKeyUrl: "https://console.groq.com/keys",
+    apiKeyPlaceholder: "gsk_...",
+  },
+  {
+    id: "cerebras",
+    displayName: "Cerebras",
+    subtitle:
+      "Open-weight models on Cerebras wafer-scale inference, with a free tier. Requires a Cerebras API key.",
+    setupMode: "api-key",
+    setupHint: "Enter your Cerebras API key to enable Cerebras models.",
+    envVar: "CEREBRAS_API_KEY",
+    apiKeyPlaceholder: "csk-...",
+    credentialsGuide: {
+      description:
+        "Sign in to cloud.cerebras.ai, navigate to API Keys, and create a new key.",
+      url: "https://cloud.cerebras.ai",
+      linkLabel: "Open Cerebras Cloud",
+    },
+    models: [
+      {
+        id: "llama-3.3-70b",
+        displayName: "Llama 3.3 70B",
+        contextWindowTokens: 128000,
+        maxOutputTokens: 8192,
+        supportsThinking: false,
+        supportsCaching: false,
+        supportsVision: false,
+        supportsToolUse: true,
+        pricing: {
+          inputPer1mTokens: 0.85,
+          outputPer1mTokens: 1.2,
+        },
+      },
+      {
+        id: "llama3.1-8b",
+        displayName: "Llama 3.1 8B",
+        contextWindowTokens: 128000,
+        maxOutputTokens: 8192,
+        supportsThinking: false,
+        supportsCaching: false,
+        supportsVision: false,
+        supportsToolUse: true,
+        pricing: {
+          inputPer1mTokens: 0.1,
+          outputPer1mTokens: 0.1,
+        },
+      },
+      {
+        id: "gpt-oss-120b",
+        displayName: "GPT-OSS 120B",
+        contextWindowTokens: 131072,
+        maxOutputTokens: 65536,
+        supportsThinking: true,
+        supportsCaching: false,
+        supportsVision: false,
+        supportsToolUse: true,
+        pricing: {
+          inputPer1mTokens: 0.25,
+          outputPer1mTokens: 0.69,
+        },
+      },
+      {
+        id: "qwen-3-32b",
+        displayName: "Qwen 3 32B",
+        contextWindowTokens: 131072,
+        maxOutputTokens: 65536,
+        supportsThinking: true,
+        supportsCaching: false,
+        supportsVision: false,
+        supportsToolUse: true,
+        pricing: {
+          inputPer1mTokens: 0.4,
+          outputPer1mTokens: 0.8,
+        },
+      },
+    ],
+    defaultModel: "llama-3.3-70b",
+    apiKeyUrl: "https://cloud.cerebras.ai",
+    apiKeyPlaceholder: "csk-...",
+  },
+  {
+    id: "deepseek",
+    displayName: "DeepSeek",
+    subtitle:
+      "Open-weight DeepSeek models on the official API, priced at some of the lowest rates available. Requires a DeepSeek API key.",
+    setupMode: "api-key",
+    setupHint: "Enter your DeepSeek API key to enable DeepSeek models.",
+    envVar: "DEEPSEEK_API_KEY",
+    apiKeyPlaceholder: "sk-...",
+    credentialsGuide: {
+      description:
+        "Sign in to the DeepSeek Platform, navigate to API Keys, and create a new key.",
+      url: "https://platform.deepseek.com/api_keys",
+      linkLabel: "Open DeepSeek Platform",
+    },
+    models: [
+      {
+        id: "deepseek-chat",
+        displayName: "DeepSeek Chat",
+        contextWindowTokens: 131072,
+        maxOutputTokens: 8192,
+        supportsThinking: false,
+        supportsCaching: true,
+        supportsVision: false,
+        supportsToolUse: true,
+        pricing: {
+          inputPer1mTokens: 0.28,
+          outputPer1mTokens: 0.42,
+          cacheReadPer1mTokens: 0.028,
+        },
+      },
+      {
+        id: "deepseek-reasoner",
+        displayName: "DeepSeek Reasoner",
+        contextWindowTokens: 131072,
+        maxOutputTokens: 65536,
+        supportsThinking: true,
+        supportsCaching: true,
+        supportsVision: false,
+        supportsToolUse: true,
+        pricing: {
+          inputPer1mTokens: 0.28,
+          outputPer1mTokens: 0.42,
+          cacheReadPer1mTokens: 0.028,
+        },
+      },
+    ],
+    defaultModel: "deepseek-chat",
+    apiKeyUrl: "https://platform.deepseek.com/api_keys",
+    apiKeyPlaceholder: "sk-...",
+  },
+  {
+    id: "mistral",
+    displayName: "Mistral AI",
+    subtitle:
+      "Open-weight Mistral models on La Plateforme, which serves a free experiment tier. Requires a Mistral API key.",
+    setupMode: "api-key",
+    setupHint: "Enter your Mistral API key to enable Mistral models.",
+    envVar: "MISTRAL_API_KEY",
+    apiKeyPlaceholder: "...",
+    credentialsGuide: {
+      description:
+        "Sign in to La Plateforme, navigate to API Keys, and create a new key.",
+      url: "https://console.mistral.ai/api-keys",
+      linkLabel: "Open La Plateforme",
+    },
+    models: [
+      {
+        id: "mistral-large-latest",
+        displayName: "Mistral Large",
+        contextWindowTokens: 131072,
+        maxOutputTokens: 8192,
+        supportsThinking: false,
+        supportsCaching: false,
+        supportsVision: false,
+        supportsToolUse: true,
+        pricing: {
+          inputPer1mTokens: 2,
+          outputPer1mTokens: 6,
+        },
+      },
+      {
+        id: "mistral-small-latest",
+        displayName: "Mistral Small",
+        contextWindowTokens: 131072,
+        maxOutputTokens: 8192,
+        supportsThinking: false,
+        supportsCaching: false,
+        supportsVision: false,
+        supportsToolUse: true,
+        pricing: {
+          inputPer1mTokens: 0.1,
+          outputPer1mTokens: 0.3,
+        },
+      },
+      {
+        id: "magistral-small-latest",
+        displayName: "Magistral Small",
+        contextWindowTokens: 131072,
+        maxOutputTokens: 40960,
+        supportsThinking: true,
+        supportsCaching: false,
+        supportsVision: false,
+        supportsToolUse: true,
+        pricing: {
+          inputPer1mTokens: 0.5,
+          outputPer1mTokens: 1.5,
+        },
+      },
+      {
+        id: "codestral-latest",
+        displayName: "Codestral",
+        contextWindowTokens: 262144,
+        maxOutputTokens: 8192,
+        supportsThinking: false,
+        supportsCaching: false,
+        supportsVision: false,
+        supportsToolUse: true,
+        pricing: {
+          inputPer1mTokens: 0.3,
+          outputPer1mTokens: 0.9,
+        },
+      },
+      {
+        id: "open-mistral-nemo",
+        displayName: "Open Mistral Nemo",
+        contextWindowTokens: 131072,
+        maxOutputTokens: 8192,
+        supportsThinking: false,
+        supportsCaching: false,
+        supportsVision: false,
+        supportsToolUse: true,
+        pricing: {
+          inputPer1mTokens: 0.15,
+          outputPer1mTokens: 0.15,
+        },
+      },
+    ],
+    defaultModel: "mistral-small-latest",
+    apiKeyUrl: "https://console.mistral.ai/api-keys",
+    apiKeyPlaceholder: "...",
+  },
+  {
     id: "openrouter",
     displayName: "OpenRouter",
     subtitle: "Route to many LLM providers via a single OpenRouter API key.",
@@ -1871,7 +2181,7 @@ const RAW_PROVIDER_CATALOG: ProviderCatalogEntry[] = [
         supportsVision: true,
         supportsToolUse: true,
         // xAI's Grok 4.5 API accepts only low|medium|high reasoning effort;
-        // clamp Vellum's xhigh/max tiers down so inherited efforts don't 4xx.
+        // clamp Mementra's xhigh/max tiers down so inherited efforts don't 4xx.
         maxEffort: "high",
         pricing: {
           inputPer1mTokens: 2,
@@ -2858,14 +3168,14 @@ const RAW_PROVIDER_CATALOG: ProviderCatalogEntry[] = [
     apiKeyPlaceholder: "Your TypeSafe API key",
   },
   {
-    id: "vellum",
-    displayName: "Vellum",
+    id: "mementra",
+    displayName: "Mementra",
     subtitle:
-      "Models served on Vellum GPU nodes through the managed connection.",
+      "Models served on Mementra GPU nodes through the managed connection.",
     setupMode: "api-key",
     setupHint:
-      "Uses the assistant API key through the Vellum managed connection. These models cannot use a bring-your-own key.",
-    featureFlag: "vellum-hosted-inference",
+      "Uses the assistant API key through the Mementra managed connection. These models cannot use a bring-your-own key.",
+    featureFlag: "mementra-hosted-inference",
     models: [
       {
         id: "qwen/qwen3-8b",
@@ -2877,7 +3187,7 @@ const RAW_PROVIDER_CATALOG: ProviderCatalogEntry[] = [
         supportsVision: false,
         supportsToolUse: true,
         pricing: { inputPer1mTokens: 0.3, outputPer1mTokens: 0.3 },
-        featureFlag: "vellum-hosted-inference",
+        featureFlag: "mementra-hosted-inference",
       },
     ],
     defaultModel: "qwen/qwen3-8b",
@@ -2901,7 +3211,7 @@ export const PROVIDER_CATALOG: ProviderCatalogEntry[] =
  * imported here without a cycle.
  */
 const ROUTING_IDENTITY_PROVIDER_IDS: ReadonlySet<string> = new Set([
-  "vellum",
+  "mementra",
   "chatgpt",
 ]);
 
@@ -2917,9 +3227,9 @@ export function catalogModelSupportsText(
   if (typeof provider !== "string" || typeof modelId !== "string") {
     return true;
   }
-  // A routing identity ("vellum", "chatgpt") owns no catalog models of the
+  // A routing identity ("mementra", "chatgpt") owns no catalog models of the
   // upstream it dispatches to, so judge the model by its catalog owner: a
-  // managed Jev profile is `vellum` + `jev-latest`, and `jev-latest` opts out
+  // managed Jev profile is `mementra` + `jev-latest`, and `jev-latest` opts out
   // of text under `typesafe`.
   const catalogProvider = ROUTING_IDENTITY_PROVIDER_IDS.has(provider)
     ? (getCatalogProviderForModel(modelId) ?? provider)
@@ -2974,7 +3284,7 @@ export const PROMPT_CACHE_BREAKPOINT_MODEL_IDS: ReadonlySet<string> = new Set(
  * Per-model `reasoning_effort` ceilings for a provider, keyed by model ID and
  * derived from each model's `maxEffort`. Providers whose per-model APIs accept
  * a narrower effort range than the provider default (e.g. Fireworks, OpenRouter)
- * consult this in `resolveMaxReasoningEffort` to clamp Vellum's xhigh/max tiers
+ * consult this in `resolveMaxReasoningEffort` to clamp Mementra's xhigh/max tiers
  * down. Models without `maxEffort` are absent and inherit the provider default.
  */
 export function modelEffortCeilings(

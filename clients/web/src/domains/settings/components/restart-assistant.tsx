@@ -9,9 +9,9 @@ import {
   sleepLocalAssistantHost,
   wakeLocalAssistantHost,
 } from "@/runtime/local-mode-host";
-import { Button } from "@vellumai/design-library/components/button";
-import { ConfirmDialog } from "@vellumai/design-library/components/confirm-dialog";
-import { toast } from "@vellumai/design-library/components/toast";
+import { Button } from "@mementra/design-library/components/button";
+import { ConfirmDialog } from "@mementra/design-library/components/confirm-dialog";
+import { toast } from "@mementra/design-library/components/toast";
 
 async function restartLocalAssistant(
   assistantId: string,

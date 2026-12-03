@@ -150,7 +150,7 @@ describe("skills list", () => {
 
   test("--json derives source from owner for plugin-resident skills", async () => {
     /**
-     * Plugin-resident skills are mapped to kind:bundled/origin:vellum, so
+     * Plugin-resident skills are mapped to kind:bundled/origin:mementra, so
      * their attribution lives on `owner`. The CLI must surface that as
      * `plugin:<id>` instead of collapsing to "bundled".
      */
@@ -165,7 +165,7 @@ describe("skills list", () => {
               id: "caveman",
               name: "Caveman",
               description: "Ultra-compressed communication mode",
-              origin: "vellum",
+              origin: "mementra",
               kind: "bundled",
               status: "enabled",
               owner: { kind: "plugin", id: "caveman" },
@@ -174,7 +174,7 @@ describe("skills list", () => {
               id: "weather",
               name: "Weather",
               description: "Get weather",
-              origin: "vellum",
+              origin: "mementra",
               kind: "bundled",
               status: "enabled",
             },
@@ -235,7 +235,7 @@ describe("skills inspect", () => {
           name: "Weather",
           description: "Get weather",
           emoji: null,
-          source: "vellum",
+          source: "mementra",
           state: "enabled",
           directoryPath: "/path/to/weather",
           featureFlag: null,
@@ -521,7 +521,7 @@ describe("skills search", () => {
               id: "react-tools",
               name: "React Tools",
               description: "React helpers",
-              origin: "vellum",
+              origin: "mementra",
               kind: "catalog",
               status: "available",
             },
@@ -567,7 +567,7 @@ describe("skills search", () => {
     expect(parsed.communityError).toBe("community unavailable");
   });
 
-  test("deduplicates by id — vellum wins over community", async () => {
+  test("deduplicates by id — mementra wins over community", async () => {
     mockIpcResults = [
       {
         ok: true,
@@ -576,8 +576,8 @@ describe("skills search", () => {
             {
               id: "react-tools",
               name: "React Tools",
-              description: "Vellum version",
-              origin: "vellum",
+              description: "Mementra version",
+              origin: "mementra",
               kind: "catalog",
               status: "available",
             },
@@ -609,9 +609,9 @@ describe("skills search", () => {
     ]);
 
     const parsed = JSON.parse(stdout);
-    // vellum skill should be in catalog
+    // mementra skill should be in catalog
     expect(parsed.catalog).toHaveLength(1);
-    expect(parsed.catalog[0].origin).toBe("vellum");
+    expect(parsed.catalog[0].origin).toBe("mementra");
     // community skill with same id should be deduplicated out
     expect(parsed.community).toHaveLength(0);
   });

@@ -1,6 +1,6 @@
 # Web App — Frontend Conventions
 
-Architectural decisions, patterns, and rationale for the Vellum web app.
+Architectural decisions, patterns, and rationale for the Mementra web app.
 Covers code organization, state management, component design, and
 framework strategy. For coding style, naming, and import rules see
 [`STYLE_GUIDE.md`](./STYLE_GUIDE.md).
@@ -444,7 +444,7 @@ conversations (Slack, email, Telegram) have keys like
    (< 0.8.6, or version not yet known) lives in
    [`lib/backwards-compat/conversation-id-wire-field.ts`](../src/lib/backwards-compat/conversation-id-wire-field.ts).
    The legacy `conversationKey` path is supported indefinitely for
-   non-vellum channel adapters (Telegram, WhatsApp, etc.); web code
+   non-mementra channel adapters (Telegram, WhatsApp, etc.); web code
    reaches it only through that gate, never by hand.
 
    ```ts
@@ -942,7 +942,7 @@ second copy of React and white-screens the app. See
 [`clients/web/AGENTS.md`](../AGENTS.md) for the full constraint.
 
 ```ts
-import { Button, Typography } from "@vellumai/design-library";
+import { Button, Typography } from "@mementra/design-library";
 ```
 
 Design system components accept props and render UI. They must not
@@ -974,7 +974,7 @@ usage).
 
 ```ts
 // Domain wrapper — lives in domains/chat/components/chat-markdown-message.tsx
-import { MarkdownMessage } from "@vellumai/design-library";
+import { MarkdownMessage } from "@mementra/design-library";
 
 // OAuthAwareLink defined in the same file (or extracted to a lib file)
 export function ChatMarkdownMessage(props: ChatMarkdownMessageProps) {
@@ -1026,10 +1026,10 @@ automatically via [npm lifecycle hooks](https://docs.npmjs.com/cli/v10/using-npm
   prefer `bun run typecheck`.
 
 No manual codegen step is needed — `bun install` + `bun run dev` triggers
-these hooks automatically. Vellum maintainers using the internal `vel`
+these hooks automatically. Mementra maintainers using the internal `vel`
 CLI also get codegen via `vel up --vite`.
 
-**Vellum maintainers** updating the specs after backend API changes:
+**Mementra maintainers** updating the specs after backend API changes:
 
 ```bash
 ./scripts/sync-openapi-specs.sh   # copies from sibling platform checkout
@@ -1130,7 +1130,7 @@ from the wire the moment the schema changes.
 
 `src/generated/` covers what the HTTP routes carry. A wire shape no route
 declares, such as a conversation stream event and the shapes nested in it,
-comes from `@vellumai/assistant-api` instead: the zod schemas in
+comes from `@mementra/assistant-api` instead: the zod schemas in
 `assistant/src/api`, served to the web as source (see `AGENTS.md`). The two
 share one origin, since a route whose `responseBody` embeds one of those
 schemas reaches `src/generated/` through the OpenAPI spec. Import the value
@@ -1141,7 +1141,7 @@ client: add or correct the route's `responseBody` (the daemon routes in
 `assistant/src/runtime/routes/*` declare zod `responseBody` schemas that
 drive the OpenAPI spec) and regenerate — do **not** paper over it with a
 hand-rolled type. A missing response-body schema is the usual reason a
-type isn't generated. For a shape from `@vellumai/assistant-api`, the fix
+type isn't generated. For a shape from `@mementra/assistant-api`, the fix
 is its schema in `assistant/src/api`.
 
 ```ts
@@ -1192,7 +1192,7 @@ correct in isolation. Don't add a second instance.
 
 ### Auth-related headers stay inside the auth boundary
 
-The headers `Vellum-Organization-Id`, `X-CSRFToken`, and `X-Session-Token`
+The headers `Mementra-Organization-Id`, `X-CSRFToken`, and `X-Session-Token`
 only appear inside `src/lib/auth/` and `src/lib/api-interceptors.ts`.
 Everywhere else, an ESLint rule (`no-restricted-syntax` literal
 selectors) flags string-literal uses of those header names.
@@ -1244,7 +1244,7 @@ wrapping the SPA.
 
 ## Platform gating
 
-"Platform" here means the Vellum platform (hosting and auth), not the device
+"Platform" here means the Mementra platform (hosting and auth), not the device
 platform. For surfaces that differ across desktop, iOS, and Android, see
 [`PLATFORM_ADAPTATION.md`](./PLATFORM_ADAPTATION.md).
 
@@ -1253,9 +1253,9 @@ which UI surfaces are available:
 
 | Signal | Where | What it means |
 |--------|-------|---------------|
-| `isLocalClient()` | `src/lib/local-mode.ts` | `true` when `VITE_PLATFORM_MODE` is unset — the app is running against a local/self-hosted daemon, not the Vellum platform |
-| `hasPlatformSession` | `src/stores/auth-store.ts` | `true` when the user has a valid session with the Vellum platform (set asynchronously after probing the allauth session endpoint) |
-| `isPlatformDisabled()` | `src/lib/local-mode.ts` | Env var / config setting (`VITE_VELLUM_DISABLE_PLATFORM` or `__VELLUM_CONFIG__.disablePlatform`). When `true` in local mode, the API interceptor no-ops all platform client requests |
+| `isLocalClient()` | `src/lib/local-mode.ts` | `true` when `VITE_PLATFORM_MODE` is unset — the app is running against a local/self-hosted daemon, not the Mementra platform |
+| `hasPlatformSession` | `src/stores/auth-store.ts` | `true` when the user has a valid session with the Mementra platform (set asynchronously after probing the allauth session endpoint) |
+| `isPlatformDisabled()` | `src/lib/local-mode.ts` | Env var / config setting (`VITE_MEMENTRA_DISABLE_PLATFORM` or `__MEMENTRA_CONFIG__.disablePlatform`). When `true` in local mode, the API interceptor no-ops all platform client requests |
 
 ### The five user states
 
@@ -1274,9 +1274,9 @@ returns one of three states:
 |-------------|---------|------|
 | `"full"` | Feature is fully functional | `hasPlatformSession` is `true` |
 | `"disabled"` | Show the UI but disable it (prompt re-login) | `hasPlatformSession` is `false`, platform features still enabled |
-| `"gated"` | Hide the UI entirely | Local mode AND `VITE_VELLUM_DISABLE_PLATFORM` is set |
+| `"gated"` | Hide the UI entirely | Local mode AND `VITE_MEMENTRA_DISABLE_PLATFORM` is set |
 
-Use this hook for any UI surface that depends on the Vellum platform
+Use this hook for any UI surface that depends on the Mementra platform
 API. The three actions map to concrete UI patterns:
 
 - **Full** — render normally.
@@ -1294,7 +1294,7 @@ Some UI surfaces only make sense on platform-hosted assistants — plan
 management, machine sizing, release channels, sleep policy, system
 events. They have no meaningful behavior on a self-hosted assistant
 and should be hidden whenever the active assistant is self-hosted,
-regardless of platform login or the `VITE_VELLUM_DISABLE_PLATFORM` env var.
+regardless of platform login or the `VITE_MEMENTRA_DISABLE_PLATFORM` env var.
 
 Pass `{ platformHostedOnly: true }` to `usePlatformGate` for these:
 
@@ -1317,7 +1317,7 @@ The decision is "is the **active assistant** self-hosted?" — not "is the
 app running in local mode?" Two cases this matters for:
 
 1. A **local-mode app** can be acting on a platform-hosted assistant
-   (lockfile entry with `cloud === "vellum"`). The platform billing /
+   (lockfile entry with `cloud === "mementra"`). The platform billing /
    plan UI for that assistant IS meaningful.
 2. A **platform-mode app** can be acting on a self-hosted assistant —
    when the platform API returns `is_local: true`,
@@ -1341,7 +1341,7 @@ Truth table when `platformHostedOnly` is `true`:
 | none resolved (loading etc) | yes              | `"full"`     |
 | none resolved               | no               | `"disabled"` |
 
-The `VITE_VELLUM_DISABLE_PLATFORM` env var does NOT apply to this
+The `VITE_MEMENTRA_DISABLE_PLATFORM` env var does NOT apply to this
 branch — that setting gates the daemon-side API interceptor in local
 mode, which is orthogonal to "is this UI's target assistant
 platform-hosted?"
@@ -1483,7 +1483,7 @@ Home, Workspace, Contacts.
 The organization store (`src/stores/organization-store.ts`) only
 fetches when `hasPlatformSession` is `true`. Organizations are a
 platform concept — in self-hosted mode the interceptor already strips
-the `Vellum-Organization-Id` header and uses bearer auth instead.
+the `Mementra-Organization-Id` header and uses bearer auth instead.
 
 ---
 

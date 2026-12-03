@@ -38,7 +38,7 @@ import {
 import type { SkillFileEntry } from "../../skills/catalog-files.js";
 import {
   catalogSkillToSlim,
-  createVellumCatalogProvider,
+  createMementraCatalogProvider,
   hasHiddenOrSkippedSegment,
   sanitizeRelativePath,
   SKIP_DIRS,
@@ -93,7 +93,7 @@ import { refreshSkillCapabilityMemories } from "../skill-memory-refresh.js";
 import { CONFIG_RELOAD_DEBOUNCE_MS, ensureSkillEntry, log } from "./shared.js";
 
 // ─── Provider chain for uninstalled skill file preview ───────────────────────
-// Ordered by priority: vellum first (most common and cheapest to check),
+// Ordered by priority: mementra first (most common and cheapest to check),
 // then skills.sh, then clawhub.
 //
 // Lazy-initialized on first access so that mock modules (in tests) can
@@ -104,7 +104,7 @@ let _fileProviders: SkillFileProvider[] | null = null;
 function getFileProviders(): SkillFileProvider[] {
   if (!_fileProviders) {
     _fileProviders = [
-      createVellumCatalogProvider(),
+      createMementraCatalogProvider(),
       createSkillsShProvider(),
       createClawhubProvider(),
     ];
@@ -319,7 +319,7 @@ function getCatalogCategoryMap(): Map<string, string> {
   }
   _catalogCategoryMap = new Map();
   for (const s of catalog) {
-    const cat = s.metadata?.vellum?.category;
+    const cat = s.metadata?.mementra?.category;
     if (cat) {
       _catalogCategoryMap.set(s.id, cat);
     }
@@ -357,10 +357,10 @@ function deriveOrigin(
   installMeta?: SkillInstallMeta | null,
 ): SlimSkillResponse["origin"] {
   if (kind === "bundled") {
-    return "vellum";
+    return "mementra";
   }
   if (kind === "catalog") {
-    return "vellum";
+    return "mementra";
   }
   // For installed skills, use provided install-meta or read from disk.
   // null means "already read, nothing found" — don't re-read.
@@ -403,7 +403,7 @@ function toSlimSkillResponse(
   } as const;
 
   switch (origin) {
-    case "vellum":
+    case "mementra":
       return { ...base, origin };
     case "clawhub": {
       const meta =
@@ -481,7 +481,7 @@ async function listSkillsWithCatalog(): Promise<SlimSkillResponse[]> {
     return installed;
   }
 
-  // All entries from the Vellum platform API are first-party.
+  // All entries from the Mementra platform API are first-party.
   // Create SlimSkillResponses for catalog skills not already installed.
   const available: SlimSkillResponse[] = filterSkillsByPlatform(catalogSkills)
     .filter((cs) => !installedIds.has(cs.id))
@@ -508,8 +508,8 @@ interface SkillListFilter {
 /** Human-readable labels matching Swift's `sourceLabel`. */
 function originDisplayLabel(origin: string): string {
   switch (origin) {
-    case "vellum":
-      return "Vellum";
+    case "mementra":
+      return "Mementra";
     case "clawhub":
       return "Clawhub";
     case "skillssh":
@@ -619,7 +619,7 @@ export async function listSkillsFiltered(filter: SkillListFilter): Promise<{
       return aInstalled - bInstalled;
     }
 
-    // Within installed, community origins (clawhub, skillssh) before core (vellum)
+    // Within installed, community origins (clawhub, skillssh) before core (mementra)
     if (aInstalled === 0 && bInstalled === 0) {
       const aCommunity =
         a.origin === "clawhub" || a.origin === "skillssh" ? 0 : 1;
@@ -778,8 +778,8 @@ export async function getSkill(
     return { skill: detail };
   }
 
-  // vellum or custom origin — base fields plus owner attribution. Plugin-
-  // resident skills are mapped to the vellum origin, so `owner` is how their
+  // mementra or custom origin — base fields plus owner attribution. Plugin-
+  // resident skills are mapped to the mementra origin, so `owner` is how their
   // `{ kind: "plugin", id }` provenance is surfaced on the detail response.
   const detail: SkillDetailResponse = {
     id: slim.id,
@@ -976,7 +976,7 @@ function readDirRecursive(dir: string, rootDir: string): SkillFileEntry[] {
  * realpath containment checks for defense in depth.
  *
  * Provider chain fallback: when the skill id is not backed by a local
- * directory, iterates the file-provider chain (vellum catalog,
+ * directory, iterates the file-provider chain (mementra catalog,
  * skills.sh, clawhub) until one returns content.
  */
 export async function getSkillFileContent(
@@ -1282,14 +1282,14 @@ export async function installSkill(spec: {
       return { success: true, skillId: spec.slug };
     }
 
-    // Check the Vellum catalog (first-party skills hosted on the platform).
+    // Check the Mementra catalog (first-party skills hosted on the platform).
     // Skip when the caller explicitly specified a community origin — this
     // prevents slug collisions where a catalog skill shadows a community
     // skill the user selected from search results.
     if (spec.origin !== "clawhub" && spec.origin !== "skillssh") {
       try {
-        const vellumCatalog = await getCatalog();
-        const catalogEntry = vellumCatalog.find((s) => s.id === spec.slug);
+        const mementraCatalog = await getCatalog();
+        const catalogEntry = mementraCatalog.find((s) => s.id === spec.slug);
         if (catalogEntry) {
           if (!isSkillCompatibleWithPlatform(catalogEntry)) {
             return {
@@ -1320,7 +1320,7 @@ export async function installSkill(spec: {
         }
         log.warn(
           { err, skillId: spec.slug },
-          "Vellum catalog install failed, falling back to community registry",
+          "Mementra catalog install failed, falling back to community registry",
         );
       }
     }
@@ -1328,7 +1328,7 @@ export async function installSkill(spec: {
     if (spec.catalogOnly) {
       return {
         success: false,
-        error: `Skill "${spec.slug}" not found in the Vellum catalog`,
+        error: `Skill "${spec.slug}" not found in the Mementra catalog`,
       };
     }
 
@@ -1520,7 +1520,7 @@ export async function searchSkills(
         icon: s.icon,
         emoji: s.emoji,
         kind: "catalog" as const,
-        origin: "vellum" as const,
+        origin: "mementra" as const,
         status: "available" as const,
         category: getCatalogCategoryMap().get(s.id) ?? "system",
       };

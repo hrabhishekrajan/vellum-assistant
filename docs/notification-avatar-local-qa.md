@@ -394,7 +394,7 @@ Focused Android command attempted at `92e14958c7`:
 
 ```sh
 cd clients/android
-./gradlew :app:testDevDebugUnitTest --tests ai.vellum.assistant.AndroidPushRegistrationPluginTest --tests ai.vellum.assistant.AndroidSenderNotificationPluginTest --tests ai.vellum.assistant.SafeMessagingServiceTest --tests ai.vellum.assistant.push.NotificationDeliveryCoordinatorTest --tests ai.vellum.assistant.push.PushDataMessageTest
+./gradlew :app:testDevDebugUnitTest --tests ai.mementra.assistant.AndroidPushRegistrationPluginTest --tests ai.mementra.assistant.AndroidSenderNotificationPluginTest --tests ai.mementra.assistant.SafeMessagingServiceTest --tests ai.mementra.assistant.push.NotificationDeliveryCoordinatorTest --tests ai.mementra.assistant.push.PushDataMessageTest
 ```
 
 | Check | Status | Evidence |
@@ -411,7 +411,7 @@ cd clients/android
 ## Prerequisites
 
 1. The companion platform PR,
-   [vellum-assistant-platform#10502](https://github.com/vellum-ai/vellum-assistant-platform/pull/10502),
+   [mementra-assistant-platform#10502](https://github.com/mementra-ai/mementra-assistant-platform/pull/10502),
    is open and green, but is not merged or applied. Before the app consumer PR
    merges, both flag definitions must exist in the target platform
    configuration, that configuration must be applied, and both flags must be

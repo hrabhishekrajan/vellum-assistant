@@ -13,8 +13,8 @@ import { CURRENT_POLICY_EPOCH } from "../auth/policy.js";
 /** The bound guardian's actor principal, which `mintEdgeToken` defaults to. */
 export const GUARDIAN_PRINCIPAL = "test-user";
 
-/** The bound guardian's platform user id, for the velay-attested path. */
-export const VELAY_USER_ID = "11111111-1111-1111-1111-111111111111";
+/** The bound guardian's platform user id, for the aria-attested path. */
+export const ARIA_USER_ID = "11111111-1111-1111-1111-111111111111";
 
 initSigningKey(Buffer.from("test-signing-key-at-least-32-bytes-long"));
 
@@ -23,7 +23,7 @@ export function mintEdgeToken(
   actorPrincipalId: string = GUARDIAN_PRINCIPAL,
 ): string {
   return mintToken({
-    aud: "vellum-gateway",
+    aud: "mementra-gateway",
     sub: `actor:test-assistant:${actorPrincipalId}`,
     scope_profile: "actor_client_v1",
     policy_epoch: CURRENT_POLICY_EPOCH,
@@ -34,7 +34,7 @@ export function mintEdgeToken(
 /** Mint a service-style token (no actor principal). */
 export function mintServiceEdgeToken(): string {
   return mintToken({
-    aud: "vellum-gateway",
+    aud: "mementra-gateway",
     sub: "svc:gateway:self",
     scope_profile: "gateway_service_v1",
     policy_epoch: CURRENT_POLICY_EPOCH,

@@ -58,7 +58,7 @@ jobs:
           bun-version: '1.3.11'
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile --filter=@vellumai/web
+        run: bun install --frozen-lockfile --filter=@mementra/web
 
       - name: Generate API clients
         run: bun run openapi-ts
@@ -95,7 +95,7 @@ jobs:
           bun-version: '1.3.11'
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile --filter=@vellumai/web
+        run: bun install --frozen-lockfile --filter=@mementra/web
 
       - name: Generate API clients
         run: bun run openapi-ts
@@ -124,7 +124,7 @@ jobs:
           bun-version: '1.3.11'
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile --filter=@vellumai/web
+        run: bun install --frozen-lockfile --filter=@mementra/web
 
       - name: Generate API clients
         run: bun run openapi-ts
@@ -150,7 +150,7 @@ jobs:
           bun-version: '1.3.11'
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile --filter=@vellumai/web
+        run: bun install --frozen-lockfile --filter=@mementra/web
 
       - name: Install Playwright browsers
         run: bunx playwright install --with-deps chromium webkit
@@ -177,7 +177,7 @@ jobs:
           bun-version: '1.3.11'
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile --filter=@vellumai/web
+        run: bun install --frozen-lockfile --filter=@mementra/web
 
       - name: Generate API clients
         run: bun run openapi-ts
@@ -187,10 +187,10 @@ jobs:
           VITE_PLATFORM_MODE: "true"
           VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
           # Baked into the deployed SPA so the iOS webview (which loads this
-          # bundle via `server.url`) reports to the vellum-assistant-ios project.
+          # bundle via `server.url`) reports to the mementra-assistant-ios project.
           VITE_SENTRY_DSN_IOS: ${{ secrets.SENTRY_DSN_IOS }}
           # Baked into the deployed SPA so the Android webview (which loads this
-          # bundle via `server.url`) reports to the vellum-assistant-android project.
+          # bundle via `server.url`) reports to the mementra-assistant-android project.
           VITE_SENTRY_DSN_ANDROID: ${{ secrets.SENTRY_DSN_ANDROID }}
           VITE_SENTRY_ENVIRONMENT: ${{ vars.VITE_SENTRY_ENVIRONMENT }}
           VITE_SESSION_REPLAY_APP_ID: ${{ vars.VITE_SESSION_REPLAY_APP_ID }}

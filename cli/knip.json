@@ -8,11 +8,11 @@
   ],
   "project": ["src/**/*.ts", "src/**/*.tsx"],
   "ignoreDependencies": [
-    "@vellumai/avatar-manifest",
-    "@vellumai/environments",
-    "@vellumai/ipc-server-utils",
-    "@vellumai/local-mode",
-    "@vellumai/service-contracts",
-    "@vellumai/web"
+    "@mementra/avatar-manifest",
+    "@mementra/environments",
+    "@mementra/ipc-server-utils",
+    "@mementra/local-mode",
+    "@mementra/service-contracts",
+    "@mementra/web"
   ]
 }

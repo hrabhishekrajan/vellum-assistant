@@ -54,7 +54,7 @@ mock.module("../oauth/oauth-store.js", () => ({
 }));
 
 mock.module("../platform/client.js", () => ({
-  VellumPlatformClient: {
+  MementraPlatformClient: {
     create: async () => ({
       platformAssistantId: "test-assistant",
       fetch: async (path: string) => {

@@ -12,7 +12,7 @@ import { useTranslation } from "@/i18n";
 import { useAppIframeSandboxDisabled } from "@/lib/app-sandbox-debug-flag";
 import { cn } from "@/utils/misc";
 import { injectBridge } from "@/utils/sandbox-bridge";
-import { Button } from "@vellumai/design-library";
+import { Button } from "@mementra/design-library";
 
 /**
  * Sandbox tokens the app frame runs under. No `allow-same-origin`, so the
@@ -28,7 +28,7 @@ export interface AppViewerContainerProps {
   html: string;
   assistantId: string;
   onClose: () => void;
-  /** Routes a validated root-relative Vellum URL in the host client. */
+  /** Routes a validated root-relative Mementra URL in the host client. */
   onNavigateAppRoute: (href: string) => void;
   onEdit?: () => void;
   /** When true, the nav bar Edit button becomes the expand-app affordance. */
@@ -37,13 +37,13 @@ export interface AppViewerContainerProps {
   isSharing?: boolean;
   onDeploy?: () => void;
   isDeploying?: boolean;
-  /** Deep-link route passed to the app as `window.vellum.route`. */
+  /** Deep-link route passed to the app as `window.mementra.route`. */
   route?: string;
   /** Enables the fullscreen toggle (nav-bar button + fullscreen rendering). Default false. */
   enableFullscreen?: boolean;
   /**
    * Handler for actions the sandboxed app dispatches via
-   * `window.vellum.sendAction(actionId, data)` (e.g. `relay_prompt`). The
+   * `window.mementra.sendAction(actionId, data)` (e.g. `relay_prompt`). The
    * viewer is presentational — the consumer owns what an action does. Omit it
    * (e.g. the standalone library viewer) to ignore app actions.
    */

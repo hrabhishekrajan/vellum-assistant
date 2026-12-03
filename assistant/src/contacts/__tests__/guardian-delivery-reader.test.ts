@@ -10,7 +10,7 @@
 
 import { beforeEach, describe, expect, mock, test } from "bun:test";
 
-import type { GuardianDelivery } from "@vellumai/gateway-client";
+import type { GuardianDelivery } from "@mementra/gateway-client";
 
 // ── Controllable IPC mock ────────────────────────────────────────────────────
 
@@ -302,16 +302,16 @@ describe("selectors", () => {
 });
 
 describe("warmGuardianBindings", () => {
-  test("warms both the vellum-channel key and the unfiltered fallback key", async () => {
+  test("warms both the mementra-channel key and the unfiltered fallback key", async () => {
     const keys: string[] = [];
     await warmGuardianBindings(async (input) => {
       keys.push(input?.channelTypes?.join(",") ?? "ALL");
       return null;
     });
     // Both keys the sync persona resolvers read — peekGuardianForChannel
-    // ("vellum") and the peekAnyGuardian() fallback — must be warmed;
+    // ("mementra") and the peekAnyGuardian() fallback — must be warmed;
     // warming only the channel key leaves the any-channel fallback cold for
-    // guardians bound on non-vellum channels.
-    expect(keys.sort()).toEqual(["ALL", "vellum"]);
+    // guardians bound on non-mementra channels.
+    expect(keys.sort()).toEqual(["ALL", "mementra"]);
   });
 });

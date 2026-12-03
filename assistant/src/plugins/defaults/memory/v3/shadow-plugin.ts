@@ -37,7 +37,7 @@ import {
   safeStringSlice,
   stringifyMessageContent,
   VOICE_ESCALATION_CONTINUATION_MESSAGE_KIND,
-} from "@vellumai/plugin-api";
+} from "@mementra/plugin-api";
 
 import { getConfig } from "../../../../config/loader.js";
 import { isMemoryEnabled } from "../../../../config/memory-v3-gate.js";
@@ -279,7 +279,7 @@ async function initLanes(config: AssistantConfig): Promise<ShadowLanes> {
   // The entity lane's heading catalog: distinctive `## ` heading tokens → the
   // sections they head, so a named entity in the turn message surfaces its page
   // even when additive BM25 buries it under the message's bulk theme. Gated by
-  // the needle's corpus IDF so hub tokens (e.g. "vellum") never become keys.
+  // the needle's corpus IDF so hub tokens (e.g. "mementra") never become keys.
   const entityCfg = config.memory.v3.entity;
   const entityIndex = entityCfg.enabled
     ? buildEntityIndex(

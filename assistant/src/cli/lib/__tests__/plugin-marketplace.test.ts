@@ -16,7 +16,7 @@ import {
 } from "../plugin-marketplace.js";
 
 const MANIFEST_URL_PREFIX =
-  "https://api.github.com/repos/vellum-ai/vellum-assistant/contents/plugins/marketplace.json";
+  "https://api.github.com/repos/mementra-ai/mementra-assistant/contents/plugins/marketplace.json";
 
 // External marketplace refs must be full commit SHAs (immutable). Fixtures use
 // realistic 40-char hex object names rather than tags/branches.
@@ -38,8 +38,8 @@ function manifestFetch(body: unknown, status = 200, raw?: string): FetchLike {
 }
 
 const VALID_MANIFEST = {
-  name: "vellum-assistant",
-  owner: { name: "Vellum" },
+  name: "mementra-assistant",
+  owner: { name: "Mementra" },
   plugins: [
     {
       name: "caveman",

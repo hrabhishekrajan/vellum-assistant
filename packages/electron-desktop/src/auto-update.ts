@@ -1,7 +1,7 @@
 import { app, BrowserWindow } from "electron";
 import { z } from "zod";
 
-import type { UpdateState, UpdateStatus } from "@vellumai/ipc-contract";
+import type { UpdateState, UpdateStatus } from "@mementra/ipc-contract";
 
 import type {
   AutoUpdateConfig,
@@ -26,7 +26,7 @@ export const resolveUpdateFeedUrl = (
   arch: string,
 ): string => {
   const bucketEnv = environment === "production" ? "prod" : environment;
-  return `https://storage.googleapis.com/vellum-ai-${bucketEnv}-releases/${platform}/${arch}/`;
+  return `https://storage.googleapis.com/mementra-ai-${bucketEnv}-releases/${platform}/${arch}/`;
 };
 
 let autoUpdater: DesktopAutoUpdater;
@@ -52,7 +52,7 @@ const setState = (next: UpdateState): void => {
   currentState = next;
   for (const win of BrowserWindow.getAllWindows()) {
     if (!win.isDestroyed()) {
-      win.webContents.send("vellum:update:state", currentState);
+      win.webContents.send("mementra:update:state", currentState);
     }
   }
 };
@@ -73,9 +73,9 @@ export const checkForUpdates = (): void => {
 };
 
 export const installAutoUpdate = (): void => {
-  handle("vellum:update:getState", z.tuple([]), () => currentState);
-  handle("vellum:update:check", z.tuple([]), () => checkForUpdates());
-  handle("vellum:update:install", z.tuple([]), () =>
+  handle("mementra:update:getState", z.tuple([]), () => currentState);
+  handle("mementra:update:check", z.tuple([]), () => checkForUpdates());
+  handle("mementra:update:install", z.tuple([]), () =>
     autoUpdater.quitAndInstall(),
   );
 

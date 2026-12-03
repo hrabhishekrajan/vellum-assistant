@@ -68,8 +68,8 @@ import { BUNDLED_COMPONENTS } from "@/utils/avatar-bundled-components";
 import { randomCharacterTraits } from "@/utils/avatar-random";
 import { composeSvg } from "@/utils/avatar-svg-compositor";
 import { routes } from "@/utils/routes";
-import { Button } from "@vellumai/design-library/components/button";
-import { ProgressBar } from "@vellumai/design-library/components/progress-bar";
+import { Button } from "@mementra/design-library/components/button";
+import { ProgressBar } from "@mementra/design-library/components/progress-bar";
 import { useTranslation } from "@/i18n";
 
 const COMPLETION_NAVIGATE_DELAY_MS = 800;
@@ -172,11 +172,11 @@ export function HatchingScreen() {
   const pluginParam = searchParams.get(ATTRIBUTED_PLUGIN_PARAM);
   const electron = isElectron();
   const useLocalHatch =
-    isLocalClient() && hostingParam !== null && hostingParam !== "vellum-cloud";
-  // `hosting=vellum-cloud` names a managed hatch even in a local-mode build
+    isLocalClient() && hostingParam !== null && hostingParam !== "mementra-cloud";
+  // `hosting=mementra-cloud` names a managed hatch even in a local-mode build
   // (see `adopt-existing-assistant`): the assistant is provisioned on the
   // platform, so its purchased machine and storage are waited for.
-  const managedHatch = hostingParam === "vellum-cloud";
+  const managedHatch = hostingParam === "mementra-cloud";
   // This hatch is the return leg of a completed checkout — only the
   // post-checkout funnel sets the param, and only for a billing landing
   // carrying Stripe's `session_id`. `managedHatch` is NOT a substitute: it
@@ -256,7 +256,7 @@ export function HatchingScreen() {
     // lockfile entry while a gateway token is held, and daemon SDK calls (the
     // healthz probes below) rewrite to the local gateway while a self-hosted
     // connection is primed. Dropping both is the same handoff the hosting
-    // screen performs for its Vellum Cloud choice.
+    // screen performs for its Mementra Cloud choice.
     if (managedHatch && isLocalClient()) {
       clearGatewayToken();
       setSelfHostedConnection(null);

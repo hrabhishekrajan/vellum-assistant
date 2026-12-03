@@ -15,7 +15,7 @@
  * which bypasses the handler's empty-buffer skip.
  */
 
-import type { LLMCallSite } from "@vellumai/plugin-api";
+import type { LLMCallSite } from "@mementra/plugin-api";
 
 import type { MemoryJob } from "../../../../persistence/jobs-store.js";
 import { runBackgroundJob } from "../../../../runtime/background-job-runner.js";
@@ -116,7 +116,7 @@ async function executeBackgroundJob(opts: {
     systemHint: opts.systemHint,
     prompt: opts.prompt,
     trustContext: {
-      sourceChannel: "vellum",
+      sourceChannel: "mementra",
       trustClass: "guardian",
     },
     callSite: opts.callSite,

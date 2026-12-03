@@ -25,7 +25,7 @@
  * (non-React).
  */
 
-import type { AssistantEventEnvelope } from "@vellumai/assistant-api";
+import type { AssistantEventEnvelope } from "@mementra/assistant-api";
 import { captureError } from "@/lib/sentry/capture-error";
 import type { CommandUrlProvenance } from "@/runtime/native-deep-link";
 
@@ -44,7 +44,7 @@ import type { CommandUrlProvenance } from "@/runtime/native-deep-link";
  * "we're probably stale, refresh" can subscribe to a single channel.
  * `"window_attention"`: the Electron main process reported the window this
  * renderer runs in leaving or returning to the screen. It is the desktop
- * renderer's only source for this edge, because Vellum windows disable
+ * renderer's only source for this edge, because Mementra windows disable
  * background throttling and that disables the Page Visibility API with it,
  * so `"visibility"` never fires there.
  *
@@ -88,7 +88,7 @@ export interface BusEventMap {
    * The bus-owned SSE connection just opened (or reopened). Carries the
    * `cause` of the (re)open so consumers can distinguish a fresh
    * connection from a transport-error reconnect, a watchdog-driven
-   * recovery, or a manual `_vellumDebug.events.reconnectClient()`
+   * recovery, or a manual `_mementraDebug.events.reconnectClient()`
    * trigger. Conversation-scoped consumers use this to schedule a
    * post-reconnect reconciliation pass.
    *
@@ -190,7 +190,7 @@ export interface BusEventMap {
     state: "completed" | "interrupted";
   };
   /**
-   * Inbound deep links — `vellum://` / `vellum-assistant://` URLs
+   * Inbound deep links — `mementra://` / `mementra-assistant://` URLs
    * the OS routed to us, plus notification taps that resolve to a
    * conversation. Domain consumers (chat composer, conversation
    * router) subscribe here to take action.
@@ -312,7 +312,7 @@ export interface BusEventMap {
   "deeplink.share": { inboxId: string | null };
   /**
    * Electron host only: inbound `<scheme>://connect` URL from the pair
-   * page's "Open in the Vellum app" button or a `vellum pair --app`
+   * page's "Open in the Mementra app" button or a `mementra pair --app`
    * QR code. `url` is the validated https server base and `code` the
    * device code the link carried; together they are the pairing link the
    * connect dialog hands to the local-mode host. `code` is credential

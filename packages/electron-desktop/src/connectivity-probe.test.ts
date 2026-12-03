@@ -53,7 +53,7 @@ let mockLockfileData: { ok: boolean; data?: LockfileData } = {
   ok: true,
   data: { assistants: [], activeAssistant: null },
 };
-mock.module("@vellumai/local-mode", () => ({
+mock.module("@mementra/local-mode", () => ({
   getLockfileData: () => mockLockfileData,
 }));
 
@@ -111,8 +111,8 @@ describe("connectivity-probe", () => {
         assistants: [
           {
             assistantId: "cloud-1",
-            cloud: "vellum",
-            runtimeUrl: "https://platform.vellum.ai",
+            cloud: "mementra",
+            runtimeUrl: "https://platform.mementra.ai",
             // No resources.gatewayPort: cloud assistant
           },
         ],
@@ -134,8 +134,8 @@ describe("connectivity-probe", () => {
         assistants: [
           {
             assistantId: "cloud-1",
-            cloud: "vellum",
-            runtimeUrl: "https://platform.vellum.ai",
+            cloud: "mementra",
+            runtimeUrl: "https://platform.mementra.ai",
             resources: { gatewayPort: 7830 },
           },
         ],
@@ -298,8 +298,8 @@ describe("connectivity-probe", () => {
           },
           {
             assistantId: "cloud-1",
-            cloud: "vellum",
-            runtimeUrl: "https://platform.vellum.ai",
+            cloud: "mementra",
+            runtimeUrl: "https://platform.mementra.ai",
           },
         ],
         activeAssistant: "local-1",
@@ -322,8 +322,8 @@ describe("connectivity-probe", () => {
           },
           {
             assistantId: "cloud-1",
-            cloud: "vellum",
-            runtimeUrl: "https://platform.vellum.ai",
+            cloud: "mementra",
+            runtimeUrl: "https://platform.mementra.ai",
           },
         ],
         activeAssistant: "cloud-1",

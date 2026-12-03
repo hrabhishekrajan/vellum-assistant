@@ -38,9 +38,9 @@ import WebKit
 ///    highlighting assistant message text offers a native "Reply" item in the
 ///    text-selection edit menu (iOS 16+), mirroring the web floating chip.
 ///    Eligibility is pushed by the web layer as a `{ canReply }` flag through
-///    the `vellumTextSelection` script-message handler (primed on
+///    the `mementraTextSelection` script-message handler (primed on
 ///    `pointerdown`, kept in sync on `selectionchange`); tapping the item
-///    calls back into the web bridge (`window.__vellumQuoteReplyFromSelection`)
+///    calls back into the web bridge (`window.__mementraQuoteReplyFromSelection`)
 ///    which opens the reply bubble.
 ///    See `clients/web/src/domains/chat/hooks/use-native-quote-reply.ts`.
 ///
@@ -49,11 +49,11 @@ import WebKit
 class MyViewController: CAPBridgeViewController {
     /// Name of the script-message handler the web layer posts selection
     /// context to. Must match `NATIVE_SELECTION_HANDLER` on the web side.
-    private static let textSelectionHandlerName = "vellumTextSelection"
-    private static let surfaceOverlayHandlerName = "vellumSurfaceOverlay"
+    private static let textSelectionHandlerName = "mementraTextSelection"
+    private static let surfaceOverlayHandlerName = "mementraSurfaceOverlay"
 
     /// The way out of an origin that cannot be reached, as a route under the
-    /// app entry: the baked Vellum Cloud origin serves the chooser whether or
+    /// app entry: the baked Mementra Cloud origin serves the chooser whether or
     /// not the configured one is up, and the chooser lists every remembered
     /// origin, so the unreachable one is still one tap away once it recovers.
     /// `noAutoSkip` keeps it from connecting straight through a lone assistant.
@@ -62,12 +62,12 @@ class MyViewController: CAPBridgeViewController {
 
     // MARK: - Self-hosted server origin
 
-    /// The baked Vellum Cloud URL from `capacitor.config.json`, captured before
+    /// The baked Mementra Cloud URL from `capacitor.config.json`, captured before
     /// any self-hosted override is applied so a cleared preference and the
     /// unreachable alert's "Choose Assistant" fallback can always return here.
     private var bakedServerURL: URL?
 
-    /// The baked Vellum Cloud URL as a string, exposed for the
+    /// The baked Mementra Cloud URL as a string, exposed for the
     /// `SelfHostedServers` plugin's `list` result.
     var bakedServerURLString: String? {
         return bakedServerURL?.absoluteString
@@ -97,7 +97,7 @@ class MyViewController: CAPBridgeViewController {
     private var appliedServerURL: URL?
 
     /// Point the shell at the user's self-hosted assistant when
-    /// `self_hosted_server_url` is set, otherwise keep the baked Vellum Cloud
+    /// `self_hosted_server_url` is set, otherwise keep the baked Mementra Cloud
     /// URL untouched. The configured host is added to the navigation allowlist —
     /// scoped to exactly the baked cloud host plus the configured origin, never a
     /// wildcard — so its pages load as the main document instead of being handed
@@ -316,7 +316,7 @@ class MyViewController: CAPBridgeViewController {
               let contentController = webView?.configuration.userContentController
         else { return }
         let script = WKUserScript(
-            source: "window.__vellumNativeQuoteReplyMenu = true;",
+            source: "window.__mementraNativeQuoteReplyMenu = true;",
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true
         )
@@ -478,7 +478,7 @@ extension MyViewController: WKScriptMessageHandler {
 extension MyViewController: WebViewNavigationFailureObserver {
     /// Present a single native alert when the configured self-hosted server's
     /// main document fails to load, or comes back an HTTP error. A no-op when no
-    /// override is active (the baked Vellum Cloud URL keeps its existing
+    /// override is active (the baked Mementra Cloud URL keeps its existing
     /// behavior), when the failure is a programmatic cancellation (e.g. a
     /// superseding navigation), or when the failed navigation targeted anything
     /// outside the configured base.
@@ -580,7 +580,7 @@ extension MyViewController: WebViewNavigationFailureObserver {
         unreachableAlert = nil
     }
 
-    /// Leave the unreachable origin for the chooser on the baked Vellum Cloud
+    /// Leave the unreachable origin for the chooser on the baked Mementra Cloud
     /// origin. Clearing unsets only the active slot, so the remembered list
     /// keeps the origin and the chooser offers it back once it recovers.
     private func openAssistantChooser() {
@@ -758,12 +758,12 @@ final class NavigationDelegateProxy: NSObject, WKNavigationDelegate {
 final class QuoteReplyWebView: WKWebView {
     /// Identifier for the injected "Reply" edit-menu group.
     private static let quoteReplyMenuIdentifier = UIMenu.Identifier(
-        "ai.vellum.assistant.quoteReply"
+        "ai.mementra.assistant.quoteReply"
     )
 
     /// Whether the current (or imminent) web selection is inside an assistant
     /// message and therefore eligible for quote-and-reply. Pushed by the web
-    /// layer via the `vellumTextSelection` script-message handler.
+    /// layer via the `mementraTextSelection` script-message handler.
     var canQuoteReply = false
 
     override func buildMenu(with builder: UIMenuBuilder) {
@@ -771,7 +771,7 @@ final class QuoteReplyWebView: WKWebView {
         guard #available(iOS 16.0, *), canQuoteReply else { return }
         let replyAction = UIAction(title: "Reply") { [weak self] _ in
             self?.evaluateJavaScript(
-                "window.__vellumQuoteReplyFromSelection && window.__vellumQuoteReplyFromSelection()"
+                "window.__mementraQuoteReplyFromSelection && window.__mementraQuoteReplyFromSelection()"
             )
         }
         let replyMenu = UIMenu(

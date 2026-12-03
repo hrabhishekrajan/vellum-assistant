@@ -6,7 +6,7 @@ When the app needs server-side persistence, custom API logic, or workspace file 
 
 ## Handler file convention
 
-Each handler file exports named functions for the HTTP methods it supports (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`). Handlers take the standard Web API `Request`. To reach daemon capabilities (publishing events, running a conversation turn), import them from `@vellumai/plugin-api` — that is the supported way, and it works identically in-process and in the route-host subprocess.
+Each handler file exports named functions for the HTTP methods it supports (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`). Handlers take the standard Web API `Request`. To reach daemon capabilities (publishing events, running a conversation turn), import them from `@mementra/plugin-api` — that is the supported way, and it works identically in-process and in the route-host subprocess.
 
 ```
 {workspaceDir}/routes/
@@ -25,7 +25,7 @@ import { join } from "node:path";
 
 export const description = "Item CRUD — stores records as a JSON file";
 
-const DATA_DIR = join(process.env.VELLUM_WORKSPACE_DIR!, "data");
+const DATA_DIR = join(process.env.MEMENTRA_WORKSPACE_DIR!, "data");
 const DATA_FILE = join(DATA_DIR, "items.json");
 
 function loadItems(): Array<Record<string, unknown>> {
@@ -59,16 +59,16 @@ export async function POST(request: Request): Promise<Response> {
 
 ## Calling routes from the app frontend
 
-Apps call custom routes via `window.vellum.fetch()` using the `/v1/x/` prefix. This authenticated wrapper automatically injects the gateway URL and auth headers so requests reach the assistant runtime. **Never use raw `fetch()` for `/v1/x/` routes** — it will fail because the app runs in a sandboxed origin.
+Apps call custom routes via `window.mementra.fetch()` using the `/v1/x/` prefix. This authenticated wrapper automatically injects the gateway URL and auth headers so requests reach the assistant runtime. **Never use raw `fetch()` for `/v1/x/` routes** — it will fail because the app runs in a sandboxed origin.
 
 ```typescript
 // In a TSX component or HTML script
-const res = await window.vellum.fetch("/v1/x/items");
+const res = await window.mementra.fetch("/v1/x/items");
 if (!res.ok) throw new Error(`HTTP ${res.status}`);
 const items = await res.json();
 
 // Create a new item
-const createRes = await window.vellum.fetch("/v1/x/items", {
+const createRes = await window.mementra.fetch("/v1/x/items", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ name: "New item", status: "active" }),
@@ -76,19 +76,19 @@ const createRes = await window.vellum.fetch("/v1/x/items", {
 if (!createRes.ok) throw new Error(`HTTP ${createRes.status}`);
 ```
 
-### Typing `window.vellum`
+### Typing `window.mementra`
 
-Don't hand-declare `window.vellum` in a local `vellum.d.ts`. If the app depends on `@vellumai/plugin-api`, the `window.vellum` global is typed for you — add a one-line reference in a `.d.ts` (or entry file):
+Don't hand-declare `window.mementra` in a local `mementra.d.ts`. If the app depends on `@mementra/plugin-api`, the `window.mementra` global is typed for you — add a one-line reference in a `.d.ts` (or entry file):
 
 ```typescript
-/// <reference types="@vellumai/plugin-api/app" />
+/// <reference types="@mementra/plugin-api/app" />
 ```
 
-Equivalently, add `"@vellumai/plugin-api/app"` to `compilerOptions.types` in `tsconfig.json`. Both are types-only — do **not** `import` from `@vellumai/plugin-api` to get the global; a runtime bare import isn't supported for sandboxed apps. If you want to name a type, use `import type { VellumAppBridge } from "@vellumai/plugin-api/app"`.
+Equivalently, add `"@mementra/plugin-api/app"` to `compilerOptions.types` in `tsconfig.json`. Both are types-only — do **not** `import` from `@mementra/plugin-api` to get the global; a runtime bare import isn't supported for sandboxed apps. If you want to name a type, use `import type { MementraAppBridge } from "@mementra/plugin-api/app"`.
 
-## Reaching daemon capabilities (`@vellumai/plugin-api`)
+## Reaching daemon capabilities (`@mementra/plugin-api`)
 
-To reach a daemon capability from a handler, import it from `@vellumai/plugin-api`. These imports work the same way in-process and in the route-host subprocess.
+To reach a daemon capability from a handler, import it from `@mementra/plugin-api`. These imports work the same way in-process and in the route-host subprocess.
 
 ### Publishing events to the client
 
@@ -96,7 +96,7 @@ Use `publishEvent` to push a real-time event to connected desktop/mobile clients
 
 ```typescript
 // routes/open-conversation.ts
-import { publishEvent } from "@vellumai/plugin-api";
+import { publishEvent } from "@mementra/plugin-api";
 
 export async function POST(request: Request): Promise<Response> {
   const { conversationId } = await request.json();
@@ -121,7 +121,7 @@ Use `runConversationTurn` to surface an inbound event as a real assistant turn �
 
 ```typescript
 // routes/deploy-webhook.ts — an external CI system POSTs here when a build finishes
-import { runConversationTurn } from "@vellumai/plugin-api";
+import { runConversationTurn } from "@mementra/plugin-api";
 
 export async function POST(request: Request): Promise<Response> {
   const { conversationId, status } = await request.json();
@@ -139,7 +139,7 @@ Omit `conversationId` to start a fresh conversation (the new id is returned). If
 
 ### Deprecated: the `context` argument
 
-Older routes were written with a second `context` argument (`context.assistantEventHub.publish(...)`, `context.conversations.postMessage(...)`). That argument still works in-process but is **deprecated** and will be removed — it isn't available in the route-host subprocess, and its use is tracked so remaining callers can be migrated. Port these to the `@vellumai/plugin-api` imports above: `context.assistantEventHub.publish` → `publishEvent`, `context.conversations.postMessage(id, text)` → `runConversationTurn({ conversationId: id, content: [{ type: "text", text }] })`.
+Older routes were written with a second `context` argument (`context.assistantEventHub.publish(...)`, `context.conversations.postMessage(...)`). That argument still works in-process but is **deprecated** and will be removed — it isn't available in the route-host subprocess, and its use is tracked so remaining callers can be migrated. Port these to the `@mementra/plugin-api` imports above: `context.assistantEventHub.publish` → `publishEvent`, `context.conversations.postMessage(id, text)` → `runConversationTurn({ conversationId: id, content: [{ type: "text", text }] })`.
 
 ## Key rules
 
@@ -157,7 +157,7 @@ Older routes were written with a second `context` argument (`context.assistantEv
 const [items, setItems] = useState<Item[]>([]);
 
 useEffect(() => {
-  window.vellum
+  window.mementra
     .fetch("/v1/x/items")
     .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
     .then(setItems)
@@ -167,4 +167,4 @@ useEffect(() => {
 
 ## Error handling
 
-All `window.vellum.fetch()` calls to custom routes must be wrapped in `try/catch` with user-friendly feedback. Always check `res.ok` before parsing the response body. Never let a failed operation silently pass — always show a toast or inline error.
+All `window.mementra.fetch()` calls to custom routes must be wrapped in `try/catch` with user-friendly feedback. Always check `res.ok` before parsing the response body. Never let a failed operation silently pass — always show a toast or inline error.

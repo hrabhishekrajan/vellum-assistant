@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { cn } from "@vellumai/design-library/utils/cn";
-import { Modal } from "@vellumai/design-library/components/modal";
+import { cn } from "@mementra/design-library/utils/cn";
+import { Modal } from "@mementra/design-library/components/modal";
 
 import { useTranslation } from "@/i18n";
 

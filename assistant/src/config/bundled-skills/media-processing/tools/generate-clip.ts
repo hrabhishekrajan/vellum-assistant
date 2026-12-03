@@ -173,7 +173,7 @@ export async function run(
     await access(preferredDir, constants.W_OK);
     clipDir = preferredDir;
   } catch {
-    clipDir = join(tmpdir(), "vellum-clips", assetId);
+    clipDir = join(tmpdir(), "mementra-clips", assetId);
     await mkdir(clipDir, { recursive: true });
   }
 

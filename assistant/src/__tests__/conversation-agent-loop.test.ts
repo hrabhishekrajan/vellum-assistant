@@ -994,8 +994,8 @@ function makeCtx(
     },
     getTurnInterfaceContext: () => null,
     getTurnChannelContext: () => ({
-      userMessageChannel: "vellum" as const,
-      assistantMessageChannel: "vellum" as const,
+      userMessageChannel: "mementra" as const,
+      assistantMessageChannel: "mementra" as const,
     }),
 
     buildCurrentSystemPrompt: () => "system prompt",
@@ -2011,7 +2011,7 @@ describe("session-agent-loop", () => {
       expect(classifyDiskPressureTurnPolicyMock).toHaveBeenCalledWith(
         mockDiskPressureStatus,
         expect.objectContaining({
-          sourceChannel: "vellum",
+          sourceChannel: "mementra",
           sourceInterface: "web",
           trustContext: null,
         }),

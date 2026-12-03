@@ -3,7 +3,7 @@
  * transport ↔ channel-invite-transports/* cycles (×5).
  */
 
-import type { CommandIntent, SourceMetadata } from "@vellumai/gateway-client";
+import type { CommandIntent, SourceMetadata } from "@mementra/gateway-client";
 
 import type { ChannelId } from "../channels/types.js";
 
@@ -41,7 +41,7 @@ export interface ChannelInviteAdapter {
   /**
    * Resolve the channel-specific handle to reach the assistant (e.g.
    * // generic-examples:ignore-next-line — reason: illustrative docstring examples, not real data
-   * "@botName", "+15551234567", "hello@vellum.me").
+   * "@botName", "+15551234567", "hello@mementra.me").
    * Returns `undefined` when the handle cannot be resolved (e.g.
    * credentials not yet configured).
    */

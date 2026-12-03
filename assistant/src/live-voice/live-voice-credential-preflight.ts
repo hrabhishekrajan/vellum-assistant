@@ -143,8 +143,8 @@ async function resolveSttGap(
         reason: sttCredentialGapReason(entry.credentialProvider),
       },
       clause:
-        entry.credentialProvider === "vellum"
-          ? `a Vellum platform connection for managed speech (run 'assistant platform connect')`
+        entry.credentialProvider === "mementra"
+          ? `a Mementra platform connection for managed speech (run 'assistant platform connect')`
           : `an API key for the speech-to-text provider "${entry.id}"`,
     };
   }
@@ -201,15 +201,15 @@ async function resolveTtsGap(
   // availability (API key + assistant ID) is the credential, so the
   // stored-secret loop below would pass half-connected states that
   // synthesis rejects.
-  if (entry.id === "vellum") {
+  if (entry.id === "mementra") {
     if (!(await managedSpeechAvailable())) {
       return {
         gap: {
           kind: "tts",
           providerId: entry.id,
-          reason: `TTS provider "${entry.id}" needs a Vellum platform connection for managed speech`,
+          reason: `TTS provider "${entry.id}" needs a Mementra platform connection for managed speech`,
         },
-        clause: `a Vellum platform connection for managed speech (run 'assistant platform connect')`,
+        clause: `a Mementra platform connection for managed speech (run 'assistant platform connect')`,
       };
     }
     return null;

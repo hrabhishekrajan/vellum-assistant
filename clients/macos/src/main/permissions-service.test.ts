@@ -53,7 +53,7 @@ let helperInputMonitoringStatus = "denied";
 mock.module("electron", () => ({
   app: {
     isPackaged: false,
-    getPath: () => "/tmp/vellum-permissions-test",
+    getPath: () => "/tmp/mementra-permissions-test",
     relaunch: () => undefined,
     quit: () => undefined,
     on: () => undefined,
@@ -127,11 +127,11 @@ let nativeShowError: Error | null = null;
 const nativePosts: NotifierRequest[] = [];
 const resolveNotificationAvatarPath = mock(() => "/tmp/avatar.png");
 
-mock.module("@vellumai/electron-desktop/notification-avatar-path", () => ({
+mock.module("@mementra/electron-desktop/notification-avatar-path", () => ({
   resolveNotificationAvatarPath,
 }));
 
-mock.module("@vellumai/electron-desktop/notifications", () => ({
+mock.module("@mementra/electron-desktop/notifications", () => ({
   isPreparedNotificationSenderCurrent: (identity: { scopeId: string }) =>
     preparedSenderCurrent && /^scope:v1:[a-f0-9]{64}$/.test(identity.scopeId),
 }));
@@ -303,7 +303,7 @@ describe("notification permission requests", () => {
     expect(item.status).toBe("granted");
     expect(nativePosts).toHaveLength(1);
     expect(nativePosts[0]).toMatchObject({
-      title: "Vellum",
+      title: "Mementra",
       body: "Notifications are enabled.",
     });
     expect(nativePosts[0]!.sender).toBeUndefined();
@@ -322,7 +322,7 @@ describe("notification permission requests", () => {
   test("accepts old request calls and drops malformed presentation", async () => {
     installPermissionsService();
     const registration = handleRegistrations.find(
-      ({ channel }) => channel === "vellum:permissions:request",
+      ({ channel }) => channel === "mementra:permissions:request",
     );
     expect(registration).toBeDefined();
 
@@ -345,7 +345,7 @@ describe("notification permission requests", () => {
 
     expect(nativePosts).toHaveLength(1);
     expect(nativePosts[0]).toMatchObject({
-      title: "Vellum",
+      title: "Mementra",
       body: "Notifications are enabled.",
     });
     expect(nativePosts[0]!.sender).toBeUndefined();
@@ -354,7 +354,7 @@ describe("notification permission requests", () => {
   test("degrades a raw-scope sender to a plain confirmation", async () => {
     installPermissionsService();
     const registration = handleRegistrations.find(
-      ({ channel }) => channel === "vellum:permissions:request",
+      ({ channel }) => channel === "mementra:permissions:request",
     );
     const avatarPng = Buffer.from("avatar-bytes");
     const args = registration!.schema.parse([
@@ -381,7 +381,7 @@ describe("notification permission requests", () => {
 
     expect(nativePosts).toHaveLength(1);
     expect(nativePosts[0]).toMatchObject({
-      title: "Vellum",
+      title: "Mementra",
       body: "Notifications are enabled.",
     });
     expect(nativePosts[0]!.sender).toBeUndefined();
@@ -416,7 +416,7 @@ describe("notification permission requests", () => {
     expect(item.status).toBe("granted");
     expect(electronNotificationsConstructed).toBe(1);
     expect(electronNotificationOptions).toEqual({
-      title: "Vellum",
+      title: "Mementra",
       body: "Notifications are enabled.",
       silent: false,
     });

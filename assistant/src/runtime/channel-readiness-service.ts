@@ -1,4 +1,4 @@
-import { isInviteCodeRedemptionEnabled } from "@vellumai/gateway-client";
+import { isInviteCodeRedemptionEnabled } from "@mementra/gateway-client";
 import { z } from "zod";
 
 import { resolveTwilioPhoneNumber } from "../calls/twilio-config.js";

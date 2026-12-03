@@ -38,7 +38,7 @@ function run(): void {
 beforeEach(() => {
   workspaceDir = join(
     tmpdir(),
-    `vellum-migration-133-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    `mementra-migration-133-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
   );
   mkdirSync(workspaceDir, { recursive: true });
 });
@@ -64,18 +64,18 @@ describe("133-collapse-provider-connections migration", () => {
   });
 
   test("rewrites the managed triple to identity shape", () => {
-    // The managed shape this migration rewrites: concrete upstream + vellum
-    // connection on the profile, defaultProvider pinning the vellum
+    // The managed shape this migration rewrites: concrete upstream + mementra
+    // connection on the profile, defaultProvider pinning the mementra
     // connection by name.
     writeConfig({
       llm: {
         default: { provider: "anthropic", model: "claude-opus-4-8" },
-        defaultProvider: { provider: "vellum", connectionName: "vellum" },
+        defaultProvider: { provider: "mementra", connectionName: "mementra" },
         profiles: {
           "my-managed": {
             source: "user",
             provider: "anthropic",
-            provider_connection: "vellum",
+            provider_connection: "mementra",
             model: "claude-opus-4-8",
           },
         },
@@ -84,10 +84,10 @@ describe("133-collapse-provider-connections migration", () => {
     run();
     const llm = readLlm();
     expect(llm.default).toBeUndefined();
-    expect(llm.defaultProvider).toEqual({ provider: "vellum" });
+    expect(llm.defaultProvider).toEqual({ provider: "mementra" });
     expect(llm.profiles["my-managed"]).toEqual({
       source: "user",
-      provider: "vellum",
+      provider: "mementra",
       model: "claude-opus-4-8",
     });
   });
@@ -99,7 +99,7 @@ describe("133-collapse-provider-connections migration", () => {
           "my-managed": {
             source: "user",
             provider: "fireworks",
-            provider_connection: "vellum",
+            provider_connection: "mementra",
             model: "accounts/fireworks/models/minimax-m3",
           },
         },
@@ -109,7 +109,7 @@ describe("133-collapse-provider-connections migration", () => {
     const parsed = AssistantConfigSchema.safeParse(readConfig());
     expect(parsed.success).toBe(true);
     if (parsed.success) {
-      expect(parsed.data.llm.profiles?.["my-managed"]?.provider).toBe("vellum");
+      expect(parsed.data.llm.profiles?.["my-managed"]?.provider).toBe("mementra");
     }
   });
 
@@ -186,14 +186,14 @@ describe("133-collapse-provider-connections migration", () => {
     });
   });
 
-  test("a vellum connection with an unknown model keeps its concrete provider", () => {
+  test("a mementra connection with an unknown model keeps its concrete provider", () => {
     writeConfig({
       llm: {
         profiles: {
           stale: {
             source: "user",
             provider: "anthropic",
-            provider_connection: "vellum",
+            provider_connection: "mementra",
             model: "claude-2.1-retired",
           },
         },
@@ -250,13 +250,13 @@ describe("133-collapse-provider-connections migration", () => {
         profiles: {
           stamped: {
             source: "user",
-            provider: "vellum",
-            provider_connection: "vellum",
+            provider: "mementra",
+            provider_connection: "mementra",
             model: "claude-opus-4-8",
           },
           encoded: {
             source: "user",
-            provider: "vellum",
+            provider: "mementra",
             model: "fireworks/accounts/fireworks/models/minimax-m3",
           },
         },
@@ -266,24 +266,24 @@ describe("133-collapse-provider-connections migration", () => {
     const llm = readLlm();
     expect(llm.profiles.stamped).toEqual({
       source: "user",
-      provider: "vellum",
+      provider: "mementra",
       model: "claude-opus-4-8",
     });
     expect(llm.profiles.encoded).toEqual({
       source: "user",
-      provider: "vellum",
+      provider: "mementra",
       model: "accounts/fireworks/models/minimax-m3",
     });
   });
 
-  test("an encoded model on a vellum connection decodes during the rewrite", () => {
+  test("an encoded model on a mementra connection decodes during the rewrite", () => {
     writeConfig({
       llm: {
         profiles: {
           routed: {
             source: "user",
             provider: "fireworks",
-            provider_connection: "vellum",
+            provider_connection: "mementra",
             model: "fireworks/accounts/fireworks/models/minimax-m3",
           },
         },
@@ -292,7 +292,7 @@ describe("133-collapse-provider-connections migration", () => {
     run();
     expect(readLlm().profiles.routed).toEqual({
       source: "user",
-      provider: "vellum",
+      provider: "mementra",
       model: "accounts/fireworks/models/minimax-m3",
     });
   });
@@ -304,7 +304,7 @@ describe("133-collapse-provider-connections migration", () => {
           together: {
             source: "user",
             provider: "together",
-            provider_connection: "vellum",
+            provider_connection: "mementra",
             model: "MiniMaxAI/MiniMax-M3",
           },
         },
@@ -313,7 +313,7 @@ describe("133-collapse-provider-connections migration", () => {
     run();
     expect(readLlm().profiles.together).toEqual({
       source: "user",
-      provider: "vellum",
+      provider: "mementra",
       model: "MiniMaxAI/MiniMax-M3",
     });
   });
@@ -326,7 +326,7 @@ describe("133-collapse-provider-connections migration", () => {
           "my-managed": {
             source: "user" as const,
             provider: "anthropic",
-            provider_connection: "vellum",
+            provider_connection: "mementra",
             model: "claude-opus-4-8",
           },
         },
@@ -335,7 +335,7 @@ describe("133-collapse-provider-connections migration", () => {
     writeConfig(pre);
     const preParsed = AssistantConfigSchema.parse(pre);
     const preResolved = resolveCallSiteConfig("mainAgent", preParsed.llm);
-    expect(preResolved.provider_connection).toBe("vellum");
+    expect(preResolved.provider_connection).toBe("mementra");
     expect(preResolved.provider).toBe("anthropic");
 
     run();
@@ -348,13 +348,13 @@ describe("133-collapse-provider-connections migration", () => {
       postResolved.model,
     );
     expect(identity).toEqual({
-      connectionName: "vellum",
+      connectionName: "mementra",
       expectedProvider: "anthropic",
     });
     expect(postResolved.model).toBe(preResolved.model);
   });
 
-  test("a schema-dead vellum connection on a call site is dropped, never a rewrite signal", () => {
+  test("a schema-dead mementra connection on a call site is dropped, never a rewrite signal", () => {
     // The parsed call-site schema has no provider_connection field — a raw
     // value is invisible to the resolver. Flipping the provider from it
     // would move a BYOK call site onto the managed route, so it is removed
@@ -364,7 +364,7 @@ describe("133-collapse-provider-connections migration", () => {
         callSites: {
           commitMessage: {
             provider: "anthropic",
-            provider_connection: "vellum",
+            provider_connection: "mementra",
             model: "claude-haiku-4-5-20251001",
           },
           mainAgent: {
@@ -390,11 +390,11 @@ describe("133-collapse-provider-connections migration", () => {
   test("idempotent on an already-migrated config", () => {
     const migrated = {
       llm: {
-        defaultProvider: { provider: "vellum" },
+        defaultProvider: { provider: "mementra" },
         profiles: {
           "my-managed": {
             source: "user",
-            provider: "vellum",
+            provider: "mementra",
             model: "claude-opus-4-8",
           },
           byok: {
@@ -421,7 +421,7 @@ describe("133-collapse-provider-connections migration", () => {
           "my-managed": {
             source: "user",
             provider: "anthropic",
-            provider_connection: "vellum",
+            provider_connection: "mementra",
             model: "claude-opus-4-8",
             maxTokens: 32000,
             effort: "high",
@@ -439,7 +439,7 @@ describe("133-collapse-provider-connections migration", () => {
     expect(llm.profileOrder).toEqual(["my-managed"]);
     expect(llm.profiles["my-managed"]).toEqual({
       source: "user",
-      provider: "vellum",
+      provider: "mementra",
       model: "claude-opus-4-8",
       maxTokens: 32000,
       effort: "high",

@@ -112,13 +112,13 @@ mock.module("../config/env.js", () => ({
 
 mock.module("../security/secure-keys.js", () => ({
   getSecureKeyAsync: async (key: string) => {
-    if (key === credentialKey("vellum", "platform_base_url")) {
+    if (key === credentialKey("mementra", "platform_base_url")) {
       return mockPlatformBaseUrl;
     }
-    if (key === credentialKey("vellum", "assistant_api_key")) {
+    if (key === credentialKey("mementra", "assistant_api_key")) {
       return mockAssistantApiKey;
     }
-    if (key === credentialKey("vellum", "platform_assistant_id")) {
+    if (key === credentialKey("mementra", "platform_assistant_id")) {
       return mockPlatformAssistantId;
     }
     return mockProviderKeys[key] ?? null;
@@ -451,11 +451,11 @@ describe("managed proxy integration — credential precedence", () => {
         usageAttributionHeaders?: Record<string, string>;
       };
       expect(sentConfig.httpOptions?.headers).toEqual({
-        "X-Vellum-LLM-Call-Site": "mainAgent",
-        "X-Vellum-Inference-Profile": "conversation-profile",
-        "X-Vellum-Inference-Profile-Source": "conversation",
-        "X-Vellum-Resolved-Provider": "gemini",
-        "X-Vellum-Resolved-Model": "gemini-3.1-flash",
+        "X-Mementra-LLM-Call-Site": "mainAgent",
+        "X-Mementra-Inference-Profile": "conversation-profile",
+        "X-Mementra-Inference-Profile-Source": "conversation",
+        "X-Mementra-Resolved-Provider": "gemini",
+        "X-Mementra-Resolved-Model": "gemini-3.1-flash",
       });
       expect(sentConfig.usageAttributionHeaders).toBeUndefined();
 
@@ -695,14 +695,14 @@ describe("config mode flip → provider reinit", () => {
 });
 
 describe("managed proxy integration — constants integrity", () => {
-  test("anthropic, openai, gemini, fireworks, together, and vellum have metadata with managed=true and a proxyPath", () => {
+  test("anthropic, openai, gemini, fireworks, together, and mementra have metadata with managed=true and a proxyPath", () => {
     for (const provider of [
       "anthropic",
       "openai",
       "gemini",
       "fireworks",
       "together",
-      "vellum",
+      "mementra",
     ]) {
       const meta = PLATFORM_PROVIDER_META[provider];
       expect(meta).toBeDefined();
@@ -742,9 +742,9 @@ describe("managed proxy integration — constants integrity", () => {
     );
   });
 
-  test("vellum routes through the vellum runtime-proxy path", () => {
-    expect(PLATFORM_PROVIDER_META.vellum.proxyPath).toBe(
-      "/v1/runtime-proxy/vellum",
+  test("mementra routes through the mementra runtime-proxy path", () => {
+    expect(PLATFORM_PROVIDER_META.mementra.proxyPath).toBe(
+      "/v1/runtime-proxy/mementra",
     );
   });
 

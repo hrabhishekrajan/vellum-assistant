@@ -100,7 +100,7 @@ export type OriginChannel = ConversationListQuery["originChannel"];
 export const ORIGIN_CHANNELS = [
   "telegram",
   "phone",
-  "vellum",
+  "mementra",
   "whatsapp",
   "slack",
   "email",
@@ -499,14 +499,14 @@ export const SYSTEM_ALL_GROUP_ID = "system:all";
 export const SYSTEM_ASSISTANT_GROUP_ID = "system:assistant";
 
 /**
- * The `originChannel` value for a conversation started in Vellum rather than
+ * The `originChannel` value for a conversation started in Mementra rather than
  * arriving from an external channel, and so the filter the Chats section
  * asks for.
  *
  * Typed against the generated union, so removing it from the schema fails
  * the build here rather than sending a value the daemon rejects.
  */
-export const NATIVE_ORIGIN_CHANNEL: NonNullable<OriginChannel> = "vellum";
+export const NATIVE_ORIGIN_CHANNEL: NonNullable<OriginChannel> = "mementra";
 
 /**
  * Read the server-side unread conversation count, mapping a 404 to `null`.

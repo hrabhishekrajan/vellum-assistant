@@ -14,7 +14,7 @@ import { join } from "node:path";
 
 // Lockfile isolation (mirrors backup.test.ts)
 const testDir = mkdtempSync(join(tmpdir(), "cli-debug-bundle-test-"));
-process.env.VELLUM_LOCKFILE_DIR = testDir;
+process.env.MEMENTRA_LOCKFILE_DIR = testDir;
 
 import * as assistantConfig from "../lib/assistant-config.js";
 import * as guardianToken from "../lib/guardian-token.js";
@@ -74,7 +74,7 @@ const LOCAL_ENTRY = {
   species: "local",
   hatchedAt: new Date().toISOString(),
   platformAssistantId: "11111111-2222-3333-4444-555555555555",
-  platformBaseUrl: "https://platform.vellum.ai",
+  platformBaseUrl: "https://platform.mementra.ai",
   platformOrganizationId: "org-1",
 } as unknown as assistantConfig.AssistantEntry;
 
@@ -84,7 +84,7 @@ let fetchCalls: { url: string; init?: RequestInit }[] = [];
 let uploadUrlStatus = 201;
 
 beforeEach(() => {
-  process.argv = ["bun", "vellum", "debug-bundle"];
+  process.argv = ["bun", "mementra", "debug-bundle"];
   originalFetch = globalThis.fetch;
   originalExit = process.exit;
   process.exit = mock((code?: number) => {
@@ -131,18 +131,18 @@ afterAll(() => {
   rmSync(testDir, { recursive: true, force: true });
 });
 
-describe("vellum debug-bundle", () => {
+describe("mementra debug-bundle", () => {
   test("mints the URL on the platform, exports with the debug profile, and waits", async () => {
     await debugBundle();
 
     expect(fetchCalls).toHaveLength(1);
     expect(fetchCalls[0].url).toBe(
-      "https://platform.vellum.ai/v1/assistants/11111111-2222-3333-4444-555555555555/debug-bundle-upload-url/",
+      "https://platform.mementra.ai/v1/assistants/11111111-2222-3333-4444-555555555555/debug-bundle-upload-url/",
     );
     expect(fetchCalls[0].init?.method).toBe("POST");
     expect(
       (fetchCalls[0].init?.headers as Record<string, string>)[
-        "Vellum-Organization-Id"
+        "Mementra-Organization-Id"
       ],
     ).toBe("org-1");
 
@@ -152,7 +152,7 @@ describe("vellum debug-bundle", () => {
     expect(token).toBe("local-token");
     expect(params).toEqual({
       uploadUrl: "https://storage.googleapis.com/b/signed",
-      description: "debug bundle for Vellum staff",
+      description: "debug bundle for Mementra staff",
       profile: "debug",
     });
     expect(pollMock).toHaveBeenCalled();
@@ -161,7 +161,7 @@ describe("vellum debug-bundle", () => {
   });
 
   test("passes an unquoted multi-word display name through to the shared resolver", async () => {
-    process.argv = ["bun", "vellum", "debug-bundle", "Support", "Bot"];
+    process.argv = ["bun", "mementra", "debug-bundle", "Support", "Bot"];
     await debugBundle();
     expect(resolveTargetMock).toHaveBeenCalledWith("Support Bot");
   });
@@ -223,10 +223,10 @@ describe("vellum debug-bundle", () => {
     expect(exportMock).not.toHaveBeenCalled();
   });
 
-  test("refuses a Vellum-hosted assistant, which needs no bundle", async () => {
+  test("refuses a Mementra-hosted assistant, which needs no bundle", async () => {
     resolveTargetMock.mockReturnValue({
       ...LOCAL_ENTRY,
-      cloud: "vellum",
+      cloud: "mementra",
     } as unknown as assistantConfig.AssistantEntry);
     const errorSpy = spyOn(console, "error").mockImplementation(() => {});
     try {
@@ -251,7 +251,7 @@ describe("vellum debug-bundle", () => {
     } finally {
       errorSpy.mockRestore();
     }
-    expect(errors.join("\n")).toContain("vellum login");
+    expect(errors.join("\n")).toContain("mementra login");
     expect(fetchCalls).toHaveLength(0);
   });
 });

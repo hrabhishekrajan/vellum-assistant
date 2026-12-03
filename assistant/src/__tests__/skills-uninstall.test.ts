@@ -39,15 +39,15 @@ beforeEach(() => {
     `skills-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
   );
   mkdirSync(join(tempDir, "skills"), { recursive: true });
-  originalWorkspaceDir = process.env.VELLUM_WORKSPACE_DIR;
-  process.env.VELLUM_WORKSPACE_DIR = tempDir;
+  originalWorkspaceDir = process.env.MEMENTRA_WORKSPACE_DIR;
+  process.env.MEMENTRA_WORKSPACE_DIR = tempDir;
 });
 
 afterEach(() => {
   if (originalWorkspaceDir === undefined) {
-    delete process.env.VELLUM_WORKSPACE_DIR;
+    delete process.env.MEMENTRA_WORKSPACE_DIR;
   } else {
-    process.env.VELLUM_WORKSPACE_DIR = originalWorkspaceDir;
+    process.env.MEMENTRA_WORKSPACE_DIR = originalWorkspaceDir;
   }
   rmSync(tempDir, { recursive: true, force: true });
 });
@@ -55,7 +55,7 @@ afterEach(() => {
 describe("assistant skills uninstall", () => {
   test("removes skill directory while leaving a stale SKILLS.md index unchanged", () => {
     installFakeSkill("weather");
-    const originalIndex = "- weather\n- vellum-self-knowledge\n";
+    const originalIndex = "- weather\n- mementra-self-knowledge\n";
     writeSkillsIndex(originalIndex);
 
     uninstallSkillLocally("weather");

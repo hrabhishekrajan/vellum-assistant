@@ -17,9 +17,9 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import type { MarkdownLinkComponent } from "@vellumai/design-library";
-import { MarkdownMessage } from "@vellumai/design-library";
-import { Button } from "@vellumai/design-library/components/button";
+import type { MarkdownLinkComponent } from "@mementra/design-library";
+import { MarkdownMessage } from "@mementra/design-library";
+import { Button } from "@mementra/design-library/components/button";
 
 import { ExternalAnchor } from "@/components/external-anchor";
 import type {

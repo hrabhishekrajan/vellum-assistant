@@ -17,7 +17,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const testDir = mkdtempSync(join(tmpdir(), "client-refresh-test-"));
-const ORIGINAL_LOCKFILE_DIR = process.env.VELLUM_LOCKFILE_DIR;
+const ORIGINAL_LOCKFILE_DIR = process.env.MEMENTRA_LOCKFILE_DIR;
 const ORIGINAL_CONFIG_HOME = process.env.XDG_CONFIG_HOME;
 const ORIGINAL_FETCH = globalThis.fetch;
 
@@ -42,7 +42,7 @@ function seedPaired(refreshToken: string, opts?: { due?: boolean }): void {
     runtimeUrl: RUNTIME,
     cloud: "paired",
     paired: true,
-    species: "vellum",
+    species: "mementra",
   });
   saveGuardianToken("px", {
     guardianPrincipalId: "imported",
@@ -93,15 +93,15 @@ function refreshResponse(): Response {
 
 describe("AssistantClient 401 -> refresh -> retry", () => {
   beforeEach(() => {
-    process.env.VELLUM_LOCKFILE_DIR = testDir;
+    process.env.MEMENTRA_LOCKFILE_DIR = testDir;
     process.env.XDG_CONFIG_HOME = testDir;
   });
 
   afterEach(() => {
     globalThis.fetch = ORIGINAL_FETCH;
     if (ORIGINAL_LOCKFILE_DIR === undefined)
-      delete process.env.VELLUM_LOCKFILE_DIR;
-    else process.env.VELLUM_LOCKFILE_DIR = ORIGINAL_LOCKFILE_DIR;
+      delete process.env.MEMENTRA_LOCKFILE_DIR;
+    else process.env.MEMENTRA_LOCKFILE_DIR = ORIGINAL_LOCKFILE_DIR;
     if (ORIGINAL_CONFIG_HOME === undefined) delete process.env.XDG_CONFIG_HOME;
     else process.env.XDG_CONFIG_HOME = ORIGINAL_CONFIG_HOME;
   });
@@ -208,7 +208,7 @@ describe("AssistantClient 401 -> refresh -> retry", () => {
 
   test("adopts a token rotated by another process on a 401 (no refresh sent)", async () => {
     // Construct the client capturing the current ("old-acc") token, then
-    // simulate a concurrent process (e.g. `vellum events`) rotating + persisting
+    // simulate a concurrent process (e.g. `mementra events`) rotating + persisting
     // a fresh, not-due token. A 401 must pick up the fresh local token and retry
     // WITHOUT sending the refresh credential.
     seedPaired("refresh-tok", { due: false });

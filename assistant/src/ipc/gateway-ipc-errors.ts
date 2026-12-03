@@ -9,7 +9,7 @@
 import {
   IpcCallError,
   IpcConnectError,
-} from "@vellumai/gateway-client/ipc-client";
+} from "@mementra/gateway-client/ipc-client";
 
 import {
   RouteError,

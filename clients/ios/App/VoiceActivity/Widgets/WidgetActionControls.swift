@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 import WidgetKit
 
-// The pieces every Vellum Home Screen widget builds itself out of: a tile, a
+// The pieces every Mementra Home Screen widget builds itself out of: a tile, a
 // circle, a pill, the unread mark, and the secondary line of text that stands
 // in when there is nothing to list. They live here rather than beside whichever
 // widget reached for them first, because a control that lives in one widget's
@@ -43,7 +43,7 @@ enum WidgetFlattenedFill {
 /// The app's own mark, at the size a control wears it: this build's icon
 /// ground with the icon's own eyes on it.
 ///
-/// The eyes are `VellumAppIconEyes`, the same `eyes.svg` the three Icon
+/// The eyes are `MementraAppIconEyes`, the same `eyes.svg` the three Icon
 /// Composer bundles embed, pinned to the avatar component library's quirky
 /// style by `clients/ios/scripts/__tests__/ios-default-icon-geometry.test.ts`.
 /// Drawing the widget's own ``WidgetAvatarEyes`` here would be a different
@@ -56,7 +56,7 @@ enum WidgetFlattenedFill {
 /// Both go away once the system flattens the widget. A solid ground survives
 /// flattening as a solid block, which would swallow the eyes on it, and the
 /// control underneath already supplies a ground of its own.
-struct VellumAppIconMark: View {
+struct MementraAppIconMark: View {
     let size: CGFloat
 
     /// The artwork's canvas is mostly empty: the pair occupies the middle
@@ -87,7 +87,7 @@ struct VellumAppIconMark: View {
     }
 
     private var eyes: some View {
-        Image("VellumAppIconEyes")
+        Image("MementraAppIconEyes")
             .resizable()
             .scaledToFit()
             .frame(width: size * Self.artworkScale, height: size * Self.artworkScale)
@@ -121,7 +121,7 @@ struct WidgetActionTile<ActionIntent: AppIntent>: View {
     let intent: ActionIntent
 
     /// The symbol a tile standing for an action draws. Absent on the tile that
-    /// stands for the app itself, which draws ``VellumAppIconMark``.
+    /// stands for the app itself, which draws ``MementraAppIconMark``.
     var icon: Image? = nil
 
     let title: String
@@ -200,7 +200,7 @@ struct WidgetActionTile<ActionIntent: AppIntent>: View {
         if let avatarImage {
             WidgetAvatarImageView(image: avatarImage, size: Self.iconSize * scale)
         } else if showsAppIcon {
-            VellumAppIconMark(size: Self.iconSize * scale)
+            MementraAppIconMark(size: Self.iconSize * scale)
         } else if let icon {
             icon
                 .font(.system(size: Self.iconSize * scale))
@@ -351,7 +351,7 @@ struct PillActionButton<ActionIntent: AppIntent>: View {
         if let avatarImage {
             WidgetAvatarImageView(image: avatarImage, size: iconSize)
         } else if showsAppIcon {
-            VellumAppIconMark(size: iconSize)
+            MementraAppIconMark(size: iconSize)
         } else if let icon {
             icon
                 .font(.system(size: iconSize))

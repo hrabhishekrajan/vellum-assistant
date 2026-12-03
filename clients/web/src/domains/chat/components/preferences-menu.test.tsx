@@ -26,7 +26,7 @@ import {
   screen,
 } from "@testing-library/react";
 
-import { SideMenu } from "@vellumai/design-library";
+import { SideMenu } from "@mementra/design-library";
 
 import type { PreferencesUsage } from "@/domains/chat/hooks/use-preferences-usage";
 import { MIN_VERSION } from "@/lib/backwards-compat/use-supports-activation-progress";
@@ -72,7 +72,7 @@ stubModule(
   },
 );
 
-// Whether the org store can supply the `Vellum-Organization-Id` header, which
+// Whether the org store can supply the `Mementra-Organization-Id` header, which
 // is the half of the billing gate a test can switch off from here.
 const orgReadyRef = { value: true };
 stubModule(

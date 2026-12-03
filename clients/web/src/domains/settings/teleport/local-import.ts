@@ -2,7 +2,7 @@
  * Import a `.vbundle` from platform object storage into a local assistant.
  *
  * The local runtime fetches the signed URL and stream-imports the bundle as a
- * background job, the same path `vellum teleport --local` takes. The bytes
+ * background job, the same path `mementra teleport --local` takes. The bytes
  * never pass through the renderer, and the import runs under the streaming
  * importer's size limits rather than the buffered raw-body validator's.
  */

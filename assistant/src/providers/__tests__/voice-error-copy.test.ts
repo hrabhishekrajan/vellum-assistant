@@ -33,7 +33,7 @@ describe("describeSttFailure", () => {
     test("timeout uses provider-agnostic copy", () => {
       const copy = describeSttFailure(
         new SttError("timeout", "The operation was aborted"),
-        "vellum",
+        "mementra",
       );
       // A managed timeout (AbortError) carries no marker, so it still gets the
       // friendly copy rather than the raw abort string.
@@ -53,10 +53,10 @@ describe("describeSttFailure", () => {
   describe("managed speech (userFacing marker)", () => {
     test("auth failure surfaces the reconnect remediation verbatim", () => {
       const message =
-        "Managed speech needs a working Vellum platform connection — reconnect with 'assistant platform connect'.";
+        "Managed speech needs a working Mementra platform connection — reconnect with 'assistant platform connect'.";
       const copy = describeSttFailure(
         new SttError("auth", message, { userFacing: true }),
-        "vellum",
+        "mementra",
       );
       // The BYOK "check your API key in Settings → Voice" rewrite must not
       // clobber managed remediation — managed users hold no speech key.
@@ -67,10 +67,10 @@ describe("describeSttFailure", () => {
 
     test("credits-exhausted message survives the provider-error branch", () => {
       const message =
-        "Vellum credits are exhausted — add funds to your Vellum account to continue using managed transcription.";
+        "Mementra credits are exhausted — add funds to your Mementra account to continue using managed transcription.";
       const copy = describeSttFailure(
         new SttError("provider-error", message, { userFacing: true }),
-        "vellum",
+        "mementra",
       );
       expect(copy).toBe(message);
       expect(copy).not.toContain("returned an error while transcribing");

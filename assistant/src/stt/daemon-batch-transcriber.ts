@@ -206,13 +206,13 @@ export function normalizeSttError(err: unknown): SttError {
 }
 
 // ---------------------------------------------------------------------------
-// Vellum managed adapter — implements BatchTranscriber on top of the
+// Mementra managed adapter — implements BatchTranscriber on top of the
 // platform's managed speech endpoint. No API key: the platform connection
 // is the credential.
 // ---------------------------------------------------------------------------
 
-class VellumManagedBatchTranscriber implements BatchTranscriber {
-  readonly providerId = "vellum" as const;
+class MementraManagedBatchTranscriber implements BatchTranscriber {
+  readonly providerId = "mementra" as const;
   readonly boundaryId = "daemon-batch" as const;
 
   constructor(private readonly language: string | undefined) {}
@@ -220,9 +220,9 @@ class VellumManagedBatchTranscriber implements BatchTranscriber {
   async transcribe(
     request: SttTranscribeRequest,
   ): Promise<SttTranscribeResult> {
-    const { vellumManagedTranscribe } =
-      await import("../providers/speech-to-text/vellum-managed.js");
-    return vellumManagedTranscribe(
+    const { mementraManagedTranscribe } =
+      await import("../providers/speech-to-text/mementra-managed.js");
+    return mementraManagedTranscribe(
       request.audio,
       request.mimeType,
       request.signal,
@@ -243,7 +243,7 @@ class VellumManagedBatchTranscriber implements BatchTranscriber {
  * `language` is the spoken language, forwarded to providers whose batch API
  * accepts one: Deepgram (where `"multi"` also pins nova-3), xAI (where
  * `"multi"` is dropped because it is a Deepgram-specific value, not a
- * language code), and the vellum managed path, whose platform proxy passes
+ * language code), and the mementra managed path, whose platform proxy passes
  * it to Deepgram server-side. Whisper and Gemini auto-detect natively and
  * take no language parameter, so it is silently ignored for them.
  *
@@ -255,9 +255,9 @@ export function createDaemonBatchTranscriber(
   providerId: SttProviderId,
   language?: string,
 ): BatchTranscriber | null {
-  // vellum authenticates via the platform connection, not an API key.
-  if (providerId === "vellum") {
-    return new VellumManagedBatchTranscriber(language);
+  // mementra authenticates via the platform connection, not an API key.
+  if (providerId === "mementra") {
+    return new MementraManagedBatchTranscriber(language);
   }
   if (!apiKey) {
     return null;
@@ -273,7 +273,7 @@ export function createDaemonBatchTranscriber(
     case "xai":
       return new XAIBatchTranscriber(apiKey, language);
     case "deepgram-flux":
-    case "vellum-flux":
+    case "mementra-flux":
       // Same copy the resolver raises, so a direct factory caller and a
       // config-driven one report the mismatch identically. Both Flux
       // variants are streaming-only: the model has no batch endpoint, BYOK

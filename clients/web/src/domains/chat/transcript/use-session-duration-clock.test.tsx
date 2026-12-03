@@ -14,7 +14,7 @@ import { publishElectronWindowAttentionSource } from "@/runtime/event-sources/el
 import { __resetLifecycleEdgeForTests } from "@/runtime/event-sources/lifecycle-edge";
 import { subscribeToWindowAttention } from "@/runtime/window-attention";
 
-import type { WindowAttentionPayload } from "@vellumai/ipc-contract";
+import type { WindowAttentionPayload } from "@mementra/ipc-contract";
 
 import { useSessionDurationClock } from "./use-session-duration-clock";
 
@@ -69,7 +69,7 @@ test("starts suspended when the document is initially hidden", () => {
 test("starts suspended when an Electron window is already minimized", () => {
   let sendWindowAttention:
     ((payload: WindowAttentionPayload) => void) | undefined;
-  window.vellum = {
+  window.mementra = {
     platform: "electron",
     notifications: {
       onWindowAttention: (
@@ -81,7 +81,7 @@ test("starts suspended when an Electron window is already minimized", () => {
         };
       },
     },
-  } as unknown as Window["vellum"];
+  } as unknown as Window["mementra"];
   const unsubscribeWindowAttention = subscribeToWindowAttention(
     () => undefined,
   );
@@ -107,7 +107,7 @@ test("starts suspended when an Electron window is already minimized", () => {
     expect(interval).toHaveBeenCalledTimes(1);
   } finally {
     unsubscribeWindowAttention();
-    delete window.vellum;
+    delete window.mementra;
   }
 });
 
@@ -116,7 +116,7 @@ test.each([true, false])(
   (enabled) => {
     let sendWindowAttention:
       ((payload: WindowAttentionPayload) => void) | undefined;
-    window.vellum = {
+    window.mementra = {
       platform: "electron",
       notifications: {
         onWindowAttention: (
@@ -128,7 +128,7 @@ test.each([true, false])(
           };
         },
       },
-    } as unknown as Window["vellum"];
+    } as unknown as Window["mementra"];
     let tick: (() => void) | undefined;
     const interval = spyOn(globalThis, "setInterval").mockImplementation(((
       callback: TimerHandler,
@@ -225,7 +225,7 @@ test.each([true, false])(
     } finally {
       stopWindowAttention();
       unsubscribeHidden();
-      delete window.vellum;
+      delete window.mementra;
     }
   },
 );

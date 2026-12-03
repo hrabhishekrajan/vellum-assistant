@@ -20,9 +20,9 @@ import { openUrl } from "@/runtime/browser";
 import { useIsNativeAndroid } from "@/runtime/platform-detection";
 import { useOrganizationStore } from "@/stores/organization-store";
 import { PACKAGE_PARAM, routes } from "@/utils/routes";
-import { Button } from "@vellumai/design-library/components/button";
-import { textLinkVariants } from "@vellumai/design-library/components/text-link";
-import { cn } from "@vellumai/design-library/utils/cn";
+import { Button } from "@mementra/design-library/components/button";
+import { textLinkVariants } from "@mementra/design-library/components/text-link";
+import { cn } from "@mementra/design-library/utils/cn";
 
 /**
  * How far a checkout attempt has got.
@@ -114,7 +114,7 @@ function CheckoutPageContent() {
   // moment before it becomes valid. `"pending"` is bounded — it decides on
   // `"disabled"` if the probe never lands.
   const gate = usePlatformGateWithPending();
-  // The request interceptor reads `Vellum-Organization-Id` from the org store,
+  // The request interceptor reads `Mementra-Organization-Id` from the org store,
   // which hydrates asynchronously after auth. On a cold deep link the platform
   // session can settle before the org id lands, so gate the fire on this too.
   // The tri-state, not the boolean: an id that hasn't arrived yet is worth

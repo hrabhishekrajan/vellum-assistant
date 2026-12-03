@@ -39,10 +39,10 @@ describe("sanitizeUrl", () => {
   it("scrubs OAuth deep-link codes on custom schemes (native mobile)", () => {
     expect(
       sanitizeUrl(
-        "vellum-assistant://oauth-complete?oauth_code=xyz&oauth_provider=google",
+        "mementra-assistant://oauth-complete?oauth_code=xyz&oauth_provider=google",
       ),
     ).toBe(
-      "vellum-assistant://oauth-complete?oauth_code=%5BREDACTED%5D&oauth_provider=google",
+      "mementra-assistant://oauth-complete?oauth_code=%5BREDACTED%5D&oauth_provider=google",
     );
   });
 

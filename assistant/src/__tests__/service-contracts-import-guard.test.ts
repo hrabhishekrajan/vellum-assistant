@@ -1,16 +1,16 @@
 /**
- * Guard test: enforce import discipline for @vellumai/service-contracts.
+ * Guard test: enforce import discipline for @mementra/service-contracts.
  *
  * Rules enforced:
  *
- * 1. No imports of `@vellumai/ces-contracts` anywhere in the codebase.
+ * 1. No imports of `@mementra/ces-contracts` anywhere in the codebase.
  *    The compatibility shim package has been deleted; all code must import
- *    from `@vellumai/service-contracts` directly using explicit subpaths.
+ *    from `@mementra/service-contracts` directly using explicit subpaths.
  *
  * 2. `assistant/`, `gateway/`, and `credential-executor/` source files must
- *    not import the aggregate root `@vellumai/service-contracts` (i.e.
- *    `from "@vellumai/service-contracts"`). They must use explicit domain
- *    subpaths (e.g. `@vellumai/service-contracts/credential-rpc`).
+ *    not import the aggregate root `@mementra/service-contracts` (i.e.
+ *    `from "@mementra/service-contracts"`). They must use explicit domain
+ *    subpaths (e.g. `@mementra/service-contracts/credential-rpc`).
  *
  * See ARCHITECTURE.md (Credential Execution Service section) and
  * assistant/docs/credential-execution-service.md (Shared Private Packages)
@@ -37,25 +37,25 @@ function isTestFile(filePath: string): boolean {
 }
 
 /**
- * No files are permitted to reference `@vellumai/ces-contracts`.
+ * No files are permitted to reference `@mementra/ces-contracts`.
  * The compatibility shim package has been deleted; all code must import
- * from `@vellumai/service-contracts` directly.
+ * from `@mementra/service-contracts` directly.
  */
 const CES_CONTRACTS_ALLOWLIST = new Set<string>([]);
 
 /**
  * No files are permitted to import the aggregate root
- * `@vellumai/service-contracts` (without a subpath).
+ * `@mementra/service-contracts` (without a subpath).
  * All runtime code must use explicit domain subpaths.
  */
 const AGGREGATE_ROOT_ALLOWLIST = new Set<string>([]);
 
 describe("service-contracts import discipline", () => {
   // ---------------------------------------------------------------------------
-  // Rule 1: No @vellumai/ces-contracts anywhere (shim package deleted)
+  // Rule 1: No @mementra/ces-contracts anywhere (shim package deleted)
   // ---------------------------------------------------------------------------
 
-  test("no @vellumai/ces-contracts imports anywhere in the codebase", () => {
+  test("no @mementra/ces-contracts imports anywhere in the codebase", () => {
     const repoRoot = getRepoRoot();
 
     let grepOutput = "";
@@ -68,7 +68,7 @@ describe("service-contracts import discipline", () => {
         [
           "grep",
           "-lE",
-          "from\\s+[\"']@vellumai/ces-contracts|require\\s*\\(\\s*[\"']@vellumai/ces-contracts",
+          "from\\s+[\"']@mementra/ces-contracts|require\\s*\\(\\s*[\"']@mementra/ces-contracts",
           "--",
           ":(glob)**/*.ts",
         ],
@@ -95,21 +95,21 @@ describe("service-contracts import discipline", () => {
 
     if (violations.length > 0) {
       const message = [
-        "Found files importing @vellumai/ces-contracts.",
+        "Found files importing @mementra/ces-contracts.",
         "",
-        "The @vellumai/ces-contracts package has been deleted.",
-        "All code must import from @vellumai/service-contracts using explicit subpaths:",
-        "  @vellumai/service-contracts/credential-rpc",
-        "  @vellumai/service-contracts/trust-rules",
-        "  @vellumai/service-contracts/handles",
-        "  @vellumai/service-contracts/rpc",
-        "  @vellumai/service-contracts/error",
+        "The @mementra/ces-contracts package has been deleted.",
+        "All code must import from @mementra/service-contracts using explicit subpaths:",
+        "  @mementra/service-contracts/credential-rpc",
+        "  @mementra/service-contracts/trust-rules",
+        "  @mementra/service-contracts/handles",
+        "  @mementra/service-contracts/rpc",
+        "  @mementra/service-contracts/error",
         "",
         "Violations:",
         ...violations.map((f) => `  - ${f}`),
         "",
-        "To fix: replace @vellumai/ces-contracts with the appropriate",
-        "@vellumai/service-contracts/<subpath> import.",
+        "To fix: replace @mementra/ces-contracts with the appropriate",
+        "@mementra/service-contracts/<subpath> import.",
       ].join("\n");
 
       expect(violations, message).toEqual([]);
@@ -117,15 +117,15 @@ describe("service-contracts import discipline", () => {
   });
 
   // ---------------------------------------------------------------------------
-  // Rule 2: No aggregate-root @vellumai/service-contracts in runtime directories
+  // Rule 2: No aggregate-root @mementra/service-contracts in runtime directories
   // ---------------------------------------------------------------------------
 
   test("assistant/gateway/credential-executor use explicit service-contracts subpaths (no aggregate root)", () => {
     const repoRoot = getRepoRoot();
 
-    // Match the aggregate root import: from "@vellumai/service-contracts" (with closing quote, no slash after)
+    // Match the aggregate root import: from "@mementra/service-contracts" (with closing quote, no slash after)
     // This catches both single and double quote forms.
-    const aggregateRootPattern = "from ['\"]@vellumai/service-contracts['\"]";
+    const aggregateRootPattern = "from ['\"]@mementra/service-contracts['\"]";
 
     let grepOutput = "";
     try {
@@ -163,21 +163,21 @@ describe("service-contracts import discipline", () => {
 
     if (violations.length > 0) {
       const message = [
-        "Found files importing the aggregate root @vellumai/service-contracts.",
+        "Found files importing the aggregate root @mementra/service-contracts.",
         "",
         "assistant/, gateway/, and credential-executor/ must import service-contracts",
         "using explicit domain subpaths, not the aggregate root barrel:",
-        "  @vellumai/service-contracts/credential-rpc",
-        "  @vellumai/service-contracts/trust-rules",
-        "  @vellumai/service-contracts/handles",
-        "  @vellumai/service-contracts/rpc",
-        "  @vellumai/service-contracts/error",
+        "  @mementra/service-contracts/credential-rpc",
+        "  @mementra/service-contracts/trust-rules",
+        "  @mementra/service-contracts/handles",
+        "  @mementra/service-contracts/rpc",
+        "  @mementra/service-contracts/error",
         "",
         "Violations:",
         ...violations.map((f) => `  - ${f}`),
         "",
-        'To fix: replace `from "@vellumai/service-contracts"` with the',
-        'appropriate `from "@vellumai/service-contracts/<subpath>"` import.',
+        'To fix: replace `from "@mementra/service-contracts"` with the',
+        'appropriate `from "@mementra/service-contracts/<subpath>"` import.',
         "If this is an intentional exception, add it to AGGREGATE_ROOT_ALLOWLIST",
         "in service-contracts-import-guard.test.ts.",
       ].join("\n");

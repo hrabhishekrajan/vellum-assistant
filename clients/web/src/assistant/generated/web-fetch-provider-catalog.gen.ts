@@ -13,7 +13,7 @@ export const WEB_FETCH_PROVIDER_IDS: readonly string[] = [
 export const WEB_FETCH_PROVIDER_DISPLAY_NAMES: Readonly<
   Record<string, string>
 > = {
-  default: "Vellum",
+  default: "Mementra",
   firecrawl: "Firecrawl",
   fastcrw: "fastCRW",
   tinyfish: "TinyFish",
@@ -35,9 +35,9 @@ export const WEB_FETCH_PROVIDER_KEY_PLACEHOLDERS: Readonly<
  */
 export const WEB_FETCH_PROVIDER_KEY_STORAGE: Readonly<Record<string, string>> =
   {
-    firecrawl: "vellum:ai:firecrawlKey",
-    fastcrw: "vellum:ai:fastcrwKey",
-    tinyfish: "vellum:ai:tinyfishKey",
+    firecrawl: "mementra:ai:firecrawlKey",
+    fastcrw: "mementra:ai:fastcrwKey",
+    tinyfish: "mementra:ai:tinyfishKey",
   };
 
 /** Provider ids that require a user-supplied API key. */

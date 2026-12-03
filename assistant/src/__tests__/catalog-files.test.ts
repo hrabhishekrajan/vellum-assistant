@@ -58,7 +58,7 @@ mock.module("../config/env.js", () => ({
 
 import {
   catalogSkillToSlim,
-  createVellumCatalogProvider,
+  createMementraCatalogProvider,
   readCatalogSkillFileContent,
   readCatalogSkillFiles,
   sanitizeRelativePath,
@@ -835,7 +835,7 @@ describe("readCatalogSkillFileContent (platform mode)", () => {
 // ---------------------------------------------------------------------------
 
 describe("catalogSkillToSlim", () => {
-  test("maps CatalogSkill to SlimSkillResponse with vellum origin", () => {
+  test("maps CatalogSkill to SlimSkillResponse with mementra origin", () => {
     const cs: CatalogSkill = {
       id: "test-skill",
       name: "test-skill",
@@ -848,7 +848,7 @@ describe("catalogSkillToSlim", () => {
     expect(slim.description).toBe("A test skill");
     expect(slim.emoji).toBe("🧪");
     expect(slim.kind).toBe("catalog");
-    expect(slim.origin).toBe("vellum");
+    expect(slim.origin).toBe("mementra");
     expect(slim.status).toBe("available");
   });
 
@@ -857,7 +857,7 @@ describe("catalogSkillToSlim", () => {
       id: "test-skill",
       name: "test-skill",
       description: "A test skill",
-      metadata: { vellum: { "display-name": "Pretty Name" } },
+      metadata: { mementra: { "display-name": "Pretty Name" } },
     };
     const slim = catalogSkillToSlim(cs);
     expect(slim.name).toBe("Pretty Name");
@@ -865,26 +865,26 @@ describe("catalogSkillToSlim", () => {
 });
 
 // ---------------------------------------------------------------------------
-// createVellumCatalogProvider
+// createMementraCatalogProvider
 // ---------------------------------------------------------------------------
 
-describe("createVellumCatalogProvider", () => {
+describe("createMementraCatalogProvider", () => {
   test("canHandle returns true when skill is in the cached catalog", () => {
     mockCatalog = [skill("my-skill"), skill("other-skill")];
-    const provider = createVellumCatalogProvider();
+    const provider = createMementraCatalogProvider();
     expect(provider.canHandle("my-skill")).toBe(true);
     expect(provider.canHandle("other-skill")).toBe(true);
   });
 
   test("canHandle returns false when skill is NOT in the cached catalog", () => {
     mockCatalog = [skill("my-skill")];
-    const provider = createVellumCatalogProvider();
+    const provider = createMementraCatalogProvider();
     expect(provider.canHandle("unknown-skill")).toBe(false);
   });
 
   test("canHandle returns false when catalog cache is empty", () => {
     mockCatalog = [];
-    const provider = createVellumCatalogProvider();
+    const provider = createMementraCatalogProvider();
     expect(provider.canHandle("any-skill")).toBe(false);
   });
 
@@ -898,7 +898,7 @@ describe("createVellumCatalogProvider", () => {
     mockCatalog = [skill("my-skill")];
     installFetchForbidden();
 
-    const provider = createVellumCatalogProvider();
+    const provider = createMementraCatalogProvider();
     const entries = await provider.listFiles("my-skill");
     expect(entries).not.toBeNull();
     const paths = entries!.map((e) => e.path).sort();
@@ -909,7 +909,7 @@ describe("createVellumCatalogProvider", () => {
     mockCatalog = [];
     installFetchForbidden();
 
-    const provider = createVellumCatalogProvider();
+    const provider = createMementraCatalogProvider();
     expect(await provider.listFiles("unknown")).toBeNull();
   });
 
@@ -920,7 +920,7 @@ describe("createVellumCatalogProvider", () => {
     mockCatalog = [skill("my-skill")];
     installFetchForbidden();
 
-    const provider = createVellumCatalogProvider();
+    const provider = createMementraCatalogProvider();
     const entry = await provider.readFileContent("my-skill", "SKILL.md");
     expect(entry).not.toBeNull();
     expect(entry!.content).toBe("# hello world\n");
@@ -931,7 +931,7 @@ describe("createVellumCatalogProvider", () => {
     mockCatalog = [];
     installFetchForbidden();
 
-    const provider = createVellumCatalogProvider();
+    const provider = createMementraCatalogProvider();
     expect(await provider.readFileContent("unknown", "SKILL.md")).toBeNull();
   });
 
@@ -942,18 +942,18 @@ describe("createVellumCatalogProvider", () => {
         name: "my-skill",
         description: "A skill",
         emoji: "🔧",
-        metadata: { vellum: { "display-name": "My Skill" } },
+        metadata: { mementra: { "display-name": "My Skill" } },
       },
     ];
 
-    const provider = createVellumCatalogProvider();
+    const provider = createMementraCatalogProvider();
     const slim = await provider.toSlimSkill("my-skill");
     expect(slim).not.toBeNull();
     expect(slim!.id).toBe("my-skill");
     expect(slim!.name).toBe("My Skill");
     expect(slim!.description).toBe("A skill");
     expect(slim!.kind).toBe("catalog");
-    expect(slim!.origin).toBe("vellum");
+    expect(slim!.origin).toBe("mementra");
     expect(slim!.status).toBe("available");
     expect(slim!.category).toBe("system");
   });
@@ -961,7 +961,7 @@ describe("createVellumCatalogProvider", () => {
   test("toSlimSkill returns null for unknown skill", async () => {
     mockCatalog = [];
 
-    const provider = createVellumCatalogProvider();
+    const provider = createMementraCatalogProvider();
     expect(await provider.toSlimSkill("unknown")).toBeNull();
   });
 });

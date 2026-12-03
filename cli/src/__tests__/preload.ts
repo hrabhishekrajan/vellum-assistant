@@ -1,7 +1,7 @@
 /**
  * Shared CLI test preload — runs before every test file.
  *
- * Sets VELLUM_WORKSPACE_DIR to a temporary directory so that any CLI helper
+ * Sets MEMENTRA_WORKSPACE_DIR to a temporary directory so that any CLI helper
  * that resolves workspace paths won't accidentally touch the real workspace.
  *
  * Cleanup: the temp dir is removed after all tests in the file complete.
@@ -13,12 +13,12 @@ import { join } from "node:path";
 import { afterAll, mock } from "bun:test";
 
 const testDir = realpathSync(
-  mkdtempSync(join(tmpdir(), "vellum-cli-test-workspace-")),
+  mkdtempSync(join(tmpdir(), "mementra-cli-test-workspace-")),
 );
-process.env.VELLUM_WORKSPACE_DIR = testDir;
+process.env.MEMENTRA_WORKSPACE_DIR = testDir;
 
 afterAll(() => {
-  delete process.env.VELLUM_WORKSPACE_DIR;
+  delete process.env.MEMENTRA_WORKSPACE_DIR;
   try {
     rmSync(testDir, { recursive: true, force: true });
   } catch {

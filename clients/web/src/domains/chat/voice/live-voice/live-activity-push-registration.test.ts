@@ -22,10 +22,10 @@ mock.module("@/lib/platform-assistant-id", () => ({
 
 // ── @capacitor/app (lazy-imported plugin Proxy) ──────────────────────────────
 
-const bundleId = "ai.vocify-inc.vellum-assistant-ios";
+const bundleId = "ai.vocify-inc.mementra-assistant-ios";
 const getInfoMock = mock(async () => ({
   id: bundleId,
-  name: "Vellum",
+  name: "Mementra",
   build: "1",
   version: "1.0.0",
 }));
@@ -82,7 +82,7 @@ beforeEach(() => {
   upsertMock.mockClear();
   deleteMock.mockClear();
   captureErrorMock.mockClear();
-  localStorage.removeItem("vellum:live_activity_registration");
+  localStorage.removeItem("mementra:live_activity_registration");
 });
 
 const REGISTRATION = {

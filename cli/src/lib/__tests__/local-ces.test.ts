@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, mock, test } from "bun:test";
 
-import { resolveIpcEndpoint } from "@vellumai/ipc-server-utils";
+import { resolveIpcEndpoint } from "@mementra/ipc-server-utils";
 
 import { resolveCesSocketPath, startCes } from "../local.js";
 
@@ -101,14 +101,14 @@ describe("startCes", () => {
 
     // Create the socket file asynchronously after startCes unlinks it.
     // We use a small setTimeout to create it during the wait loop.
-    const vellumDir = join(tempDir, ".vellum");
-    mkdirSync(vellumDir, { recursive: true });
+    const mementraDir = join(tempDir, ".mementra");
+    mkdirSync(mementraDir, { recursive: true });
 
     // Pre-create the socket so it exists when startCes checks after unlinking.
     // startCes unlinks the stale socket, then polls for it. We create it with
     // a slight delay so the poll catches it.
     setTimeout(() => {
-      const socketDir = join(vellumDir, "protected", "credential-executor");
+      const socketDir = join(mementraDir, "protected", "credential-executor");
       mkdirSync(socketDir, { recursive: true });
       writeFileSync(join(socketDir, "ces.sock"), "");
     }, 50);
@@ -129,22 +129,22 @@ describe("startCes", () => {
     // Verify env vars
     const env = lastSpawnCall!.options.env!;
     expect(env["CES_BOOTSTRAP_SOCKET_DIR"]).toBe(
-      join(tempDir, ".vellum", "protected", "credential-executor"),
+      join(tempDir, ".mementra", "protected", "credential-executor"),
     );
     expect(env["CREDENTIAL_SECURITY_DIR"]).toBeDefined();
-    expect(env["VELLUM_WORKSPACE_DIR"]).toBeDefined();
+    expect(env["MEMENTRA_WORKSPACE_DIR"]).toBeDefined();
 
     // Verify PID file was written
-    const cesPidFile = join(vellumDir, "ces.pid");
+    const cesPidFile = join(mementraDir, "ces.pid");
     expect(existsSync(cesPidFile)).toBe(true);
   }, 15_000);
   test("uses a Windows named pipe for the local CES seam", () => {
     const resources = {
-      instanceDir: "C:\\Users\\Example\\Vellum\\assistant-123",
+      instanceDir: "C:\\Users\\Example\\Mementra\\assistant-123",
     } as Parameters<typeof resolveCesSocketPath>[0];
 
     const socketPath = resolveCesSocketPath(resources, "win32");
-    expect(socketPath.startsWith("\\\\.\\pipe\\vellum-ces-")).toBe(true);
+    expect(socketPath.startsWith("\\\\.\\pipe\\mementra-ces-")).toBe(true);
     expect(socketPath).not.toContain("Example");
   });
 
@@ -158,7 +158,7 @@ describe("startCes", () => {
       resolveIpcEndpoint("ces", {
         workspaceDir: join(
           "/tmp/assistant-123",
-          ".vellum",
+          ".mementra",
           "protected",
           "credential-executor",
         ),

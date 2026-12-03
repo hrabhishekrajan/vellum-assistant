@@ -26,7 +26,7 @@ const GROUPS: ConversationGroup[] = [
 ];
 
 const ROWS: Conversation[] = [
-  conversation("conv-native", { originChannel: "vellum" }),
+  conversation("conv-native", { originChannel: "mementra" }),
   conversation("conv-slack", { originChannel: "slack" }),
   conversation("conv-grouped", { groupId: "group-a" }),
   conversation("conv-done", { archivedAt: 5 }),
@@ -204,7 +204,7 @@ describe("filterFromSearchParams", () => {
 
   test("falls back to All for the native origin, which All already shows", () => {
     expect(
-      filterFromSearchParams(new URLSearchParams("channel=vellum"), available),
+      filterFromSearchParams(new URLSearchParams("channel=mementra"), available),
     ).toEqual({ kind: "all" });
   });
 

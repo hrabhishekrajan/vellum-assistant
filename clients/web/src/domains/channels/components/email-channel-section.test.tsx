@@ -29,7 +29,7 @@ import { avatarQueryKey } from "@/hooks/use-assistant-avatar";
 
 // The settings-card barrel re-exports toast surfaces; stub them so barrel
 // resolution doesn't pull the real toast module during the static render.
-mock.module("@vellumai/design-library/components/toast", () => ({
+mock.module("@mementra/design-library/components/toast", () => ({
   toast: { success: () => {}, error: () => {} },
   Toaster: () => null,
   ToastContent: () => null,
@@ -209,7 +209,7 @@ describe("EmailChannelSection header", () => {
     // One heading: the section's. The body brings no title of its own.
     expect(screen.getAllByRole("heading")).toHaveLength(1);
     // The pitch's perks stand in for the address itself.
-    expect(screen.getByText("A real address on local.vellum.me")).toBeTruthy();
+    expect(screen.getByText("A real address on local.mementra.me")).toBeTruthy();
     expect(
       screen.getByRole("button", { name: /Upgrade to Super/ }),
     ).toBeTruthy();

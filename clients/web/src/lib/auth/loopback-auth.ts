@@ -1,7 +1,7 @@
 /**
  * Loopback authentication for local-mode web UI.
  *
- * Mirrors the CLI's `vellum login` browser flow: navigates to the
+ * Mirrors the CLI's `mementra login` browser flow: navigates to the
  * platform's login page, which authenticates via WorkOS and redirects
  * back to `http://localhost:{port}/callback?state=...&session_token=...`.
  * The local web server forwards `/callback` to the SPA's `PlatformLoopbackPage`,
@@ -9,18 +9,18 @@
  * its platform proxy can authenticate — no browser session cookie is used.
  */
 
-const FALLBACK_WEB_URL = "https://www.vellum.ai";
-const LOOPBACK_STATE_KEY = "vellum:loopback:state";
-const LOOPBACK_RETURN_TO_KEY = "vellum:loopback:returnTo";
+const FALLBACK_WEB_URL = "https://www.mementra.ai";
+const LOOPBACK_STATE_KEY = "mementra:loopback:state";
+const LOOPBACK_RETURN_TO_KEY = "mementra:loopback:returnTo";
 
-interface VellumConfig {
+interface MementraConfig {
   webUrl?: string;
   platformUrl?: string;
 }
 
 function getLocalConfig(): { webUrl: string } {
-  const injected = (window as unknown as { __VELLUM_CONFIG__?: VellumConfig })
-    .__VELLUM_CONFIG__;
+  const injected = (window as unknown as { __MEMENTRA_CONFIG__?: MementraConfig })
+    .__MEMENTRA_CONFIG__;
   if (injected?.webUrl) {
     return { webUrl: injected.webUrl };
   }

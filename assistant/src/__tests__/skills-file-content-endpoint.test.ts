@@ -7,7 +7,7 @@
  *   - Installed skill, missing file → 404 "File not found".
  *   - Installed skill with missing on-disk directory → 404 "Skill directory
  *     missing" without consulting the provider chain fallback.
- *   - Uninstalled vellum catalog skill → vellum provider returns content.
+ *   - Uninstalled mementra catalog skill → mementra provider returns content.
  *   - Uninstalled skills.sh skill → skills.sh provider returns content.
  *   - Uninstalled clawhub skill → clawhub provider returns content.
  *   - Skill not found anywhere → 404.
@@ -59,7 +59,7 @@ let mockResolvedSkills: Array<{
 }> = [];
 
 // Per-provider mock state
-let mockVellumProvider: SkillFileProvider;
+let mockMementraProvider: SkillFileProvider;
 let mockSkillsshProvider: SkillFileProvider;
 let mockClawhubProvider: SkillFileProvider;
 
@@ -183,12 +183,12 @@ mock.module("../skills/catalog-files.js", () => ({
   sanitizeRelativePath: inlineSanitizeRelativePath,
   hasHiddenOrSkippedSegment: inlineHasHiddenOrSkippedSegment,
   catalogSkillToSlim: () => ({}),
-  createVellumCatalogProvider: () => ({
-    canHandle: (id: string) => mockVellumProvider.canHandle(id),
-    listFiles: (id: string) => mockVellumProvider.listFiles(id),
+  createMementraCatalogProvider: () => ({
+    canHandle: (id: string) => mockMementraProvider.canHandle(id),
+    listFiles: (id: string) => mockMementraProvider.listFiles(id),
     readFileContent: (id: string, p: string) =>
-      mockVellumProvider.readFileContent(id, p),
-    toSlimSkill: (id: string) => mockVellumProvider.toSlimSkill(id),
+      mockMementraProvider.readFileContent(id, p),
+    toSlimSkill: (id: string) => mockMementraProvider.toSlimSkill(id),
   }),
   readCatalogSkillFiles: async () => null,
   readCatalogSkillFileContent: async () => null,
@@ -350,7 +350,7 @@ beforeEach(() => {
   mockResolvedSkills = [];
   mockPlatformBaseUrl = "https://platform.test";
   providerReadCalls.length = 0;
-  mockVellumProvider = makeNoopProvider("vellum");
+  mockMementraProvider = makeNoopProvider("mementra");
   mockSkillsshProvider = makeNoopProvider("skillssh");
   mockClawhubProvider = makeNoopProvider("clawhub");
   // Force provider chain re-creation from the (mocked) factory functions
@@ -464,11 +464,11 @@ describe("getSkillFileContent — installed skill", () => {
 // ---------------------------------------------------------------------------
 
 describe("getSkillFileContent — uninstalled skill (provider chain)", () => {
-  test("delegates to vellum provider and returns the payload", async () => {
+  test("delegates to mementra provider and returns the payload", async () => {
     mockResolvedSkills = [];
     installFetchForbidden();
 
-    mockVellumProvider = {
+    mockMementraProvider = {
       canHandle: () => true,
       listFiles: async () => null,
       readFileContent: async (_skillId, path) => ({
@@ -514,8 +514,8 @@ describe("getSkillFileContent — uninstalled skill (provider chain)", () => {
     mockResolvedSkills = [];
     installFetchForbidden();
 
-    // Vellum doesn't handle
-    mockVellumProvider = makeNoopProvider("vellum");
+    // Mementra doesn't handle
+    mockMementraProvider = makeNoopProvider("mementra");
 
     // skills.sh handles and returns content
     mockSkillsshProvider = {
@@ -545,8 +545,8 @@ describe("getSkillFileContent — uninstalled skill (provider chain)", () => {
     mockResolvedSkills = [];
     installFetchForbidden();
 
-    // Vellum and skills.sh don't handle
-    mockVellumProvider = makeNoopProvider("vellum");
+    // Mementra and skills.sh don't handle
+    mockMementraProvider = makeNoopProvider("mementra");
     mockSkillsshProvider = makeNoopProvider("skillssh");
 
     // Clawhub handles and returns content
@@ -577,8 +577,8 @@ describe("getSkillFileContent — uninstalled skill (provider chain)", () => {
     mockResolvedSkills = [];
     installFetchForbidden();
 
-    // Vellum provider claims this skill but returns null for the specific file
-    mockVellumProvider = {
+    // Mementra provider claims this skill but returns null for the specific file
+    mockMementraProvider = {
       canHandle: () => true,
       listFiles: async () => null,
       readFileContent: async () => null,
@@ -594,14 +594,14 @@ describe("getSkillFileContent — uninstalled skill (provider chain)", () => {
     expect(result.error).toBe("File not found");
   });
 
-  test("stop-on-first-match: does not try clawhub when vellum canHandle returns true", async () => {
+  test("stop-on-first-match: does not try clawhub when mementra canHandle returns true", async () => {
     mockResolvedSkills = [];
     installFetchForbidden();
 
     const clawhubReadCalls: string[] = [];
 
-    // Vellum provider claims the skill but returns null for file content
-    mockVellumProvider = {
+    // Mementra provider claims the skill but returns null for file content
+    mockMementraProvider = {
       canHandle: () => true,
       listFiles: async () => null,
       readFileContent: async () => null,
@@ -627,7 +627,7 @@ describe("getSkillFileContent — uninstalled skill (provider chain)", () => {
     };
 
     const result = await getSkillFileContent("simple-slug", "SKILL.md");
-    // Should be "File not found" (vellum handled but returned null)
+    // Should be "File not found" (mementra handled but returned null)
     expect("error" in result).toBe(true);
     if (!("error" in result)) {
       return;
@@ -671,7 +671,7 @@ describe("getSkillFileContent — installed skill with missing directory", () =>
     ];
     // Even if a provider would return content, the handler must NOT
     // fall through.
-    mockVellumProvider = {
+    mockMementraProvider = {
       canHandle: () => true,
       listFiles: async () => null,
       readFileContent: async () => ({
@@ -724,7 +724,7 @@ describe("getSkillFileContent — hidden / SKIP_DIRS rejection", () => {
   test("rejects dotfile reads for an uninstalled skill before any provider read", async () => {
     mockResolvedSkills = []; // not installed
     installFetchForbidden();
-    mockVellumProvider = {
+    mockMementraProvider = {
       canHandle: () => true,
       listFiles: async () => null,
       readFileContent: async () => ({

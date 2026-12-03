@@ -8,7 +8,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
 
-import type { AssistantEventEnvelope } from "@vellumai/assistant-api";
+import type { AssistantEventEnvelope } from "@mementra/assistant-api";
 import { stubBrowserAttention } from "@/runtime/window-attention.test-helper";
 
 let isNativePlatformMock = false;
@@ -29,7 +29,7 @@ mock.module("@/runtime/browser", () => ({
 const toastWarningMock = mock(
   (_message: string, _options?: Record<string, unknown>) => "toast-1",
 );
-mock.module("@vellumai/design-library/components/toast", () => ({
+mock.module("@mementra/design-library/components/toast", () => ({
   toast: Object.assign(
     mock(() => "toast-0"),
     {
@@ -45,22 +45,22 @@ const originalWindow = globalThis.window;
 let attention: ReturnType<typeof stubBrowserAttention>;
 
 function setMockWindow({
-  origin = "https://app.vellum.ai",
+  origin = "https://app.mementra.ai",
   open,
-  vellum,
+  mementra,
 }: {
   origin?: string;
   open?:
     | ((url?: string, target?: string, features?: string) => Window | null)
     | null;
-  vellum?: unknown;
+  mementra?: unknown;
 } = {}): void {
   Object.defineProperty(globalThis, "window", {
     configurable: true,
     value: {
       location: { origin },
       open,
-      vellum,
+      mementra,
     },
   });
 }
@@ -164,7 +164,7 @@ describe("handleOpenUrlDirectiveEnvelope", () => {
       { visible: true, focused: false },
     ]) {
       attention.set(state);
-      for (const url of [oauthUrl, "https://app.vellum.ai/settings"]) {
+      for (const url of [oauthUrl, "https://app.mementra.ai/settings"]) {
         handleOpenUrlDirectiveEnvelope(
           makeEnvelope({ type: "open_url", url }),
           { isNative: false, push },
@@ -231,7 +231,7 @@ describe("handleOpenUrlDirectiveEnvelope", () => {
   it("preserves Electron handoff without browser focus", () => {
     const popup = { focus: mock(() => {}) } as unknown as Window;
     const open = mock(() => popup);
-    setMockWindow({ open, vellum: { platform: "electron" } });
+    setMockWindow({ open, mementra: { platform: "electron" } });
     attention.set({ visible: false, focused: false });
 
     handleOpenUrlDirectiveEnvelope(

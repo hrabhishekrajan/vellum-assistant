@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { pairingSessionSurvives } from "@vellumai/service-contracts/remote-web-pairing";
+import { pairingSessionSurvives } from "@mementra/service-contracts/remote-web-pairing";
 
 import { guardianTokenPath } from "../config";
 import {
@@ -33,7 +33,7 @@ let respond: (call: FetchCall) => Response | Promise<Response>;
 const realFetch = globalThis.fetch;
 
 beforeEach(() => {
-  tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "vellum-pair-"));
+  tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "mementra-pair-"));
   lockfilePath = path.join(tmpDir, "lockfile.json");
   configDir = path.join(tmpDir, "config");
   fetchCalls = [];
@@ -203,7 +203,7 @@ describe("pairAssistant", () => {
     expect(result.updated).toBe(false);
     expect(result.accessOnly).toBe(true);
 
-    // The on-disk entry matches what `vellum connect import` writes, field for
+    // The on-disk entry matches what `mementra connect import` writes, field for
     // field and in the same key order.
     const onDisk = readLockfileFromDisk();
     const entry = (onDisk.assistants as Array<Record<string, unknown>>)[0]!;
@@ -213,7 +213,7 @@ describe("pairAssistant", () => {
       runtimeUrl: "http://10.0.0.5:7830",
       cloud: "paired",
       paired: true,
-      species: "vellum",
+      species: "mementra",
     });
     expect(Object.keys(entry)).toEqual([
       "assistantId",

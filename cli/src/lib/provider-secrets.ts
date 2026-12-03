@@ -79,6 +79,10 @@ const PROVIDER_LABELS: Record<LlmProviderId, string> = {
   ionet: "IO Intelligence",
   poolside: "Poolside",
   typesafe: "TypeSafe",
+  groq: "Groq",
+  cerebras: "Cerebras",
+  deepseek: "DeepSeek",
+  mistral: "Mistral AI",
 };
 
 // litellm and opencode are deliberately excluded: they have no fixed default
@@ -99,6 +103,10 @@ export const HATCH_PROVIDER_CHOICES: readonly LlmProviderId[] = [
   "baseten",
   "ionet",
   "poolside",
+  "groq",
+  "cerebras",
+  "deepseek",
+  "mistral",
 ];
 
 export function formatProviderName(provider: LlmProviderId): string {
@@ -232,10 +240,16 @@ export function inferProviderFromModel(model: string): string | undefined {
     return "openrouter";
   }
   if (
-    model === "meta-llama/Llama-3.3-70B-Instruct" ||
-    model === "openai/gpt-oss-20b"
+    model === "openai/gpt-oss-120b" ||
+    model === "openai/gpt-oss-20b" ||
+    model === "qwen/qwen3-32b"
   ) {
-    // IO Intelligence (io.net) exclusives; the remaining meta-llama/ IDs
+    // Groq (the earlier catalog entry) carries these IDs, so it wins the
+    // first-provider tiebreak over io.net's copy of openai/gpt-oss-20b.
+    return "groq";
+  }
+  if (model === "meta-llama/Llama-3.3-70B-Instruct") {
+    // IO Intelligence (io.net) exclusive; the remaining meta-llama/ IDs
     // belong to OpenRouter.
     return "ionet";
   }
@@ -258,9 +272,9 @@ export function inferProviderFromModel(model: string): string | undefined {
     return "typesafe";
   }
   if (model === "qwen/qwen3-8b") {
-    // The only qwen/* ID the Vellum hosted provider carries; the rest are
+    // The only qwen/* ID the Mementra hosted provider carries; the rest are
     // OpenRouter's.
-    return "vellum";
+    return "mementra";
   }
   if (model.includes("/")) {
     return "openrouter";
@@ -351,7 +365,7 @@ export async function readGatewayApiKey(
     const message = await parseErrorMessage(response);
     if (response.status === 404) {
       throw new Error(
-        `Active assistant at ${gatewayUrl} does not expose /v1/secrets/read (${message}). Run \`vellum ps\` to confirm the active assistant, then select a self-hosted assistant with \`vellum use <assistant>\` or wake a current assistant before running setup.`,
+        `Active assistant at ${gatewayUrl} does not expose /v1/secrets/read (${message}). Run \`mementra ps\` to confirm the active assistant, then select a self-hosted assistant with \`mementra use <assistant>\` or wake a current assistant before running setup.`,
       );
     }
     throw new Error(
@@ -697,7 +711,7 @@ export async function ensureProviderApiKey(
         return {
           status: "missing",
           provider,
-          message: `Missing ${envVarName}. Set it in the environment or run vellum setup from an interactive terminal.`,
+          message: `Missing ${envVarName}. Set it in the environment or run mementra setup from an interactive terminal.`,
         };
       }
       apiKey = (
@@ -784,13 +798,13 @@ export async function configureHatchProviderApiKey(
 
     log(
       `⚠️  Provider credential setup skipped: ${result.message}\n` +
-        `   The assistant is still hatched. Run \`vellum setup --provider ${provider}\` to finish setup.`,
+        `   The assistant is still hatched. Run \`mementra setup --provider ${provider}\` to finish setup.`,
     );
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     log(
       `⚠️  Provider credential setup failed: ${message}\n` +
-        `   The assistant is still hatched. Run \`vellum setup --provider ${provider}\` after fixing the issue.`,
+        `   The assistant is still hatched. Run \`mementra setup --provider ${provider}\` after fixing the issue.`,
     );
   }
 }

@@ -16,7 +16,7 @@
 
 import { beforeEach, describe, expect, mock, test } from "bun:test";
 
-import type { GuardianDelivery } from "@vellumai/gateway-client";
+import type { GuardianDelivery } from "@mementra/gateway-client";
 
 // ── Controllable IPC mock (drives the gateway-delivery cache) ────────────────
 
@@ -37,11 +37,11 @@ import {
   findLocalGuardianPrincipalIdFromStore,
 } from "../runtime/local-actor-identity.js";
 
-const gatewayVellumGuardian: GuardianDelivery = {
-  channelType: "vellum",
+const gatewayMementraGuardian: GuardianDelivery = {
+  channelType: "mementra",
   contactId: "contact-gw",
   principalId: "guardian-from-gateway",
-  address: "vellum:self",
+  address: "mementra:self",
   status: "active",
 };
 
@@ -52,7 +52,7 @@ describe("SSE actor principal resolves from the same guardian source as send/res
   });
 
   test("warm gateway cache: sync (SSE) and async (send/result) resolve the SAME principal", async () => {
-    ipcGuardians = [gatewayVellumGuardian];
+    ipcGuardians = [gatewayMementraGuardian];
 
     // Prime the cache the way the async hot paths do.
     const asyncPrincipalId = await findLocalGuardianPrincipalId();
@@ -67,12 +67,12 @@ describe("SSE actor principal resolves from the same guardian source as send/res
     expect(findLocalGuardianPrincipalIdFromStore()).toBeUndefined();
   });
 
-  test("warm gateway cache primes via the vellum-filtered read the async path uses", async () => {
-    ipcGuardians = [gatewayVellumGuardian];
+  test("warm gateway cache primes via the mementra-filtered read the async path uses", async () => {
+    ipcGuardians = [gatewayMementraGuardian];
 
-    // The async path filters by channelType vellum; the sync peek must read
+    // The async path filters by channelType mementra; the sync peek must read
     // the same cache key, not the unfiltered "ALL" entry.
-    await getGuardianDelivery({ channelTypes: ["vellum"] });
+    await getGuardianDelivery({ channelTypes: ["mementra"] });
 
     expect(findLocalGuardianPrincipalIdFromStore()).toBe(
       "guardian-from-gateway",

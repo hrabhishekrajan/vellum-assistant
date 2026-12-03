@@ -38,7 +38,7 @@ function makeEntry(overrides: Partial<AssistantEntry> = {}): AssistantEntry {
     assistantId: "assistant-123",
     runtimeUrl: "http://127.0.0.1:7831",
     cloud: "local",
-    species: "vellum",
+    species: "mementra",
     hatchedAt: new Date().toISOString(),
     ...overrides,
   } as AssistantEntry;
@@ -101,7 +101,7 @@ describe("stageBundleForRestore", () => {
       hostBundle,
     );
 
-    const dest = join(instanceDir, ".vellum", "workspace", staged.relativePath);
+    const dest = join(instanceDir, ".mementra", "workspace", staged.relativePath);
     expect(staged.relativePath.startsWith(`${RESTORE_STAGING_DIRNAME}/`)).toBe(
       true,
     );
@@ -228,7 +228,7 @@ describe("importStagedBundle", () => {
 describe("restoreBackup staged path", () => {
   test("stages a local bundle and posts JSON { path }", async () => {
     const instanceDir = join(tmpRoot, "instance");
-    mkdirSync(join(instanceDir, ".vellum", "workspace"), { recursive: true });
+    mkdirSync(join(instanceDir, ".mementra", "workspace"), { recursive: true });
     const backupPath = join(tmpRoot, "backup.vbundle");
     writeFileSync(backupPath, "bundle-bytes");
 

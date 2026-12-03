@@ -21,7 +21,7 @@ import {
 // Mocks — declared before imports that depend on platform/logger
 // ---------------------------------------------------------------------------
 
-const WORKSPACE_DIR = process.env.VELLUM_WORKSPACE_DIR!;
+const WORKSPACE_DIR = process.env.MEMENTRA_WORKSPACE_DIR!;
 const CONFIG_PATH = join(WORKSPACE_DIR, "config.json");
 
 function ensureTestDir(): void {
@@ -171,12 +171,12 @@ describe("deployment-context embedding-provider default (via loadConfig)", () =>
     expect(webSearchRaw.mode).not.toBe("managed");
 
     // image-generation's managed axis is its provider: the seeded value is
-    // the platform fill "vellum", never an injected managed mode.
+    // the platform fill "mementra", never an injected managed mode.
     const imageGenRaw = (servicesRaw["image-generation"] ?? {}) as Record<
       string,
       unknown
     >;
-    expect(imageGenRaw.provider).toBe("vellum");
+    expect(imageGenRaw.provider).toBe("mementra");
     expect(imageGenRaw.mode).not.toBe("managed");
 
     // Regression guard: on the NEXT load (config.json now exists with the

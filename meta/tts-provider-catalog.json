@@ -2,18 +2,18 @@
   "version": 6,
   "providers": [
     {
-      "id": "vellum",
-      "displayName": "Vellum",
-      "subtitle": "Text-to-speech through your Vellum account \u2014 billed to Vellum credits, no separate API key needed.",
+      "id": "mementra",
+      "displayName": "Mementra",
+      "subtitle": "Text-to-speech through your Mementra account \u2014 billed to Mementra credits, no separate API key needed.",
       "setupMode": "cli",
-      "setupHint": "Connect your Vellum account to enable managed speech.",
+      "setupHint": "Connect your Mementra account to enable managed speech.",
       "credentialMode": "credential",
-      "credentialNamespace": "vellum",
+      "credentialNamespace": "mementra",
       "supportsVoiceSelection": true,
       "credentialsGuide": {
-        "description": "Connect this assistant to your Vellum account; managed speech uses that connection instead of a provider API key.",
-        "url": "https://platform.vellum.ai/",
-        "linkLabel": "Open Vellum Platform"
+        "description": "Connect this assistant to your Mementra account; managed speech uses that connection instead of a provider API key.",
+        "url": "https://platform.mementra.ai/",
+        "linkLabel": "Open Mementra Platform"
       }
     },
     {

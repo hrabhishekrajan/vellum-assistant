@@ -56,13 +56,13 @@ mock.module("../../runtime/assistant-event-hub.js", () => ({
 // preload-temp-dir-scoped implementations instead of vanishing — a missing
 // export is an import-time SyntaxError for the whole test file.
 const realPlatform = await import("../../util/platform.js");
-const fallbackDir = join(tmpdir(), "vellum-hb-svc-fallback");
+const fallbackDir = join(tmpdir(), "mementra-hb-svc-fallback");
 mock.module("../../util/platform.js", () => ({
   ...realPlatform,
   getWorkspaceDir: () => workspaceDir ?? fallbackDir,
   getWorkspacePromptPath: (name: string) =>
     join(workspaceDir ?? fallbackDir, name),
-  vellumRoot: () => workspaceDir ?? fallbackDir,
+  mementraRoot: () => workspaceDir ?? fallbackDir,
   getDataDir: () => join(workspaceDir ?? fallbackDir, "data"),
   getConversationsDir: () => join(workspaceDir ?? fallbackDir, "conversations"),
   isMacOS: () => false,
@@ -78,7 +78,7 @@ mock.module("../../util/platform.js", () => ({
   getAvatarImagePath: () =>
     join(workspaceDir ?? fallbackDir, "avatar/avatar-image.png"),
 
-  getXdgVellumConfigDirName: () => ".vellum",
+  getXdgMementraConfigDirName: () => ".mementra",
   getPidPath: () => join(workspaceDir ?? fallbackDir, "assistant.pid"),
   getDbPath: () => join(workspaceDir ?? fallbackDir, "db/assistant.db"),
   getLogsDir: () => join(workspaceDir ?? fallbackDir, "logs"),
@@ -228,9 +228,9 @@ const { HeartbeatService } = await import("../heartbeat-service.js");
 let origWorkspaceDir: string | undefined;
 
 beforeEach(() => {
-  workspaceDir = mkdtempSync(join(tmpdir(), "vellum-hb-svc-"));
-  origWorkspaceDir = process.env.VELLUM_WORKSPACE_DIR;
-  process.env.VELLUM_WORKSPACE_DIR = workspaceDir;
+  workspaceDir = mkdtempSync(join(tmpdir(), "mementra-hb-svc-"));
+  origWorkspaceDir = process.env.MEMENTRA_WORKSPACE_DIR;
+  process.env.MEMENTRA_WORKSPACE_DIR = workspaceDir;
   publishSpy.mockClear();
   broadcastedMessages.length = 0;
   onBroadcast = null;
@@ -248,9 +248,9 @@ beforeEach(() => {
 
 afterEach(() => {
   if (origWorkspaceDir === undefined) {
-    delete process.env.VELLUM_WORKSPACE_DIR;
+    delete process.env.MEMENTRA_WORKSPACE_DIR;
   } else {
-    process.env.VELLUM_WORKSPACE_DIR = origWorkspaceDir;
+    process.env.MEMENTRA_WORKSPACE_DIR = origWorkspaceDir;
   }
   try {
     rmSync(workspaceDir, { recursive: true, force: true });
@@ -276,7 +276,7 @@ describe("HeartbeatService", () => {
     expect(call.groupId).toBeUndefined();
     expect(call.timeoutMs).toBeGreaterThan(0);
     expect(call.trustContext).toEqual({
-      sourceChannel: "vellum",
+      sourceChannel: "mementra",
       trustClass: "guardian",
     });
     expect(call.prompt).toContain("<heartbeat-checklist>");

@@ -71,7 +71,7 @@ const DESKTOP_ENV_KEYS = [
 
 /**
  * Close codes for `/v1/desktop/stream`. Application-range values cannot
- * collide with velay's own 1013 or be remapped by the gateway's velay bridge.
+ * collide with aria's own 1013 or be remapped by the gateway's aria bridge.
  */
 export const DESKTOP_CLOSE = {
   goingAway: 1001,
@@ -461,7 +461,7 @@ export class DesktopSessionManager {
     let env: Record<string, string>;
     try {
       this.binaries = resolveDesktopBinaries(this.which);
-      this.busName = `vellum-desktop-${randomUUID()}`;
+      this.busName = `mementra-desktop-${randomUUID()}`;
       env = this.childEnv();
       this.launch(
         "session-bus",
@@ -916,7 +916,7 @@ function xServerCommand(executable: string): string[] {
     "-depth",
     "24",
     "-desktop",
-    "Vellum",
+    "Mementra",
   ];
 }
 

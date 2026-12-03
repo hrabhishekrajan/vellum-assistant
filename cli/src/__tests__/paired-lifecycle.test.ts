@@ -1,5 +1,5 @@
 /**
- * Tests for the `cloud: "paired"` lifecycle guards: `vellum wake`/`vellum sleep`
+ * Tests for the `cloud: "paired"` lifecycle guards: `mementra wake`/`mementra sleep`
  * must refuse a remote pairing with a clear "managed on its host machine"
  * message instead of treating it as an on-machine process.
  */
@@ -17,7 +17,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const testDir = mkdtempSync(join(tmpdir(), "paired-lifecycle-test-"));
-const ORIGINAL_LOCKFILE_DIR = process.env.VELLUM_LOCKFILE_DIR;
+const ORIGINAL_LOCKFILE_DIR = process.env.MEMENTRA_LOCKFILE_DIR;
 const ORIGINAL_CONFIG_HOME = process.env.XDG_CONFIG_HOME;
 const ORIGINAL_ARGV = [...process.argv];
 
@@ -33,7 +33,7 @@ function seedPairedEntry(): void {
     runtimeUrl: "http://10.0.0.9:7830",
     cloud: "paired",
     paired: true,
-    species: "vellum",
+    species: "mementra",
   });
 }
 
@@ -64,7 +64,7 @@ async function runGuarded(
 
 describe("paired lifecycle guards", () => {
   beforeEach(() => {
-    process.env.VELLUM_LOCKFILE_DIR = testDir;
+    process.env.MEMENTRA_LOCKFILE_DIR = testDir;
     process.env.XDG_CONFIG_HOME = testDir;
     seedPairedEntry();
   });
@@ -72,8 +72,8 @@ describe("paired lifecycle guards", () => {
   afterEach(() => {
     process.argv = [...ORIGINAL_ARGV];
     if (ORIGINAL_LOCKFILE_DIR === undefined)
-      delete process.env.VELLUM_LOCKFILE_DIR;
-    else process.env.VELLUM_LOCKFILE_DIR = ORIGINAL_LOCKFILE_DIR;
+      delete process.env.MEMENTRA_LOCKFILE_DIR;
+    else process.env.MEMENTRA_LOCKFILE_DIR = ORIGINAL_LOCKFILE_DIR;
     if (ORIGINAL_CONFIG_HOME === undefined) delete process.env.XDG_CONFIG_HOME;
     else process.env.XDG_CONFIG_HOME = ORIGINAL_CONFIG_HOME;
   });
@@ -83,33 +83,33 @@ describe("paired lifecycle guards", () => {
   });
 
   test("wake refuses a paired entry with a host-machine message", async () => {
-    process.argv = ["bun", "vellum", "wake", "px"];
+    process.argv = ["bun", "mementra", "wake", "px"];
     const { exited, errors } = await runGuarded(wake);
 
     expect(exited).toBe(true);
     expect(errors).toContain("paired from another machine");
-    expect(errors).toContain("vellum client px");
+    expect(errors).toContain("mementra client px");
     // It must NOT fall through to the generic local/docker guard.
     expect(errors).not.toContain("only works with local and docker");
   });
 
   test("sleep refuses a paired entry with a host-machine message", async () => {
-    process.argv = ["bun", "vellum", "sleep", "px"];
+    process.argv = ["bun", "mementra", "sleep", "px"];
     const { exited, errors } = await runGuarded(sleep);
 
     expect(exited).toBe(true);
     expect(errors).toContain("paired from another machine");
-    expect(errors).toContain("vellum client px");
+    expect(errors).toContain("mementra client px");
     expect(errors).not.toContain("only works with local and docker");
   });
 
   test("retire refuses a paired entry and points to unpair", async () => {
-    process.argv = ["bun", "vellum", "retire", "px", "--yes"];
+    process.argv = ["bun", "mementra", "retire", "px", "--yes"];
     const { exited, errors } = await runGuarded(retire);
 
     expect(exited).toBe(true);
     expect(errors).toContain("paired from another machine");
-    expect(errors).toContain("vellum unpair");
+    expect(errors).toContain("mementra unpair");
     // It must NOT fall through to the generic "Unknown cloud type" path.
     expect(errors).not.toContain("Unknown cloud type");
   });

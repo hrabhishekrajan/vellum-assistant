@@ -3,7 +3,7 @@
  * modal, the voice-room settings popover, and the Voice settings page — hence
  * `components/speech/` rather than either domain). Reads the current voice from
  * daemon config and writes the
- * chosen one back — the source of truth is `services.tts.providers.vellum.model`,
+ * chosen one back — the source of truth is `services.tts.providers.mementra.model`,
  * never a client store (server data has one owner).
  *
  * **Hot-apply:** live-voice resolves its TTS provider from `getConfig()` fresh on
@@ -13,7 +13,7 @@
  * voice change the phone `voice_config_update` path gives, with no session
  * runtime message.
  *
- * Only offered for managed (Vellum) assistants whose daemon advertises voice
+ * Only offered for managed (Mementra) assistants whose daemon advertises voice
  * selection — BYO providers pick their voice on Settings → Models & Services,
  * with the rest of their provider config. When
  * unavailable, `available` is false and the surfaces render no picker.
@@ -36,7 +36,7 @@ import { useSerializedConfigSelection } from "@/components/speech/use-serialized
 // Module-level so `select` identity only tracks real state (see
 // `useSerializedConfigSelection`).
 const buildVoicePatchBody = (model: string) => ({
-  services: { tts: { providers: { vellum: { model } } } },
+  services: { tts: { providers: { mementra: { model } } } },
 });
 
 export interface UseManagedVoiceSelection {
@@ -99,17 +99,17 @@ export function useManagedVoiceSelection(
     | {
         provider?: string;
         mode?: string;
-        providers?: { vellum?: { model?: string } };
+        providers?: { mementra?: { model?: string } };
       }
     | undefined;
   const isManaged =
-    daemonTts?.mode === "managed" || daemonTts?.provider === "vellum";
+    daemonTts?.mode === "managed" || daemonTts?.provider === "mementra";
 
-  // Only new daemons report vellum as voice-selectable; an old daemon (or an
+  // Only new daemons report mementra as voice-selectable; an old daemon (or an
   // unfetched catalog) reports false, hiding the picker so we never claim to
   // save a voice the daemon would ignore.
-  const vellumSupportsVoiceSelection =
-    providerCatalog?.providers?.find((p) => p.id === "vellum")
+  const mementraSupportsVoiceSelection =
+    providerCatalog?.providers?.find((p) => p.id === "mementra")
       ?.supportsVoiceSelection === true;
 
   const {
@@ -121,7 +121,7 @@ export function useManagedVoiceSelection(
   });
 
   const available =
-    enabled && isManaged && vellumSupportsVoiceSelection && voices.length > 0;
+    enabled && isManaged && mementraSupportsVoiceSelection && voices.length > 0;
   // Gated on config having actually arrived — an unfetched config reads as
   // "not managed", which would flash the BYO state on every mount.
   const isByok = enabled && !!daemonConfig && !isManaged;
@@ -138,7 +138,7 @@ export function useManagedVoiceSelection(
     !voicesLoading;
 
   const configuredModel =
-    daemonTts?.providers?.vellum?.model ??
+    daemonTts?.providers?.mementra?.model ??
     defaultModel ??
     voices[0]?.model ??
     "";

@@ -22,7 +22,7 @@
 //     surprise a developer mid-session.
 // Reloading guarantees a uniform world after the flag flips.
 //
-// Surface (exposed under `window._vellumDebug.flags`):
+// Surface (exposed under `window._mementraDebug.flags`):
 //
 //   impersonateVersion("0.8.6")  — set + reload
 //   impersonateVersion(null)     — clear + reload
@@ -34,7 +34,7 @@ import {
   removeLocalSetting,
 } from "@/utils/local-settings";
 
-const STORAGE_KEY = "vellum:debug:impersonateAssistantVersion";
+const STORAGE_KEY = "mementra:debug:impersonateAssistantVersion";
 
 /**
  * Read the impersonated version synchronously. Safe to call at any
@@ -75,7 +75,7 @@ export function setImpersonatedAssistantVersion(
   if (value === undefined) {
     const current = getImpersonatedAssistantVersion();
     console.info(
-      `[vellumDebug] impersonateAssistantVersion (current) = ${
+      `[mementraDebug] impersonateAssistantVersion (current) = ${
         current === null ? "null" : JSON.stringify(current)
       }`,
     );
@@ -86,23 +86,23 @@ export function setImpersonatedAssistantVersion(
     removeLocalSetting(STORAGE_KEY);
     if (getImpersonatedAssistantVersion() !== null) {
       console.warn(
-        "[vellumDebug] failed to clear impersonateAssistantVersion flag",
+        "[mementraDebug] failed to clear impersonateAssistantVersion flag",
       );
       return getImpersonatedAssistantVersion();
     }
     console.info(
-      "[vellumDebug] impersonateAssistantVersion = null (cleared) — reloading…",
+      "[mementraDebug] impersonateAssistantVersion = null (cleared) — reloading…",
     );
   } else {
     setLocalSetting(STORAGE_KEY, value);
     if (getImpersonatedAssistantVersion() !== value) {
       console.warn(
-        "[vellumDebug] failed to persist impersonateAssistantVersion flag",
+        "[mementraDebug] failed to persist impersonateAssistantVersion flag",
       );
       return getImpersonatedAssistantVersion();
     }
     console.info(
-      `[vellumDebug] impersonateAssistantVersion = ${JSON.stringify(
+      `[mementraDebug] impersonateAssistantVersion = ${JSON.stringify(
         value,
       )} — reloading…`,
     );

@@ -37,7 +37,7 @@ describe("computeWorkerForceRamSizeBytes", () => {
 describe("workerMemoryEnv", () => {
   const savedEnv = {
     BUN_JSC_forceRAMSize: process.env.BUN_JSC_forceRAMSize,
-    VELLUM_MEMORY_LIMIT: process.env.VELLUM_MEMORY_LIMIT,
+    MEMENTRA_MEMORY_LIMIT: process.env.MEMENTRA_MEMORY_LIMIT,
   };
 
   afterEach(() => {
@@ -51,9 +51,9 @@ describe("workerMemoryEnv", () => {
   });
 
   test("adds the container-derived BUN_JSC_forceRAMSize on top of the parent environment", () => {
-    // VELLUM_MEMORY_LIMIT takes precedence over cgroup files: 4 GiB → 1 GiB.
+    // MEMENTRA_MEMORY_LIMIT takes precedence over cgroup files: 4 GiB → 1 GiB.
     delete process.env.BUN_JSC_forceRAMSize;
-    process.env.VELLUM_MEMORY_LIMIT = "4Gi";
+    process.env.MEMENTRA_MEMORY_LIMIT = "4Gi";
     const env = workerMemoryEnv();
     expect(env.PATH).toBe(process.env.PATH);
     expect(env.BUN_JSC_forceRAMSize).toBe(String(GIB));
@@ -61,7 +61,7 @@ describe("workerMemoryEnv", () => {
 
   test("keeps an operator-provided BUN_JSC_forceRAMSize", () => {
     process.env.BUN_JSC_forceRAMSize = "12345";
-    process.env.VELLUM_MEMORY_LIMIT = "4Gi";
+    process.env.MEMENTRA_MEMORY_LIMIT = "4Gi";
     expect(workerMemoryEnv().BUN_JSC_forceRAMSize).toBe("12345");
   });
 });

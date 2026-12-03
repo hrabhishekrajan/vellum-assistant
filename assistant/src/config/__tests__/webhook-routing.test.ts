@@ -12,7 +12,7 @@
 import { beforeEach, describe, expect, mock, test } from "bun:test";
 
 let isPlatform = false;
-let velayWebhooksEnabled = false;
+let ariaWebhooksEnabled = false;
 let rawConfig: Record<string, unknown> = {};
 let platformContextEnabled = false;
 
@@ -31,10 +31,10 @@ mock.module("../loader.js", () => ({
   getConfig: () => rawConfig,
 }));
 
-const actualVelayGate = await import("../../inbound/velay-webhooks-gate.js");
-mock.module("../../inbound/velay-webhooks-gate.js", () => ({
-  ...actualVelayGate,
-  isVelayWebhooksEnabled: () => velayWebhooksEnabled,
+const actualAriaGate = await import("../../inbound/aria-webhooks-gate.js");
+mock.module("../../inbound/aria-webhooks-gate.js", () => ({
+  ...actualAriaGate,
+  isAriaWebhooksEnabled: () => ariaWebhooksEnabled,
 }));
 
 const actualRegistration =
@@ -43,7 +43,7 @@ mock.module("../../inbound/platform-callback-registration.js", () => ({
   ...actualRegistration,
   resolvePlatformCallbackRegistrationContext: async () => ({
     isPlatform,
-    platformBaseUrl: "https://api.vellum.ai",
+    platformBaseUrl: "https://api.mementra.ai",
     assistantId: platformContextEnabled ? "assistant-123" : "",
     hasAssistantApiKey: platformContextEnabled,
     authHeader: platformContextEnabled ? "Api-Key secret" : null,
@@ -57,7 +57,7 @@ const { hasIngressConfigured, hasWebhookRoutingConfigured } =
 describe("hasWebhookRoutingConfigured resolution order", () => {
   beforeEach(() => {
     isPlatform = false;
-    velayWebhooksEnabled = false;
+    ariaWebhooksEnabled = false;
     rawConfig = {};
     platformContextEnabled = false;
   });
@@ -86,9 +86,9 @@ describe("hasWebhookRoutingConfigured resolution order", () => {
     });
   });
 
-  test("velay-webhooks on: a pod with a published ingress URL reports it", async () => {
+  test("aria-webhooks on: a pod with a published ingress URL reports it", async () => {
     isPlatform = true;
-    velayWebhooksEnabled = true;
+    ariaWebhooksEnabled = true;
     rawConfig = { ingress: { publicBaseUrl: "https://tunnel.example.com" } };
 
     expect(await hasWebhookRoutingConfigured(true)).toEqual({
@@ -97,9 +97,9 @@ describe("hasWebhookRoutingConfigured resolution order", () => {
     });
   });
 
-  test("velay-webhooks on: a pod with no published URL still reports managed", async () => {
+  test("aria-webhooks on: a pod with no published URL still reports managed", async () => {
     isPlatform = true;
-    velayWebhooksEnabled = true;
+    ariaWebhooksEnabled = true;
 
     expect(await hasWebhookRoutingConfigured(true)).toEqual({
       configured: true,
@@ -107,9 +107,9 @@ describe("hasWebhookRoutingConfigured resolution order", () => {
     });
   });
 
-  test("velay-webhooks on: a pod with ingress disabled falls back to managed", async () => {
+  test("aria-webhooks on: a pod with ingress disabled falls back to managed", async () => {
     isPlatform = true;
-    velayWebhooksEnabled = true;
+    ariaWebhooksEnabled = true;
     rawConfig = { ingress: { enabled: false } };
 
     // Matches `resolveCallbackUrl` on pods: an owner toggling ingress off

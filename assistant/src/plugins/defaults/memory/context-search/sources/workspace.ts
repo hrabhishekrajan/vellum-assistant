@@ -1,7 +1,7 @@
 import { readdir, readFile, realpath, stat } from "node:fs/promises";
 import { extname, isAbsolute, join, relative, sep } from "node:path";
 
-import { safeStringSlice } from "@vellumai/plugin-api";
+import { safeStringSlice } from "@mementra/plugin-api";
 
 import { isPathInsideRoot } from "../../path-containment.js";
 import type {
@@ -61,7 +61,7 @@ const GENERATED_OR_DEPENDENCY_DIR_NAMES = new Set([
   "target",
   "browser-profile",
   "embedding-models",
-  "vellum-assistant",
+  "mementra-assistant",
 ]);
 
 const SECRET_SEGMENT_NAMES = new Set([

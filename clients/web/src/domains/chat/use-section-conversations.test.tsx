@@ -318,7 +318,7 @@ describe("useSectionConversations", () => {
   });
 
   /* Chats is the ungrouped remainder AND native, so it carries both axes with
-     `vellum` as the channel. Without `system:all` it would also collect rows
+     `mementra` as the channel. Without `system:all` it would also collect rows
      the user filed into custom groups. */
   test("Chats asks for the ungrouped native rows", () => {
     openGate();
@@ -332,12 +332,12 @@ describe("useSectionConversations", () => {
 
     expect(sentFilters.at(-1)).toEqual({
       groupId: "system:all",
-      originChannel: "vellum",
+      originChannel: "mementra",
     });
   });
 
   /* Ungrouped, there are no channel sections, so Chats is the only section a
-     Slack or Telegram row can appear in. Narrowing to `vellum` here would drop
+     Slack or Telegram row can appear in. Narrowing to `mementra` here would drop
      every one of them from the sidebar - not reorder them, remove them - so
      the filter must carry `system:all` alone.
 
@@ -361,7 +361,7 @@ describe("useSectionConversations", () => {
     expect(sentFilters.at(-1)).toEqual({ groupId: "system:all" });
   });
 
-  /* Below the native-origin gate the daemon compiles `vellum` to a strict
+  /* Below the native-origin gate the daemon compiles `mementra` to a strict
      equality, which matches only explicitly stamped rows and returns a
      fraction of the section. That reads as a quiet account rather than a
      broken filter, so Chats must not ask at all.

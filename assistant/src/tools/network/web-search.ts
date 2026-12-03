@@ -242,10 +242,10 @@ function getWebSearchProvider(): WebSearchProvider {
   // In Your Own mode, `inference-provider-native` is only executable when the
   // inference provider swaps this tool for a native hosted-search definition.
   // If this app-executed tool is still invoked, fall back to the existing BYOK
-  // provider chain. `vellum` short-circuits into the managed branch before
+  // provider chain. `mementra` short-circuits into the managed branch before
   // this function runs, so its coercion here only satisfies the return type
   // and keeps an undefined WEB_SEARCH_ADAPTERS lookup unreachable.
-  if (configured === "inference-provider-native" || configured === "vellum") {
+  if (configured === "inference-provider-native" || configured === "mementra") {
     return "perplexity";
   }
   return configured as WebSearchProvider;
@@ -1240,7 +1240,7 @@ async function executeManagedBraveSearch(
       query,
       "brave",
       startedAt,
-      "Managed Brave Search is not authenticated correctly. This is a Vellum platform configuration issue.",
+      "Managed Brave Search is not authenticated correctly. This is a Mementra platform configuration issue.",
     );
   }
 
@@ -1271,11 +1271,11 @@ function managedSearchProxyErrorMessage(
   result: Exclude<ManagedSearchProxyResult, { ok: true }>,
 ): string {
   if (result.kind === "unavailable") {
-    return `${result.message} Log in to Vellum or choose a different web search provider in Settings.`;
+    return `${result.message} Log in to Mementra or choose a different web search provider in Settings.`;
   }
 
   if (result.kind === "platform-error" && result.status === 402) {
-    return "Managed web search is unavailable because your Vellum account balance is too low. Add funds or choose a different web search provider in Settings.";
+    return "Managed web search is unavailable because your Mementra account balance is too low. Add funds or choose a different web search provider in Settings.";
   }
 
   if (result.kind === "platform-error") {
@@ -1399,7 +1399,7 @@ async function executeTavilySearch(
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${apiKey}`,
-          "X-Client-Name": "vellum-assistant",
+          "X-Client-Name": "mementra-assistant",
         },
         body: JSON.stringify(body),
         signal,
@@ -1495,7 +1495,7 @@ async function executeFirecrawlCompatSearch(
   const startedAt = Date.now();
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    "X-Client-Source": "vellum-assistant",
+    "X-Client-Source": "mementra-assistant",
   };
   const trimmedKey = apiKey.trim();
   if (trimmedKey.length > 0) {
@@ -1654,7 +1654,7 @@ async function executeKeenableSearch(
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
         Accept: "application/json",
-        "X-Keenable-Title": "Vellum Assistant",
+        "X-Keenable-Title": "Mementra Assistant",
       };
       if (trimmedKey) {
         headers["X-API-Key"] = trimmedKey;
@@ -2138,7 +2138,7 @@ async function executeSerplySearch(
   const headers = {
     Accept: "application/json",
     "X-Api-Key": apiKey.trim(),
-    "User-Agent": "vellum-assistant",
+    "User-Agent": "mementra-assistant",
   };
 
   for (let attempt = 0; attempt <= DEFAULT_MAX_RETRIES; attempt++) {
@@ -2414,10 +2414,10 @@ export const webSearchTool = {
     }
 
     const startedAt = Date.now();
-    // An explicit vellum choice is unconditionally managed: proxy errors
+    // An explicit mementra choice is unconditionally managed: proxy errors
     // (including 402) surface to the user and never fall back to BYOK keys.
     const managedSearch =
-      getConfig().services["web-search"].provider === "vellum";
+      getConfig().services["web-search"].provider === "mementra";
 
     const count =
       typeof input.count === "number"

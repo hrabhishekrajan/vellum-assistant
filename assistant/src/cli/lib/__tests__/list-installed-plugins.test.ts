@@ -53,7 +53,7 @@ describe("listInstalledPlugins", () => {
         name: "zeta",
         version: "1.2.3",
         description: "z plugin",
-        peerDependencies: { "@vellumai/plugin-api": "0.8.0" },
+        peerDependencies: { "@mementra/plugin-api": "0.8.0" },
       }),
     );
     mkdirSync(join(pluginsDir, "alpha"));
@@ -74,19 +74,19 @@ describe("listInstalledPlugins", () => {
       name: "zeta",
       version: "1.2.3",
       description: "z plugin",
-      peerDependencies: { "@vellumai/plugin-api": "0.8.0" },
+      peerDependencies: { "@mementra/plugin-api": "0.8.0" },
     });
     expect(result.every((p) => p.issues.length === 0)).toBe(true);
   });
 
-  test("surfaces a valid vellum.icon emoji on packageJson", () => {
+  test("surfaces a valid mementra.icon emoji on packageJson", () => {
     mkdirSync(join(pluginsDir, "iconed"));
     writeFileSync(
       join(pluginsDir, "iconed", "package.json"),
       JSON.stringify({
         name: "iconed",
         version: "1.0.0",
-        vellum: { icon: "🚀" },
+        mementra: { icon: "🚀" },
       }),
     );
 
@@ -135,12 +135,12 @@ describe("listInstalledPlugins", () => {
   });
 
   test.each([
-    ["missing vellum block", { name: "p", version: "1.0.0" }],
-    ["non-string icon", { name: "p", version: "1.0.0", vellum: { icon: 42 } }],
-    ["empty icon", { name: "p", version: "1.0.0", vellum: { icon: "" } }],
+    ["missing mementra block", { name: "p", version: "1.0.0" }],
+    ["non-string icon", { name: "p", version: "1.0.0", mementra: { icon: 42 } }],
+    ["empty icon", { name: "p", version: "1.0.0", mementra: { icon: "" } }],
     [
       "over-long icon",
-      { name: "p", version: "1.0.0", vellum: { icon: "x".repeat(17) } },
+      { name: "p", version: "1.0.0", mementra: { icon: "x".repeat(17) } },
     ],
   ])("leaves icon undefined for %s", (_label, pkg) => {
     mkdirSync(join(pluginsDir, "no-icon"));

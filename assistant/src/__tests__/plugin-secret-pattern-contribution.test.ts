@@ -54,7 +54,7 @@ import { getPluginSecretPatterns } from "../security/plugin-secret-patterns.js";
 // on platforms where the tempdir is itself behind a symlink (macOS /var).
 const ROOT = join(
   realpathSync(tmpdir()),
-  `vellum-plugin-secret-pattern-contrib-test-${process.pid}-${Date.now()}`,
+  `mementra-plugin-secret-pattern-contrib-test-${process.pid}-${Date.now()}`,
 );
 
 const PLUGINS_DIR = join(ROOT, "plugins");
@@ -88,7 +88,7 @@ function writePluginDir(
       {
         name,
         version: "1.0.0",
-        peerDependencies: { "@vellumai/plugin-api": "*" },
+        peerDependencies: { "@mementra/plugin-api": "*" },
         credentialKeyPatterns,
       },
       null,
@@ -122,7 +122,7 @@ async function publishAndDispatch(): Promise<void> {
 // ─── Setup / teardown ────────────────────────────────────────────────────────
 
 beforeAll(() => {
-  process.env.VELLUM_WORKSPACE_DIR = ROOT;
+  process.env.MEMENTRA_WORKSPACE_DIR = ROOT;
 });
 
 beforeEach(() => {

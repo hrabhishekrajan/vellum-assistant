@@ -1,5 +1,5 @@
 /**
- * @vellumai/credential-storage
+ * @mementra/credential-storage
  *
  * Local credential persistence and materialization primitives.
  *

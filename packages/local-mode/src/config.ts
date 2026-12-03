@@ -1,6 +1,6 @@
 import os from "node:os";
 
-import { SEEDS } from "@vellumai/environments";
+import { SEEDS } from "@mementra/environments";
 
 import { resolveEnvironmentName } from "./environment";
 import {
@@ -29,14 +29,14 @@ export function resolveLocalConfigFromEnv(
   env: Record<string, string | undefined>,
   options: LocalPathOptions = {},
 ): LocalEndpointConfig {
-  const vellumEnv = resolveEnvironmentName(env, options);
-  const seed = SEEDS[vellumEnv] ?? SEEDS[PRODUCTION_ENVIRONMENT_NAME]!;
+  const mementraEnv = resolveEnvironmentName(env, options);
+  const seed = SEEDS[mementraEnv] ?? SEEDS[PRODUCTION_ENVIRONMENT_NAME]!;
 
   return {
     lockfilePaths: resolveLockfilePaths(env, options),
     configDir: resolveConfigDir(env, options),
-    webUrl: env.VELLUM_WEB_URL || seed.webUrl,
-    platformUrl: env.VELLUM_PLATFORM_URL || seed.platformUrl,
+    webUrl: env.MEMENTRA_WEB_URL || seed.webUrl,
+    platformUrl: env.MEMENTRA_PLATFORM_URL || seed.platformUrl,
   };
 }
 
@@ -44,18 +44,18 @@ export function resolveLockfilePaths(
   env: Record<string, string | undefined>,
   options: LocalPathOptions = {},
 ): string[] {
-  const vellumEnv = resolveEnvironmentName(env, options);
+  const mementraEnv = resolveEnvironmentName(env, options);
   const lockfileDir = Object.hasOwn(options, "lockfileDirOverride")
     ? options.lockfileDirOverride
-    : env.VELLUM_LOCKFILE_DIR?.trim();
+    : env.MEMENTRA_LOCKFILE_DIR?.trim();
 
   if ((options.platform ?? process.platform) === "win32") {
     const canonicalDir = lockfileDir ?? resolveConfigDir(env, options);
     const canonical = joinLocalPath(options, canonicalDir, "lockfile.json");
     const legacyDir = lockfileDir ?? options.homeDir ?? os.homedir();
     const legacy =
-      vellumEnv === PRODUCTION_ENVIRONMENT_NAME
-        ? [".vellum.lock.json", ".vellum.lockfile.json"].map((name) =>
+      mementraEnv === PRODUCTION_ENVIRONMENT_NAME
+        ? [".mementra.lock.json", ".mementra.lockfile.json"].map((name) =>
             joinLocalPath(options, legacyDir, name),
           )
         : [
@@ -71,11 +71,11 @@ export function resolveLockfilePaths(
     ];
   }
 
-  if (vellumEnv === PRODUCTION_ENVIRONMENT_NAME) {
+  if (mementraEnv === PRODUCTION_ENVIRONMENT_NAME) {
     const dir = lockfileDir ?? options.homeDir ?? os.homedir();
     return [
-      joinLocalPath(options, dir, ".vellum.lock.json"),
-      joinLocalPath(options, dir, ".vellum.lockfile.json"),
+      joinLocalPath(options, dir, ".mementra.lock.json"),
+      joinLocalPath(options, dir, ".mementra.lockfile.json"),
     ];
   }
 
@@ -97,31 +97,31 @@ export function resolveConfigDirPaths(
   if (options.configDirOverride) {
     return [options.configDirOverride];
   }
-  const vellumEnv = resolveEnvironmentName(env, options);
+  const mementraEnv = resolveEnvironmentName(env, options);
   return resolveConfigHomes(env, options).map((home) =>
-    joinLocalPath(options, home, environmentDirectoryName(vellumEnv, options)),
+    joinLocalPath(options, home, environmentDirectoryName(mementraEnv, options)),
   );
 }
 
 function environmentDirectoryName(
-  vellumEnv: string,
+  mementraEnv: string,
   options: LocalPathOptions,
 ): string {
-  assertSafePathSegment(vellumEnv, "environment name", options);
-  return vellumEnv === PRODUCTION_ENVIRONMENT_NAME
-    ? "vellum"
-    : `vellum-${vellumEnv}`;
+  assertSafePathSegment(mementraEnv, "environment name", options);
+  return mementraEnv === PRODUCTION_ENVIRONMENT_NAME
+    ? "mementra"
+    : `mementra-${mementraEnv}`;
 }
 
 function resolveDataDir(
   env: Record<string, string | undefined>,
   options: LocalPathOptions,
 ): string {
-  const vellumEnv = resolveEnvironmentName(env, options);
+  const mementraEnv = resolveEnvironmentName(env, options);
   return joinLocalPath(
     options,
     resolveDataHome(env, options),
-    environmentDirectoryName(vellumEnv, options),
+    environmentDirectoryName(mementraEnv, options),
   );
 }
 

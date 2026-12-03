@@ -1,7 +1,7 @@
 import {
   type ContentBlock,
   resolveMediaSourceData,
-} from "@vellumai/plugin-api";
+} from "@mementra/plugin-api";
 
 /**
  * Media-block extraction over stored message content (a JSON content-block

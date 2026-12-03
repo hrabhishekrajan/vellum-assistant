@@ -1,25 +1,25 @@
 import { beforeEach, describe, expect, mock, test } from "bun:test";
 
-import { VellumAcpClientHandler } from "../acp/client-handler.js";
+import { MementraAcpClientHandler } from "../acp/client-handler.js";
 import { AcpSessionManager } from "../acp/session-manager.js";
 import type { AssistantEvent } from "../api/index.js";
 import * as pendingInteractions from "../runtime/pending-interactions.js";
 
 // ---------------------------------------------------------------------------
-// VellumAcpClientHandler tests
+// MementraAcpClientHandler tests
 // ---------------------------------------------------------------------------
 
-describe("VellumAcpClientHandler", () => {
+describe("MementraAcpClientHandler", () => {
   let sent: AssistantEvent[];
-  let sendToVellum: (msg: AssistantEvent) => void;
-  let handler: VellumAcpClientHandler;
+  let sendToMementra: (msg: AssistantEvent) => void;
+  let handler: MementraAcpClientHandler;
 
   beforeEach(() => {
     sent = [];
-    sendToVellum = (msg) => sent.push(msg);
-    handler = new VellumAcpClientHandler(
+    sendToMementra = (msg) => sent.push(msg);
+    handler = new MementraAcpClientHandler(
       "session-1",
-      sendToVellum,
+      sendToMementra,
       "conv-parent",
     );
     pendingInteractions.clear();
@@ -196,7 +196,7 @@ describe("AcpSessionManager", () => {
   describe("concurrency limit", () => {
     test("rejects spawn when max concurrent sessions reached", async () => {
       const manager = new AcpSessionManager(0);
-      const sendToVellum = mock(() => {});
+      const sendToMementra = mock(() => {});
 
       await expect(
         manager.spawn(
@@ -205,7 +205,7 @@ describe("AcpSessionManager", () => {
           "do something",
           "/tmp",
           "parent-1",
-          sendToVellum,
+          sendToMementra,
         ),
       ).rejects.toThrow(/concurrency limit reached/i);
     });
@@ -252,7 +252,7 @@ describe("AcpSessionManager", () => {
       });
 
       const manager = new AcpSessionManager(1);
-      const sendToVellum = mock(() => {});
+      const sendToMementra = mock(() => {});
 
       // Inject a fake session directly into the manager to avoid needing
       // a real child process.
@@ -266,9 +266,9 @@ describe("AcpSessionManager", () => {
         markStderr: () => 0,
         stderrSince: () => "",
       };
-      const fakeHandler = new VellumAcpClientHandler(
+      const fakeHandler = new MementraAcpClientHandler(
         "test-session",
-        sendToVellum,
+        sendToMementra,
         "conv-1",
       );
 
@@ -285,7 +285,7 @@ describe("AcpSessionManager", () => {
           startedAt: Date.now(),
         },
         clientHandler: fakeHandler,
-        sendToVellum,
+        sendToMementra,
         currentPrompt: null as any,
         parentConversationId: "conv-1",
         cwd: "/tmp",
@@ -315,7 +315,7 @@ describe("AcpSessionManager", () => {
 
     test("failed session is removed from the session map", async () => {
       const manager = new AcpSessionManager(1);
-      const sendToVellum = mock(() => {});
+      const sendToMementra = mock(() => {});
 
       let rejectPrompt: (e: Error) => void;
       const promptPromise = new Promise<{ stopReason: string }>((_r, rej) => {
@@ -328,9 +328,9 @@ describe("AcpSessionManager", () => {
         markStderr: () => 0,
         stderrSince: () => "",
       };
-      const fakeHandler = new VellumAcpClientHandler(
+      const fakeHandler = new MementraAcpClientHandler(
         "test-session-2",
-        sendToVellum,
+        sendToMementra,
         "conv-2",
       );
 
@@ -346,7 +346,7 @@ describe("AcpSessionManager", () => {
           startedAt: Date.now(),
         },
         clientHandler: fakeHandler,
-        sendToVellum,
+        sendToMementra,
         currentPrompt: null as any,
         parentConversationId: "conv-2",
         cwd: "/tmp",

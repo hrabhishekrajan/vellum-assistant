@@ -26,7 +26,7 @@ const DOCK_BUST_MARKER = path.join(
   "node_modules",
   "electron",
   "dist",
-  ".vellum-dock-busted",
+  ".mementra-dock-busted",
 );
 
 // macOS keys notification authorization to the bundle identifier. The stock
@@ -35,13 +35,13 @@ const DOCK_BUST_MARKER = path.join(
 // makes `new Notification().show()` fail with `UNErrorDomain error 1`
 // (notificationsNotAllowed). Stamp our own owned identifier so the dev app
 // gets a clean authorization prompt, mirroring electron-builder's dev scheme
-// (`com.vellum.vellum-assistant-electron-${env}`) in electron-builder.config.cjs.
-const VELLUM_ENVIRONMENT = process.env.VELLUM_ENVIRONMENT || "local";
-const DEV_BUNDLE_ID = `com.vellum.vellum-assistant-electron-${VELLUM_ENVIRONMENT}`;
+// (`com.mementra.mementra-assistant-electron-${env}`) in electron-builder.config.cjs.
+const MEMENTRA_ENVIRONMENT = process.env.MEMENTRA_ENVIRONMENT || "local";
+const DEV_BUNDLE_ID = `com.mementra.mementra-assistant-electron-${MEMENTRA_ENVIRONMENT}`;
 
 const REQUIRED_PLIST_STRINGS: Record<string, string> = {
-  CFBundleDisplayName: "Vellum Electron",
-  CFBundleName: "Vellum Electron",
+  CFBundleDisplayName: "Mementra Electron",
+  CFBundleName: "Mementra Electron",
   CFBundleIdentifier: DEV_BUNDLE_ID,
   NSUserNotificationAlertStyle: "alert",
 };
@@ -124,7 +124,7 @@ if (changed || !isValidSignature()) {
 // macOS keyed to the bundle path. The `lsregister -f` above re-registers the
 // bundle but does NOT evict the running Dock's in-memory label, so a bundle
 // first seen as the stock "Electron" keeps showing "Electron" even after its
-// plist is stamped to "Vellum Electron". Restarting the Dock forces it to
+// plist is stamped to "Mementra Electron". Restarting the Dock forces it to
 // re-read the name. Done once per patched bundle (tracked by the marker, and
 // again whenever the plist actually changes) so routine `bun run dev` restarts
 // don't blink the Dock on every launch. Best-effort — never block the dev flow.

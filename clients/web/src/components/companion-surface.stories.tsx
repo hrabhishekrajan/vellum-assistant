@@ -37,7 +37,7 @@ import {
   type CompanionSizeAxis,
   type VoiceActivityState,
   type WatchCaptureTarget,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 
 /**
  * A session for the demo reel to draw.
@@ -652,7 +652,7 @@ export const InCallPicking: Story = {
               kind: "tab",
               chromeWindowId: 101,
               tabIndex: 2,
-              title: "vellum-ai/vellum-assistant: Pull request #42002",
+              title: "mementra-ai/mementra-assistant: Pull request #42002",
             },
           ],
           windows: [

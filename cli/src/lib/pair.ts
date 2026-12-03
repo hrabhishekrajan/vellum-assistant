@@ -1,5 +1,5 @@
 /**
- * Pure helpers for `vellum pair`'s remote-web approval flow.
+ * Pure helpers for `mementra pair`'s remote-web approval flow.
  *
  * Pairing challenge stores are in-memory per gateway process, so approving a
  * code against a different assistant or environment than the one that served
@@ -8,7 +8,7 @@
  * actually asked.
  */
 
-import { REMOTE_WEB_PAIRING_CODE_TTL_MS } from "@vellumai/service-contracts/remote-web-pairing";
+import { REMOTE_WEB_PAIRING_CODE_TTL_MS } from "@mementra/service-contracts/remote-web-pairing";
 
 const CODE_TTL_MINUTES = Math.round(REMOTE_WEB_PAIRING_CODE_TTL_MS / 60_000);
 
@@ -50,6 +50,6 @@ export function formatWebApproveFailure(
   return [
     `${rejection} ${gatewayUrl} (assistant "${assistantReference}", environment "${envName}").`,
     `Codes are minted by the gateway that serves the pair page, expire after ${CODE_TTL_MINUTES} minutes, and are single-use.`,
-    "If the pair page came from a different assistant or environment (e.g. the desktop app's), re-run with that environment's VELLUM_ENVIRONMENT and that assistant's name.",
+    "If the pair page came from a different assistant or environment (e.g. the desktop app's), re-run with that environment's MEMENTRA_ENVIRONMENT and that assistant's name.",
   ].join("\n");
 }

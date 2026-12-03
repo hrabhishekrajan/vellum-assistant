@@ -10,7 +10,7 @@
 
 import { getLogger } from "../logger.js";
 import { isLoopbackAddress } from "../util/is-loopback-address.js";
-import { VELAY_FORWARDED_HEADER } from "../velay/bridge-utils.js";
+import { ARIA_FORWARDED_HEADER } from "../aria/bridge-utils.js";
 import { requestArrivedViaEdgeProxy } from "./edge-forwarded-header.js";
 
 const log = getLogger("loopback-guard");
@@ -75,7 +75,7 @@ function auditDeny(
  * Enforce that a request originates from the local machine. Returns a 403
  * `Response` if any check fails, or `null` if the request is loopback-local.
  *
- * Rejects, in order: Velay-bridged requests, requests forwarded by the
+ * Rejects, in order: Aria-bridged requests, requests forwarded by the
  * self-hosted nginx edge, non-loopback peer IPs, non-loopback `Host` headers,
  * and any request carrying `X-Forwarded-For`.
  */
@@ -84,10 +84,10 @@ export function enforceLoopbackOnly(
   clientIp: string,
   auditTag = "loopback",
 ): Response | null {
-  // The Velay bridge injects this header on every forwarded request; a Velay
+  // The Aria bridge injects this header on every forwarded request; a Aria
   // client cannot strip it.
-  if (req.headers.get(VELAY_FORWARDED_HEADER)) {
-    auditDeny(req, clientIp, auditTag, "velay_bridged");
+  if (req.headers.get(ARIA_FORWARDED_HEADER)) {
+    auditDeny(req, clientIp, auditTag, "aria_bridged");
     return errorResponse("FORBIDDEN", "endpoint is local-only", 403);
   }
 
@@ -121,7 +121,7 @@ export function enforceLoopbackOnly(
  * (device management, cli pairing) are only ever called by a terminal process,
  * which never sends an Origin; a present Origin means a browser/WebView is
  * driving the request. Because the gateway reflects CORS for matched
- * `*.vellum.local` WebView origins, such JS could otherwise reach these
+ * `*.mementra.local` WebView origins, such JS could otherwise reach these
  * loopback-only endpoints from inside the WebView sandbox (read device hashes,
  * revoke devices, mint tokens). This closes that vector — mirroring the
  * `/v1/pair` cli-interface guard. Returns a 403 `Response` if an Origin is

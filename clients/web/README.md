@@ -1,7 +1,7 @@
 # clients/web
 
 Vite + [React Router v7](https://reactrouter.com/) SPA for the
-Vellum assistant web app (chat, settings, library, docs).
+Mementra assistant web app (chat, settings, library, docs).
 
 ## Stack
 
@@ -84,14 +84,14 @@ bun run lint       # eslint
 [Storybook](https://storybook.js.org/) provides isolated component
 development for `clients/web` components — the ones tied to the app
 (routing, stores, layout) that don't belong in
-`@vellumai/design-library`. Design-system primitives live in their own
+`@mementra/design-library`. Design-system primitives live in their own
 Storybook (`packages/design-library`, port 6006).
 
 Both Storybooks are published off `main` and cross-link to each other
 from the toolbar above the canvas:
 
-- Web: <https://storybook.vellum.ai/web/main/>
-- Design library: <https://storybook.vellum.ai/design-library/main/>
+- Web: <https://storybook.mementra.ai/web/main/>
+- Design library: <https://storybook.mementra.ai/design-library/main/>
 
 ```bash
 cd clients/web
@@ -110,7 +110,7 @@ with the same `data-theme` tokens they get in the running app. A
 
 The Storybook also runs automatically as part of `vel up` (alongside
 the design library Storybook on `:6006`) — see the
-[`vel` README](https://github.com/vellum-ai/vellum-assistant-platform/blob/main/vel/README.md)
+[`vel` README](https://github.com/mementra-ai/mementra-assistant-platform/blob/main/vel/README.md)
 for the multi-service workflow.
 
 ## Testing

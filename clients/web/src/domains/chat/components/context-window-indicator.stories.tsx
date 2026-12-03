@@ -33,7 +33,7 @@ const meta = {
     ),
   ],
   args: {
-    assistantName: "Vellum",
+    assistantName: "Mementra",
     onClearContext: () => {},
   },
 } satisfies Meta<typeof ContextWindowIndicator>;

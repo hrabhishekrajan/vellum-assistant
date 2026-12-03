@@ -66,7 +66,7 @@ let manifestPath;
 function writeMarketplace(plugins) {
   writeFileSync(
     marketplacePath,
-    JSON.stringify({ name: "vellum-assistant", plugins }, null, 2),
+    JSON.stringify({ name: "mementra-assistant", plugins }, null, 2),
   );
 }
 

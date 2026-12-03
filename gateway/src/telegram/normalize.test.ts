@@ -401,7 +401,7 @@ describe("normalizeTelegramUpdate — malformed input is validated, not trusted"
   });
 });
 
-const BOT = { userId: "123456789", username: "Vellum_Bot" };
+const BOT = { userId: "123456789", username: "Mementra_Bot" };
 const GROUP_CHAT = { id: -1001234567890, type: "supergroup" };
 
 function makeGroupMessage(overrides: Record<string, unknown> = {}) {
@@ -422,8 +422,8 @@ describe("normalizeTelegramUpdate: rooms", () => {
     const result = eventOf(
       normalizeTelegramUpdate(
         makeGroupMessage({
-          text: "@vellum_bot what is the plan",
-          entities: [{ type: "mention", offset: 0, length: 11 }],
+          text: "@mementra_bot what is the plan",
+          entities: [{ type: "mention", offset: 0, length: 13 }],
         }),
         { bot: BOT },
       ),
@@ -449,8 +449,8 @@ describe("normalizeTelegramUpdate: rooms", () => {
     const result = eventOf(
       normalizeTelegramUpdate(
         makeGroupMessage({
-          text: "/summary@Vellum_Bot last week",
-          entities: [{ type: "bot_command", offset: 0, length: 19 }],
+          text: "/summary@Mementra_Bot last week",
+          entities: [{ type: "bot_command", offset: 0, length: 21 }],
         }),
         { bot: BOT },
       ),
@@ -464,24 +464,24 @@ describe("normalizeTelegramUpdate: rooms", () => {
     const result = eventOf(
       normalizeTelegramUpdate(
         makeGroupMessage({
-          text: "/stats@other_bot cc @vellum_bot",
+          text: "/stats@other_bot cc @mementra_bot",
           entities: [
             { type: "bot_command", offset: 0, length: 16 },
-            { type: "mention", offset: 20, length: 11 },
+            { type: "mention", offset: 20, length: 13 },
           ],
         }),
         { bot: BOT },
       ),
     );
-    expect(result.message.content).toBe("/stats@other_bot cc @vellum_bot");
+    expect(result.message.content).toBe("/stats@other_bot cc @mementra_bot");
   });
 
   it("a mention inside a photo caption counts", () => {
     const result = normalizeTelegramUpdate(
       makeGroupMessage({
         text: undefined,
-        caption: "look @vellum_bot",
-        caption_entities: [{ type: "mention", offset: 5, length: 11 }],
+        caption: "look @mementra_bot",
+        caption_entities: [{ type: "mention", offset: 5, length: 13 }],
         photo: [{ file_id: "p1", file_unique_id: "u1", width: 1, height: 1 }],
       }),
       { bot: BOT },
@@ -492,7 +492,7 @@ describe("normalizeTelegramUpdate: rooms", () => {
   it("a text_mention names the bot by id when it has no username in the text", () => {
     const result = normalizeTelegramUpdate(
       makeGroupMessage({
-        text: "Vellum, thoughts?",
+        text: "Mementra, thoughts?",
         entities: [
           {
             type: "text_mention",
@@ -513,7 +513,7 @@ describe("normalizeTelegramUpdate: rooms", () => {
         makeGroupMessage({
           reply_to_message: {
             message_id: 69,
-            from: { id: 123456789, is_bot: true, first_name: "Vellum" },
+            from: { id: 123456789, is_bot: true, first_name: "Mementra" },
           },
         }),
         { bot: BOT },
@@ -526,8 +526,8 @@ describe("normalizeTelegramUpdate: rooms", () => {
     const result = eventOf(
       normalizeTelegramUpdate(
         makeGroupMessage({
-          text: "@vellum_bot hi",
-          entities: [{ type: "mention", offset: 0, length: 11 }],
+          text: "@mementra_bot hi",
+          entities: [{ type: "mention", offset: 0, length: 13 }],
           message_thread_id: 555,
           is_topic_message: true,
         }),
@@ -543,8 +543,8 @@ describe("normalizeTelegramUpdate: rooms", () => {
     const result = eventOf(
       normalizeTelegramUpdate(
         makeGroupMessage({
-          text: "@vellum_bot hi",
-          entities: [{ type: "mention", offset: 0, length: 11 }],
+          text: "@mementra_bot hi",
+          entities: [{ type: "mention", offset: 0, length: 13 }],
           message_thread_id: 12,
         }),
         { bot: BOT },

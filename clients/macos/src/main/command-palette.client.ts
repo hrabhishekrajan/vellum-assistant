@@ -2,4 +2,4 @@ export {
   closeCommandPaletteWindow,
   isCommandPaletteWindowFocused,
   openCommandPaletteWindow,
-} from "@vellumai/electron-desktop/command-palette-window";
+} from "@mementra/electron-desktop/command-palette-window";

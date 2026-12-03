@@ -21,7 +21,7 @@ import { createElement, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 
-mock.module("@vellumai/design-library/components/toast", () => ({
+mock.module("@mementra/design-library/components/toast", () => ({
   toast: { success: () => {}, error: () => {} },
   Toaster: () => null,
   ToastContent: () => null,
@@ -132,10 +132,10 @@ describe("useSttLanguageSelection", () => {
   });
 
   test("available for a manually language-selectable provider", () => {
-    daemonConfigData = { services: { stt: { provider: "vellum" } } };
+    daemonConfigData = { services: { stt: { provider: "mementra" } } };
     providerCatalogData = {
       providers: [
-        { id: "vellum", displayName: "Vellum", languageSelection: "manual" },
+        { id: "mementra", displayName: "Mementra", languageSelection: "manual" },
       ],
     };
 
@@ -154,12 +154,12 @@ describe("useSttLanguageSelection", () => {
     };
     providerCatalogData = {
       providers: [
-        { id: "vellum", displayName: "Vellum", languageSelection: "manual" },
+        { id: "mementra", displayName: "Mementra", languageSelection: "manual" },
       ],
     };
 
     const { result } = renderSelection();
-    expect(result.current.configuredProviderId).toBe("vellum");
+    expect(result.current.configuredProviderId).toBe("mementra");
     expect(result.current.available).toBe(true);
   });
 
@@ -181,10 +181,10 @@ describe("useSttLanguageSelection", () => {
   });
 
   test("a pick issues one services.stt.language PATCH", async () => {
-    daemonConfigData = { services: { stt: { provider: "vellum" } } };
+    daemonConfigData = { services: { stt: { provider: "mementra" } } };
     providerCatalogData = {
       providers: [
-        { id: "vellum", displayName: "Vellum", languageSelection: "manual" },
+        { id: "mementra", displayName: "Mementra", languageSelection: "manual" },
       ],
     };
 
@@ -201,10 +201,10 @@ describe("useSttLanguageSelection", () => {
   });
 
   test("two rapid picks serialize in call order", async () => {
-    daemonConfigData = { services: { stt: { provider: "vellum" } } };
+    daemonConfigData = { services: { stt: { provider: "mementra" } } };
     providerCatalogData = {
       providers: [
-        { id: "vellum", displayName: "Vellum", languageSelection: "manual" },
+        { id: "mementra", displayName: "Mementra", languageSelection: "manual" },
       ],
     };
     deferPatches = true;
@@ -236,11 +236,11 @@ describe("useSttLanguageSelection", () => {
     // Multilingual is a row you select, not a default you fall back to, so
     // the code round-trips rather than collapsing into a sentinel.
     daemonConfigData = {
-      services: { stt: { provider: "vellum", language: "en" } },
+      services: { stt: { provider: "mementra", language: "en" } },
     };
     providerCatalogData = {
       providers: [
-        { id: "vellum", displayName: "Vellum", languageSelection: "manual" },
+        { id: "mementra", displayName: "Mementra", languageSelection: "manual" },
       ],
     };
 
@@ -248,7 +248,7 @@ describe("useSttLanguageSelection", () => {
     expect(result.current.currentCode).toBe("en");
 
     daemonConfigData = {
-      services: { stt: { provider: "vellum", language: "multi" } },
+      services: { stt: { provider: "mementra", language: "multi" } },
     };
     act(() => result.current.selectLanguage("multi"));
 

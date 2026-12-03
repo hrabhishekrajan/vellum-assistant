@@ -1,7 +1,7 @@
 /**
  * Tests for resolveLocalGuardianPrincipalId — the pair endpoint's local
  * guardian principal lookup. The lookup reads the gateway DB directly:
- * a seeded vellum active guardian resolves its principal; an empty DB (or a
+ * a seeded mementra active guardian resolves its principal; an empty DB (or a
  * read failure) falls back to "local".
  */
 
@@ -62,7 +62,7 @@ function seedGuardian(opts: {
     .values({
       id: `ch-${opts.contactId}`,
       contactId: opts.contactId,
-      type: opts.channelType ?? "vellum",
+      type: opts.channelType ?? "mementra",
       address: `addr-${opts.contactId}`,
       isPrimary: false,
       status: opts.channelStatus ?? "active",
@@ -75,7 +75,7 @@ function seedGuardian(opts: {
 }
 
 describe("resolveLocalGuardianPrincipalId", () => {
-  test("returns the principal of a vellum active guardian seeded in the gateway DB", async () => {
+  test("returns the principal of a mementra active guardian seeded in the gateway DB", async () => {
     seedGuardian({ contactId: "guardian-1", principalId: "principal-owner" });
     expect(await resolveLocalGuardianPrincipalId()).toBe("principal-owner");
   });
@@ -84,7 +84,7 @@ describe("resolveLocalGuardianPrincipalId", () => {
     expect(await resolveLocalGuardianPrincipalId()).toBe("local");
   });
 
-  test("falls back to 'local' when the vellum guardian channel is not active", async () => {
+  test("falls back to 'local' when the mementra guardian channel is not active", async () => {
     seedGuardian({
       contactId: "guardian-2",
       principalId: "principal-owner",
@@ -93,7 +93,7 @@ describe("resolveLocalGuardianPrincipalId", () => {
     expect(await resolveLocalGuardianPrincipalId()).toBe("local");
   });
 
-  test("falls back to 'local' when the active guardian channel is non-vellum", async () => {
+  test("falls back to 'local' when the active guardian channel is non-mementra", async () => {
     seedGuardian({
       contactId: "guardian-3",
       principalId: "principal-owner",

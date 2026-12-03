@@ -4,7 +4,7 @@ import { join } from "path";
 import {
   TUNNEL_PROVIDERS,
   type TunnelProviderName,
-} from "@vellumai/service-contracts/ingress";
+} from "@mementra/service-contracts/ingress";
 
 import {
   formatAssistantReference,
@@ -31,10 +31,10 @@ import { shellArg } from "../lib/shell-arg.js";
 import { STALE_CLI_UPDATE_HINT } from "../lib/stale-cli-hint.js";
 import { runTailscaleTunnel } from "../lib/tailscale-tunnel.js";
 
-// `vellum` is the managed option this command owns; the local providers come
+// `mementra` is the managed option this command owns; the local providers come
 // from the shared registry so validation here cannot drift from what the
 // workspace config accepts.
-const VALID_PROVIDERS = ["vellum", ...TUNNEL_PROVIDERS] as const;
+const VALID_PROVIDERS = ["mementra", ...TUNNEL_PROVIDERS] as const;
 type TunnelProvider = (typeof VALID_PROVIDERS)[number];
 
 // How far each provider's URL reaches, for the chooser a missing `--provider`
@@ -66,7 +66,7 @@ function parseArgs(): TunnelArgs {
     const arg = args[i];
     if (arg === "--help" || arg === "-h") {
       console.log(
-        "Usage: vellum tunnel [<name>] --provider <provider> [options]",
+        "Usage: mementra tunnel [<name>] --provider <provider> [options]",
       );
       console.log("");
       console.log("Front a locally running assistant with an HTTPS tunnel.");
@@ -104,7 +104,7 @@ function parseArgs(): TunnelArgs {
         "  --domain <domain>             Reserved ngrok domain to bind (ngrok provider only).",
       );
       console.log(
-        "                                Saved to the workspace config so `vellum wake` restores reuse it.",
+        "                                Saved to the workspace config so `mementra wake` restores reuse it.",
       );
       console.log(
         "  --clear-domain                Clear the saved ngrok domain (ngrok provider only) and tunnel",
@@ -130,7 +130,7 @@ function parseArgs(): TunnelArgs {
       console.log("");
       console.log("Providers:");
       console.log(
-        "  vellum       Managed tunnel via Vellum Cloud (not yet available)",
+        "  mementra       Managed tunnel via Mementra Cloud (not yet available)",
       );
       console.log(
         "  ngrok        ngrok tunnel — install: brew install ngrok/ngrok/ngrok",
@@ -155,14 +155,14 @@ function parseArgs(): TunnelArgs {
       );
       console.log("");
       console.log("Examples:");
-      console.log("  $ vellum tunnel --provider ngrok");
+      console.log("  $ mementra tunnel --provider ngrok");
       console.log(
-        "  $ vellum tunnel --provider ngrok --domain my-assistant.ngrok.app",
+        "  $ mementra tunnel --provider ngrok --domain my-assistant.ngrok.app",
       );
-      console.log("  $ vellum tunnel --provider ngrok --clear-domain");
-      console.log("  $ vellum tunnel --provider cloudflare");
-      console.log("  $ vellum tunnel my-assistant --provider tailscale");
-      console.log("  $ vellum tunnel --provider ngrok --detach");
+      console.log("  $ mementra tunnel --provider ngrok --clear-domain");
+      console.log("  $ mementra tunnel --provider cloudflare");
+      console.log("  $ mementra tunnel my-assistant --provider tailscale");
+      console.log("  $ mementra tunnel --provider ngrok --detach");
       process.exit(0);
     } else if (arg === "--provider") {
       const next = args[i + 1];
@@ -219,7 +219,7 @@ function parseArgs(): TunnelArgs {
     const target = assistantName ? ` ${shellArg(assistantName)}` : "";
     for (const name of TUNNEL_PROVIDERS) {
       console.error(
-        `  vellum tunnel${target} --provider ${name.padEnd(13)}${PROVIDER_REACH[name]}`,
+        `  mementra tunnel${target} --provider ${name.padEnd(13)}${PROVIDER_REACH[name]}`,
       );
     }
     process.exit(1);
@@ -269,7 +269,7 @@ function toLocalTunnelTarget(entry: AssistantEntry): LocalTunnelTarget | null {
     return {
       entry,
       gatewayPort: entry.resources.gatewayPort,
-      workspaceDir: join(entry.resources.instanceDir, ".vellum", "workspace"),
+      workspaceDir: join(entry.resources.instanceDir, ".mementra", "workspace"),
     };
   }
   if (isLocalContainerEntry(entry)) {
@@ -283,8 +283,8 @@ function toLocalTunnelTarget(entry: AssistantEntry): LocalTunnelTarget | null {
 
 function describeUntunnelableEntry(entry: AssistantEntry): string {
   const reference = formatAssistantReference(entry);
-  return entry.cloud === "vellum"
-    ? `Assistant '${reference}' runs on Vellum Cloud and needs no tunnel.`
+  return entry.cloud === "mementra"
+    ? `Assistant '${reference}' runs on Mementra Cloud and needs no tunnel.`
     : `Assistant '${reference}' has no locally managed runtime to tunnel.`;
 }
 
@@ -319,7 +319,7 @@ function resolveLocalTunnelTarget(
   console.error(describeUntunnelableEntry(entry));
   if (localTargets.length === 0) {
     console.error(
-      "No local assistant found to tunnel. Run `vellum hatch` first.",
+      "No local assistant found to tunnel. Run `mementra hatch` first.",
     );
   } else {
     console.error(
@@ -365,7 +365,7 @@ const TUNNEL_ESTABLISHED_RE = /Tunnel established: (\S+)/;
 const TUNNEL_ADOPTED_RE = /Found existing ngrok tunnel: (\S+)/;
 
 /**
- * Re-invoke `vellum tunnel` (without `-d`/`--detach`) as a detached background
+ * Re-invoke `mementra tunnel` (without `-d`/`--detach`) as a detached background
  * process via `relaunchDetached`, waiting for the child to either print its
  * "Tunnel established"/"Found existing ngrok tunnel" line (readiness) or
  * exit early (failure), so a misconfigured provider still fails loudly in
@@ -447,7 +447,7 @@ export async function tunnel(): Promise<void> {
     return;
   }
 
-  if (provider === "vellum") {
+  if (provider === "mementra") {
     throw new Error(
       `Tunnel provider '${provider}' is not yet implemented. ` +
         `If this provider is documented, ${STALE_CLI_UPDATE_HINT}`,

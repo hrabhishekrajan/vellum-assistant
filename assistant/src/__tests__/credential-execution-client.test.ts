@@ -20,8 +20,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, test } from "bun:test";
 
-import { resolveIpcEndpoint } from "@vellumai/ipc-server-utils";
-import { CES_PROTOCOL_VERSION } from "@vellumai/service-contracts/credential-rpc";
+import { resolveIpcEndpoint } from "@mementra/ipc-server-utils";
+import { CES_PROTOCOL_VERSION } from "@mementra/service-contracts/credential-rpc";
 
 import {
   CesClientError,
@@ -141,12 +141,12 @@ describe("CES bootstrap socket discovery", () => {
     }
   });
 
-  test("does not discover CES from VELLUM_WORKSPACE_DIR", () => {
+  test("does not discover CES from MEMENTRA_WORKSPACE_DIR", () => {
     const bootstrapDir = mkdtempSync(join(tmpdir(), "ces-bootstrap-"));
     const restore = withBootstrapDir(bootstrapDir);
     try {
       const result = discoverCes();
-      const workspaceDir = process.env.VELLUM_WORKSPACE_DIR;
+      const workspaceDir = process.env.MEMENTRA_WORKSPACE_DIR;
       expect(workspaceDir).toBeDefined();
       const workspaceSocket = resolveIpcEndpoint("ces", {
         workspaceDir: workspaceDir!,
@@ -401,7 +401,7 @@ describe("CES boundary guard", () => {
         /from\s+['"]credential-executor/,
         /require\s*\(\s*['"]\.\.\/.*credential-executor/,
         /require\s*\(\s*['"]credential-executor/,
-        /from\s+['"]@vellumai\/credential-executor/,
+        /from\s+['"]@mementra\/credential-executor/,
       ];
 
       for (const pattern of patterns) {

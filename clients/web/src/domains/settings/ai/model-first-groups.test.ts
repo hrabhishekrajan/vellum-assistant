@@ -180,9 +180,12 @@ describe("resolveModelFirstGroups", () => {
       "Kimi K2.5",
     ]);
     // The same split under DeepSeek, where the one Fireworks serves is the
-    // newest and the ones only OpenRouter lists are older.
+    // newest and the ones only OpenRouter lists are older. The DeepSeek
+    // provider's own models land between them, in catalog order.
     expect(namesOf([], "deepseek")).toEqual([
       "DeepSeek V4.1 Flash",
+      "DeepSeek Chat",
+      "DeepSeek Reasoner",
       "DeepSeek V4 Pro",
       "DeepSeek V4 Flash",
       "DeepSeek R1",

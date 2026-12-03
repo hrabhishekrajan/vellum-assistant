@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 
 // Per-suite tmp data dir so the reembed sentinel never lands in the
-// developer's real ~/.vellum workspace.
+// developer's real ~/.mementra workspace.
 const TEST_DATA_DIR = mkdtempSync(join(tmpdir(), "memory-v2-qdrant-test-"));
 const REEMBED_SENTINEL_PATH = join(
   TEST_DATA_DIR,

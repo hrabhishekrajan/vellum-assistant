@@ -610,10 +610,10 @@ describe("normalizeSttError", () => {
   });
 });
 
-describe("vellum factory case", () => {
+describe("mementra factory case", () => {
   test("constructs the managed transcriber with no API key", () => {
-    const transcriber = createDaemonBatchTranscriber(null, "vellum");
-    expect(transcriber?.providerId).toBe("vellum");
+    const transcriber = createDaemonBatchTranscriber(null, "mementra");
+    expect(transcriber?.providerId).toBe("mementra");
     expect(transcriber?.boundaryId).toBe("daemon-batch");
   });
 

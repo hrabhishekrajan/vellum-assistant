@@ -12,7 +12,7 @@ import {
   test,
 } from "bun:test";
 
-import { credentialKey } from "@vellumai/credential-storage";
+import { credentialKey } from "@mementra/credential-storage";
 import { eq } from "drizzle-orm";
 
 import * as conversationStore from "../daemon/conversation-store.js";
@@ -41,7 +41,7 @@ import { storeCredentialValue } from "../tools/credentials/store.js";
 
 const TEST_DIR = join(
   tmpdir(),
-  `vellum-plugin-storecred-${randomBytes(4).toString("hex")}`,
+  `mementra-plugin-storecred-${randomBytes(4).toString("hex")}`,
 );
 const META_PATH = join(TEST_DIR, "metadata.json");
 

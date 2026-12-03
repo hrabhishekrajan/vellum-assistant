@@ -36,11 +36,11 @@ function getAssistantRootDir(entry: AssistantEntry): string {
       `Local assistant '${entry.assistantId}' is missing resource configuration. Re-hatch to fix.`,
     );
   }
-  return join(entry.resources.instanceDir, ".vellum");
+  return join(entry.resources.instanceDir, ".mementra");
 }
 
-function readActiveCallLeases(vellumDir: string): ActiveCallLease[] {
-  const path = join(vellumDir, ACTIVE_CALL_LEASES_FILE);
+function readActiveCallLeases(mementraDir: string): ActiveCallLease[] {
+  const path = join(mementraDir, ACTIVE_CALL_LEASES_FILE);
   if (!existsSync(path)) {
     return [];
   }
@@ -63,7 +63,7 @@ function readActiveCallLeases(vellumDir: string): ActiveCallLease[] {
 export async function sleep(): Promise<void> {
   const args = process.argv.slice(3);
   if (args.includes("--help") || args.includes("-h")) {
-    console.log("Usage: vellum sleep [<name>] [--force] [--wait [<duration>]]");
+    console.log("Usage: mementra sleep [<name>] [--force] [--wait [<duration>]]");
     console.log("");
     console.log("Stop the assistant and gateway processes.");
     console.log("");
@@ -154,14 +154,14 @@ export async function sleep(): Promise<void> {
 
   if (entry.cloud === "paired") {
     console.error(
-      `Error: '${entry.assistantId}' is a remote assistant paired from another machine — its lifecycle is managed on its host machine, not here. Use \`vellum client ${entry.assistantId}\` to chat with it.`,
+      `Error: '${entry.assistantId}' is a remote assistant paired from another machine — its lifecycle is managed on its host machine, not here. Use \`mementra client ${entry.assistantId}\` to chat with it.`,
     );
     process.exit(1);
   }
 
   if (entry.cloud && entry.cloud !== "local") {
     console.error(
-      `Error: 'vellum sleep' only works with local and docker assistants. '${entry.assistantId}' is a ${entry.cloud} instance.`,
+      `Error: 'mementra sleep' only works with local and docker assistants. '${entry.assistantId}' is a ${entry.cloud} instance.`,
     );
     process.exit(1);
   }
@@ -174,14 +174,14 @@ export async function sleep(): Promise<void> {
   }
   const resources = entry.resources;
   const assistantPidFile = getDaemonPidPath(resources);
-  const vellumDir = getAssistantRootDir(entry);
-  const gatewayPidFile = join(vellumDir, "gateway.pid");
+  const mementraDir = getAssistantRootDir(entry);
+  const gatewayPidFile = join(mementraDir, "gateway.pid");
 
   if (!force) {
     const assistantAlive = isProcessAlive(assistantPidFile).alive;
     if (assistantAlive) {
       try {
-        const activeCallLeases = readActiveCallLeases(vellumDir);
+        const activeCallLeases = readActiveCallLeases(mementraDir);
         if (activeCallLeases.length > 0) {
           const activeIds = activeCallLeases.map(
             (lease) => lease.callSessionId,
@@ -189,7 +189,7 @@ export async function sleep(): Promise<void> {
           console.error(
             `Error: assistant is staying awake for active phone calls (${activeIds.join(
               ", ",
-            )}). Use 'vellum sleep --force' to stop it anyway.`,
+            )}). Use 'mementra sleep --force' to stop it anyway.`,
           );
           process.exit(1);
         }
@@ -197,7 +197,7 @@ export async function sleep(): Promise<void> {
         console.error(
           `Error: ${
             err instanceof Error ? err.message : String(err)
-          }. Use 'vellum sleep --force' to override if you want to stop the assistant anyway.`,
+          }. Use 'mementra sleep --force' to override if you want to stop the assistant anyway.`,
         );
         process.exit(1);
       }
@@ -240,7 +240,7 @@ export async function sleep(): Promise<void> {
 
   // Stop the CES sibling — it is stopped by its PID file, a no-op when the
   // PID file is absent (e.g. the sibling was never started or already exited).
-  const cesPidFile = join(vellumDir, "ces.pid");
+  const cesPidFile = join(mementraDir, "ces.pid");
   const cesStopped = await stopProcessByPidFile(
     cesPidFile,
     "credential-executor",
@@ -251,7 +251,7 @@ export async function sleep(): Promise<void> {
 
   // Stop the nginx ingress if one is fronting this gateway — otherwise it
   // keeps running against a dead upstream and serves 502s.
-  const ingressStopped = await stopIngressNginx(join(vellumDir, "workspace"));
+  const ingressStopped = await stopIngressNginx(join(mementraDir, "workspace"));
   if (ingressStopped) {
     console.log("nginx ingress stopped.");
   }
@@ -261,7 +261,7 @@ export async function sleep(): Promise<void> {
  * Wait for the assistant's in-flight background work (heartbeats, memory
  * jobs, schedule runs, active conversation turns) to finish before the stop.
  * Every failure mode falls back to a normal stop with a note — a drain must
- * never make `vellum sleep` less reliable than it is without `--wait`.
+ * never make `mementra sleep` less reliable than it is without `--wait`.
  */
 async function runDrainPhase(
   entry: AssistantEntry,

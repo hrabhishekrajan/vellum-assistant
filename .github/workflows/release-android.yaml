@@ -38,17 +38,17 @@ jobs:
           case "$ENVIRONMENT" in
             production)
               echo "flavor=Production" >> "$GITHUB_OUTPUT"
-              echo "package_id=ai.vellum.assistant" >> "$GITHUB_OUTPUT"
+              echo "package_id=ai.mementra.assistant" >> "$GITHUB_OUTPUT"
               echo "track=production" >> "$GITHUB_OUTPUT"
               ;;
             staging)
               echo "flavor=Staging" >> "$GITHUB_OUTPUT"
-              echo "package_id=ai.vellum.assistant.staging" >> "$GITHUB_OUTPUT"
+              echo "package_id=ai.mementra.assistant.staging" >> "$GITHUB_OUTPUT"
               echo "track=internal" >> "$GITHUB_OUTPUT"
               ;;
             dev)
               echo "flavor=Dev" >> "$GITHUB_OUTPUT"
-              echo "package_id=ai.vellum.assistant.dev" >> "$GITHUB_OUTPUT"
+              echo "package_id=ai.mementra.assistant.dev" >> "$GITHUB_OUTPUT"
               echo "track=internal" >> "$GITHUB_OUTPUT"
               ;;
             *)
@@ -85,12 +85,12 @@ jobs:
 
       - name: Install web dependencies
         working-directory: clients/web
-        run: bun install --frozen-lockfile --filter=@vellumai/web
+        run: bun install --frozen-lockfile --filter=@mementra/web
 
       - name: Sync Android project
         working-directory: clients/web
         env:
-          VELLUM_ENVIRONMENT: ${{ inputs.environment }}
+          MEMENTRA_ENVIRONMENT: ${{ inputs.environment }}
         run: bun run android:sync
 
       - name: Restore optional Firebase configuration
@@ -125,19 +125,19 @@ jobs:
             echo "::error::ANDROID_UPLOAD_KEYSTORE_B64 is empty"
             exit 1
           fi
-          printf '%s' "$ANDROID_UPLOAD_KEYSTORE_B64" | base64 --decode > /tmp/vellum-android-upload.jks
-          chmod 600 /tmp/vellum-android-upload.jks
+          printf '%s' "$ANDROID_UPLOAD_KEYSTORE_B64" | base64 --decode > /tmp/mementra-android-upload.jks
+          chmod 600 /tmp/mementra-android-upload.jks
 
       - name: Build signed app bundle
         working-directory: clients/android
         env:
-          VELLUM_ANDROID_VERSION_CODE: ${{ steps.config.outputs.version_code }}
-          VELLUM_ANDROID_VERSION_NAME: ${{ steps.config.outputs.version_name }}
-          VELLUM_ANDROID_REQUIRE_SIGNING: 'true'
-          VELLUM_ANDROID_KEYSTORE_PATH: /tmp/vellum-android-upload.jks
-          VELLUM_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
-          VELLUM_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
-          VELLUM_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+          MEMENTRA_ANDROID_VERSION_CODE: ${{ steps.config.outputs.version_code }}
+          MEMENTRA_ANDROID_VERSION_NAME: ${{ steps.config.outputs.version_name }}
+          MEMENTRA_ANDROID_REQUIRE_SIGNING: 'true'
+          MEMENTRA_ANDROID_KEYSTORE_PATH: /tmp/mementra-android-upload.jks
+          MEMENTRA_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+          MEMENTRA_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          MEMENTRA_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
         run: ./gradlew ":app:bundle${{ steps.config.outputs.flavor }}Release"
 
       - name: Upload signed app bundle artifact
@@ -150,7 +150,7 @@ jobs:
       - name: Remove sensitive build material
         if: ${{ always() }}
         run: |
-          rm -f /tmp/vellum-android-upload.jks
+          rm -f /tmp/mementra-android-upload.jks
           rm -f clients/android/app/google-services.json
 
   publish:
@@ -172,7 +172,7 @@ jobs:
 
       - name: Install publisher dependencies
         working-directory: clients/web
-        run: bun install --frozen-lockfile --filter=@vellumai/web --ignore-scripts
+        run: bun install --frozen-lockfile --filter=@mementra/web --ignore-scripts
 
       - name: Download signed app bundle
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0

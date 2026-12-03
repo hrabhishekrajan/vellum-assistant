@@ -14,7 +14,7 @@ import { writeOutput } from "../../output.js";
 // ---------------------------------------------------------------------------
 
 /**
- * Verify that the user has connected to the Vellum platform (has stored
+ * Verify that the user has connected to the Mementra platform (has stored
  * credentials). Unlike `requirePlatformClient`, this does NOT require a
  * platform assistant ID — it only checks that credentials exist.
  *
@@ -26,13 +26,13 @@ import { writeOutput } from "../../output.js";
 export async function requirePlatformConnection(
   cmd: Command,
 ): Promise<boolean> {
-  const { VellumPlatformClient } = await import("../../../platform/client.js");
-  const client = await VellumPlatformClient.create();
+  const { MementraPlatformClient } = await import("../../../platform/client.js");
+  const client = await MementraPlatformClient.create();
   if (!client) {
     writeOutput(cmd, {
       ok: false,
       error:
-        "Not connected to Vellum platform. Run `vellum platform connect` to connect first.",
+        "Not connected to Mementra platform. Run `mementra platform connect` to connect first.",
     });
     process.exitCode = 1;
     return false;

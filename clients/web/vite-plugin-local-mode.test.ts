@@ -15,13 +15,13 @@ import {
   AVATAR_MANIFEST_FILENAME,
   AVATAR_TRAITS_FILENAME,
   resolveAvatarDir,
-} from "@vellumai/avatar-manifest";
-import * as actualLocalMode from "@vellumai/local-mode";
+} from "@mementra/avatar-manifest";
+import * as actualLocalMode from "@mementra/local-mode";
 import {
   guardianTokenPath,
   type DevicesListResult,
   type DevicesRevokeResult,
-} from "@vellumai/local-mode";
+} from "@mementra/local-mode";
 
 // Per-test stubs for the CLI-spawning device helpers. The rest of the module
 // stays real so the other middlewares under test keep their behavior.
@@ -35,10 +35,10 @@ const runDevicesRevokeMock = mock(
     Promise.resolve(devicesRevokeResult),
 );
 
-mock.module("@vellumai/local-mode", () => {
-  const mocked: Partial<typeof import("@vellumai/local-mode")> = {
+mock.module("@mementra/local-mode", () => {
+  const mocked: Partial<typeof import("@mementra/local-mode")> = {
     ...actualLocalMode,
-    resolveDevCliInvocation: () => ({ command: "vellum", baseArgs: [] }),
+    resolveDevCliInvocation: () => ({ command: "mementra", baseArgs: [] }),
     runDevicesList: runDevicesListMock,
     runDevicesRevoke: runDevicesRevokeMock,
   };
@@ -49,13 +49,13 @@ import { localModePlugin } from "./vite-plugin-local-mode";
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "vite-local-mode-"));
 const env = {
-  VELLUM_ENVIRONMENT: "production",
-  VELLUM_LOCKFILE_DIR: tempDir,
+  MEMENTRA_ENVIRONMENT: "production",
+  MEMENTRA_LOCKFILE_DIR: tempDir,
   XDG_CONFIG_HOME: tempDir,
   XDG_DATA_HOME: path.join(tempDir, "data-home"),
 };
-const configDir = path.join(tempDir, "vellum");
-const lockfilePath = path.join(tempDir, ".vellum.lock.json");
+const configDir = path.join(tempDir, "mementra");
+const lockfilePath = path.join(tempDir, ".mementra.lock.json");
 
 // Capture the plugin's middleware chain from a fake dev server so requests
 // can be dispatched through it without booting Vite.
@@ -189,8 +189,8 @@ describe("guardian-token middleware", () => {
 
     expect(result.status).toBe(401);
     const { error } = JSON.parse(result.body) as { error: string };
-    expect(error).toContain("vellum hatch");
-    expect(error).not.toContain("vellum pair");
+    expect(error).toContain("mementra hatch");
+    expect(error).not.toContain("mementra pair");
   });
 
   test("never returns a paired credential to the renderer", async () => {
@@ -221,7 +221,7 @@ describe("guardian-token middleware", () => {
 describe("avatar middleware", () => {
   const instanceDir = path.join(tempDir, "instances", "asst-a");
   const avatarDir = resolveAvatarDir(
-    path.join(instanceDir, ".vellum", "workspace"),
+    path.join(instanceDir, ".mementra", "workspace"),
   );
   const traits = { bodyShape: "round", eyeStyle: "dot", color: "#123456" };
 
@@ -328,10 +328,10 @@ describe("avatar middleware", () => {
     const defaultAvatarDir = resolveAvatarDir(
       path.join(
         env.XDG_DATA_HOME,
-        "vellum",
+        "mementra",
         "assistants",
         "asst-a",
-        ".vellum",
+        ".mementra",
         "workspace",
       ),
     );
@@ -476,7 +476,7 @@ describe("devices middleware", () => {
       expect(result.status).toBe(200);
       expect(JSON.parse(result.body)).toEqual({ ok: true, devices: [DEVICE] });
       expect(runDevicesListMock).toHaveBeenCalledWith(
-        { command: "vellum", baseArgs: [] },
+        { command: "mementra", baseArgs: [] },
         "asst-1",
       );
     });
@@ -571,7 +571,7 @@ describe("devices middleware", () => {
       expect(result.status).toBe(200);
       expect(JSON.parse(result.body)).toEqual({ ok: true });
       expect(runDevicesRevokeMock).toHaveBeenCalledWith(
-        { command: "vellum", baseArgs: [] },
+        { command: "mementra", baseArgs: [] },
         "asst-1",
         "hash-a",
       );

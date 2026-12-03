@@ -1,5 +1,5 @@
 /**
- * The `VellumBridge` interface — the shape of `window.vellum` as
+ * The `MementraBridge` interface — the shape of `window.mementra` as
  * implemented by the Electron preload script.
  *
  * Capability surfaces are required: the preload implements every method, so
@@ -18,7 +18,7 @@
 import type {
   PairingFailureReason,
   PublicBaseUrlRejection,
-} from "@vellumai/service-contracts/remote-web-pairing";
+} from "@mementra/service-contracts/remote-web-pairing";
 
 import type {
   AppVersionInfo,
@@ -82,7 +82,7 @@ import type {
   TextInsertionResult,
   TitleBarOverlayTheme,
   UpdateState,
-  VellumCommand,
+  MementraCommand,
   VoiceActivityContent,
   VoiceActivityControl,
   VoiceActivityStart,
@@ -109,7 +109,7 @@ export type ElectronHostOS = "macos" | "windows" | "linux";
 
 /**
  * What a pairing step failed on, for callers picking recovery copy. The
- * bridge's name for `@vellumai/service-contracts`'s `PairingFailureReason`,
+ * bridge's name for `@mementra/service-contracts`'s `PairingFailureReason`,
  * which owns the union and the retryable classification read off it. That
  * package is zod-only and environment-neutral, so the preload takes on nothing
  * at runtime: this is a type-only import.
@@ -159,7 +159,7 @@ export type LocalPairingPollResult =
 
 /**
  * One paired-device row as returned by `localMode.listDevices`. Structural
- * duplicate of `@vellumai/local-mode`'s `DeviceRecord`, declared here so this
+ * duplicate of `@mementra/local-mode`'s `DeviceRecord`, declared here so this
  * package has no `file:` dependency on local-mode (which carries a transitive
  * `file:` chain that breaks lockfile resolution in consumer packages; see the
  * lockfile types in `./types.ts`). The gateway stores only the HASHED device
@@ -203,7 +203,7 @@ export type LocalReadAssistantAvatarResult =
   | { ok: true; avatar: LocalAssistantAvatar | null }
   | { ok: false; error: string };
 
-export interface VellumBridge {
+export interface MementraBridge {
   platform: "electron";
   hostOS?: ElectronHostOS;
   app: {
@@ -214,7 +214,7 @@ export interface VellumBridge {
     insertIntoFrontApp(text: string): Promise<TextInsertionResult>;
     /**
      * Undo the last edit in the application in front, the way its Edit menu
-     * would. For putting Vellum's dictation in the place of one another app
+     * would. For putting Mementra's dictation in the place of one another app
      * pasted a moment ago. Absent on shells without a voice key, which are
      * the shells with nothing to put in another app's place.
      */
@@ -374,7 +374,7 @@ export interface VellumBridge {
     onState(callback: (state: SystemPermissionsState) => void): () => void;
   };
   commands: {
-    on(callback: (command: VellumCommand) => void): () => void;
+    on(callback: (command: MementraCommand) => void): () => void;
   };
   status: {
     setConnection(status: AssistantStatus): void;
@@ -583,7 +583,7 @@ export interface VellumBridge {
     onAction(callback: (event: NotificationActionEvent) => void): () => void;
     /**
      * Authoritative state of the window this renderer belongs to, pushed from
-     * main. Vellum windows disable background throttling, which also disables
+     * main. Mementra windows disable background throttling, which also disables
      * the Page Visibility API, so the renderer cannot read this for itself.
      */
     onWindowAttention(
@@ -601,7 +601,7 @@ export interface VellumBridge {
   commandPalette: {
     open(): Promise<void>;
     dismiss(): Promise<void>;
-    select(command: VellumCommand): Promise<void>;
+    select(command: MementraCommand): Promise<void>;
   };
   dictationOverlay: {
     setState(state: DictationOverlayMessage): void;
@@ -944,7 +944,7 @@ export interface VellumBridge {
      */
     takesPrompts(): Promise<boolean>;
     /**
-     * Bring Vellum forward on the conversation the user was last in, which is
+     * Bring Mementra forward on the conversation the user was last in, which is
      * what pressing the avatar asks for.
      */
     activate(): void;
@@ -988,11 +988,11 @@ export interface VellumBridge {
 }
 
 /**
- * Every top-level `VellumBridge` capability, for runtime parity checks. The
+ * Every top-level `MementraBridge` capability, for runtime parity checks. The
  * `satisfies` below fails to compile when the interface gains a key this list
  * lacks.
  */
-export const VELLUM_BRIDGE_KEYS = [
+export const MEMENTRA_BRIDGE_KEYS = [
   "platform",
   "hostOS",
   "app",
@@ -1029,9 +1029,9 @@ export const VELLUM_BRIDGE_KEYS = [
   "companion",
   "popout",
   "update",
-] as const satisfies readonly (keyof VellumBridge)[];
+] as const satisfies readonly (keyof MementraBridge)[];
 
 ({}) satisfies Record<
-  Exclude<keyof VellumBridge, (typeof VELLUM_BRIDGE_KEYS)[number]>,
+  Exclude<keyof MementraBridge, (typeof MEMENTRA_BRIDGE_KEYS)[number]>,
   never
 >;

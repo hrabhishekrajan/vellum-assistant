@@ -23,7 +23,7 @@ import {
   WidgetActionTile,
   WIDGET_TILE_ICON_SIZE,
 } from "./widget-action-controls";
-import { VellumAppIconMark } from "./vellum-app-icon-mark";
+import { MementraAppIconMark } from "./mementra-app-icon-mark";
 import { WidgetCard } from "./widget-card";
 import {
   FLATTENED_CARD_GROUND,
@@ -157,7 +157,7 @@ export function CatchUpWidgetPreview({
                   }}
                 />
               ) : (
-                <VellumAppIconMark
+                <MementraAppIconMark
                   size={WIDGET_TILE_ICON_SIZE * scale}
                   flattened={flattened}
                 />
@@ -212,7 +212,7 @@ export function CatchUpWidgetPreview({
                 paddingLeft: ROW_LEADING_INSET * scale,
               }}
             >
-              Open Vellum to see your recent chats.
+              Open Mementra to see your recent chats.
             </span>
           ) : (
             <div style={{ display: "flex", flexDirection: "column" }}>

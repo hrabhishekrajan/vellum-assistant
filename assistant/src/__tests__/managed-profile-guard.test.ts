@@ -35,7 +35,7 @@ let mtimeSeq = 0;
 let initializeProvidersCalls = 0;
 
 function configJsonPath(): string {
-  return join(process.env.VELLUM_WORKSPACE_DIR!, "config.json");
+  return join(process.env.MEMENTRA_WORKSPACE_DIR!, "config.json");
 }
 
 /**
@@ -105,7 +105,7 @@ mock.module("../providers/inference/connections.js", () => ({
   listConnections: () => [],
   createConnection: () => ({ ok: false, error: { code: "already_exists" } }),
   getConnection: () => null,
-  VELLUM_MANAGED_CONNECTION_NAME: "vellum",
+  MEMENTRA_MANAGED_CONNECTION_NAME: "mementra",
 }));
 
 import { ROUTES } from "../runtime/routes/conversation-query-routes.js";
@@ -198,14 +198,14 @@ describe("PUT /v1/config/llm/profiles/:name — managed profile guard", () => {
   test("accepts routing identities on the replace path without deriving a connection", async () => {
     const result = await replaceRoute.handler({
       pathParams: { name: "my-custom" },
-      body: { provider: "vellum", model: "claude-opus-4-8" },
+      body: { provider: "mementra", model: "claude-opus-4-8" },
     });
     expect(result).toEqual({ ok: true });
     const committed = committedRaw() as {
       llm?: { profiles?: Record<string, Record<string, unknown>> };
     } | null;
     expect(committed?.llm?.profiles?.["my-custom"]).toMatchObject({
-      provider: "vellum",
+      provider: "mementra",
       model: "claude-opus-4-8",
     });
     expect(
@@ -217,9 +217,9 @@ describe("PUT /v1/config/llm/profiles/:name — managed profile guard", () => {
     await expect(
       replaceRoute.handler({
         pathParams: { name: "my-custom" },
-        body: { provider: "vellum", model: "not-a-real-model" },
+        body: { provider: "mementra", model: "not-a-real-model" },
       }),
-    ).rejects.toThrow(/not served by the Vellum managed route/);
+    ).rejects.toThrow(/not served by the Mementra managed route/);
     expect(committedRaw()).toBeNull();
   });
 
@@ -577,11 +577,11 @@ describe("PATCH /v1/config — managed profile deletion guard", () => {
     expect(result).toHaveProperty("llm");
   });
 
-  test("clears stale Velay ownership when manually patching public base URL", async () => {
+  test("clears stale Aria ownership when manually patching public base URL", async () => {
     seedRawConfig({
       ingress: {
-        publicBaseUrl: "https://stale-velay.example.test",
-        publicBaseUrlManagedBy: "velay",
+        publicBaseUrl: "https://stale-aria.example.test",
+        publicBaseUrlManagedBy: "aria",
       },
     });
 
@@ -595,7 +595,7 @@ describe("PATCH /v1/config — managed profile deletion guard", () => {
     expect(committedRaw()).toEqual({
       ingress: {
         publicBaseUrl: "https://manual.example.test",
-        publicBaseUrlManagedBy: "velay",
+        publicBaseUrlManagedBy: "aria",
       },
     });
   });
@@ -1119,7 +1119,7 @@ describe("code-owned default profiles — wire view and write normalization", ()
     const response = (await getRoute.handler({})) as Record<string, any>;
     const wireBalanced = response.llm.profiles.balanced;
     expect(wireBalanced.model).toBe("accounts/fireworks/models/glm-5p3-flash");
-    expect(wireBalanced.provider).toBe("vellum");
+    expect(wireBalanced.provider).toBe("mementra");
     expect(wireBalanced.provider_connection).toBeUndefined();
     expect(wireBalanced.status).toBe("disabled");
     expect(wireBalanced.invariant).toBe(true);
@@ -1250,7 +1250,7 @@ describe("code-owned default profiles — wire view and write normalization", ()
 
 describe("code-owned default profiles — BYO default provider wire view", () => {
   // With llm.defaultProvider set, the wire view must show the column of the
-  // intent × provider matrix that actually dispatches — not the vellum
+  // intent × provider matrix that actually dispatches — not the mementra
   // column — and the write path must echo-strip against that same view or an
   // honest GET → write round-trip is rejected.
   test("GET materializes the default provider's column for default profiles", async () => {
@@ -1415,8 +1415,8 @@ describe("PATCH /v1/config — provider-only services scrub legacy mode", () => 
     await patchRoute.handler({
       body: {
         services: {
-          "image-generation": { provider: "vellum", mode: "managed" },
-          "web-search": { provider: "vellum", mode: "managed" },
+          "image-generation": { provider: "mementra", mode: "managed" },
+          "web-search": { provider: "mementra", mode: "managed" },
         },
       },
     } as never);
@@ -1425,7 +1425,7 @@ describe("PATCH /v1/config — provider-only services scrub legacy mode", () => 
       string,
       Record<string, Record<string, unknown>>
     >;
-    expect(raw.services["image-generation"]).toEqual({ provider: "vellum" });
-    expect(raw.services["web-search"]).toEqual({ provider: "vellum" });
+    expect(raw.services["image-generation"]).toEqual({ provider: "mementra" });
+    expect(raw.services["web-search"]).toEqual({ provider: "mementra" });
   });
 });

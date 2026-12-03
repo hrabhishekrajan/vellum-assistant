@@ -113,11 +113,11 @@ export async function evaluateTelephonyTtsPlayability(
     }
   }
 
-  // The vellum secret alone doesn't prove usability: managed speech also
+  // The mementra secret alone doesn't prove usability: managed speech also
   // needs the platform assistant identity, or synthesis fails before any
   // request is made — with allowNativeFallback false, that would mean
   // silent call failures instead of a BYOK fallback.
-  if (entry.id === "vellum") {
+  if (entry.id === "mementra") {
     const { managedSpeechAvailable } =
       await import("../platform/managed-speech.js");
     if (!(await managedSpeechAvailable())) {

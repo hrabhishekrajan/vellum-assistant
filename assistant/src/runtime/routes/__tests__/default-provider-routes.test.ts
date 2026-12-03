@@ -97,10 +97,10 @@ function seedConnection(opts: {
     .run();
 }
 
-function seedCanonicalVellumConnection(): void {
+function seedCanonicalMementraConnection(): void {
   seedConnection({
-    name: "vellum",
-    provider: "vellum",
+    name: "mementra",
+    provider: "mementra",
     auth: { type: "platform" },
   });
 }
@@ -126,45 +126,45 @@ describe("GET config/llm/default-provider", () => {
     expect(availability(result).message).toContain("default provider");
   });
 
-  test("vellum + authenticated → ok", async () => {
-    seedCanonicalVellumConnection();
-    setConfig("llm", { defaultProvider: { provider: "vellum" } });
+  test("mementra + authenticated → ok", async () => {
+    seedCanonicalMementraConnection();
+    setConfig("llm", { defaultProvider: { provider: "mementra" } });
     managedProxyEnabled = true;
     const result = await get();
-    expect(result.provider).toBe("vellum");
+    expect(result.provider).toBe("mementra");
     expect(availability(result)).toEqual({ status: "ok" });
   });
 
-  test("vellum + unauthenticated → vellum_unauthenticated naming the fix", async () => {
-    seedCanonicalVellumConnection();
-    setConfig("llm", { defaultProvider: { provider: "vellum" } });
+  test("mementra + unauthenticated → mementra_unauthenticated naming the fix", async () => {
+    seedCanonicalMementraConnection();
+    setConfig("llm", { defaultProvider: { provider: "mementra" } });
     const result = await get();
-    expect(availability(result).status).toBe("vellum_unauthenticated");
+    expect(availability(result).status).toBe("mementra_unauthenticated");
     expect(availability(result).message).toContain("Log in");
   });
 
-  test("vellum + no platform URL → vellum_unauthenticated naming the URL", async () => {
-    seedCanonicalVellumConnection();
-    setConfig("llm", { defaultProvider: { provider: "vellum" } });
+  test("mementra + no platform URL → mementra_unauthenticated naming the URL", async () => {
+    seedCanonicalMementraConnection();
+    setConfig("llm", { defaultProvider: { provider: "mementra" } });
     managedProxyBaseUrl = "";
     const result = await get();
-    expect(availability(result).status).toBe("vellum_unauthenticated");
+    expect(availability(result).status).toBe("mementra_unauthenticated");
     expect(availability(result).message).toContain("platform URL");
   });
 
-  test("vellum default with no canonical row → missing_connection", async () => {
+  test("mementra default with no canonical row → missing_connection", async () => {
     managedProxyEnabled = true;
-    setConfig("llm", { defaultProvider: { provider: "vellum" } });
+    setConfig("llm", { defaultProvider: { provider: "mementra" } });
     const result = await get();
     expect(availability(result).status).toBe("missing_connection");
   });
 
-  test("user-owned connection claiming the vellum name → the platform's own status", async () => {
+  test("user-owned connection claiming the mementra name → the platform's own status", async () => {
     // seedCanonicalConnections skips reseeding when a user row claims the
     // name. Dispatch ignores that row and routes through platform auth, so a
     // signed-in platform is genuinely usable and reads as ok.
     seedConnection({
-      name: "vellum",
+      name: "mementra",
       provider: "anthropic",
       auth: { type: "api_key", credential: "credential/anthropic/api_key" },
     });
@@ -173,7 +173,7 @@ describe("GET config/llm/default-provider", () => {
       unreachable: false,
     };
     managedProxyEnabled = true;
-    setConfig("llm", { defaultProvider: { provider: "vellum" } });
+    setConfig("llm", { defaultProvider: { provider: "mementra" } });
 
     const result = await get();
     expect(availability(result).status).toBe("ok");
@@ -270,10 +270,10 @@ describe("GET config/llm/default-provider", () => {
     expect(availability(result).message).toContain("unreachable");
   });
 
-  test("vellum + credential store unreachable → unknown, not logged-out", async () => {
-    seedCanonicalVellumConnection();
-    setConfig("llm", { defaultProvider: { provider: "vellum" } });
-    secureKeyResults["credential/vellum/assistant_api_key"] = {
+  test("mementra + credential store unreachable → unknown, not logged-out", async () => {
+    seedCanonicalMementraConnection();
+    setConfig("llm", { defaultProvider: { provider: "mementra" } });
+    secureKeyResults["credential/mementra/assistant_api_key"] = {
       value: undefined,
       unreachable: true,
     };
@@ -282,15 +282,15 @@ describe("GET config/llm/default-provider", () => {
     expect(availability(result).message).toContain("unreachable");
   });
 
-  test("vellum with a dangling explicit connectionName → missing_connection", async () => {
+  test("mementra with a dangling explicit connectionName → missing_connection", async () => {
     setConfig("llm", {
-      defaultProvider: { provider: "vellum", connectionName: "ghost" },
+      defaultProvider: { provider: "mementra", connectionName: "ghost" },
     });
     const result = await get();
     expect(availability(result).status).toBe("missing_connection");
   });
 
-  test("vellum pinned to another provider's connection → provider_mismatch", async () => {
+  test("mementra pinned to another provider's connection → provider_mismatch", async () => {
     seedConnection({
       name: "anthropic-personal",
       provider: "anthropic",
@@ -302,7 +302,7 @@ describe("GET config/llm/default-provider", () => {
     };
     setConfig("llm", {
       defaultProvider: {
-        provider: "vellum",
+        provider: "mementra",
         connectionName: "anthropic-personal",
       },
     });
@@ -346,35 +346,35 @@ describe("GET config/llm/default-provider", () => {
     expect(availability(result).message).toContain('"openai"');
   });
 
-  test("vellum-managed connection pinned for a managed-routable provider follows platform auth", async () => {
+  test("mementra-managed connection pinned for a managed-routable provider follows platform auth", async () => {
     seedConnection({
-      name: "vellum",
-      provider: "vellum",
+      name: "mementra",
+      provider: "mementra",
       auth: { type: "platform" },
     });
     setConfig("llm", {
-      defaultProvider: { provider: "anthropic", connectionName: "vellum" },
+      defaultProvider: { provider: "anthropic", connectionName: "mementra" },
     });
 
-    expect(availability(await get()).status).toBe("vellum_unauthenticated");
+    expect(availability(await get()).status).toBe("mementra_unauthenticated");
     managedProxyEnabled = true;
     expect(availability(await get()).status).toBe("ok");
   });
 
-  test("vellum-managed connection pinned for a non-managed provider → provider_mismatch", async () => {
+  test("mementra-managed connection pinned for a non-managed provider → provider_mismatch", async () => {
     seedConnection({
-      name: "vellum",
-      provider: "vellum",
+      name: "mementra",
+      provider: "mementra",
       auth: { type: "platform" },
     });
     managedProxyEnabled = true;
     setConfig("llm", {
-      defaultProvider: { provider: "openrouter", connectionName: "vellum" },
+      defaultProvider: { provider: "openrouter", connectionName: "mementra" },
     });
 
     const result = await get();
     expect(availability(result).status).toBe("provider_mismatch");
-    expect(availability(result).message).toContain("Vellum-managed");
+    expect(availability(result).message).toContain("Mementra-managed");
   });
 
   test("service_account connection with invalid credential → missing_credential", async () => {
@@ -402,7 +402,7 @@ describe("GET config/llm/default-provider", () => {
     });
     setConfig("llm", { defaultProvider: { provider: "anthropic" } });
 
-    expect(availability(await get()).status).toBe("vellum_unauthenticated");
+    expect(availability(await get()).status).toBe("mementra_unauthenticated");
     managedProxyEnabled = true;
     expect(availability(await get()).status).toBe("ok");
   });
@@ -477,7 +477,7 @@ describe("PUT config/llm/default-provider", () => {
   test("a noncanonical pin on a routing identity → 400 naming the canonical row", async () => {
     for (const [provider, canonical] of [
       ["chatgpt", "chatgpt-subscription"],
-      ["vellum", "vellum"],
+      ["mementra", "mementra"],
     ] as const) {
       const err = await put({
         provider,
@@ -516,7 +516,7 @@ describe("PUT config/llm/default-provider", () => {
     );
     expect(err).toBeInstanceOf(BadRequestError);
     expect((err as BadRequestError).message).toContain("anthropic");
-    expect((err as BadRequestError).message).toContain("vellum");
+    expect((err as BadRequestError).message).toContain("mementra");
     expect(persistedDefaultProvider()).toBeUndefined();
   });
 

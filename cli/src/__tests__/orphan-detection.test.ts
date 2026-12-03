@@ -3,12 +3,12 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import type { EnvironmentDefinition } from "@vellumai/environments";
+import type { EnvironmentDefinition } from "@mementra/environments";
 
 // Point lockfile operations at a temp directory before importing anything that
 // would otherwise resolve real on-host paths.
 const testDir = mkdtempSync(join(tmpdir(), "cli-orphan-detection-test-"));
-process.env.VELLUM_LOCKFILE_DIR = testDir;
+process.env.MEMENTRA_LOCKFILE_DIR = testDir;
 
 import {
   detectOrphanedProcesses,
@@ -21,7 +21,7 @@ import {
 
 afterAll(() => {
   rmSync(testDir, { recursive: true, force: true });
-  delete process.env.VELLUM_LOCKFILE_DIR;
+  delete process.env.MEMENTRA_LOCKFILE_DIR;
 });
 
 function makeLocalEntry(
@@ -34,24 +34,24 @@ function makeLocalEntry(
     embed?: string;
   } = {},
 ): AssistantEntry {
-  const vellumDir = join(instanceDir, ".vellum");
-  mkdirSync(join(vellumDir, "workspace", "data", "qdrant"), {
+  const mementraDir = join(instanceDir, ".mementra");
+  mkdirSync(join(mementraDir, "workspace", "data", "qdrant"), {
     recursive: true,
   });
   if (pids.daemon !== undefined) {
-    writeFileSync(join(vellumDir, "workspace", "vellum.pid"), pids.daemon);
+    writeFileSync(join(mementraDir, "workspace", "mementra.pid"), pids.daemon);
   }
   if (pids.gateway !== undefined) {
-    writeFileSync(join(vellumDir, "gateway.pid"), pids.gateway);
+    writeFileSync(join(mementraDir, "gateway.pid"), pids.gateway);
   }
   if (pids.qdrant !== undefined) {
     writeFileSync(
-      join(vellumDir, "workspace", "data", "qdrant", "qdrant.pid"),
+      join(mementraDir, "workspace", "data", "qdrant", "qdrant.pid"),
       pids.qdrant,
     );
   }
   if (pids.embed !== undefined) {
-    writeFileSync(join(vellumDir, "workspace", "embed-worker.pid"), pids.embed);
+    writeFileSync(join(mementraDir, "workspace", "embed-worker.pid"), pids.embed);
   }
   return {
     assistantId: id,
@@ -107,8 +107,8 @@ describe("getKnownPidsFromAssistants", () => {
   test("ignores non-local entries without watcherPid", () => {
     const entry: AssistantEntry = {
       assistantId: "managed-1",
-      runtimeUrl: "https://platform.vellum.ai/foo",
-      cloud: "vellum",
+      runtimeUrl: "https://platform.mementra.ai/foo",
+      cloud: "mementra",
     };
     const pids = getKnownPidsFromAssistants([entry]);
     expect(pids.size).toBe(0);
@@ -263,7 +263,7 @@ describe("detectOrphanedProcesses", () => {
   test("excludes PIDs passed via excludePids", async () => {
     // The orphan detector calls `ps ax` and filters by regex. The process
     // running this test (bun) is itself a node-family process whose pid will
-    // not match the vellum/qdrant/openclaw regex, so the natural result of
+    // not match the mementra/qdrant/openclaw regex, so the natural result of
     // the scan is "no rows". To assert exclusion semantics deterministically,
     // we just confirm the function accepts an excludePids option and returns
     // an array — the meaningful behavior assertion lives in the integration

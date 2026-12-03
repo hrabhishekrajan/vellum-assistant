@@ -53,40 +53,40 @@ describe("migrateCreateProviderConnections", () => {
     expect(Array.isArray(rows)).toBe(true);
   });
 
-  test("seedCanonicalConnections seeds the provider-agnostic vellum connection", () => {
+  test("seedCanonicalConnections seeds the provider-agnostic mementra connection", () => {
     const { db } = setupDb();
     seedCanonicalConnections(db);
-    const vellum = getConnection(db, "vellum");
-    expect(vellum).not.toBeNull();
-    expect(vellum?.provider).toBe("vellum");
-    expect(vellum?.auth.type).toBe("platform");
+    const mementra = getConnection(db, "mementra");
+    expect(mementra).not.toBeNull();
+    expect(mementra?.provider).toBe("mementra");
+    expect(mementra?.auth.type).toBe("platform");
     // Derived from MANAGED_CONNECTION_NAMES → write-protected at the route layer.
-    expect(vellum?.isManaged).toBe(true);
+    expect(mementra?.isManaged).toBe(true);
   });
 
   test("seedCanonicalConnections is idempotent", () => {
     const { db } = setupDb();
-    // Run twice — should not throw or create duplicate vellum rows.
+    // Run twice — should not throw or create duplicate mementra rows.
     seedCanonicalConnections(db);
     seedCanonicalConnections(db);
-    const managed = listConnections(db, { provider: "vellum" });
-    expect(managed.filter((c) => c.name === "vellum").length).toBe(1);
+    const managed = listConnections(db, { provider: "mementra" });
+    expect(managed.filter((c) => c.name === "mementra").length).toBe(1);
   });
 
-  test("seedCanonicalConnections does not clobber a user connection named vellum", () => {
+  test("seedCanonicalConnections does not clobber a user connection named mementra", () => {
     const { db } = setupDb();
-    // `vellum` was not reserved before consolidation, so an install may already
-    // have a BYOK connection keyed `vellum`. Seeding must not rewrite it to the
+    // `mementra` was not reserved before consolidation, so an install may already
+    // have a BYOK connection keyed `mementra`. Seeding must not rewrite it to the
     // platform-auth sentinel.
     createConnection(db, {
-      name: "vellum",
+      name: "mementra",
       provider: "anthropic",
       auth: { type: "api_key", credential: "credential/anthropic/api_key" },
     });
 
     seedCanonicalConnections(db);
 
-    const conn = getConnection(db, "vellum");
+    const conn = getConnection(db, "mementra");
     expect(conn?.provider).toBe("anthropic");
     expect(conn?.auth.type).toBe("api_key");
   });
@@ -188,7 +188,7 @@ describe("Connection CRUD", () => {
     const { db } = setupDb();
     createConnection(db, {
       name: "chatgpt-subscription",
-      provider: "vellum",
+      provider: "mementra",
       auth: { type: "platform" },
     });
     const result = updateConnection(db, "chatgpt-subscription", {

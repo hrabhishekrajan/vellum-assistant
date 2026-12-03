@@ -13,7 +13,7 @@ import {
   ADMISSION_POLICY_DEFAULT,
   isAdmissionPolicyHiddenChannel,
   type AdmissionPolicy,
-} from "@vellumai/gateway-client";
+} from "@mementra/gateway-client";
 import { CHANNEL_IDS, type ChannelId } from "../channels/types.js";
 import {
   AdmissionPolicyStore,
@@ -24,9 +24,9 @@ import {
  * Per-channel default floors. Channels absent from this map default to
  * `ADMISSION_POLICY_DEFAULT` (`trusted_contacts`).
  *
- * `vellum` (the local desktop/web client) defaults to `guardian_only`: only
+ * `mementra` (the local desktop/web client) defaults to `guardian_only`: only
  * the guardian's own local client is admitted by default. The guardian is
- * always max-rank on vellum, so this never locks them out.
+ * always max-rank on mementra, so this never locks them out.
  *
  * `phone` is intentionally absent — it now seeds with the universal
  * `ADMISSION_POLICY_DEFAULT` (`trusted_contacts`), default-denying unknown /
@@ -39,22 +39,22 @@ import {
  * the narrowest set that still leaves the channel usable and makes widening it
  * an explicit choice in the Channel Trust Floors UI.
  *
- * `vellum-shared` (conversations a guardian shares with a contact) defaults to
+ * `mementra-shared` (conversations a guardian shares with a contact) defaults to
  * `guardian_only` and is a hidden channel, so the floor admits no contact.
  */
 export const CHANNEL_ADMISSION_DEFAULTS: Partial<
   Record<ChannelId, AdmissionPolicy>
 > = {
-  vellum: "guardian_only",
+  mementra: "guardian_only",
   plugin: "guardian_only",
-  "vellum-shared": "guardian_only",
+  "mementra-shared": "guardian_only",
 };
 
 /**
  * Insert a default row for every enforced channel that has none. Exempt
  * channels (`platform`/`a2a`) are skipped — they carry no floor.
  *
- * Hidden channels (`vellum`/`vellum-shared`/`whatsapp`) are not surfaced in
+ * Hidden channels (`mementra`/`mementra-shared`/`whatsapp`) are not surfaced in
  * the Channel Trust Floors UI, so a legacy or stale row would strand the
  * channel at a floor the user can no longer see or reset. They are pinned to
  * their default here, overwriting any drifted row, unlike the non-destructive

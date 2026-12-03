@@ -38,7 +38,7 @@ async function run(
   return { stdout: stdout.trim(), exitCode };
 }
 
-async function setupVellum(): Promise<void> {
+async function setupMementra(): Promise<void> {
   const domain = values.domain;
 
   // Step 1: Get the callback URL
@@ -157,12 +157,12 @@ async function setupVellum(): Promise<void> {
 
 async function main(): Promise<void> {
   switch (species) {
-    case "vellum":
-      await setupVellum();
+    case "mementra":
+      await setupMementra();
       break;
     default:
       console.error(
-        `Unsupported species: ${species ?? "(not set)"}. This skill currently only supports species=vellum.`,
+        `Unsupported species: ${species ?? "(not set)"}. This skill currently only supports species=mementra.`,
       );
       process.exitCode = 1;
   }

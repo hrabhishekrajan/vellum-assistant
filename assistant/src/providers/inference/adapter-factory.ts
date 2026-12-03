@@ -33,11 +33,22 @@ import { getLogger } from "../../util/logger.js";
 import { AnthropicProvider } from "../anthropic/client.js";
 import { AtlasCloudProvider } from "../atlascloud/client.js";
 import { BasetenProvider } from "../baseten/client.js";
+import { CerebrasProvider } from "../cerebras/client.js";
+import { DeepSeekProvider } from "../deepseek/client.js";
 import { FireworksProvider } from "../fireworks/client.js";
 import { GeminiProvider } from "../gemini/client.js";
+import { GroqProvider } from "../groq/client.js";
 import { IonetProvider } from "../ionet/client.js";
 import { JevProvider } from "../jev/client.js";
+import { MementraProvider } from "../mementra/client.js";
+import {
+  getManagedUpstream,
+  isMementraManagedConnection,
+  MANAGED_ROUTABLE_PROVIDERS,
+  MEMENTRA_MANAGED_PROVIDER,
+} from "../mementra-model-routing.js";
 import { MinimaxProvider } from "../minimax/client.js";
+import { MistralProvider } from "../mistral/client.js";
 import { PROVIDER_CATALOG } from "../model-catalog.js";
 import { OllamaProvider } from "../ollama/client.js";
 import { OpenAIChatCompletionsProvider } from "../openai/chat-completions-provider.js";
@@ -50,13 +61,6 @@ import { RetryProvider } from "../retry.js";
 import { TogetherProvider } from "../together/client.js";
 import type { Provider, SendMessageOptions } from "../types.js";
 import { UsageTrackingProvider } from "../usage-tracking.js";
-import { VellumProvider } from "../vellum/client.js";
-import {
-  getManagedUpstream,
-  isVellumManagedConnection,
-  MANAGED_ROUTABLE_PROVIDERS,
-  VELLUM_MANAGED_PROVIDER,
-} from "../vellum-model-routing.js";
 import { VercelAIGatewayProvider } from "../vercel-ai-gateway/client.js";
 import type { ResolvedAuth } from "./auth.js";
 import type { ProviderConnection } from "./auth.js";
@@ -202,6 +206,26 @@ const ADAPTER_FACTORIES: Record<string, AdapterFactory> = {
       streamTimeoutMs,
       ...(baseURL ? { baseURL } : {}),
     }),
+  groq: ({ apiKey, model, streamTimeoutMs, baseURL }) =>
+    new GroqProvider(apiKey, model, {
+      streamTimeoutMs,
+      ...(baseURL ? { baseURL } : {}),
+    }),
+  cerebras: ({ apiKey, model, streamTimeoutMs, baseURL }) =>
+    new CerebrasProvider(apiKey, model, {
+      streamTimeoutMs,
+      ...(baseURL ? { baseURL } : {}),
+    }),
+  deepseek: ({ apiKey, model, streamTimeoutMs, baseURL }) =>
+    new DeepSeekProvider(apiKey, model, {
+      streamTimeoutMs,
+      ...(baseURL ? { baseURL } : {}),
+    }),
+  mistral: ({ apiKey, model, streamTimeoutMs, baseURL }) =>
+    new MistralProvider(apiKey, model, {
+      streamTimeoutMs,
+      ...(baseURL ? { baseURL } : {}),
+    }),
   poolside: ({ apiKey, model, streamTimeoutMs, baseURL }) =>
     new PoolsideProvider(apiKey, model, {
       streamTimeoutMs,
@@ -217,8 +241,8 @@ const ADAPTER_FACTORIES: Record<string, AdapterFactory> = {
       streamTimeoutMs,
       ...(baseURL ? { baseURL } : {}),
     }),
-  vellum: ({ apiKey, model, streamTimeoutMs, baseURL }) =>
-    new VellumProvider(apiKey, model, {
+  mementra: ({ apiKey, model, streamTimeoutMs, baseURL }) =>
+    new MementraProvider(apiKey, model, {
       streamTimeoutMs,
       ...(baseURL ? { baseURL } : {}),
     }),
@@ -284,9 +308,9 @@ export function createAdapterFromConnection(
     useNativeWebSearch?: boolean;
     /**
      * Effective upstream provider to build the adapter for. Defaults to
-     * `connection.provider`. The provider-agnostic Vellum-managed connection
+     * `connection.provider`. The provider-agnostic Mementra-managed connection
      * passes the resolved profile's provider here, since its own row carries
-     * only the `vellum` sentinel.
+     * only the `mementra` sentinel.
      */
     provider?: string;
   },
@@ -334,7 +358,7 @@ export function createAdapterFromConnection(
    * inputs `normalizeSendMessageOptions` uses (call site plus the request's
    * own override/seed fields), and its `fallbackProfile` pointer names the
    * backup. The upstream comes from the backup's resolved provider; only the
-   * `vellum` routing identity carries no upstream of its own, and there the
+   * `mementra` routing identity carries no upstream of its own, and there the
    * backup's model determines it.
    *
    * Returns a RAW adapter, exactly like `makeCredentialRefresher` above:
@@ -430,7 +454,7 @@ export function createAdapterFromConnection(
         const backupConnection = resolvedBackup.provider_connection;
         const routesThroughThisConnection =
           backupConnection === undefined
-            ? resolvedBackup.provider === VELLUM_MANAGED_PROVIDER
+            ? resolvedBackup.provider === MEMENTRA_MANAGED_PROVIDER
             : backupConnection === connection.name;
         if (!routesThroughThisConnection) {
           log.warn(
@@ -446,10 +470,10 @@ export function createAdapterFromConnection(
         }
         // The upstream is the resolved provider, the same way normal dispatch
         // picks it for this connection: `connection-resolution.ts` threads the
-        // resolved provider through as `providerOverride` for a `vellum`
+        // resolved provider through as `providerOverride` for a `mementra`
         // connection and derives the upstream from the model only when the
         // provider is the routing-identity sentinel (`resolveRoutingIdentity`,
-        // and the `isVellum && !expectedProvider` branch). Deriving it from the
+        // and the `isMementra && !expectedProvider` branch). Deriving it from the
         // model here regardless would send a provider-pinned call-site fragment
         // to a different upstream than a primary send of the same resolution,
         // and would refuse a managed model the catalog does not list yet even
@@ -458,7 +482,7 @@ export function createAdapterFromConnection(
         // `chatgpt`) is refused rather than routed.
         const declaredProvider = resolvedBackup.provider;
         const upstream =
-          declaredProvider === VELLUM_MANAGED_PROVIDER
+          declaredProvider === MEMENTRA_MANAGED_PROVIDER
             ? getManagedUpstream(resolvedBackup.model)
             : MANAGED_ROUTABLE_PROVIDERS.has(declaredProvider)
               ? declaredProvider
@@ -500,7 +524,7 @@ export function createAdapterFromConnection(
           provider: backupAdapter,
           overrideProfile,
           // Always true: this callback is wired only on the managed proxy, so
-          // the backup route runs through it too and its `X-Vellum-*` billing
+          // the backup route runs through it too and its `X-Mementra-*` billing
           // metadata reaches our own backend, never a third party.
           forwardUsageAttributionHeaders: true,
         };
@@ -514,18 +538,18 @@ export function createAdapterFromConnection(
     };
   }
 
-  // Usage-attribution headers (`X-Vellum-*`) are only meaningful when the
-  // request is routed through the Vellum-managed proxy. They carry billing
+  // Usage-attribution headers (`X-Mementra-*`) are only meaningful when the
+  // request is routed through the Mementra-managed proxy. They carry billing
   // metadata for our own backend. Forwarding them to a third-party endpoint
-  // would leak internal Vellum metadata, so gate on the managed connection
+  // would leak internal Mementra metadata, so gate on the managed connection
   // identity, the only route that flows through our proxy.
-  const isManagedProxy = isVellumManagedConnection(connection);
+  const isManagedProxy = isMementraManagedConnection(connection);
   const effectiveAuth = effectiveConnectionAuth(connection);
   const tracked = new UsageTrackingProvider(
     new RetryProvider(adapter, {
       forwardUsageAttributionHeaders: isManagedProxy,
       credentialSource: isManagedProxy
-        ? "vellum-managed"
+        ? "mementra-managed"
         : effectiveAuth.type === "api_key"
           ? "byok"
           : effectiveAuth.type === "oauth_subscription"
@@ -569,11 +593,11 @@ function buildConnectionAdapter(
   },
 ): Provider | null {
   const provider = opts.provider ?? connection.provider;
-  // The connection's own `vellum` column is a routing sentinel. Dispatch
-  // only when the caller names an upstream, including Vellum-hosted GPU
-  // models whose catalog id is also `vellum`.
+  // The connection's own `mementra` column is a routing sentinel. Dispatch
+  // only when the caller names an upstream, including Mementra-hosted GPU
+  // models whose catalog id is also `mementra`.
   if (
-    connection.provider === VELLUM_MANAGED_PROVIDER &&
+    connection.provider === MEMENTRA_MANAGED_PROVIDER &&
     opts.provider === undefined
   ) {
     return null;

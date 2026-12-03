@@ -49,7 +49,7 @@ export interface CliLauncherInstallOptions extends CliLauncherFileOperations {
 }
 
 const LAUNCHER_VERSION = 1;
-const LEGACY_LAUNCHER_ENTRIES = ["vellum.exe", "bun.exe"] as const;
+const LEGACY_LAUNCHER_ENTRIES = ["mementra.exe", "bun.exe"] as const;
 
 export type RegistryRunner = (
   command: string,
@@ -65,7 +65,7 @@ export const systemRegistryRunner: RegistryRunner = (command, args) =>
 
 const ENVIRONMENT_CHANGE_SCRIPT = [
   "$signature = '[System.Runtime.InteropServices.DllImport(\"user32.dll\", SetLastError = true, CharSet = System.Runtime.InteropServices.CharSet.Auto)] public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint message, System.UIntPtr wParam, string lParam, uint flags, uint timeout, out System.UIntPtr result);'",
-  "$native = Add-Type -MemberDefinition $signature -Name NativeMethods -Namespace Vellum -PassThru",
+  "$native = Add-Type -MemberDefinition $signature -Name NativeMethods -Namespace Mementra -PassThru",
   "$result = [UIntPtr]::Zero",
   '$native::SendMessageTimeout([IntPtr]0xffff, 0x001a, [UIntPtr]::Zero, "Environment", 0x0002, 5000, [ref]$result) | Out-Null',
 ].join("; ");
@@ -80,13 +80,13 @@ export function resolveCliLauncherPaths(
     .replace(/^[._-]+|[._-]+$/g, "");
   const installName =
     releaseChannel === "production"
-      ? "Vellum"
-      : `Vellum-${channelSegment || "nonproduction"}`;
+      ? "Mementra"
+      : `Mementra-${channelSegment || "nonproduction"}`;
   const binDir = path.join(localAppData, installName, "bin");
   return {
     binDir,
-    executable: path.join(binDir, "vellum.exe"),
-    ownership: path.join(binDir, ".vellum-owned.json"),
+    executable: path.join(binDir, "mementra.exe"),
+    ownership: path.join(binDir, ".mementra-owned.json"),
   };
 }
 
@@ -154,7 +154,7 @@ export function getCliLauncherState(
     );
     if (
       earlierEntries.some((entry) =>
-        existsSync(path.join(normalizeWindowsPathEntry(entry), "vellum.exe")),
+        existsSync(path.join(normalizeWindowsPathEntry(entry), "mementra.exe")),
       )
     ) {
       return "shadowed";
@@ -268,7 +268,7 @@ function ensureLauncherPath(
 
 function removeLegacyRuntimeEntries(paths: CliLauncherPaths): void {
   for (const name of CLI_RUNTIME_ENTRIES) {
-    if (name === "vellum.exe") {
+    if (name === "mementra.exe") {
       continue;
     }
     try {

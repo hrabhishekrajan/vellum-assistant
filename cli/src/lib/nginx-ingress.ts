@@ -16,7 +16,7 @@ import {
 import { networkInterfaces } from "node:os";
 import { join } from "node:path";
 
-import { cloudAssistantHubUrl } from "@vellumai/environments";
+import { cloudAssistantHubUrl } from "@mementra/environments";
 
 import {
   getAssistantDisplayName,
@@ -40,19 +40,19 @@ export { findWebDistDir } from "./web-dist.js";
  * CLI-managed nginx reverse proxy that fronts the gateway as the canonical
  * tunnel target: browser → tunnel (TLS) → nginx@127.0.0.1 → gateway@127.0.0.1.
  *
- * `vellum tunnel` (and the wake restore path) bring this edge up via
+ * `mementra tunnel` (and the wake restore path) bring this edge up via
  * `ensureTunnelEdge` and always front its loopback listen port.
  */
 
 export const DEFAULT_NGINX_INGRESS_PORT = 7840;
 
-/** Listen port for nginx ingress, from VELLUM_NGINX_INGRESS_PORT. */
+/** Listen port for nginx ingress, from MEMENTRA_NGINX_INGRESS_PORT. */
 export function getNginxIngressPort(): number {
-  const raw = process.env.VELLUM_NGINX_INGRESS_PORT;
+  const raw = process.env.MEMENTRA_NGINX_INGRESS_PORT;
   if (!raw) return DEFAULT_NGINX_INGRESS_PORT;
   const value = Number(raw);
   if (!Number.isInteger(value) || value < 1 || value > 65535) {
-    throw new Error("VELLUM_NGINX_INGRESS_PORT must be a valid TCP port");
+    throw new Error("MEMENTRA_NGINX_INGRESS_PORT must be a valid TCP port");
   }
   return value;
 }
@@ -96,8 +96,8 @@ function gatewayProxyBlock(gatewayPort: number): string {
       proxy_buffering off;
       proxy_read_timeout 1h;
       proxy_set_header Host $host;
-      proxy_set_header X-Vellum-Edge-Forwarded "1";
-      proxy_set_header X-Vellum-Client-Ip $vellum_edge_client_ip;
+      proxy_set_header X-Mementra-Edge-Forwarded "1";
+      proxy_set_header X-Mementra-Client-Ip $mementra_edge_client_ip;
       proxy_set_header Upgrade $http_upgrade;
       proxy_set_header Connection $connection_upgrade;`;
 }
@@ -152,7 +152,7 @@ export interface RemoteWebIngressOptions {
 
 /**
  * Cloud web SPA base URL for a build environment. The mapping lives in
- * `@vellumai/environments` (`cloudAssistantHubUrl`) and is shared with the
+ * `@mementra/environments` (`cloudAssistantHubUrl`) and is shared with the
  * Capacitor shell's `server.url`, so the two consumers cannot drift.
  */
 export function cloudWebHubUrl(env: string | undefined): string {
@@ -253,7 +253,7 @@ export function buildRemoteWebIndexHtml(
   config: Record<string, unknown>,
 ): string {
   const html = stripExcessModulePreloads(rawHtml);
-  const script = `<script>window.__VELLUM_CONFIG__=${safeScriptJson(config)}</script>`;
+  const script = `<script>window.__MEMENTRA_CONFIG__=${safeScriptJson(config)}</script>`;
   if (html.includes("</head>")) {
     return html.replace("</head>", `${script}</head>`);
   }
@@ -349,16 +349,16 @@ http {
   }
 
   # Edge-observed client address, stamped onto every proxied request as
-  # X-Vellum-Client-Ip. proxy_set_header overwrites any inbound value, so a
+  # X-Mementra-Client-Ip. proxy_set_header overwrites any inbound value, so a
   # remote client cannot smuggle one. Every caller reaches this loopback-only
   # listener through the TLS-terminating front (tunnel agent), so the raw peer
   # is always 127.0.0.1; the front records the real client as the RIGHTMOST
   # X-Forwarded-For entry (ngrok/cloudflared append, tailscale serve sets it),
   # which the remote client cannot control. Fall back to the raw peer when the
   # front sets no X-Forwarded-For.
-  map $http_x_forwarded_for $vellum_edge_client_ip {
+  map $http_x_forwarded_for $mementra_edge_client_ip {
     default $remote_addr;
-    "~,?\\s*(?<vellum_last_xff>[^,\\s]+)\\s*$" $vellum_last_xff;
+    "~,?\\s*(?<mementra_last_xff>[^,\\s]+)\\s*$" $mementra_last_xff;
   }
 
   server {
@@ -484,9 +484,9 @@ export function getNginxVersion(): string | null {
 
 /*
  * PID handling is deliberately self-contained rather than reusing the
- * process.ts helpers: stopProcessByPidFile's isVellumProcess() guard only
- * matches command lines containing a vellum path, which fails for a custom
- * VELLUM_WORKSPACE_DIR and would silently leave nginx running (the same
+ * process.ts helpers: stopProcessByPidFile's isMementraProcess() guard only
+ * matches command lines containing a mementra path, which fails for a custom
+ * MEMENTRA_WORKSPACE_DIR and would silently leave nginx running (the same
  * reason local.ts kills ngrok directly). This module is also imported by
  * sleep/retire, whose tests mock.module() process.js process-globally —
  * depending on it here would couple this lib's behavior to those mocks.
@@ -761,7 +761,7 @@ const OWNERSHIP_SETTLE_INTERVAL_MS = 100;
 /**
  * Outcome of an attempt to bring up the nginx ingress edge. Callers render
  * their own messaging per variant: `ensureTunnelEdge` maps failure variants to
- * thrown errors with actionable text, which `vellum tunnel` and
+ * thrown errors with actionable text, which `mementra tunnel` and
  * `nginx-ingress up` print before exiting non-zero while the wake restore path
  * warns and continues.
  */
@@ -808,7 +808,7 @@ export type StartRemoteWebIngressResult =
  * requested config.
  *
  * Pure mechanism: it performs no console output and never exits the process, so
- * every edge caller (`vellum tunnel`, `nginx-ingress up`, the wake restore
+ * every edge caller (`mementra tunnel`, `nginx-ingress up`, the wake restore
  * path) can share one implementation and map the returned result to its own UX.
  */
 export async function startRemoteWebIngress(opts: {
@@ -824,13 +824,13 @@ export async function startRemoteWebIngress(opts: {
   includeWebApp?: boolean;
   /**
    * Serving assistant's display name, stamped into the served remote-web
-   * config (`__VELLUM_CONFIG__.assistantName`) so remote clients can label
+   * config (`__MEMENTRA_CONFIG__.assistantName`) so remote clients can label
    * this origin. Omitted when unknown; consumers tolerate its absence.
    */
   assistantName?: string;
   /**
    * Serving assistant's id, stamped into the served remote-web config
-   * (`__VELLUM_CONFIG__.assistantId`) so a caller probing this origin can
+   * (`__MEMENTRA_CONFIG__.assistantId`) so a caller probing this origin can
    * confirm which assistant the edge fronts. Omitted when unknown.
    */
   assistantId?: string;
@@ -1048,8 +1048,8 @@ function stuckEdgeRecoveryHint(workspaceDir: string): string {
   const pid = getIngressPid(workspaceDir);
   const target = pid !== null ? `the nginx process (PID ${pid})` : "it";
   return (
-    `Vellum could not stop ${target}, even with SIGKILL. ` +
-    `Stop it by hand and retry, or run \`vellum sleep\` to shut the ` +
+    `Mementra could not stop ${target}, even with SIGKILL. ` +
+    `Stop it by hand and retry, or run \`mementra sleep\` to shut the ` +
     `assistant down entirely. Check the nginx log: ${logPath}`
   );
 }
@@ -1142,7 +1142,7 @@ export async function ensureTunnelEdge(opts: {
       throw new Error(
         "Unable to locate built web assets for the remote web edge. " +
           "Build the SPA (`cd clients/web && VITE_PLATFORM_MODE=false bun run build`) " +
-          "or install @vellumai/web so its packaged dist directory is available.",
+          "or install @mementra/web so its packaged dist directory is available.",
       );
     case "unreachable":
       throw new Error(
@@ -1154,7 +1154,7 @@ export async function ensureTunnelEdge(opts: {
         `nginx edge exited on startup, most likely because 127.0.0.1:${result.listenPort} ` +
           "is already in use (for example by another assistant's tunnel edge). " +
           "Stop whatever is bound to that port, or pick a different edge port by " +
-          "setting the VELLUM_NGINX_INGRESS_PORT environment variable, then retry. " +
+          "setting the MEMENTRA_NGINX_INGRESS_PORT environment variable, then retry. " +
           `Check the nginx log: ${result.logPath}`,
       );
   }

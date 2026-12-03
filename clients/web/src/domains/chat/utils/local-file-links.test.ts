@@ -15,7 +15,7 @@ describe("toWorkspacePathFromHref: accepted shapes", () => {
   test("absolute path under a desktop instance mount", () => {
     expect(
       toWorkspacePathFromHref(
-        "/Users/alice/.vellum/instances/x/workspace/a.png",
+        "/Users/alice/.mementra/instances/x/workspace/a.png",
       ),
     ).toBe("a.png");
   });
@@ -137,12 +137,12 @@ describe("classifyMarkdownHref", () => {
     });
   });
 
-  test("vellum attachment links", () => {
-    expect(classifyMarkdownHref("vellum://workspace/scratch/a.png")).toEqual({
-      kind: "vellum",
+  test("mementra attachment links", () => {
+    expect(classifyMarkdownHref("mementra://workspace/scratch/a.png")).toEqual({
+      kind: "mementra",
     });
-    expect(classifyMarkdownHref("vellum://host/tmp/a.png")).toEqual({
-      kind: "vellum",
+    expect(classifyMarkdownHref("mementra://host/tmp/a.png")).toEqual({
+      kind: "mementra",
     });
   });
 
@@ -211,7 +211,7 @@ describe("classifyMarkdownHref", () => {
     });
     expect(
       classifyMarkdownHref(
-        "https://www.vellum.ai/assistant/conversations/conv-xyz",
+        "https://www.mementra.ai/assistant/conversations/conv-xyz",
       ),
     ).toEqual({
       kind: "app",

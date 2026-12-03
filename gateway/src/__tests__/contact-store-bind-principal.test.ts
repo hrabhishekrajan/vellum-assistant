@@ -1,11 +1,11 @@
 /**
  * Tests for ContactStore.bindContactPrincipal, the reserved-channel-type
- * guard on the generic contact writes, and the dedicated vellum-shared writer.
+ * guard on the generic contact writes, and the dedicated mementra-shared writer.
  *
  * `upsertContact` refuses `role` and `principalId` outright, so binding a
  * principal has its own narrow write. These pin that the write reaches only
  * contact-role rows and never retargets one, and that the generic writes
- * refuse the reserved `vellum-shared` type.
+ * refuse the reserved `mementra-shared` type.
  */
 
 import {
@@ -146,12 +146,12 @@ describe("ContactStore.bindContactPrincipal", () => {
 });
 
 describe("reserved channel types", () => {
-  test("upsertContact refuses a vellum-shared channel", async () => {
+  test("upsertContact refuses a mementra-shared channel", async () => {
     await expect(
       new ContactStore().upsertContact({
         displayName: "Someone",
         channels: [
-          { type: "vellum-shared", address: "prin_1", isPrimary: true },
+          { type: "mementra-shared", address: "prin_1", isPrimary: true },
         ],
       }),
     ).rejects.toThrow(ReservedChannelTypeError);
@@ -162,17 +162,17 @@ describe("reserved channel types", () => {
   test("the refusal is case-insensitive", async () => {
     await expect(
       new ContactStore().upsertContact({
-        channels: [{ type: "Vellum-Shared", address: "prin_1" }],
+        channels: [{ type: "Mementra-Shared", address: "prin_1" }],
       }),
     ).rejects.toThrow(ReservedChannelTypeError);
   });
 
-  test("a vellum-shared channel alongside another type refuses the whole write", async () => {
+  test("a mementra-shared channel alongside another type refuses the whole write", async () => {
     await expect(
       new ContactStore().upsertContact({
         channels: [
           { type: "slack", address: "U123" },
-          { type: "vellum-shared", address: "prin_1" },
+          { type: "mementra-shared", address: "prin_1" },
         ],
       }),
     ).rejects.toThrow(ReservedChannelTypeError);
@@ -191,13 +191,13 @@ describe("reserved channel types", () => {
     expect(channels.map((ch) => ch.type)).toEqual(["slack"]);
   });
 
-  test("the plain vellum channel type is not reserved", async () => {
+  test("the plain mementra channel type is not reserved", async () => {
     const { contact } = await new ContactStore().upsertContact({
-      channels: [{ type: "vellum", address: "prin_1", isPrimary: true }],
+      channels: [{ type: "mementra", address: "prin_1", isPrimary: true }],
     });
 
     const channels = new ContactStore().getChannelsForContact(contact.id);
-    expect(channels.map((ch) => ch.type)).toEqual(["vellum"]);
+    expect(channels.map((ch) => ch.type)).toEqual(["mementra"]);
   });
 });
 
@@ -206,11 +206,11 @@ describe("writeSharedPrincipalChannel", () => {
     return getGatewayDb()
       .select()
       .from(contactChannels)
-      .where(eq(contactChannels.type, "vellum-shared"))
+      .where(eq(contactChannels.type, "mementra-shared"))
       .all();
   }
 
-  test("binds the principal and records its active vellum-shared channel", () => {
+  test("binds the principal and records its active mementra-shared channel", () => {
     seedContact({ id: "ct_1" });
 
     writeSharedPrincipalChannel({

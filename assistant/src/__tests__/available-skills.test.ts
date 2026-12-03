@@ -163,7 +163,7 @@ describe("listInstalledSkills", () => {
 
   test("folds install-meta for user-installed sources only", async () => {
     const meta: SkillInstallMeta = {
-      origin: "vellum",
+      origin: "mementra",
       installedAt: "2026-01-01T00:00:00Z",
       author: "assistant",
       lastUsedAt: "2026-02-01",
@@ -203,14 +203,14 @@ describe("listInstalledSkills", () => {
 });
 
 describe("listCatalogSkills", () => {
-  test("projects vellum metadata with name fallback and flag gating", async () => {
+  test("projects mementra metadata with name fallback and flag gating", async () => {
     remoteFixture = [
       {
         id: "rich-skill",
         name: "rich-skill",
         description: "Remote skill with metadata",
         metadata: {
-          vellum: {
+          mementra: {
             "display-name": "Rich Skill",
             "activation-hints": ["when remote"],
             "avoid-when": ["when local"],
@@ -227,7 +227,7 @@ describe("listCatalogSkills", () => {
         id: "gated-skill",
         name: "gated-skill",
         description: "Remote skill behind a disabled flag",
-        metadata: { vellum: { "feature-flag": "off-flag" } },
+        metadata: { mementra: { "feature-flag": "off-flag" } },
       },
     ];
 
@@ -285,7 +285,7 @@ describe("listCatalogSkills", () => {
         name: "incompatible",
         description: "Only works elsewhere",
         platforms: [incompatiblePlatform],
-        metadata: { vellum: { platforms: [incompatiblePlatform] } },
+        metadata: { mementra: { platforms: [incompatiblePlatform] } },
       },
     ];
 

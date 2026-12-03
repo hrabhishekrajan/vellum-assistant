@@ -110,8 +110,8 @@ function sttGapClause(
     case "missing-credentials": {
       // Connection-based providers are fixed by connecting the account,
       // not by entering an API key.
-      if (capability.credentialProvider === "vellum") {
-        return `a Vellum platform connection for managed speech (run 'assistant platform connect')`;
+      if (capability.credentialProvider === "mementra") {
+        return `a Mementra platform connection for managed speech (run 'assistant platform connect')`;
       }
       return `an API key for the speech-to-text provider "${providerId}"`;
     }
@@ -145,9 +145,9 @@ function ttsGap(
         gap: {
           kind: "tts",
           providerId,
-          reason: `Managed TTS has no usable Vellum platform connection and no playable fallback provider is available`,
+          reason: `Managed TTS has no usable Mementra platform connection and no playable fallback provider is available`,
         },
-        clause: `a Vellum platform connection for managed speech (run 'assistant platform connect'; no fallback provider has usable credentials)`,
+        clause: `a Mementra platform connection for managed speech (run 'assistant platform connect'; no fallback provider has usable credentials)`,
       };
     }
     case "missing-fish-audio-reference-id": {

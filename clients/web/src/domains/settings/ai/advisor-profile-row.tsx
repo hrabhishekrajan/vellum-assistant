@@ -1,4 +1,4 @@
-import { Select } from "@vellumai/design-library/components/select";
+import { Select } from "@mementra/design-library/components/select";
 
 import { useTranslation } from "@/i18n";
 

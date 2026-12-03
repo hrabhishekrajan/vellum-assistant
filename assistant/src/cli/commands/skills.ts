@@ -83,7 +83,7 @@ export function registerSkillsCommand(program: Command): void {
             );
           }
           // Source labels the extension a skill ships from. Plugin-resident
-          // skills are intentionally mapped to kind:bundled/origin:vellum for
+          // skills are intentionally mapped to kind:bundled/origin:mementra for
           // older clients, so their real attribution lives on `owner` —
           // surface it as `plugin:<id>` instead of collapsing to "bundled".
           const sourceLabel = (s: {
@@ -94,7 +94,7 @@ export function registerSkillsCommand(program: Command): void {
             if (s.owner) {
               return `${s.owner.kind}:${s.owner.id}`;
             }
-            if (s.origin === "vellum" && s.kind === "bundled") {
+            if (s.origin === "mementra" && s.kind === "bundled") {
               return "bundled";
             }
             return s.origin;
@@ -251,7 +251,7 @@ export function registerSkillsCommand(program: Command): void {
           const json = opts.json ?? false;
           const limit = parseInt(opts.limit, 10) || 10;
 
-          // Step 1: Vellum catalog (installed + remote available)
+          // Step 1: Mementra catalog (installed + remote available)
           const catalogR = await cliIpcCall<{
             skills: Array<{
               id: string;
@@ -264,8 +264,8 @@ export function registerSkillsCommand(program: Command): void {
               updatedAt?: string;
             }>;
           }>("listSkills", { queryParams: { include: "catalog", q: query } });
-          const vellumSkills = catalogR.ok
-            ? catalogR.result!.skills.filter((s) => s.origin === "vellum")
+          const mementraSkills = catalogR.ok
+            ? catalogR.result!.skills.filter((s) => s.origin === "mementra")
             : [];
 
           // Step 2: community (skills.sh with audits + clawhub) + local bundled/installed
@@ -290,11 +290,11 @@ export function registerSkillsCommand(program: Command): void {
             queryParams: { q: query, limit: String(limit) },
           });
           const communitySkills = communityR.ok
-            ? communityR.result!.skills.filter((s) => s.origin !== "vellum")
+            ? communityR.result!.skills.filter((s) => s.origin !== "mementra")
             : [];
 
-          // Deduplicate by id — vellum wins
-          const seen = new Set(vellumSkills.map((s) => s.id));
+          // Deduplicate by id — mementra wins
+          const seen = new Set(mementraSkills.map((s) => s.id));
           const dedupedCommunity = communitySkills.filter((s) => {
             if (seen.has(s.id)) {
               return false;
@@ -310,7 +310,7 @@ export function registerSkillsCommand(program: Command): void {
             .slice(0, limit);
 
           const hasResults =
-            vellumSkills.length > 0 ||
+            mementraSkills.length > 0 ||
             clawhubResults.length > 0 ||
             skillsshResults.length > 0;
 
@@ -318,7 +318,7 @@ export function registerSkillsCommand(program: Command): void {
             console.log(
               JSON.stringify({
                 ok: true,
-                catalog: vellumSkills,
+                catalog: mementraSkills,
                 community: skillsshResults,
                 clawhub: clawhubResults,
                 ...(catalogR.ok ? {} : { catalogError: catalogR.error }),
@@ -331,7 +331,7 @@ export function registerSkillsCommand(program: Command): void {
           if (!hasResults) {
             log.info(`No skills found for "${query}".`);
             if (!catalogR.ok) {
-              log.warn(`(Vellum catalog unavailable: ${catalogR.error})`);
+              log.warn(`(Mementra catalog unavailable: ${catalogR.error})`);
             }
             if (!communityR.ok) {
               log.warn(`(Community registry unavailable: ${communityR.error})`);
@@ -339,9 +339,9 @@ export function registerSkillsCommand(program: Command): void {
             return;
           }
 
-          if (vellumSkills.length > 0) {
-            log.info(`Vellum catalog (${vellumSkills.length}):\n`);
-            for (const s of vellumSkills) {
+          if (mementraSkills.length > 0) {
+            log.info(`Mementra catalog (${mementraSkills.length}):\n`);
+            for (const s of mementraSkills) {
               const emoji = s.emoji ? `${s.emoji} ` : "";
               const badge = s.kind === "installed" ? " [installed]" : "";
               log.info(`  ${emoji}${s.name}${badge}`);

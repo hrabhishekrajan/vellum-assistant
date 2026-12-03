@@ -8,23 +8,23 @@ import { app } from "electron";
 import type {
   CapabilityModule,
   DesktopCapabilityRegistry,
-} from "@vellumai/electron-desktop/capability-registry";
-import { getDeviceId } from "@vellumai/electron-desktop/device-id";
-import { installHostProxyBridge } from "@vellumai/electron-desktop/host-proxy/router";
-import { LOCAL_MODE_CLI } from "@vellumai/electron-desktop/local-mode";
+} from "@mementra/electron-desktop/capability-registry";
+import { getDeviceId } from "@mementra/electron-desktop/device-id";
+import { installHostProxyBridge } from "@mementra/electron-desktop/host-proxy/router";
+import { LOCAL_MODE_CLI } from "@mementra/electron-desktop/local-mode";
 import {
   getWatchedLockfile,
   onLockfileChange,
-} from "@vellumai/electron-desktop/lockfile-watcher";
+} from "@mementra/electron-desktop/lockfile-watcher";
 import {
   getSessionToken,
   onSessionTokenChange,
-} from "@vellumai/electron-desktop/session-token-store";
+} from "@mementra/electron-desktop/session-token-store";
 import {
   getGuardianAccessToken,
   resolveConfigDir,
   resolveEnvironmentName,
-} from "@vellumai/local-mode";
+} from "@mementra/local-mode";
 
 import { createLinuxHostProxyRuntime } from "../host-proxy-adapter";
 import log from "../logger";
@@ -70,7 +70,7 @@ const installBridge = (capabilities: DesktopCapabilityRegistry): void => {
           resolveConfigDir(process.env),
           await cli.resolveInvocation(),
           true,
-          { VELLUM_ENVIRONMENT: resolveEnvironmentName(process.env) },
+          { MEMENTRA_ENVIRONMENT: resolveEnvironmentName(process.env) },
         );
         if (!result.ok) {
           log.warn("[host-proxy] failed to obtain guardian token", {

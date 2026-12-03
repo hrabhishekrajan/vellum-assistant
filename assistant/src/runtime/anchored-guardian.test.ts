@@ -1,13 +1,13 @@
 /**
  * Unit tests for `resolveAnchoredGuardian`.
  *
- * Covers the gateway arms (source-channel match validated against the vellum
- * anchor, vellum-anchor fallback) and the cosmetic `requireAnchorPrincipal`
+ * Covers the gateway arms (source-channel match validated against the mementra
+ * anchor, mementra-anchor fallback) and the cosmetic `requireAnchorPrincipal`
  * guard.
  */
 import { describe, expect, test } from "bun:test";
 
-import type { GuardianDelivery } from "@vellumai/gateway-client";
+import type { GuardianDelivery } from "@mementra/gateway-client";
 
 import { resolveAnchoredGuardian } from "./anchored-guardian.js";
 
@@ -26,10 +26,10 @@ describe("resolveAnchoredGuardian — gateway arm", () => {
     const result = resolveAnchoredGuardian({
       guardians: [
         gw({
-          channelType: "vellum",
+          channelType: "mementra",
           address: "v-addr",
           principalId: "p-anchor",
-          displayName: "Vellum",
+          displayName: "Mementra",
         }),
         gw({
           channelType: "telegram",
@@ -49,14 +49,14 @@ describe("resolveAnchoredGuardian — gateway arm", () => {
     });
   });
 
-  test("source-channel guardian NOT matching the anchor falls back to vellum-anchor", () => {
+  test("source-channel guardian NOT matching the anchor falls back to mementra-anchor", () => {
     const result = resolveAnchoredGuardian({
       guardians: [
         gw({
-          channelType: "vellum",
+          channelType: "mementra",
           address: "v-addr",
           principalId: "p-anchor",
-          displayName: "Vellum",
+          displayName: "Mementra",
         }),
         gw({
           channelType: "telegram",
@@ -70,25 +70,25 @@ describe("resolveAnchoredGuardian — gateway arm", () => {
     expect(result).toEqual({
       principalId: "p-anchor",
       address: "v-addr",
-      displayName: "Vellum",
-      channelType: "vellum",
-      source: "vellum-anchor",
+      displayName: "Mementra",
+      channelType: "mementra",
+      source: "mementra-anchor",
     });
   });
 
-  test("no source-channel guardian falls back to vellum-anchor", () => {
+  test("no source-channel guardian falls back to mementra-anchor", () => {
     const result = resolveAnchoredGuardian({
       guardians: [
         gw({
-          channelType: "vellum",
+          channelType: "mementra",
           address: "v-addr",
           principalId: "p-anchor",
-          displayName: "Vellum",
+          displayName: "Mementra",
         }),
       ],
       sourceChannel: "telegram",
     });
-    expect(result?.source).toBe("vellum-anchor");
+    expect(result?.source).toBe("mementra-anchor");
     expect(result?.principalId).toBe("p-anchor");
   });
 });
@@ -112,14 +112,14 @@ describe("resolveAnchoredGuardian — gateway empty", () => {
 });
 
 describe("resolveAnchoredGuardian — requireAnchorPrincipal (cosmetic label)", () => {
-  test("vellum guardian with a null principal degrades to null", () => {
+  test("mementra guardian with a null principal degrades to null", () => {
     const result = resolveAnchoredGuardian({
       guardians: [
         gw({
-          channelType: "vellum",
+          channelType: "mementra",
           address: "v-addr",
           principalId: null,
-          displayName: "Vellum",
+          displayName: "Mementra",
         }),
       ],
       sourceChannel: "telegram",
@@ -128,19 +128,19 @@ describe("resolveAnchoredGuardian — requireAnchorPrincipal (cosmetic label)", 
     expect(result).toBeNull();
   });
 
-  test("without requireAnchorPrincipal a null-principal vellum still resolves", () => {
+  test("without requireAnchorPrincipal a null-principal mementra still resolves", () => {
     const result = resolveAnchoredGuardian({
       guardians: [
         gw({
-          channelType: "vellum",
+          channelType: "mementra",
           address: "v-addr",
           principalId: null,
-          displayName: "Vellum",
+          displayName: "Mementra",
         }),
       ],
       sourceChannel: "telegram",
     });
-    expect(result?.source).toBe("vellum-anchor");
+    expect(result?.source).toBe("mementra-anchor");
     expect(result?.principalId).toBeNull();
   });
 });

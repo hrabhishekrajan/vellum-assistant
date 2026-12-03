@@ -10,7 +10,7 @@ import {
 import { useCallback } from "react";
 import type { FC, ReactNode } from "react";
 
-import { ActionMenu, Button, toast } from "@vellumai/design-library";
+import { ActionMenu, Button, toast } from "@mementra/design-library";
 
 import { downloadDocumentPdf } from "@/domains/chat/api/surfaces";
 import { t } from "@/i18n";
@@ -113,7 +113,7 @@ export const AppAssetActions: FC<AppAssetActionsProps> = ({
       <ActionMenu.Item
         icon={ArrowUp}
         label={t("chat:conversationAssetActions.share")}
-        description={t("chat:conversationAssetActions.exportAsVellum")}
+        description={t("chat:conversationAssetActions.exportAsMementra")}
         onSelect={() => void share()}
       />
       <ActionMenu.Item

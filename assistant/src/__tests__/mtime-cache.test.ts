@@ -52,7 +52,7 @@ import {
 
 const ROOT = join(
   tmpdir(),
-  `vellum-mtime-cache-test-${process.pid}-${Date.now()}`,
+  `mementra-mtime-cache-test-${process.pid}-${Date.now()}`,
 );
 
 const PLUGINS_DIR = join(ROOT, "plugins");
@@ -128,7 +128,7 @@ function touchFile(filePath: string, offsetSeconds = 2): void {
 const SIMPLE_PKG = {
   name: "test-plugin",
   version: "1.0.0",
-  peerDependencies: { "@vellumai/plugin-api": "*" },
+  peerDependencies: { "@mementra/plugin-api": "*" },
 };
 
 /** Strictly increasing mtime offset for source-file touches within one test. */
@@ -146,7 +146,7 @@ async function applySourceChangesNow(): Promise<void> {
 // ─── Setup / teardown ────────────────────────────────────────────────────────
 
 beforeAll(() => {
-  process.env.VELLUM_WORKSPACE_DIR = ROOT;
+  process.env.MEMENTRA_WORKSPACE_DIR = ROOT;
 });
 
 beforeEach(() => {

@@ -16,10 +16,7 @@
       "label": "In-Chat Onboarding Tour",
       "description": "Multivariate experiment for the eyes-led in-chat onboarding tour. control = straight to chat after research onboarding (current behavior); tour = the extended tour auto-plays on first workspace entry. Desktop-only: phone-width viewports and the native shell get neither the tour nor its telemetry (not even the exposure event), so the funnel measures desktop sessions exclusively. Targeted via LaunchDarkly (70% tour / 30% control).",
       "defaultEnabled": "control",
-      "values": [
-        "control",
-        "tour"
-      ]
+      "values": ["control", "tour"]
     },
     {
       "id": "user-hosted-enabled",
@@ -36,10 +33,7 @@
       "label": "Vision Mode",
       "description": "Gates hold-to-Live ambient frame sampling in the voice room camera. String-valued so future A/B arms can be added as new values.",
       "defaultEnabled": "off",
-      "values": [
-        "off",
-        "on"
-      ]
+      "values": ["off", "on"]
     },
     {
       "id": "assistant-initiated-threads",
@@ -48,10 +42,7 @@
       "label": "Assistant-Initiated Threads",
       "description": "Gates the sidebar section collecting the conversations the assistant started on its own: rows stamped `source='assistant_initiated'` at creation by producers that opt a thread in (heartbeat realizations worth the user's time; nothing stamps it yet, so the section starts empty and holds only new threads by construction). Transactional notification trails keep `source='notification'` and stay in Chats and the bell. When on, the daemon emits an `assistant` row from the section index and withholds member conversations from the Chats bucket; when off, they stay in Chats and no `assistant` row is emitted, which is the shipped behavior. Deliberately daemon-scope only: the index row is self-describing, so clients render the section on its presence rather than on a flag of their own. A second client-side gate could only hide a section whose rows the daemon has already withheld from Chats, which would lose those threads instead of reverting the feature. String-valued so future A/B arms can be added as new values.",
       "defaultEnabled": "off",
-      "values": [
-        "off",
-        "on"
-      ]
+      "values": ["off", "on"]
     },
     {
       "id": "experiment-activation-flow-2026-06-03",
@@ -60,11 +51,7 @@
       "label": "Activation Flow Experiment 2026-06-03",
       "description": "Multivariate activation-flow experiment. control = standard flow; variant-a = activation rail; personal-page = new sign-up-page variant (front-end only). Targeted via LaunchDarkly.",
       "defaultEnabled": "control",
-      "values": [
-        "control",
-        "variant-a",
-        "personal-page"
-      ]
+      "values": ["control", "variant-a", "personal-page"]
     },
     {
       "id": "local-docker-enabled",
@@ -91,11 +78,11 @@
       "defaultEnabled": false
     },
     {
-      "id": "vellum-hosted-inference",
+      "id": "mementra-hosted-inference",
       "scope": "assistant",
-      "key": "vellum-hosted-inference",
-      "label": "Vellum Hosted Inference",
-      "description": "Show Vellum-hosted GPU models (Qwen3 8B) in the catalog and the Settings Personality sliders that steer them.",
+      "key": "mementra-hosted-inference",
+      "label": "Mementra Hosted Inference",
+      "description": "Show Mementra-hosted GPU models (Qwen3 8B) in the catalog and the Settings Personality sliders that steer them.",
       "defaultEnabled": false
     },
     {
@@ -295,7 +282,7 @@
       "scope": "client",
       "key": "paired-devices-ui",
       "label": "Paired Devices UI",
-      "description": "Show the paired-devices list and revoke controls inside the pair-a-device settings card. Visibility only; `vellum devices` on the host stays available.",
+      "description": "Show the paired-devices list and revoke controls inside the pair-a-device settings card. Visibility only; `mementra devices` on the host stays available.",
       "defaultEnabled": false
     },
     {
@@ -383,7 +370,7 @@
       "scope": "client",
       "key": "account-mfa",
       "label": "Account MFA",
-      "description": "Surface the Security settings page where users enroll and manage TOTP two-factor authentication for their Vellum (WorkOS) account. Applies to email/password sign-in only.",
+      "description": "Surface the Security settings page where users enroll and manage TOTP two-factor authentication for their Mementra (WorkOS) account. Applies to email/password sign-in only.",
       "defaultEnabled": false
     },
     {
@@ -399,7 +386,7 @@
       "scope": "client",
       "key": "marketing-pricing-takeover",
       "label": "Marketing Pricing Takeover",
-      "description": "Gates the marketing pricing takeover page (www.vellum.ai/pricing) and the `/assistant/checkout?package=<slug>` deep link its package CTAs target. One flag covers both halves of the funnel so they can never be enabled independently and strand a CTA. When off, the checkout deep link redirects to the in-app plans takeover.",
+      "description": "Gates the marketing pricing takeover page (www.mementra.ai/pricing) and the `/assistant/checkout?package=<slug>` deep link its package CTAs target. One flag covers both halves of the funnel so they can never be enabled independently and strand a CTA. When off, the checkout deep link redirects to the in-app plans takeover.",
       "defaultEnabled": false
     },
     {
@@ -471,7 +458,7 @@
       "scope": "client",
       "key": "channel-conversation-sidecar",
       "label": "Channel Conversation Sidecar",
-      "description": "Renders a conversation bound to an external channel (Slack, Telegram, Discord, phone, email, and any other channel adapter) as two lanes in web chat: Vellum stays the primary full-width lane, and the canonical external-channel transcript moves into the existing read-only right drawer, opened from a channel-thread control in the chat header. Rows the client can attribute to the external channel are drawn once, in the drawer, instead of being blended into the Vellum lane. The drawer offers an Open in <channel> secondary action and a per-message Reference in Vellum action that stages one quoted reference above the Vellum composer. The Vellum composer stays the only input; nothing about delivery, routing, or permissions changes. Off leaves the header deep-link pill and the blended transcript unchanged.",
+      "description": "Renders a conversation bound to an external channel (Slack, Telegram, Discord, phone, email, and any other channel adapter) as two lanes in web chat: Mementra stays the primary full-width lane, and the canonical external-channel transcript moves into the existing read-only right drawer, opened from a channel-thread control in the chat header. Rows the client can attribute to the external channel are drawn once, in the drawer, instead of being blended into the Mementra lane. The drawer offers an Open in <channel> secondary action and a per-message Reference in Mementra action that stages one quoted reference above the Mementra composer. The Mementra composer stays the only input; nothing about delivery, routing, or permissions changes. Off leaves the header deep-link pill and the blended transcript unchanged.",
       "defaultEnabled": false
     },
     {
@@ -523,11 +510,11 @@
       "defaultEnabled": false
     },
     {
-      "id": "velay-webhooks",
+      "id": "aria-webhooks",
       "scope": "assistant",
-      "key": "velay-webhooks",
-      "label": "Velay Webhooks",
-      "description": "Platform pods resolve webhook callback URLs from the Velay-published ingress URL instead of registering platform callback routes. Falls back to platform callback registration while no tunnel URL is published.",
+      "key": "aria-webhooks",
+      "label": "Aria Webhooks",
+      "description": "Platform pods resolve webhook callback URLs from the Aria-published ingress URL instead of registering platform callback routes. Falls back to platform callback registration while no tunnel URL is published.",
       "defaultEnabled": false
     },
     {
@@ -537,12 +524,7 @@
       "label": "Experiment: Activation Checklist (2026-09-10)",
       "description": "A/B test of the post-onboarding activation checklist (welcome modal, suggestions pill, inspiration list). off = control, the standard chat landing with no checklist; smb / parent / general = the checklist with that persona's task list. Any other value hides the checklist. Percentages per arm are set in LaunchDarkly; the readout keys a user on their first-ever assignment, so a new round gets a new key.",
       "defaultEnabled": "off",
-      "values": [
-        "off",
-        "smb",
-        "parent",
-        "general"
-      ]
+      "values": ["off", "smb", "parent", "general"]
     },
     {
       "id": "send-user-message",
@@ -577,11 +559,11 @@
       "defaultEnabled": false
     },
     {
-      "id": "vellum-trusted-contacts",
+      "id": "mementra-trusted-contacts",
       "scope": "both",
-      "key": "vellum-trusted-contacts",
-      "label": "Vellum Trusted Contacts",
-      "description": "Lets a guardian give another person access to talk to their assistant in the Vellum UI as a trusted contact. Gates contact-role token minting in the gateway, trusted-contact trust resolution for `vellum` channel principals, and the assistant's trusted-contact route allowlist. Off: none of those surfaces admit a contact, and the assistant stays reachable only by its guardian.",
+      "key": "mementra-trusted-contacts",
+      "label": "Mementra Trusted Contacts",
+      "description": "Lets a guardian give another person access to talk to their assistant in the Mementra UI as a trusted contact. Gates contact-role token minting in the gateway, trusted-contact trust resolution for `mementra` channel principals, and the assistant's trusted-contact route allowlist. Off: none of those surfaces admit a contact, and the assistant stays reachable only by its guardian.",
       "defaultEnabled": false
     }
   ]

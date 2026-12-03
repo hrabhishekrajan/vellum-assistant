@@ -3,7 +3,7 @@
  *
  * Serves ten operations:
  *   - platform_status (GET platform/status): aggregates platform context,
- *     credentials, assistant ID, and webhook secret. (Velay tunnel status
+ *     credentials, assistant ID, and webhook secret. (Aria tunnel status
  *     lives on the gateway — see gateway_status.)
  *   - platform_connect (POST platform/connect): reports whether the stored
  *     credentials still connect, and when the stored key has been rejected,
@@ -31,12 +31,12 @@ import {
   type BillingPlanId,
   extraCreditUsd,
   planCreditUsedFraction,
-} from "@vellumai/service-contracts/plan-credit";
+} from "@mementra/service-contracts/plan-credit";
 import {
   type PlatformCredentialVerificationStatus,
   type PlatformVerifyCredentialResponse,
   PlatformVerifyCredentialResponseSchema,
-} from "@vellumai/service-contracts/platform-credential";
+} from "@mementra/service-contracts/platform-credential";
 import { z } from "zod";
 
 import {
@@ -75,11 +75,11 @@ import type { RouteDefinition, RouteHandlerArgs } from "./types.js";
 // ---------------------------------------------------------------------------
 
 const CREDENTIAL_KEYS = {
-  baseUrl: { service: "vellum", field: "platform_base_url" },
-  apiKey: { service: "vellum", field: "assistant_api_key" },
-  assistantId: { service: "vellum", field: "platform_assistant_id" },
-  organizationId: { service: "vellum", field: "platform_organization_id" },
-  userId: { service: "vellum", field: "platform_user_id" },
+  baseUrl: { service: "mementra", field: "platform_base_url" },
+  apiKey: { service: "mementra", field: "assistant_api_key" },
+  assistantId: { service: "mementra", field: "platform_assistant_id" },
+  organizationId: { service: "mementra", field: "platform_organization_id" },
+  userId: { service: "mementra", field: "platform_user_id" },
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -307,7 +307,7 @@ async function handlePlatformStatus(
   const [organizationId, userId, webhookSecretRaw] = await Promise.all([
     resolvePlatformOrganizationId(),
     resolvePlatformUserId(),
-    getSecureKeyAsync(credentialKey("vellum", "webhook_secret")),
+    getSecureKeyAsync(credentialKey("mementra", "webhook_secret")),
   ]);
 
   const hasWebhookSecret = !!webhookSecretRaw;
@@ -678,7 +678,7 @@ async function fetchPlatformJson(
 
   if (!context.platformBaseUrl || !context.authHeader) {
     throw new UnprocessableEntityError(
-      "Platform credentials not available — run 'assistant platform connect' or set VELLUM_PLATFORM_URL",
+      "Platform credentials not available — run 'assistant platform connect' or set MEMENTRA_PLATFORM_URL",
     );
   }
 
@@ -924,7 +924,7 @@ export const ROUTES: RouteDefinition[] = [
     },
     summary: "Get platform deployment context and connection status",
     description:
-      "Aggregates platform context, credentials, assistant ID, and webhook secret. Velay tunnel status is reported separately by gateway_status.",
+      "Aggregates platform context, credentials, assistant ID, and webhook secret. Aria tunnel status is reported separately by gateway_status.",
     tags: ["platform"],
     handler: handlePlatformStatus,
     responseBody: PlatformStatusResponseSchema,
@@ -937,7 +937,7 @@ export const ROUTES: RouteDefinition[] = [
       requiredScopes: ["settings.write"],
       allowedPrincipalTypes: LOCAL_PRINCIPALS,
     },
-    summary: "Connect to the Vellum Platform",
+    summary: "Connect to the Mementra Platform",
     description:
       "Checks whether the stored platform credentials still connect. Reports a stored key the platform rejects as credentialRejected, so the caller can direct the user to sign in again and replace it.",
     tags: ["platform"],
@@ -957,7 +957,7 @@ export const ROUTES: RouteDefinition[] = [
       requiredScopes: ["settings.read"],
       allowedPrincipalTypes: ACTOR_PRINCIPALS,
     },
-    summary: "Verify the Vellum-managed credential against the platform",
+    summary: "Verify the Mementra-managed credential against the platform",
     description:
       "Asks the platform whether the stored assistant API key authenticates. POST because it performs a check; the result is returned, not stored.",
     tags: ["platform"],
@@ -972,7 +972,7 @@ export const ROUTES: RouteDefinition[] = [
       requiredScopes: ["settings.write"],
       allowedPrincipalTypes: LOCAL_PRINCIPALS,
     },
-    summary: "Disconnect from the Vellum Platform",
+    summary: "Disconnect from the Mementra Platform",
     description:
       "Deletes stored platform credentials and emits platform_disconnected signal to connected clients.",
     tags: ["platform"],

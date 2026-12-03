@@ -13,7 +13,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { fn } from "storybook/test";
 
-import { cn } from "@vellumai/design-library";
+import { cn } from "@mementra/design-library";
 
 import {
   makeSamplePreview,

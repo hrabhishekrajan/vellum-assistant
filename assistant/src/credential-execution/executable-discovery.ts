@@ -11,7 +11,7 @@ import { existsSync } from "node:fs";
 import {
   isNamedPipePath,
   resolveIpcEndpoint,
-} from "@vellumai/ipc-server-utils";
+} from "@mementra/ipc-server-utils";
 
 import { getLogger } from "../util/logger.js";
 

@@ -118,8 +118,8 @@ export default defineConfig(({ mode }) => {
       react(),
       sentryVitePlugin({
         disable: !sentryUploadEnabled,
-        org: env.SENTRY_ORG || "vellum",
-        project: env.SENTRY_PROJECT || "vellum-assistant-web",
+        org: env.SENTRY_ORG || "mementra",
+        project: env.SENTRY_PROJECT || "mementra-assistant-web",
         authToken: env.SENTRY_AUTH_TOKEN,
         // The plugin fails the build by default when a source-map upload errors.
         // Builds that set SENTRY_ALLOW_UPLOAD_FAILURE (the Electron release /
@@ -155,7 +155,7 @@ export default defineConfig(({ mode }) => {
       dedupe: ["react", "react-dom"],
     },
     optimizeDeps: {
-      // Deep `@vellumai/design-library/components/*` imports resolve to .tsx
+      // Deep `@mementra/design-library/components/*` imports resolve to .tsx
       // source, which the dep optimizer won't auto-prebundle — those modules
       // are served raw. A bare import in a raw-served module is rewritten to
       // a prebundled chunk only when the specifier is already in the

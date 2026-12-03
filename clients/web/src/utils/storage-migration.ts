@@ -2,12 +2,12 @@
  * One-time localStorage key migrations.
  *
  * All app-owned localStorage keys must start with either:
- * - `vellum:` — user-scoped, cleared on logout
+ * - `mementra:` — user-scoped, cleared on logout
  * - `device:` — device-scoped, preserved across sessions
  *
  * This module renames legacy keys (unprefixed, `onboarding.`, `voice:`,
- * `ff:client:`, `gw:`, `local:`, `integrations.`, `vellum_`) to the
- * canonical `vellum:` namespace so that session-cleanup.ts can use a
+ * `ff:client:`, `gw:`, `local:`, `integrations.`, `mementra_`) to the
+ * canonical `mementra:` namespace so that session-cleanup.ts can use a
  * single prefix check instead of a brittle allowlist.
  *
  * Migrations are idempotent — safe to re-run on every app startup.
@@ -111,15 +111,15 @@ export function removePersistedPairedGatewayCredential(): void {
   }
   try {
     const source =
-      localStorage.getItem("vellum:gw:tokenSource") ??
+      localStorage.getItem("mementra:gw:tokenSource") ??
       localStorage.getItem("gw:tokenSource");
     if (!source?.includes("/__gateway-paired/")) {
       return;
     }
     for (const key of [
-      "vellum:gw:token",
-      "vellum:gw:expiresAt",
-      "vellum:gw:tokenSource",
+      "mementra:gw:token",
+      "mementra:gw:expiresAt",
+      "mementra:gw:tokenSource",
       "gw:token",
       "gw:expiresAt",
       "gw:tokenSource",
@@ -150,12 +150,12 @@ function removeAllWithPrefix(prefix: string): void {
 
 /**
  * Collapse the two legacy selection schemes — the tab-local
- * `vellum:local:selectedAssistantId` and the per-org
- * `vellum:currentAssistantId:<org>` map — into the single
- * `vellum:selectedAssistantId` key.
+ * `mementra:local:selectedAssistantId` and the per-org
+ * `mementra:currentAssistantId:<org>` map — into the single
+ * `mementra:selectedAssistantId` key.
  *
  * Among per-org entries, prefer the persisted active org's selection (the org
- * store records it in sessionStorage as `vellum_active_organization_id`) so a
+ * store records it in sessionStorage as `mementra_active_organization_id`) so a
  * multi-org user keeps their current org's pick. Only when that's absent does
  * the lexicographically-smallest org suffix win — deterministic and idempotent.
  * A non-ideal pick self-heals on read: `resolveSelectedAssistantId` validates
@@ -166,9 +166,9 @@ export function collapseSelectedAssistantKeys(): void {
   if (typeof window === "undefined") {
     return;
   }
-  const target = "vellum:selectedAssistantId";
-  const tabLocalKey = "vellum:local:selectedAssistantId";
-  const perOrgPrefix = "vellum:currentAssistantId:";
+  const target = "mementra:selectedAssistantId";
+  const tabLocalKey = "mementra:local:selectedAssistantId";
+  const perOrgPrefix = "mementra:currentAssistantId:";
   try {
     if (localStorage.getItem(target) === null) {
       let candidate = localStorage.getItem(tabLocalKey);
@@ -204,7 +204,7 @@ export function collapseSelectedAssistantKeys(): void {
 function activeOrgSelection(perOrgPrefix: string): string | null {
   let activeOrg: string | null = null;
   try {
-    activeOrg = sessionStorage.getItem("vellum_active_organization_id");
+    activeOrg = sessionStorage.getItem("mementra_active_organization_id");
   } catch {
     return null;
   }
@@ -230,114 +230,114 @@ export function runStorageMigrations(): void {
 
   // -- Static key renames ------------------------------------------------
 
-  // Unprefixed → vellum: (these escaped cleanup entirely before)
-  migrateKey("assistantSidebarCollapsed", "vellum:sidebar:collapsed");
-  migrateKey("assistantSidebarWidth", "vellum:sidebar:width");
+  // Unprefixed → mementra: (these escaped cleanup entirely before)
+  migrateKey("assistantSidebarCollapsed", "mementra:sidebar:collapsed");
+  migrateKey("assistantSidebarWidth", "mementra:sidebar:width");
 
-  // voice: → vellum:voice:
-  migrateKey("voice:permissionPrimerSeen", "vellum:voice:permissionPrimerSeen");
+  // voice: → mementra:voice:
+  migrateKey("voice:permissionPrimerSeen", "mementra:voice:permissionPrimerSeen");
   // `voice:conversationTimeoutSeconds` is intentionally not migrated: the
   // setting was a leftover of the Swift macOS app, and nothing on web has read
   // it since that client was removed.
-  migrateKey("voice:ttsProvider", "vellum:voice:ttsProvider");
-  migrateKey("voice:sttProvider", "vellum:voice:sttProvider");
-  migrateKey("voice:activationKey", "vellum:voice:activationKey");
+  migrateKey("voice:ttsProvider", "mementra:voice:ttsProvider");
+  migrateKey("voice:sttProvider", "mementra:voice:sttProvider");
+  migrateKey("voice:activationKey", "mementra:voice:activationKey");
 
-  // integrations. → vellum:integrations:
+  // integrations. → mementra:integrations:
   migrateKey(
     "integrations.bannerDismissed",
-    "vellum:integrations:bannerDismissed",
+    "mementra:integrations:bannerDismissed",
   );
 
-  // onboarding. → vellum:onboarding:
-  migrateKey("onboarding.tosAccepted", "vellum:onboarding:tosAccepted");
-  migrateKey("onboarding.aiDataConsent", "vellum:onboarding:aiDataConsent");
+  // onboarding. → mementra:onboarding:
+  migrateKey("onboarding.tosAccepted", "mementra:onboarding:tosAccepted");
+  migrateKey("onboarding.aiDataConsent", "mementra:onboarding:aiDataConsent");
   removeKey("onboarding.completed");
-  removeKey("vellum:onboarding:completed");
-  migrateKey("onboarding.selectedVersion", "vellum:onboarding:selectedVersion");
+  removeKey("mementra:onboarding:completed");
+  migrateKey("onboarding.selectedVersion", "mementra:onboarding:selectedVersion");
 
-  // vellum:skillsTabTipDismissed → vellum:skills:tipDismissed (consistent naming)
-  migrateKey("vellum:skillsTabTipDismissed", "vellum:skills:tipDismissed");
+  // mementra:skillsTabTipDismissed → mementra:skills:tipDismissed (consistent naming)
+  migrateKey("mementra:skillsTabTipDismissed", "mementra:skills:tipDismissed");
 
-  // vellum_ → vellum:ai: (AI settings page)
-  migrateKey("vellum_image_gen_mode", "vellum:ai:imageGenMode");
-  migrateKey("vellum_image_gen_model", "vellum:ai:imageGenModel");
+  // mementra_ → mementra:ai: (AI settings page)
+  migrateKey("mementra_image_gen_mode", "mementra:ai:imageGenMode");
+  migrateKey("mementra_image_gen_model", "mementra:ai:imageGenModel");
   // Image generation is configured by provider alone; convert a stored
   // legacy mode into the equivalent provider so a previously-managed
   // browser does not fall back to the BYOK default before the daemon
   // config loads.
   try {
-    if (localStorage.getItem("vellum:ai:imageGenProvider") === null) {
-      const legacyImageGenMode = localStorage.getItem("vellum:ai:imageGenMode");
+    if (localStorage.getItem("mementra:ai:imageGenProvider") === null) {
+      const legacyImageGenMode = localStorage.getItem("mementra:ai:imageGenMode");
       if (legacyImageGenMode === "managed") {
-        localStorage.setItem("vellum:ai:imageGenProvider", "vellum");
+        localStorage.setItem("mementra:ai:imageGenProvider", "mementra");
       } else if (legacyImageGenMode === "your-own") {
-        localStorage.setItem("vellum:ai:imageGenProvider", "gemini");
+        localStorage.setItem("mementra:ai:imageGenProvider", "gemini");
       }
     }
   } catch {
     // Storage unavailable. Retry on next load.
   }
-  migrateKey("vellum_web_search_mode", "vellum:ai:webSearchMode");
-  migrateKey("vellum_web_search_provider", "vellum:ai:webSearchProvider");
-  migrateKey("vellum_email_mode", "vellum:ai:emailMode");
-  migrateKey("vellum_email_byo_provider", "vellum:ai:emailByoProvider");
-  migrateKey("vellum_gemini_key", "vellum:ai:geminiKey");
-  migrateKey("vellum_perplexity_key", "vellum:ai:perplexityKey");
-  migrateKey("vellum_brave_key", "vellum:ai:braveKey");
-  migrateKey("vellum_tavily_key", "vellum:ai:tavilyKey");
+  migrateKey("mementra_web_search_mode", "mementra:ai:webSearchMode");
+  migrateKey("mementra_web_search_provider", "mementra:ai:webSearchProvider");
+  migrateKey("mementra_email_mode", "mementra:ai:emailMode");
+  migrateKey("mementra_email_byo_provider", "mementra:ai:emailByoProvider");
+  migrateKey("mementra_gemini_key", "mementra:ai:geminiKey");
+  migrateKey("mementra_perplexity_key", "mementra:ai:perplexityKey");
+  migrateKey("mementra_brave_key", "mementra:ai:braveKey");
+  migrateKey("mementra_tavily_key", "mementra:ai:tavilyKey");
 
-  // vellumDebug. → vellum:debug:
+  // mementraDebug. → mementra:debug:
   migrateKey(
-    "vellumDebug.flags.impersonateAssistantVersion",
-    "vellum:debug:impersonateAssistantVersion",
+    "mementraDebug.flags.impersonateAssistantVersion",
+    "mementra:debug:impersonateAssistantVersion",
   );
 
-  // gw: → vellum:gw:
-  migrateKey("gw:token", "vellum:gw:token");
-  migrateKey("gw:expiresAt", "vellum:gw:expiresAt");
-  migrateKey("gw:tokenSource", "vellum:gw:tokenSource");
+  // gw: → mementra:gw:
+  migrateKey("gw:token", "mementra:gw:token");
+  migrateKey("gw:expiresAt", "mementra:gw:expiresAt");
+  migrateKey("gw:tokenSource", "mementra:gw:tokenSource");
   removePersistedPairedGatewayCredential();
 
-  // local: → vellum:local:
-  migrateKey("local:lockfile", "vellum:local:lockfile");
-  migrateKey("local:selectedAssistantId", "vellum:local:selectedAssistantId");
+  // local: → mementra:local:
+  migrateKey("local:lockfile", "mementra:local:lockfile");
+  migrateKey("local:selectedAssistantId", "mementra:local:selectedAssistantId");
 
   // Flag key renames. A developer's local override is stored under the flag
   // key, so renaming a key orphans the override and the flag silently falls
   // back to its registry default.
-  migrateKey("vellum:ff:watch", "vellum:ff:teach");
+  migrateKey("mementra:ff:watch", "mementra:ff:teach");
 
   // -- Prefix renames (dynamic/per-entity keys) --------------------------
 
-  // voice: per-provider keys → vellum:voice:
-  migratePrefix("voice:ttsApiKey:", "vellum:voice:ttsApiKey:");
-  migratePrefix("voice:ttsVoiceId:", "vellum:voice:ttsVoiceId:");
-  migratePrefix("voice:sttApiKey:", "vellum:voice:sttApiKey:");
+  // voice: per-provider keys → mementra:voice:
+  migratePrefix("voice:ttsApiKey:", "mementra:voice:ttsApiKey:");
+  migratePrefix("voice:ttsVoiceId:", "mementra:voice:ttsVoiceId:");
+  migratePrefix("voice:sttApiKey:", "mementra:voice:sttApiKey:");
 
-  // ff:client: → vellum:ff:
-  migratePrefix("ff:client:", "vellum:ff:");
+  // ff:client: → mementra:ff:
+  migratePrefix("ff:client:", "mementra:ff:");
 
-  // Unprefixed per-entity → vellum:
+  // Unprefixed per-entity → mementra:
   migratePrefix(
     "disk-pressure-warning-dismissed-",
-    "vellum:diskPressureDismissed:",
+    "mementra:diskPressureDismissed:",
   );
 
-  // vellum_ per-org → vellum:
-  migratePrefix("vellum_current_assistant_id__", "vellum:currentAssistantId:");
+  // mementra_ per-org → mementra:
+  migratePrefix("mementra_current_assistant_id__", "mementra:currentAssistantId:");
 
   // Collapse the canonicalized legacy selection keys (tab-local + per-org map)
-  // into the single `vellum:selectedAssistantId`. Must run AFTER the renames
+  // into the single `mementra:selectedAssistantId`. Must run AFTER the renames
   // above so it sees the canonical key names.
   collapseSelectedAssistantKeys();
 
   // -- Value format migrations ---------------------------------------------
   // Skills tip was stored as "1"; getLocalBool expects "true".
-  migrateValue("vellum:skills:tipDismissed", "1", "true");
+  migrateValue("mementra:skills:tipDismissed", "1", "true");
 
   // -- Dead key removals --------------------------------------------------
-  // Legacy nudge keys superseded by the `vellum:nudge-prefs` Zustand
+  // Legacy nudge keys superseded by the `mementra:nudge-prefs` Zustand
   // persist store. Also remove the one-time cleanup flag itself.
   removeKey("app.githubNudge.starred");
   removeKey("app.githubNudge.bannerDismissed");
@@ -351,5 +351,5 @@ export function runStorageMigrations(): void {
   removeKey("device:tips:records");
   removeKey("device:tips:enabled");
   removeKey("device:tips:first_seen_at");
-  removeKey("vellum:ff-str:proactiveTips");
+  removeKey("mementra:ff-str:proactiveTips");
 }

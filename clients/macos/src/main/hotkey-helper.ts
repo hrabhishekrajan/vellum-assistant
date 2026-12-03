@@ -20,14 +20,14 @@ import {
   HELPER_HOTKEY_READ_FRONT_SELECTION,
   HELPER_HOTKEY_SET_CHORDS,
   HELPER_HOTKEY_SET_MODIFIER_HOLD,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 import {
   DICTATION_PUSH_SAMPLE_RATE,
   dictationPartialsHelperResultSchema,
   DictationOwnerRouter,
   requestDictationTranscription,
   toAudioBuffer,
-} from "@vellumai/electron-desktop/dictation-routing";
+} from "@mementra/electron-desktop/dictation-routing";
 import type {
   ChordBinding,
   ChordRegistrationResult,
@@ -40,7 +40,7 @@ import type {
   HotkeySelectionResult,
   ModifierHold,
   ModifierHoldRegistrationResult,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 
 import {
   coachmarkPressed,
@@ -638,7 +638,7 @@ const queryBundledMacHelperPermission = async (
   kind: MacHelperPermissionKind,
 ): Promise<unknown> => {
   const tempDir = await mkdtemp(
-    path.join(tmpdir(), "vellum-mac-helper-permission-"),
+    path.join(tmpdir(), "mementra-mac-helper-permission-"),
   );
   const outputPath = path.join(tempDir, "status.json");
 
@@ -917,15 +917,15 @@ const sendHotkeyEventToOwner = (event: HotkeyEvent): void => {
     if (chordOwner === null || chordOwner.isDestroyed()) {
       return;
     }
-    chordOwner.send("vellum:helper:hotkey:event", event);
+    chordOwner.send("mementra:helper:hotkey:event", event);
     return;
   }
   holdIsOpen = event.state === "down";
-  hotkeyOwnerTarget()?.send("vellum:helper:hotkey:event", event);
+  hotkeyOwnerTarget()?.send("mementra:helper:hotkey:event", event);
 };
 
 const sendInputActivityToOwner = (): void => {
-  // A press on the companion is a press on Vellum's own controls: the offer
+  // A press on the companion is a press on Mementra's own controls: the offer
   // those controls answer must not be taken down by the click answering it.
   if (isPointerOnCompanion()) {
     return;
@@ -952,7 +952,7 @@ const sendSyntheticHotkeyUpIfNeeded = (): void => {
 const sendHelperStateToRenderers = (state: MacHelperState): void => {
   for (const win of BrowserWindow.getAllWindows()) {
     if (win.webContents.isDestroyed()) continue;
-    win.webContents.send("vellum:helper:state", state);
+    win.webContents.send("mementra:helper:state", state);
   }
 };
 
@@ -1131,9 +1131,9 @@ export const installHotkeyHelper = (): void => {
   );
   unsubscribeHelperState = client.onState(handleHelperState);
 
-  handle("vellum:helper:ping", z.tuple([]), () => ping());
-  handle("vellum:helper:state:get", z.tuple([]), () => client.getState());
-  handle("vellum:helper:restart", z.tuple([]), () => restartHelper());
+  handle("mementra:helper:ping", z.tuple([]), () => ping());
+  handle("mementra:helper:state:get", z.tuple([]), () => client.getState());
+  handle("mementra:helper:restart", z.tuple([]), () => restartHelper());
 
   handle(
     HELPER_HOTKEY_SET_MODIFIER_HOLD,
@@ -1188,7 +1188,7 @@ export const installHotkeyHelper = (): void => {
 
   // High-frequency fire-and-forget PCM from the partials owner — plain
   // `on`, not `handle`: a round-trip per ~100ms chunk buys nothing.
-  ipcMain.on("vellum:helper:dictation:audio", (event, chunk: unknown) => {
+  ipcMain.on("mementra:helper:dictation:audio", (event, chunk: unknown) => {
     if (!dictationOwners.ownsPartials(event.sender)) {
       audioChunkCount += 1;
       if (audioChunkCount === 1 || audioChunkCount % 50 === 0) {
@@ -1236,7 +1236,7 @@ export const installHotkeyHelper = (): void => {
 
 export const __resetForTesting = (): void => {
   installed = false;
-  ipcMain.removeAllListeners("vellum:helper:dictation:audio");
+  ipcMain.removeAllListeners("mementra:helper:dictation:audio");
   platformForTesting = null;
   supervisorOptionsForTesting = {};
   modifierHoldBinding = { kind: "off" };

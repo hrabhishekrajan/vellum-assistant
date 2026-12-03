@@ -3,9 +3,9 @@
  *
  * The platform `/v1/skills/` API flattens skill metadata into top-level
  * fields (`category`, `display_name`, `icon`) rather than the nested
- * `metadata.vellum.*` shape used by the local `catalog.json`. Both
+ * `metadata.mementra.*` shape used by the local `catalog.json`. Both
  * `fetchCatalog` (remote) and `readLocalCatalog` (local file) must produce a
- * canonical `CatalogSkill` whose `metadata.vellum.category` is populated, so
+ * canonical `CatalogSkill` whose `metadata.mementra.category` is populated, so
  * downstream category assignment doesn't fall back to "system" for every skill.
  */
 
@@ -42,7 +42,7 @@ function stubFetchJson(payload: unknown): typeof fetch {
 }
 
 describe("fetchCatalog normalization", () => {
-  test("re-nests the platform's flattened category under metadata.vellum", async () => {
+  test("re-nests the platform's flattened category under metadata.mementra", async () => {
     globalThis.fetch = stubFetchJson({
       skills: [
         {
@@ -63,13 +63,13 @@ describe("fetchCatalog normalization", () => {
     expect(catalog).toHaveLength(1);
     const [skill] = catalog;
     expect(skill.id).toBe("amazon");
-    expect(skill.metadata?.vellum?.category).toBe("commerce");
-    expect(skill.metadata?.vellum?.["display-name"]).toBe("Amazon");
+    expect(skill.metadata?.mementra?.category).toBe("commerce");
+    expect(skill.metadata?.mementra?.["display-name"]).toBe("Amazon");
     expect(skill.icon).toBe("🛒");
     expect(skill.metadata?.icon).toBe("🛒");
     expect(skill.updatedAt).toBe("2026-04-19T19:26:17Z");
     expect(skill.platforms).toEqual(["windows"]);
-    expect(skill.metadata?.vellum?.platforms).toEqual(["windows"]);
+    expect(skill.metadata?.mementra?.platforms).toEqual(["windows"]);
   });
 
   test("leaves category undefined when the API omits it", async () => {
@@ -80,7 +80,7 @@ describe("fetchCatalog normalization", () => {
     const catalog = await fetchCatalog();
 
     expect(catalog).toHaveLength(1);
-    expect(catalog[0].metadata?.vellum?.category).toBeUndefined();
+    expect(catalog[0].metadata?.mementra?.category).toBeUndefined();
   });
 
   test("drops malformed entries without throwing", async () => {
@@ -99,13 +99,13 @@ describe("fetchCatalog normalization", () => {
 
     expect(catalog).toHaveLength(1);
     expect(catalog[0].id).toBe("valid");
-    expect(catalog[0].metadata?.vellum?.category).toBe("email");
+    expect(catalog[0].metadata?.mementra?.category).toBe("email");
   });
 });
 
 describe("readLocalCatalog normalization", () => {
-  test("reads the nested metadata.vellum.category from catalog.json", () => {
-    const dir = mkdtempSync(join(tmpdir(), "vellum-catalog-"));
+  test("reads the nested metadata.mementra.category from catalog.json", () => {
+    const dir = mkdtempSync(join(tmpdir(), "mementra-catalog-"));
     try {
       writeFileSync(
         join(dir, "catalog.json"),
@@ -118,7 +118,7 @@ describe("readLocalCatalog normalization", () => {
               description: "Task management",
               metadata: {
                 icon: "✅",
-                vellum: {
+                mementra: {
                   "display-name": "Tasks",
                   category: "productivity",
                   platforms: ["macos", "linux"],
@@ -132,8 +132,8 @@ describe("readLocalCatalog normalization", () => {
       const catalog = readLocalCatalog(dir);
 
       expect(catalog).toHaveLength(1);
-      expect(catalog[0].metadata?.vellum?.category).toBe("productivity");
-      expect(catalog[0].metadata?.vellum?.["display-name"]).toBe("Tasks");
+      expect(catalog[0].metadata?.mementra?.category).toBe("productivity");
+      expect(catalog[0].metadata?.mementra?.["display-name"]).toBe("Tasks");
       expect(catalog[0].platforms).toEqual(["macos", "linux"]);
     } finally {
       rmSync(dir, { recursive: true, force: true });

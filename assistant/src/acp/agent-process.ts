@@ -63,7 +63,7 @@ function isEnvVarMethod(
 
 /**
  * Factory function type for creating ACP client handlers.
- * PR 5 will provide the real VellumAcpClientHandler implementation.
+ * PR 5 will provide the real MementraAcpClientHandler implementation.
  */
 export type AcpClientFactory = (agent: Agent) => Client;
 
@@ -215,7 +215,7 @@ export class AcpAgentProcess {
 
     const response = await connection.initialize({
       protocolVersion: acp.PROTOCOL_VERSION,
-      clientInfo: { name: "vellum", version: "1.0.0" },
+      clientInfo: { name: "mementra", version: "1.0.0" },
       clientCapabilities: {
         fs: { readTextFile: true, writeTextFile: true },
         terminal: true,
@@ -405,7 +405,7 @@ export class AcpAgentProcess {
    * Per the ACP spec, the agent replays the session's conversation history
    * as `session/update` notifications before the load response resolves;
    * callers should suppress forwarding of those replayed updates (see
-   * VellumAcpClientHandler.beginReplaySuppression).
+   * MementraAcpClientHandler.beginReplaySuppression).
    */
   async loadSession(
     sessionId: string,

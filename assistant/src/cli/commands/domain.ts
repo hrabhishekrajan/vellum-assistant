@@ -55,7 +55,7 @@ export function registerDomainCommand(program: Command): void {
         "after",
         () => `
 Each assistant can register its own subdomain (e.g. velly.${envDomains().baseDomain})
-for email and web presence. DNS managed by the Vellum platform.
+for email and web presence. DNS managed by the Mementra platform.
 
 Examples:
   $ assistant domain register velly
@@ -77,7 +77,7 @@ Options:
                                (e.g. --email-username hello → hello@velly.${baseDomain})
 
 Registers a subdomain at <subdomain>.${baseDomain}. DNS managed by the
-Vellum platform — no manual DNS changes needed.
+Mementra platform — no manual DNS changes needed.
 
 Examples:
   $ assistant domain register velly

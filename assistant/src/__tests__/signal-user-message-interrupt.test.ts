@@ -92,7 +92,7 @@ mock.module("../security/secret-ingress.js", () => ({
 
 // Only the signals-dir accessor is redirected; the rest of the platform module
 // stays real so nothing else that reads it loses a path.
-const signalsDir = mkdtempSync(join(tmpdir(), "vellum-signal-interrupt-"));
+const signalsDir = mkdtempSync(join(tmpdir(), "mementra-signal-interrupt-"));
 const realPlatform = await import("../util/platform.js");
 mock.module("../util/platform.js", () => ({
   ...realPlatform,

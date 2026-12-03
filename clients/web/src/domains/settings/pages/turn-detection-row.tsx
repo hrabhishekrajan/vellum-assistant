@@ -26,8 +26,8 @@ import { configPatch } from "@/generated/daemon/sdk.gen";
 import { useActiveAssistantId } from "@/assistant/use-active-assistant-id";
 import { useIsOrgReady } from "@/hooks/use-is-org-ready";
 import { useTranslation } from "@/i18n";
-import { toast } from "@vellumai/design-library/components/toast";
-import { Toggle } from "@vellumai/design-library/components/toggle";
+import { toast } from "@mementra/design-library/components/toast";
+import { Toggle } from "@mementra/design-library/components/toggle";
 
 /** The model family whose transcripts carry their own turn boundaries. */
 const TURN_DETECTING_FAMILY = "flux";
@@ -38,7 +38,7 @@ const TURN_DETECTING_FAMILY = "flux";
  * turn-detecting family, so it is the one whose unset state reads as on.
  */
 function isManagedProvider(provider: string): boolean {
-  return provider === "vellum";
+  return provider === "mementra";
 }
 
 /**

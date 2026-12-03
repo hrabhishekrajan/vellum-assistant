@@ -12,7 +12,7 @@ import {
 
 import { z } from "zod";
 
-const WORKSPACE_DIR = process.env.VELLUM_WORKSPACE_DIR!;
+const WORKSPACE_DIR = process.env.MEMENTRA_WORKSPACE_DIR!;
 const CONFIG_PATH = join(WORKSPACE_DIR, "config.json");
 
 function ensureTestDir(): void {
@@ -33,7 +33,7 @@ afterAll(() => {
   mock.restore();
 });
 
-import { VELLUM_MANAGED_CONNECTION_NAME } from "../../providers/vellum-model-routing.js";
+import { MEMENTRA_MANAGED_CONNECTION_NAME } from "../../providers/mementra-model-routing.js";
 import {
   getDefaultProvider,
   resolveDefaultConnectionName,
@@ -56,10 +56,10 @@ describe("LLMSchema.defaultProvider", () => {
 
   test("accepts a provider pinned to a connection", () => {
     const parsed = LLMSchema.parse({
-      defaultProvider: { provider: "vellum", connectionName: "x" },
+      defaultProvider: { provider: "mementra", connectionName: "x" },
     });
     expect(parsed.defaultProvider).toEqual({
-      provider: "vellum",
+      provider: "mementra",
       connectionName: "x",
     });
   });
@@ -157,9 +157,9 @@ describe("resolveDefaultConnectionName", () => {
     ).toBe("my-connection");
   });
 
-  test("vellum resolves to the managed connection name", () => {
-    expect(resolveDefaultConnectionName({ provider: "vellum" })).toBe(
-      VELLUM_MANAGED_CONNECTION_NAME,
+  test("mementra resolves to the managed connection name", () => {
+    expect(resolveDefaultConnectionName({ provider: "mementra" })).toBe(
+      MEMENTRA_MANAGED_CONNECTION_NAME,
     );
   });
 
@@ -187,10 +187,10 @@ describe("resolveDefaultConnectionName", () => {
     );
   });
 
-  test("an explicit pin wins even for vellum", () => {
+  test("an explicit pin wins even for mementra", () => {
     expect(
       resolveDefaultConnectionName({
-        provider: "vellum",
+        provider: "mementra",
         connectionName: "pinned",
       }),
     ).toBe("pinned");

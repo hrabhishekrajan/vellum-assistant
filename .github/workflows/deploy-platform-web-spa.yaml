@@ -49,10 +49,10 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: '1.3.11'
+          bun-version: "1.3.11"
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile --filter=@vellumai/web
+        run: bun install --frozen-lockfile --filter=@mementra/web
 
       - name: Generate API clients
         run: bun run openapi-ts
@@ -74,11 +74,11 @@ jobs:
       #                              Unset keeps Android promotion disabled.
       #   - VITE_STRIPE_PUBLISHABLE_KEY  per-environment secret; publishable keys
       #                              are public, so embedding them is expected
-      #   - VITE_VELAY_HOST          per-environment variable: the live-voice
-      #                              velay host (no scheme), e.g.
-      #                              `velay-dev.vellum.ai` on nonprod. Unset in
+      #   - VITE_ARIA_HOST          per-environment variable: the live-voice
+      #                              aria host (no scheme), e.g.
+      #                              `aria-dev.mementra.ai` on nonprod. Unset in
       #                              prod, where the client defaults to
-      #                              `velay.vellum.ai`. Must match the velay the
+      #                              `aria.mementra.ai`. Must match the aria the
       #                              environment's assistant gateways tunnel to,
       #                              or the live-voice WS upgrade 503s "offline".
       #   - VITE_APP_VERSION         commit SHA baked into the browser bundle
@@ -97,16 +97,16 @@ jobs:
           VITE_PLATFORM_MODE: "true"
           VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
           # Baked into the deployed SPA so the iOS webview (which loads this
-          # bundle via `server.url`) reports to the vellum-assistant-ios project.
+          # bundle via `server.url`) reports to the mementra-assistant-ios project.
           VITE_SENTRY_DSN_IOS: ${{ secrets.SENTRY_DSN_IOS }}
           # Baked into the deployed SPA so the Android webview (which loads this
-          # bundle via `server.url`) reports to the vellum-assistant-android project.
+          # bundle via `server.url`) reports to the mementra-assistant-android project.
           VITE_SENTRY_DSN_ANDROID: ${{ secrets.SENTRY_DSN_ANDROID }}
           VITE_SENTRY_ENVIRONMENT: ${{ vars.VITE_SENTRY_ENVIRONMENT }}
           VITE_SESSION_REPLAY_APP_ID: ${{ vars.VITE_SESSION_REPLAY_APP_ID }}
           VITE_ANDROID_PLAY_STORE_URL: ${{ vars.VITE_ANDROID_PLAY_STORE_URL }}
           VITE_STRIPE_PUBLISHABLE_KEY: ${{ secrets.STRIPE_PUBLISHABLE_KEY }}
-          VITE_VELAY_HOST: ${{ vars.VITE_VELAY_HOST }}
+          VITE_ARIA_HOST: ${{ vars.VITE_ARIA_HOST }}
           VITE_APP_VERSION: ${{ github.sha }}
           VITE_CHANNEL: ${{ inputs.channel }}
           SENTRY_UPLOAD_SOURCE_MAPS: "true"

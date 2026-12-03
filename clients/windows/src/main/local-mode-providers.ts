@@ -1,25 +1,25 @@
 import { app } from "electron";
 import path from "node:path";
 
-import type { DesktopCapabilityRegistry } from "@vellumai/electron-desktop/capability-registry";
+import type { DesktopCapabilityRegistry } from "@mementra/electron-desktop/capability-registry";
 import {
   LOCAL_MODE_CLI,
   LOCAL_MODE_PATHS,
   LOCAL_MODE_SESSION,
-} from "@vellumai/electron-desktop/local-mode";
-import { getSessionToken } from "@vellumai/electron-desktop/session-token-store";
+} from "@mementra/electron-desktop/local-mode";
+import { getSessionToken } from "@mementra/electron-desktop/session-token-store";
 import {
   resolveConfigDir,
   resolveDevCliInvocation,
   resolveEnvironmentName,
   resolveLockfilePaths,
   type CliInvocation,
-} from "@vellumai/local-mode";
+} from "@mementra/local-mode";
 
 import { provisionCliRuntime, resolveCliRuntimePaths } from "./cli-installer";
 
 const resolveCliInvocation = async (): Promise<CliInvocation> => {
-  const override = process.env.VELLUM_CLI_PATH;
+  const override = process.env.MEMENTRA_CLI_PATH;
   if (override) {
     return { command: "bun", baseArgs: ["run", override] };
   }
@@ -41,7 +41,7 @@ const resolveCliInvocation = async (): Promise<CliInvocation> => {
     ),
   );
   return {
-    command: path.join(runtime.installDir, "vellum.exe"),
+    command: path.join(runtime.installDir, "mementra.exe"),
     baseArgs: [],
   };
 };

@@ -1,4 +1,4 @@
-# Vellum Assistant - Windows (Electron)
+# Mementra Assistant - Windows (Electron)
 
 The Windows desktop client. Like `clients/macos`, this is an Electron shell
 around the `clients/web` renderer: in dev it loads the Vite dev server (or
@@ -10,20 +10,20 @@ bundled `resources/cli-runtime/web-dist` over a privileged `app://` protocol.
 - `src/main/index.ts` boots the hardened shell (single-instance lock,
   per-environment `userData`, `app://` serving with path-traversal protection,
   local, paired, and platform request forwarding, paired-request frame-origin
-  enforcement, CSP, a permission allowlist, and sandboxed `vellumapp://`
+  enforcement, CSP, a permission allowlist, and sandboxed `mementraapp://`
   serving) and then composes `src/main/features/*`.
 - `src/main/features/*` and `src/preload/features/*` are capability modules
-  installed through the registries in `@vellumai/electron-desktop`. Every
+  installed through the registries in `@mementra/electron-desktop`. Every
   `.ts` file in those directories is picked up automatically; a new capability
   is a new file, never an edit to `index.ts`.
 - `src/preload/core-capabilities.ts` is the always-present core of
-  `window.vellum`; `src/preload/bridge-parity.test.ts` holds the composed
-  bridge to the full `VellumBridge` contract against the macOS preload.
-- `native/Vellum.WindowsHelper` is the same-user, non-elevated JSON-RPC helper
+  `window.mementra`; `src/preload/bridge-parity.test.ts` holds the composed
+  bridge to the full `MementraBridge` contract against the macOS preload.
+- `native/Mementra.WindowsHelper` is the same-user, non-elevated JSON-RPC helper
   behind UI Automation observation, verified input, dictation, toasts, and
   text insertion (security model in `native/README.md`).
-  `native/Vellum.PreviewHandler` is the Explorer preview and thumbnail handler
-  for `.vellum` bundles.
+  `native/Mementra.PreviewHandler` is the Explorer preview and thumbnail handler
+  for `.mementra` bundles.
 - `src/main/features/voice-mode-chord.ts` registers the voice mode shortcut's
   bare-modifier binding with the helper's low-level keyboard hook, because an
   Electron `globalShortcut` cannot express one. A clean tap (chord down, chord
@@ -52,9 +52,9 @@ Packaged Windows startup installs the bundled CLI runtime for the current user:
 - `<Electron userData>/cli/install-state.json` records the current runtime and
   one valid fallback. Reusing an older installed version preserves the prior
   current version as the fallback.
-- A small owned launcher is installed under `%LOCALAPPDATA%\Vellum\bin` and
+- A small owned launcher is installed under `%LOCALAPPDATA%\Mementra\bin` and
   delegates to the selected versioned runtime. Non-production channels use
-  separate launcher directories. A launcher without the Vellum ownership
+  separate launcher directories. A launcher without the Mementra ownership
   marker is left untouched.
 - Long-lived assistant, gateway, and worker executables remain in the
   versioned runtime. Provisioning and uninstall never replace or remove those
@@ -64,16 +64,16 @@ Packaged Windows startup installs the bundled CLI runtime for the current user:
 - The launcher directory is added to `HKCU\Environment\Path`. The app broadcasts
   the environment change to the Windows shell after a successful write.
 - Machine PATH entries are evaluated before user entries. If another
-  `vellum.exe` wins resolution, startup records the launcher as shadowed.
+  `mementra.exe` wins resolution, startup records the launcher as shadowed.
 
-`vellum retire` stages assistant data before archiving it. On Windows the
+`mementra retire` stages assistant data before archiving it. On Windows the
 background archive uses PowerShell and the built-in `tar.exe`; other platforms
 use the existing POSIX archive process.
 
 ## Automated backups
 
 The packaged Windows client does not expose automated backup configuration yet.
-The installed `vellum backup <name>` command creates an on-demand local export,
+The installed `mementra backup <name>` command creates an on-demand local export,
 but the internal `assistant backup` command is not installed on the user PATH.
 
 Windows has no implicit offsite destination. A future automated backup surface
@@ -85,11 +85,11 @@ time.
 ## Updates and troubleshooting
 
 Packaged builds poll the channel-, platform-, and architecture-isolated feed
-`https://storage.googleapis.com/vellum-ai-<env>-releases/win-electron/<arch>/`
+`https://storage.googleapis.com/mementra-ai-<env>-releases/win-electron/<arch>/`
 through `electron-updater`, download in the background, and install on quit
-(`src/main/auto-update.ts`). Main-process logs land in `vellum.log` under
+(`src/main/auto-update.ts`). Main-process logs land in `mementra.log` under
 `%APPDATA%\<product name>\logs`; the helper's state and restart action are on
-`window.vellum.helper`, and the tray menu offers a restart.
+`window.mementra.helper`, and the tray menu offers a restart.
 
 ## Development
 
@@ -105,8 +105,8 @@ To test local web changes against the deployed dev platform without starting
 Vite or opening a local development port, run this from PowerShell:
 
 ```powershell
-$env:VELLUM_ENVIRONMENT="dev"
-$env:VELLUM_DEV_URL="https://dev-assistant.vellum.ai/assistant"
+$env:MEMENTRA_ENVIRONMENT="dev"
+$env:MEMENTRA_DEV_URL="https://dev-assistant.mementra.ai/assistant"
 bun run dev:electron-local-web
 ```
 
@@ -168,9 +168,9 @@ The workflow verifies every manifest binary and the installer with
 publisher while allowing Azure certificate rotation. Three bundled Microsoft
 runtime DLL paths also accept valid Microsoft Windows catalog signatures,
 which PowerShell prefers over embedded signatures. The publish workflow writes to the
-`vellum-ai-<env>-releases/win-electron/<arch>/` feed: installer and blockmap
+`mementra-ai-<env>-releases/win-electron/<arch>/` feed: installer and blockmap
 first, then the `<env>.yml` channel manifest. Dev also publishes the installer
-as `vellum-assistant-dev-<arch>.exe` for stable download-page links.
+as `mementra-assistant-dev-<arch>.exe` for stable download-page links.
 
 The builder always writes `latest.yml`, including for prerelease versions;
 CD uploads it under the environment's `<env>.yml` channel name.

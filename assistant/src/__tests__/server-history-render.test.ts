@@ -425,12 +425,12 @@ describe("renderHistoryContent", () => {
         type: "server_tool_use",
         id: "srvtu_1",
         name: "web_search",
-        input: { query: "vellum" },
+        input: { query: "mementra" },
       },
     ]);
 
     expect(output.toolCalls).toEqual([
-      { id: "srvtu_1", name: "web_search", input: { query: "vellum" } },
+      { id: "srvtu_1", name: "web_search", input: { query: "mementra" } },
     ]);
   });
 
@@ -523,16 +523,16 @@ describe("renderHistoryContent", () => {
     // card survives a history reopen instead of degrading to plain text.
     const activityMetadata: ToolActivityMetadata = {
       webSearch: {
-        query: "vellum docs",
+        query: "mementra docs",
         provider: "brave",
         resultCount: 1,
         durationMs: 120,
         results: [
           {
             rank: 1,
-            title: "Vellum",
-            url: "https://vellum.ai",
-            domain: "vellum.ai",
+            title: "Mementra",
+            url: "https://mementra.ai",
+            domain: "mementra.ai",
           },
         ],
       },
@@ -543,7 +543,7 @@ describe("renderHistoryContent", () => {
         type: "tool_use",
         id: "tu_1",
         name: "web_search",
-        input: { query: "vellum docs" },
+        input: { query: "mementra docs" },
         _activityMetadata: activityMetadata,
       },
     ]);

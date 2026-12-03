@@ -180,7 +180,7 @@ describe("pairDeliveryWithConversation", () => {
     assistantInitiatedThreadsEnabled = false;
   });
 
-  // ── start_new_conversation (vellum) ─────────────────────────────────
+  // ── start_new_conversation (mementra) ─────────────────────────────────
 
   test("creates a conversation and message for start_new_conversation strategy", async () => {
     const signal = makeSignal();
@@ -188,7 +188,7 @@ describe("pairDeliveryWithConversation", () => {
 
     const result = await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       copy,
     );
 
@@ -212,7 +212,7 @@ describe("pairDeliveryWithConversation", () => {
 
     await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       copy,
     );
 
@@ -230,7 +230,7 @@ describe("pairDeliveryWithConversation", () => {
 
     await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       copy,
     );
 
@@ -249,7 +249,7 @@ describe("pairDeliveryWithConversation", () => {
 
     await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       copy,
     );
 
@@ -271,7 +271,7 @@ describe("pairDeliveryWithConversation", () => {
 
     await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       copy,
     );
 
@@ -295,7 +295,7 @@ describe("pairDeliveryWithConversation", () => {
 
     await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       copy,
     );
 
@@ -311,7 +311,7 @@ describe("pairDeliveryWithConversation", () => {
 
     await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       copy,
     );
 
@@ -814,33 +814,33 @@ describe("pairDeliveryWithConversation", () => {
   });
 
   test("binding context does not trigger reuse for start_new_conversation channels", async () => {
-    // vellum uses start_new_conversation — binding context should be ignored for reuse
-    mockExistingConversations["conv-bound-vellum"] = {
-      id: "conv-bound-vellum",
+    // mementra uses start_new_conversation — binding context should be ignored for reuse
+    mockExistingConversations["conv-bound-mementra"] = {
+      id: "conv-bound-mementra",
       source: "notification",
-      title: "Vellum Thread",
+      title: "Mementra Thread",
     };
-    mockBindings["notification:vellum:device-1"] = {
-      conversationId: "conv-bound-vellum",
-      sourceChannel: "notification:vellum",
+    mockBindings["notification:mementra:device-1"] = {
+      conversationId: "conv-bound-mementra",
+      sourceChannel: "notification:mementra",
       externalChatId: "device-1",
     };
 
     const signal = makeSignal();
     const copy = makeCopy();
     const bindingContext: DestinationBindingContext = {
-      sourceChannel: "vellum" as NotificationChannel,
+      sourceChannel: "mementra" as NotificationChannel,
       externalChatId: "device-1",
     };
 
     const result = await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       copy,
       { bindingContext },
     );
 
-    // Should still create a new conversation — vellum is start_new_conversation
+    // Should still create a new conversation — mementra is start_new_conversation
     expect(result.conversationId).toBe("conv-001");
     expect(result.createdNewConversation).toBe(true);
     expect(createConversationMock).toHaveBeenCalledTimes(1);
@@ -848,15 +848,15 @@ describe("pairDeliveryWithConversation", () => {
     expect(getBindingByChannelChatMock).not.toHaveBeenCalled();
   });
 
-  // ── Passive default: vellum no-creates without opt-in ─────────────
+  // ── Passive default: mementra no-creates without opt-in ─────────────
 
-  test("passive vellum signal does not create a conversation or message", async () => {
+  test("passive mementra signal does not create a conversation or message", async () => {
     const signal = makeSignal({ requiresConversation: undefined });
     const copy = makeCopy();
 
     const result = await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       copy,
     );
 
@@ -869,7 +869,7 @@ describe("pairDeliveryWithConversation", () => {
     expect(addMessageMock).not.toHaveBeenCalled();
   });
 
-  test("passive vellum signal suppresses even when decision engine says reuse_existing", async () => {
+  test("passive mementra signal suppresses even when decision engine says reuse_existing", async () => {
     mockExistingConversations["conv-explicit-passive"] = {
       id: "conv-explicit-passive",
       source: "notification",
@@ -884,7 +884,7 @@ describe("pairDeliveryWithConversation", () => {
 
     const result = await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       copy,
       { conversationAction },
     );
@@ -916,7 +916,7 @@ describe("pairDeliveryWithConversation", () => {
 
     const result = await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       makeCopy({ body: "A short push preview…" }),
     );
 
@@ -948,7 +948,7 @@ describe("pairDeliveryWithConversation", () => {
           },
         },
       }),
-      "vellum",
+      "mementra",
       makeCopy({ body: "The report is ready." }),
     );
 
@@ -978,7 +978,7 @@ describe("pairDeliveryWithConversation", () => {
           },
         },
       }),
-      "vellum",
+      "mementra",
       makeCopy({ body: "The report is ready." }),
     );
 
@@ -987,7 +987,7 @@ describe("pairDeliveryWithConversation", () => {
     expect(addMessageMock).not.toHaveBeenCalled();
   });
 
-  test("passive vellum signal appends the body to the producing conversation", async () => {
+  test("passive mementra signal appends the body to the producing conversation", async () => {
     mockExistingConversations["conv-producer"] = {
       id: "conv-producer",
       source: "schedule",
@@ -1001,7 +1001,7 @@ describe("pairDeliveryWithConversation", () => {
 
     const result = await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       copy,
     );
 
@@ -1024,7 +1024,7 @@ describe("pairDeliveryWithConversation", () => {
     // `resolveHomeFeedMirror` declines a signal that is neither
     // `assistant_tool`, nor flagged async-background, nor produced by a
     // background-typed conversation, so no card is written for this one. The
-    // append is deliberately not gated on that: the vellum banner still
+    // append is deliberately not gated on that: the mementra banner still
     // deep-links to this conversation, and the client suppresses the banner
     // entirely when the user is already viewing it, leaving the transcript as
     // the only place the notification can land.
@@ -1048,7 +1048,7 @@ describe("pairDeliveryWithConversation", () => {
 
     const result = await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       copy,
     );
 
@@ -1077,7 +1077,7 @@ describe("pairDeliveryWithConversation", () => {
 
     await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       makeCopy(),
     );
 
@@ -1091,7 +1091,7 @@ describe("pairDeliveryWithConversation", () => {
     expect(options.skipResurface).toBe(true);
   });
 
-  test("passive vellum signal appends regardless of the producing conversation's source", async () => {
+  test("passive mementra signal appends regardless of the producing conversation's source", async () => {
     // The reuse_existing branch requires a source match; appending to the
     // producing conversation does not, since the row already exists and the
     // feed links to it either way.
@@ -1108,7 +1108,7 @@ describe("pairDeliveryWithConversation", () => {
 
     const result = await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       makeCopy(),
     );
 
@@ -1116,7 +1116,7 @@ describe("pairDeliveryWithConversation", () => {
     expect(createConversationMock).not.toHaveBeenCalled();
   });
 
-  test("passive vellum signal with a sentinel sourceContextId appends nothing", async () => {
+  test("passive mementra signal with a sentinel sourceContextId appends nothing", async () => {
     // Producers pass job ids, call session ids and `access-req-*` strings
     // here. Those resolve to no row, which matches the feed hiding the button.
     const signal = makeSignal({
@@ -1126,7 +1126,7 @@ describe("pairDeliveryWithConversation", () => {
 
     const result = await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       makeCopy(),
     );
 
@@ -1136,7 +1136,7 @@ describe("pairDeliveryWithConversation", () => {
     expect(addMessageMock).not.toHaveBeenCalled();
   });
 
-  test("passive vellum signal appends to the producer, not the reuse_existing target", async () => {
+  test("passive mementra signal appends to the producer, not the reuse_existing target", async () => {
     mockExistingConversations["conv-producer"] = {
       id: "conv-producer",
       source: "schedule",
@@ -1158,7 +1158,7 @@ describe("pairDeliveryWithConversation", () => {
 
     const result = await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       makeCopy(),
       { conversationAction },
     );
@@ -1182,7 +1182,7 @@ describe("pairDeliveryWithConversation", () => {
 
     const result = await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       copy,
     );
 
@@ -1193,7 +1193,7 @@ describe("pairDeliveryWithConversation", () => {
       string,
       unknown
     >;
-    // vellum channel normally yields "standard", but the metadata override wins
+    // mementra channel normally yields "standard", but the metadata override wins
     expect(callArgs.conversationType).toBe("background");
   });
 
@@ -1208,7 +1208,7 @@ describe("pairDeliveryWithConversation", () => {
 
     const result = await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       copy,
     );
 
@@ -1218,7 +1218,7 @@ describe("pairDeliveryWithConversation", () => {
       string,
       unknown
     >;
-    // No override — vellum (start_new_conversation) defaults to "standard"
+    // No override — mementra (start_new_conversation) defaults to "standard"
     expect(callArgs.conversationType).toBe("standard");
   });
 
@@ -1265,7 +1265,7 @@ describe("pairDeliveryWithConversation", () => {
 
     const result = await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       copy,
       { conversationAction },
     );
@@ -1292,7 +1292,7 @@ describe("pairDeliveryWithConversation", () => {
 
     const result = await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       copy,
       { conversationAction },
     );
@@ -1321,7 +1321,7 @@ describe("pairDeliveryWithConversation", () => {
 
     const result = await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       copy,
       { conversationAction },
     );
@@ -1338,7 +1338,7 @@ describe("pairDeliveryWithConversation", () => {
 
     const result = await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       copy,
       { conversationAction },
     );
@@ -1355,7 +1355,7 @@ describe("pairDeliveryWithConversation", () => {
 
     const result = await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       copy,
     );
 
@@ -1374,7 +1374,7 @@ describe("pairDeliveryWithConversation", () => {
     // Should not throw
     const result = await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       copy,
     );
 
@@ -1392,7 +1392,7 @@ describe("pairDeliveryWithConversation", () => {
 
     const result = await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       copy,
     );
 
@@ -1408,7 +1408,7 @@ describe("pairDeliveryWithConversation", () => {
     for (let i = 0; i < 3; i++) {
       const result = await pairDeliveryWithConversation(
         makeSignal({ signalId: `sig-${i}` }),
-        "vellum" as NotificationChannel,
+        "mementra" as NotificationChannel,
         makeCopy(),
       );
       expect(result.conversationId).toBeNull();
@@ -1453,7 +1453,7 @@ describe("pairDeliveryWithConversation", () => {
     expect(createConversationMock).not.toHaveBeenCalled();
   });
 
-  test("the vellum delivery of a guardian card still pairs its conversation", async () => {
+  test("the mementra delivery of a guardian card still pairs its conversation", async () => {
     const signal = makeSignal({
       sourceEventName: "guardian.question",
       contextPayload: { requestKind: "tool_approval", requestId: "req-1" },
@@ -1461,7 +1461,7 @@ describe("pairDeliveryWithConversation", () => {
 
     const result = await pairDeliveryWithConversation(
       signal,
-      "vellum" as NotificationChannel,
+      "mementra" as NotificationChannel,
       makeCopy(),
     );
 
@@ -1496,7 +1496,7 @@ describe("pairDeliveryWithConversation", () => {
 
       const result = await pairDeliveryWithConversation(
         signal,
-        "vellum",
+        "mementra",
         makeCopy(),
         { assistantInitiatedThread },
       );
@@ -1526,7 +1526,7 @@ describe("pairDeliveryWithConversation", () => {
 
       const result = await pairDeliveryWithConversation(
         signal,
-        "vellum",
+        "mementra",
         makeCopy(),
         { assistantInitiatedThread },
       );
@@ -1538,7 +1538,7 @@ describe("pairDeliveryWithConversation", () => {
     });
 
     test.each(["slack", "telegram", "discord"] as const)(
-      "%s retains the producer metadata despite a prepared vellum resolution",
+      "%s retains the producer metadata despite a prepared mementra resolution",
       async (channel) => {
         assistantInitiatedThreadsEnabled = true;
         const signal = share({
@@ -1571,7 +1571,7 @@ describe("pairDeliveryWithConversation", () => {
       },
     );
 
-    test("platform delivery does not pair a prepared vellum resolution", async () => {
+    test("platform delivery does not pair a prepared mementra resolution", async () => {
       assistantInitiatedThreadsEnabled = true;
       const signal = share();
       const assistantInitiatedThread = resolveAssistantInitiatedThread(signal);
@@ -1601,7 +1601,7 @@ describe("pairDeliveryWithConversation", () => {
 
       const result = await pairDeliveryWithConversation(
         share(),
-        "vellum" as NotificationChannel,
+        "mementra" as NotificationChannel,
         makeCopy({ conversationTitle: "Noticed something" }),
       );
 
@@ -1620,7 +1620,7 @@ describe("pairDeliveryWithConversation", () => {
 
       const result = await pairDeliveryWithConversation(
         share({ sourceContextId: "cli-123" }),
-        "vellum" as NotificationChannel,
+        "mementra" as NotificationChannel,
         makeCopy(),
       );
 
@@ -1643,7 +1643,7 @@ describe("pairDeliveryWithConversation", () => {
 
       const result = await pairDeliveryWithConversation(
         share({ sourceContextId: "conv-user" }),
-        "vellum" as NotificationChannel,
+        "mementra" as NotificationChannel,
         makeCopy(),
       );
 
@@ -1662,7 +1662,7 @@ describe("pairDeliveryWithConversation", () => {
 
       const result = await pairDeliveryWithConversation(
         share(),
-        "vellum" as NotificationChannel,
+        "mementra" as NotificationChannel,
         makeCopy(),
       );
 
@@ -1676,7 +1676,7 @@ describe("pairDeliveryWithConversation", () => {
 
       const result = await pairDeliveryWithConversation(
         share({ conversationMetadata: { source: "schedule" } }),
-        "vellum" as NotificationChannel,
+        "mementra" as NotificationChannel,
         makeCopy(),
       );
 
@@ -1696,7 +1696,7 @@ describe("pairDeliveryWithConversation", () => {
 
       const result = await pairDeliveryWithConversation(
         share({ sourceEventName: "scheduler.reminder_fired" }),
-        "vellum" as NotificationChannel,
+        "mementra" as NotificationChannel,
         makeCopy(),
       );
 

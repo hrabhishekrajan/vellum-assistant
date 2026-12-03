@@ -1,8 +1,8 @@
 # Electron wrapper
 
-Desktop shell for the Vellum Assistant macOS app. Wraps [`clients/web/`](../web/)
+Desktop shell for the Mementra Assistant macOS app. Wraps [`clients/web/`](../web/)
 in an Electron `BrowserWindow`. Each assistant's background processes are owned
-entirely by the `vellum` CLI, which the app invokes as a subprocess — the
+entirely by the `mementra` CLI, which the app invokes as a subprocess — the
 Electron app is a GUI client, not a process manager.
 
 This package is the macOS distribution surface (outside the App Store).
@@ -12,7 +12,7 @@ This package is the macOS distribution surface (outside the App Store).
 **What:** The web UI (`clients/web/`) is bundled as static files inside the
 `.app` package. The Electron main process serves them via a custom
 [`app://` protocol](https://www.electronjs.org/docs/latest/api/protocol#protocolhandlescheme-handler)
-— the `BrowserWindow` loads `app://vellum.ai/assistant`, which resolves
+— the `BrowserWindow` loads `app://mementra.ai/assistant`, which resolves
 to files on disk at `process.resourcesPath/web-dist`.
 
 **How:** At build time, `bun run build:web` runs `vite build` in
@@ -35,7 +35,7 @@ falls back to `index.html` for client-side routes.
 - **Startup speed** — local file reads are ~instant; no DNS / TLS / CDN
   roundtrip.
 - **Version coherence** — the web UI and Electron main process are
-  tightly coupled via IPC (`window.vellum.*`). Bundling them together
+  tightly coupled via IPC (`window.mementra.*`). Bundling them together
   guarantees they are always compatible.
 
 ## Auto-update
@@ -49,9 +49,9 @@ Configuration lives in `src/main/auto-update.ts`:
 - **`autoDownload: true`** — updates download silently in the background.
 - **`autoInstallOnAppQuit: true`** — installs on next quit, not mid-session.
 - **Poll interval** — checks on launch, then every 4 hours.
-- **Manual trigger** — users can check via the `Vellum > Check for Updates…`
+- **Manual trigger** — users can check via the `Mementra > Check for Updates…`
   menu item (packaged builds only), or the renderer can invoke
-  `vellum:update:check` / `vellum:update:install` over IPC.
+  `mementra:update:check` / `mementra:update:install` over IPC.
 
 Because the web UI is bundled locally, **web changes require an Electron
 release** to reach users. The update typically lands within hours (next
@@ -72,14 +72,14 @@ which is a fast no-op when the lockfile already matches).
 ## How it runs
 
 `bun run dev` is the one command. On launch it probes
-`http://localhost:3000` (the URL Swift Vellum hits — `vel up`'s edge
+`http://localhost:3000` (the URL Swift Mementra hits — `vel up`'s edge
 proxy) with a 1.5s timeout and picks one of two paths:
 
 1. **vel up is running** → dispatches to `dev:electron-only` with
-   `VELLUM_DEV_URL=http://localhost:3000/assistant`. No Vite is spawned
+   `MEMENTRA_DEV_URL=http://localhost:3000/assistant`. No Vite is spawned
    here; the Electron BrowserWindow loads the edge proxy at the
    `/assistant` path (the bare root is the marketing site) and reuses
-   vel's backends (Django, gateway, daemon) the same way Swift Vellum
+   vel's backends (Django, gateway, daemon) the same way Swift Mementra
    does today. This is the common case once you have `vel up` going.
 
 2. **No vel up** → dispatches to `dev:standalone`, which uses
@@ -104,49 +104,49 @@ proxy) with a 1.5s timeout and picks one of two paths:
    chrome), not for feature development against the real stack.
 
 The main-process URL choice lives in `src/main/index.ts`:
-`process.env.VELLUM_DEV_URL ?? "http://localhost:5173/assistant"`.
-`VELLUM_DEV_URL` is treated as the full URL — callers must include the
+`process.env.MEMENTRA_DEV_URL ?? "http://localhost:5173/assistant"`.
+`MEMENTRA_DEV_URL` is treated as the full URL — callers must include the
 `/assistant` path themselves because `clients/web/vite.config.ts` sets
 `base: "/assistant/"` (so the bare origin lands the BrowserWindow on
 the marketing page in vel-up mode, or on a Vite 404 in standalone).
 Override the env var yourself (e.g.,
-`VELLUM_DEV_URL=http://localhost:3002/assistant bun run dev:electron-only`)
+`MEMENTRA_DEV_URL=http://localhost:3002/assistant bun run dev:electron-only`)
 if you need to point at a non-default service.
 
-The app shows up as **Vellum Electron** in the menu bar and Dock
+The app shows up as **Mementra Electron** in the menu bar and Dock
 (via `app.setName`, gated to `!app.isPackaged` in `src/main/index.ts`),
 and writes preferences / electron-store data under
-`~/Library/Application Support/Vellum Electron/`. That keeps it cleanly
-separate from the Swift `Vellum.app`, `Vellum Local.app`, and
-`Vellum Dev.app` installs — running this locally won't clobber
+`~/Library/Application Support/Mementra Electron/`. That keeps it cleanly
+separate from the Swift `Mementra.app`, `Mementra Local.app`, and
+`Mementra Dev.app` installs — running this locally won't clobber
 whichever Swift channel you have around.
 
 - **Dev (vel up)** — Electron loads `http://localhost:3000/assistant` (edge proxy + the path clients/web's Vite is configured for).
 - **Dev (standalone)** — Electron loads `http://localhost:5173/assistant` (our Vite, same path).
-- **Prod** — A custom `app://vellum.ai/` protocol serves the bundled
+- **Prod** — A custom `app://mementra.ai/` protocol serves the bundled
   `web-dist/` files. See [Web content delivery](#web-content-delivery).
 - **Assistant process** — The app does not run or supervise any background
   process of its own. Each local assistant runs its own processes, spawned and
-  managed by the `vellum` CLI; the main process only invokes the CLI as a
+  managed by the `mementra` CLI; the main process only invokes the CLI as a
   subprocess for lifecycle ops (hatch, retire, token). Packaging the CLI
   runtime so this works in distributed builds is a known gap.
 
 ## Native macOS integration
 
 - **Application menu** (`src/main/menu.ts`). Installs a standard macOS menu
-  bar with `Vellum`, `File`, `Edit`, `View`, `Window`, and `Help` submenus.
+  bar with `Mementra`, `File`, `Edit`, `View`, `Window`, and `Help` submenus.
   Most items are role-based so they work without renderer IPC; the `File`
   items dispatch through the typed command bus in `src/main/commands.ts`,
   which broadcasts to the focused window's renderer via a single
-  `vellum:command` IPC channel (subscribed to by `useVellumCommands` in
-  `clients/web/src/runtime/vellum-commands.ts`). Accelerators are read from
+  `mementra:command` IPC channel (subscribed to by `useMementraCommands` in
+  `clients/web/src/runtime/mementra-commands.ts`). Accelerators are read from
   `settings.hotkeys.<kind>` with defaults from `DEFAULT_ACCELERATORS`.
   `View > Toggle Developer Tools` is gated to dev builds only so the
   packaged build doesn't expose devtools to end users.
 
 - **Share Sheet** (`src/main/share.ts`). The renderer's `shareFile`
   (`clients/web/src/runtime/native-file.ts`) hands file bytes over the
-  `vellum:share:file` channel; the main process writes them to a temp file and
+  `mementra:share:file` channel; the main process writes them to a temp file and
   presents the native `NSSharingServicePicker` via Electron's `ShareMenu`.
   Only the *share* intent routes here. A "Download" action goes through
   `saveFile` and the download handler below, never this sheet. Two
@@ -166,10 +166,10 @@ whichever Swift channel you have around.
     pasteboard/file-promise reference can still need it. Instead `share.ts`
     reclaims only _stale_ temp dirs (older than an hour — long past any
     transfer), sweeping at startup and before each new share, so it never
-    deletes a file still in use, including one from a second Vellum build
+    deletes a file still in use, including one from a second Mementra build
     sharing at the same time.
 
-- **Downloads** (`@vellumai/electron-desktop`'s `downloads.ts`, shared with the
+- **Downloads** (`@mementra/electron-desktop`'s `downloads.ts`, shared with the
   Windows shell). The counterpart intent to the Share Sheet. The renderer
   downloads the browser way (`saveFile` → an `<a download>` click), which
   Chromium raises as a `will-download` on the default session. Without a
@@ -177,9 +177,9 @@ whichever Swift channel you have around.
   for every download, so this picks the save path itself: `~/Downloads`,
   uniquified Finder-style (`report.pdf`, `report (1).pdf`) so a repeat download
   never clobbers an existing file. On each terminal state the originating
-  window is sent a `DownloadDoneEvent` (`vellum:downloads:done`), which the
+  window is sent a `DownloadDoneEvent` (`mementra:downloads:done`), which the
   renderer surfaces as a completion toast whose "Show in Finder" action calls
-  back over `vellum:downloads:reveal` with the event's opaque id. Main
+  back over `mementra:downloads:reveal` with the event's opaque id. Main
   resolves the id to the saved path itself, so the channel can only reveal
   files this handler saved. The Dock Downloads-stack still bounces via
   `app.dock.downloadFinished` on completion. `setSavePath` is only honored
@@ -200,12 +200,12 @@ exposes no intent API, so this is the only path to that layout.
 
 `src/main/notifier.ts` loads the addon (`process.dlopen`, inside a try/catch)
 and `src/main/native-notifications.ts` adapts it to the `create` /
-`isSupported` seams of `@vellumai/electron-desktop/notifications`. A checkout
+`isSupported` seams of `@mementra/electron-desktop/notifications`. A checkout
 with no built addon reports unavailable and the app falls back to Electron's
 own notifications, and so does an addon that loads but answers
 `isSupported()` with false, which is what an unbundled run does because
 `UNUserNotificationCenter` raises there. Set
-`VELLUM_DISABLE_NATIVE_NOTIFIER=1` to force that fallback in a build that
+`MEMENTRA_DISABLE_NATIVE_NOTIFIER=1` to force that fallback in a build that
 would otherwise use the addon.
 
 **Which notifications the addon posts.** The addon posts only notifications
@@ -282,7 +282,7 @@ bash scripts/build-notifier.sh   # also runs as part of `bun run setup` and `bun
 ```
 
 It compiles against the headers for the Electron version pinned in
-`package.json` and writes `resources/notifier/<arch>/vellum-notifier.node`,
+`package.json` and writes `resources/notifier/<arch>/mementra-notifier.node`,
 which `electron-builder` packs to `bin/notifier/` and `scripts/afterSign.js`
 re-signs with `inherit.plist`. `ELECTRON_TARGET_ARCH` picks the architecture,
 defaulting to the host's so a local `bun run setup` on any Mac builds an addon
@@ -297,7 +297,7 @@ not load and the app quietly falls back to plain notifications.
 **Provisioning profile switch.** `com.apple.developer.usernotifications.communication`
 is a restricted entitlement: an app declaring it without an authorizing
 provisioning profile is killed at launch. `electron-builder.config.cjs` sets
-`mac.provisioningProfile` only when `VELLUM_MAC_PROVISIONING_PROFILE` names a
+`mac.provisioningProfile` only when `MEMENTRA_MAC_PROVISIONING_PROFILE` names a
 profile that exists on disk, and throws when the variable is set to a file that
 is not there rather than quietly signing the plain entitlements under a name
 that says otherwise. The release workflows decode one there from the
@@ -323,7 +323,7 @@ plainly.
 ```sh
 bun run dev                # probe vel-up at :3000, dispatch to dev:electron-only or dev:standalone
 bun run dev:standalone     # explicit: spawn our Vite (:5173) + electron-vite dev (no backends)
-bun run dev:electron-only  # explicit: electron-vite dev only, honors $VELLUM_DEV_URL (default :5173)
+bun run dev:electron-only  # explicit: electron-vite dev only, honors $MEMENTRA_DEV_URL (default :5173)
 bun run install:all        # workspace bun install + Electron setup (called automatically by dev)
 bun run dev:web            # clients/web Vite (port 5173, strict) — invoked by dev:standalone
 bun run dev:electron       # wait for :5173 (hang capture on timeout) then electron-vite dev — invoked by dev:standalone
@@ -366,13 +366,13 @@ clients/macos/
 │   ├── main/commands.ts      # typed command bus + accelerator resolver
 │   ├── main/settings.ts      # electron-store schema + IPC-backed accessors
 │   ├── main/menu.ts          # macOS application menu
-│   └── preload/index.ts      # contextBridge: window.vellum.*
+│   └── preload/index.ts      # contextBridge: window.mementra.*
 └── tsconfig.json
 ```
 
 ## Renderer bridge
 
-The preload script exposes a typed `window.vellum` API to the renderer:
+The preload script exposes a typed `window.mementra` API to the renderer:
 
 - `platform: "electron"` — host discriminator.
 - `settings.get<T>(key)` / `settings.set<T>(key, value)` — persisted preferences,
@@ -382,8 +382,8 @@ The preload script exposes a typed `window.vellum` API to the renderer:
 - `commands.on(callback)` — subscribe to main-process commands dispatched
   by the application menu (and, eventually, global hotkeys). Returns an
   unsubscribe function. The renderer-side wrapper is
-  [`clients/web/src/runtime/vellum-commands.ts`](../web/src/runtime/vellum-commands.ts);
-  feature code mounts the `useVellumCommands` hook with a partial handler
+  [`clients/web/src/runtime/mementra-commands.ts`](../web/src/runtime/mementra-commands.ts);
+  feature code mounts the `useMementraCommands` hook with a partial handler
   map at whichever component owns the relevant state.
 - `dock.setBadge(count)` / `dock.setSignedIn(signedIn)` — publish the
   inputs that drive the Dock unread badge and visibility state machine
@@ -397,10 +397,10 @@ The preload script exposes a typed `window.vellum` API to the renderer:
   back to the window.
 - `localMode.*` — provisions and retires local assistants and reads/writes
   the lockfile that records them. `hatch(species)` and `retire(assistantId)`
-  drive the Vellum CLI as a subprocess; `readLockfile()`,
+  drive the Mementra CLI as a subprocess; `readLockfile()`,
   `saveLockfileAssistant(assistant, activeAssistant?)`, and
   `replacePlatformAssistants(platformAssistants)` read and write the lockfile
-  on disk. Every method is a thin wrapper over [`@vellumai/local-mode`](../../packages/local-mode/),
+  on disk. Every method is a thin wrapper over [`@mementra/local-mode`](../../packages/local-mode/),
   the shared host library that also backs the web app's dev-server middleware,
   so the spawn/parse and lockfile logic lives in one place. The renderer-side
   transport seam is [`clients/web/src/runtime/local-mode-host.ts`](../web/src/runtime/local-mode-host.ts),
@@ -425,15 +425,15 @@ The preload script exposes a typed `window.vellum` API to the renderer:
 The native helper lives in `native/mac-helper/` as a small Swift package.
 `MacHelperCore` owns JSON-RPC 2.0 NDJSON framing, standard error codes, and
 method routing so protocol behavior is unit-testable without spawning a
-process. The `vellum-mac-helper` executable is the thin AppKit/Carbon entrypoint;
+process. The `mementra-mac-helper` executable is the thin AppKit/Carbon entrypoint;
 it logs to stderr and keeps stdout reserved for RPC frames and notifications.
 
 Verify the bridge from the renderer:
 
 ```js
-console.log(window.vellum.platform); // "electron"
-await window.vellum.settings.set("theme", "dark");
-console.log(await window.vellum.settings.get("theme")); // "dark"
+console.log(window.mementra.platform); // "electron"
+await window.mementra.settings.set("theme", "dark");
+console.log(await window.mementra.settings.get("theme")); // "dark"
 ```
 
 ### When to extend the bridge with new methods
@@ -443,14 +443,14 @@ where the renderer is the source of truth and the value is non-sensitive
 (theme, layout, feature-flag overrides, etc.). For higher-sensitivity
 capabilities — auth tokens, biometric keys, file paths, anything where the
 renderer should not be free to read or write arbitrary keys — add a
-dedicated bridge method (`window.vellum.<capability>.<verb>()`) with its
+dedicated bridge method (`window.mementra.<capability>.<verb>()`) with its
 own IPC channel. This follows Electron's "one method per IPC message"
 guidance from the [security tutorial](https://www.electronjs.org/docs/latest/tutorial/security#17-validate-the-sender-of-all-ipc-messages),
 which keeps the renderer-exposed surface narrow and auditable.
 
 Renderer-side consumers in `clients/web/` should wrap bridge access in a
 per-capability module (see `clients/web/src/runtime/native-biometric.ts` for
-the established shape) rather than reaching into `window.vellum.*`
+the established shape) rather than reaching into `window.mementra.*`
 directly from feature code. That keeps the platform-branching logic in
 one place and makes the cross-platform contract (web / iOS / Electron)
 live in TypeScript types.
@@ -464,11 +464,11 @@ their current lesson. Every permission step is skippable.
 | --- | --- | --- |
 | Try a call | Microphone | Capture your voice during calls |
 | Voice key | Input Monitoring | Detect the global voice-key shortcut |
-| Share | Screen Recording | Share a screen or window through Vellum Helper |
+| Share | Screen Recording | Share a screen or window through Mementra Helper |
 
 Microphone uses the native prompt. Input Monitoring and Screen Recording lift
 the coachmark's permission control into a guide beside System Settings. Drag
-Vellum Helper into the privacy list and authenticate if asked.
+Mementra Helper into the privacy list and authenticate if asked.
 **Show in Finder** provides a keyboard and manual-drag alternative. The bundle
 label and icon reflect the actual installed helper, including development builds.
 
@@ -486,7 +486,7 @@ The guide follows the main Settings window using the helper's window inventory;
 when unavailable it stays near the bottom of the current display. Before a drag
 or Finder reveal it stops following and drops its floating level to leave native
 authentication visible. A confirmed grant closes the guide without raising the
-companion over Settings. Vellum returns to the same coachmark only after the
+companion over Settings. Mementra returns to the same coachmark only after the
 request settles and System Settings leaves the foreground. Settings keeps focus
 through its **Quit & Reopen** confirmation; an unknown foreground application or
 active authentication agent also defers the return. **Back to the tour** returns

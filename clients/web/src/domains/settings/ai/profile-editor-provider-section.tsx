@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 
 import { useTranslation } from "@/i18n";
 
-import { Button } from "@vellumai/design-library/components/button";
-import { Select } from "@vellumai/design-library/components/select";
-import { SearchableSelect } from "@vellumai/design-library/components/searchable-select";
-import { Input } from "@vellumai/design-library/components/input";
-import { Typography } from "@vellumai/design-library/components/typography";
+import { Button } from "@mementra/design-library/components/button";
+import { Select } from "@mementra/design-library/components/select";
+import { SearchableSelect } from "@mementra/design-library/components/searchable-select";
+import { Input } from "@mementra/design-library/components/input";
+import { Typography } from "@mementra/design-library/components/typography";
 
 import {
   catalogEnabledFlags,
@@ -23,7 +23,7 @@ import {
 import {
   CHATGPT_CONNECTION_PROVIDER,
   OPENAI_COMPATIBLE_PROVIDER,
-  VELLUM_CONNECTION_PROVIDER,
+  MEMENTRA_CONNECTION_PROVIDER,
 } from "@/domains/settings/ai/constants";
 import {
   CATALOG_PROVIDERS,
@@ -126,7 +126,7 @@ export function ProfileEditorProviderSection({
   const { t } = useTranslation("settings");
   const [isEnteringCustomModel, setIsEnteringCustomModel] = useState(false);
   const hostedInference =
-    useAssistantFeatureFlagStore.use.vellumHostedInference();
+    useAssistantFeatureFlagStore.use.mementraHostedInference();
   const catalogFlags = catalogEnabledFlags({
     hostedInference,
   });
@@ -164,7 +164,7 @@ export function ProfileEditorProviderSection({
 
   // Providers backed by at least one connection — picking a provider with zero
   // connections binds a profile to a route the daemon can't dispatch through.
-  // The Vellum-managed connection expands into every managed-routable provider
+  // The Mementra-managed connection expands into every managed-routable provider
   // (see `providersServedByConnections`). The currently-bound `provider` is
   // always kept so editing a stale profile still renders a sensible trigger.
   const visibleProviders = useMemo(() => {
@@ -424,7 +424,7 @@ export function ProfileEditorProviderSection({
     provider && providerConnection
       ? entryPickerValue(provider, providerConnection)
       : null;
-  // A binding to an identity row (a chatgpt row serving openai, a vellum
+  // A binding to an identity row (a chatgpt row serving openai, a mementra
   // row serving a managed-routable vendor) has no entry option of its own:
   // identity rows never expand. The identity's bare option names the route
   // the profile actually dispatches through, so the trigger shows it
@@ -435,7 +435,7 @@ export function ProfileEditorProviderSection({
     }
     const row = connections?.find((c) => c.name === providerConnection);
     return row &&
-      (row.provider === VELLUM_CONNECTION_PROVIDER ||
+      (row.provider === MEMENTRA_CONNECTION_PROVIDER ||
         row.provider === CHATGPT_CONNECTION_PROVIDER)
       ? row.provider
       : null;

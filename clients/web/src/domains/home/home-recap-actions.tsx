@@ -14,9 +14,9 @@ import {
   type FeedItem,
   type FeedItemStatus,
   isPendingGuardianFeedItem,
-} from "@vellumai/assistant-api";
-import { ActionMenu, cn, Tooltip } from "@vellumai/design-library";
-import { Button } from "@vellumai/design-library/components/button";
+} from "@mementra/assistant-api";
+import { ActionMenu, cn, Tooltip } from "@mementra/design-library";
+import { Button } from "@mementra/design-library/components/button";
 
 import { buildReadToggle } from "./read-toggle";
 

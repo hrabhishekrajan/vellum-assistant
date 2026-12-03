@@ -32,7 +32,7 @@ import {
   getTextGenerationModelsForProvider,
   getManagedUpstreamForModel,
   providerOffersTextGeneration,
-  VELLUM_SERVED_PROVIDERS,
+  MEMENTRA_SERVED_PROVIDERS,
   type LlmProviderId,
 } from "./llm-model-catalog";
 
@@ -130,31 +130,31 @@ describe("parity with meta/llm-provider-catalog.json", () => {
   );
   const webProviderIds = (
     Object.keys(MODELS_BY_PROVIDER) as LlmProviderId[]
-  ).filter((id) => id !== "openai-compatible" && id !== "vellum");
+  ).filter((id) => id !== "openai-compatible" && id !== "mementra");
   const pickerProviderIds = webProviderIds;
 
-  test("vellum picker is the union of served catalogs, including GPU models", () => {
-    // MODELS_BY_PROVIDER.vellum lists only Vellum-hosted GPU models. The
+  test("mementra picker is the union of served catalogs, including GPU models", () => {
+    // MODELS_BY_PROVIDER.mementra lists only Mementra-hosted GPU models. The
     // picker still exposes the union of every served catalog through
-    // getModelsForProvider("vellum").
-    expect(MODELS_BY_PROVIDER.vellum.map((model) => model.id)).toEqual([
+    // getModelsForProvider("mementra").
+    expect(MODELS_BY_PROVIDER.mementra.map((model) => model.id)).toEqual([
       "qwen/qwen3-8b",
     ]);
-    expect(metaProvidersById.get("vellum")?.id).toBe("vellum");
+    expect(metaProvidersById.get("mementra")?.id).toBe("mementra");
 
-    const vellumModels = getModelsForProvider("vellum");
+    const mementraModels = getModelsForProvider("mementra");
     const servedIds = new Set<string>(
-      VELLUM_SERVED_PROVIDERS.flatMap((p) =>
+      MEMENTRA_SERVED_PROVIDERS.flatMap((p) =>
         MODELS_BY_PROVIDER[p].map((m) => m.id),
       ),
     );
-    for (const model of vellumModels) {
+    for (const model of mementraModels) {
       expect(servedIds.has(model.id)).toBe(true);
     }
-    const labels = vellumModels.map((m) => m.displayName);
+    const labels = mementraModels.map((m) => m.displayName);
     expect(new Set(labels).size).toBe(labels.length);
     const servedLabels = new Set(
-      VELLUM_SERVED_PROVIDERS.flatMap((p) =>
+      MEMENTRA_SERVED_PROVIDERS.flatMap((p) =>
         MODELS_BY_PROVIDER[p].map((m) => m.displayName),
       ),
     );
@@ -166,23 +166,23 @@ describe("parity with meta/llm-provider-catalog.json", () => {
     expect(
       getManagedUpstreamForModel("accounts/fireworks/models/glm-5p3"),
     ).toBe("fireworks");
-    expect(getManagedUpstreamForModel("qwen/qwen3-8b")).toBe("vellum");
+    expect(getManagedUpstreamForModel("qwen/qwen3-8b")).toBe("mementra");
     expect(getManagedUpstreamForModel("not-a-real-model")).toBeUndefined();
   });
 
-  test("vellum GPU models stay out of pickers and hide without hosted inference", () => {
-    expect(Object.keys(MODELS_BY_PROVIDER)).toContain("vellum");
-    expect(INFERENCE_PROVIDERS).not.toContain("vellum");
-    expect(CONNECTION_PROVIDERS).not.toContain("vellum");
+  test("mementra GPU models stay out of pickers and hide without hosted inference", () => {
+    expect(Object.keys(MODELS_BY_PROVIDER)).toContain("mementra");
+    expect(INFERENCE_PROVIDERS).not.toContain("mementra");
+    expect(CONNECTION_PROVIDERS).not.toContain("mementra");
     expect(
       getVisibleModelsForProvider(
-        "vellum",
+        "mementra",
         catalogEnabledFlags({ hostedInference: false }),
       ).some((model) => model.id === "qwen/qwen3-8b"),
     ).toBe(false);
     expect(
       getVisibleModelsForProvider(
-        "vellum",
+        "mementra",
         catalogEnabledFlags({ hostedInference: true }),
       ).some((model) => model.id === "qwen/qwen3-8b"),
     ).toBe(true);
@@ -254,21 +254,21 @@ describe("parity with meta/llm-provider-catalog.json", () => {
     );
   });
 
-  test("CONNECTION_PROVIDERS covers every meta catalog provider except vellum", () => {
+  test("CONNECTION_PROVIDERS covers every meta catalog provider except mementra", () => {
     // The connection-creation picker is driven by CONNECTION_PROVIDERS in
     // provider-editor-constants.ts. Unlike INFERENCE_PROVIDERS, it
     // intentionally includes daemon-only providers (ollama) and the
     // free-form openai-compatible escape hatch — any daemon provider can
     // back a connection — so it must list exactly the meta catalog's
     // provider ids or a provider becomes un-creatable as a connection.
-    // `vellum` is excluded: those models use the assistant API key on the
+    // `mementra` is excluded: those models use the assistant API key on the
     // existing managed connection and have no BYOK create path.
     // Order is not asserted: the list's order is the picker's display order.
     const connectionProviderIds: string[] = [...CONNECTION_PROVIDERS];
     expect(connectionProviderIds.sort()).toEqual(
       metaCatalog.providers
         .map((provider) => provider.id)
-        .filter((id) => id !== "vellum")
+        .filter((id) => id !== "mementra")
         .sort(),
     );
   });

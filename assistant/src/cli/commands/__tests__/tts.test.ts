@@ -356,8 +356,8 @@ describe("tts voice — active-provider routing", () => {
     ipcResponders.config_set = { ok: true, result: {} };
   }
 
-  test("managed (vellum) writes to services.tts.providers.vellum.model", async () => {
-    respondProvider("vellum");
+  test("managed (mementra) writes to services.tts.providers.mementra.model", async () => {
+    respondProvider("mementra");
 
     const { exitCode } = await runCommand(["tts", "voice", "aura-2-zeus-en"]);
 
@@ -365,13 +365,13 @@ describe("tts voice — active-provider routing", () => {
     const setCall = ipcCalls.find((c) => c.method === "config_set");
     expect(setCall).toBeDefined();
     expect(setCall!.params.body.path).toBe(
-      "services.tts.providers.vellum.model",
+      "services.tts.providers.mementra.model",
     );
     expect(setCall!.params.body.value).toBe("aura-2-zeus-en");
   });
 
-  test("an ElevenLabs voice id on a managed assistant still writes vellum.model", async () => {
-    respondProvider("vellum");
+  test("an ElevenLabs voice id on a managed assistant still writes mementra.model", async () => {
+    respondProvider("mementra");
 
     const { exitCode } = await runCommand([
       "tts",
@@ -382,7 +382,7 @@ describe("tts voice — active-provider routing", () => {
     expect(exitCode).toBe(0);
     const setCall = ipcCalls.find((c) => c.method === "config_set");
     expect(setCall!.params.body.path).toBe(
-      "services.tts.providers.vellum.model",
+      "services.tts.providers.mementra.model",
     );
   });
 
@@ -412,7 +412,7 @@ describe("tts voice — active-provider routing", () => {
   });
 
   test("no voice id exits code 1 without touching config", async () => {
-    respondProvider("vellum");
+    respondProvider("mementra");
 
     const { exitCode } = await runCommand(["tts", "voice"]);
 
@@ -421,7 +421,7 @@ describe("tts voice — active-provider routing", () => {
   });
 
   test("--json emits the provider and path it wrote", async () => {
-    respondProvider("vellum");
+    respondProvider("mementra");
 
     const { exitCode, stdout } = await runCommand([
       "tts",
@@ -433,15 +433,15 @@ describe("tts voice — active-provider routing", () => {
     expect(exitCode).toBe(0);
     const parsed = JSON.parse(stdout.trim());
     expect(parsed.ok).toBe(true);
-    expect(parsed.provider).toBe("vellum");
-    expect(parsed.path).toBe("services.tts.providers.vellum.model");
+    expect(parsed.provider).toBe("mementra");
+    expect(parsed.path).toBe("services.tts.providers.mementra.model");
     expect(parsed.voiceId).toBe("aura-2-luna-en");
   });
 
   test("a config_set failure sets a non-zero exit code", async () => {
     ipcResponders.config_get = {
       ok: true,
-      result: { services: { tts: { provider: "vellum" } } },
+      result: { services: { tts: { provider: "mementra" } } },
     };
     ipcResponders.config_set = { ok: false, error: "daemon error" };
 

@@ -70,8 +70,8 @@ function createWebTurnContext(
   clientOs: string | undefined,
 ): MessagingConversationContext {
   const channel: TurnChannelContext = {
-    userMessageChannel: "vellum",
-    assistantMessageChannel: "vellum",
+    userMessageChannel: "mementra",
+    assistantMessageChannel: "mementra",
   };
   const iface: TurnInterfaceContext = {
     userMessageInterface: "web",

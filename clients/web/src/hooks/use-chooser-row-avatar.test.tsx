@@ -28,7 +28,7 @@ import type * as AvatarApi from "@/assistant/avatar-api";
 import type { Assistant } from "@/generated/api";
 import { publish } from "@/lib/event-bus";
 import type * as AvatarLastSeenCache from "@/lib/avatar-last-seen-cache";
-import type { LocalReadAssistantAvatarResult } from "@vellumai/ipc-contract";
+import type { LocalReadAssistantAvatarResult } from "@mementra/ipc-contract";
 import type * as LocalModeHost from "@/runtime/local-mode-host";
 import type { ResolvedAssistant } from "@/stores/resolved-assistants-store";
 import type {
@@ -232,7 +232,7 @@ function createWrapper(
   };
 }
 
-/** A signed-in platform account on this device, the state a `vellum login` leaves. */
+/** A signed-in platform account on this device, the state a `mementra login` leaves. */
 function signInToPlatform(): void {
   useAuthStore.setState({
     platformSession: "present",
@@ -744,7 +744,7 @@ describe("useChooserRowAvatar", () => {
 
     test("a lockfile-managed platform row resolves through the lookup", async () => {
       const { result } = renderHook(
-        () => useChooserRowAvatar(platformRow("other", { cloud: "vellum" })),
+        () => useChooserRowAvatar(platformRow("other", { cloud: "mementra" })),
         { wrapper: createWrapper() },
       );
       await waitFor(() => {
@@ -758,7 +758,7 @@ describe("useChooserRowAvatar", () => {
       const { result } = renderHook(
         () =>
           useChooserRowAvatar(
-            platformRow("other", { cloud: "vellum", avatarUrl: SYNCED }),
+            platformRow("other", { cloud: "mementra", avatarUrl: SYNCED }),
           ),
         { wrapper: createWrapper() },
       );
@@ -775,7 +775,7 @@ describe("useChooserRowAvatar", () => {
       async (_l, arrange) => {
         arrange();
         const { result } = renderHook(
-          () => useChooserRowAvatar(platformRow("other", { cloud: "vellum" })),
+          () => useChooserRowAvatar(platformRow("other", { cloud: "mementra" })),
           { wrapper: createWrapper() },
         );
         await settle();

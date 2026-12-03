@@ -36,6 +36,10 @@ export const LLM_PROVIDER_ENV_VAR_NAMES: Record<string, string> = {
   ionet: "IONET_API_KEY",
   poolside: "POOLSIDE_API_KEY",
   typesafe: "TYPESAFE_API_KEY",
+  groq: "GROQ_API_KEY",
+  cerebras: "CEREBRAS_API_KEY",
+  deepseek: "DEEPSEEK_API_KEY",
+  mistral: "MISTRAL_API_KEY",
 };
 
 /** Search-provider env var names. Mirrors `SEARCH_PROVIDER_CATALOG` BYOK entries. */

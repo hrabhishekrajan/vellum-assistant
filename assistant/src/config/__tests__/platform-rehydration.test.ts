@@ -32,13 +32,13 @@ const { _resetPlatformIdentityEnsureForTests } =
 const { rehydratePlatformCredentials } =
   await import("../platform-rehydration.js");
 
-const PROD_URL = "https://platform.vellum.ai";
+const PROD_URL = "https://platform.mementra.ai";
 const ASSISTANT_ID = "11111111-2222-4333-8444-555555555555";
 const ORG_ID = "22222222-3333-4444-8555-666666666666";
 const USER_ID = "33333333-4444-4555-8666-777777777777";
 
 describe("rehydratePlatformCredentials", () => {
-  const originalPlatformUrlEnv = process.env.VELLUM_PLATFORM_URL;
+  const originalPlatformUrlEnv = process.env.MEMENTRA_PLATFORM_URL;
   const originalOrgEnv = process.env.PLATFORM_ORGANIZATION_ID;
   const originalUserEnv = process.env.PLATFORM_USER_ID;
   const originalAssistantApiKeyEnv = process.env.ASSISTANT_API_KEY;
@@ -65,7 +65,7 @@ describe("rehydratePlatformCredentials", () => {
     }) as unknown as typeof fetch;
     // Env vars take precedence over the rehydrated overrides for some fields;
     // clear them so the credential-store values are what we observe.
-    delete process.env.VELLUM_PLATFORM_URL;
+    delete process.env.MEMENTRA_PLATFORM_URL;
     delete process.env.PLATFORM_ORGANIZATION_ID;
     delete process.env.PLATFORM_USER_ID;
     delete process.env.ASSISTANT_API_KEY;
@@ -80,9 +80,9 @@ describe("rehydratePlatformCredentials", () => {
   afterEach(() => {
     globalThis.fetch = originalFetch;
     if (originalPlatformUrlEnv === undefined) {
-      delete process.env.VELLUM_PLATFORM_URL;
+      delete process.env.MEMENTRA_PLATFORM_URL;
     } else {
-      process.env.VELLUM_PLATFORM_URL = originalPlatformUrlEnv;
+      process.env.MEMENTRA_PLATFORM_URL = originalPlatformUrlEnv;
     }
     if (originalOrgEnv === undefined) {
       delete process.env.PLATFORM_ORGANIZATION_ID;
@@ -106,12 +106,12 @@ describe("rehydratePlatformCredentials", () => {
   });
 
   test("rehydrates the platform base URL from the credential store", async () => {
-    mockSecureKeys[credentialKey("vellum", "platform_base_url")] = PROD_URL;
-    mockSecureKeys[credentialKey("vellum", "platform_assistant_id")] =
+    mockSecureKeys[credentialKey("mementra", "platform_base_url")] = PROD_URL;
+    mockSecureKeys[credentialKey("mementra", "platform_assistant_id")] =
       ASSISTANT_ID;
-    mockSecureKeys[credentialKey("vellum", "platform_organization_id")] =
+    mockSecureKeys[credentialKey("mementra", "platform_organization_id")] =
       ORG_ID;
-    mockSecureKeys[credentialKey("vellum", "platform_user_id")] = USER_ID;
+    mockSecureKeys[credentialKey("mementra", "platform_user_id")] = USER_ID;
 
     await rehydratePlatformCredentials();
 
@@ -122,7 +122,7 @@ describe("rehydratePlatformCredentials", () => {
   });
 
   test("trims stored values before applying them", async () => {
-    mockSecureKeys[credentialKey("vellum", "platform_base_url")] =
+    mockSecureKeys[credentialKey("mementra", "platform_base_url")] =
       `  ${PROD_URL}  `;
 
     await rehydratePlatformCredentials();
@@ -139,15 +139,15 @@ describe("rehydratePlatformCredentials", () => {
   });
 
   test("a credential-store read failure does not throw", async () => {
-    throwForKey = credentialKey("vellum", "platform_base_url");
+    throwForKey = credentialKey("mementra", "platform_base_url");
 
     await expect(rehydratePlatformCredentials()).resolves.toBeUndefined();
     expect(getPlatformAssistantId()).toBe("");
   });
 
   test("trades the assistant API key for ids via platform validate", async () => {
-    mockSecureKeys[credentialKey("vellum", "platform_base_url")] = PROD_URL;
-    mockSecureKeys[credentialKey("vellum", "assistant_api_key")] =
+    mockSecureKeys[credentialKey("mementra", "platform_base_url")] = PROD_URL;
+    mockSecureKeys[credentialKey("mementra", "assistant_api_key")] =
       "assistant-key";
     fetchImpl = async () =>
       new Response(
@@ -173,10 +173,10 @@ describe("rehydratePlatformCredentials", () => {
   });
 
   test("validate ids are used when the vault also has a copy", async () => {
-    mockSecureKeys[credentialKey("vellum", "platform_base_url")] = PROD_URL;
-    mockSecureKeys[credentialKey("vellum", "assistant_api_key")] =
+    mockSecureKeys[credentialKey("mementra", "platform_base_url")] = PROD_URL;
+    mockSecureKeys[credentialKey("mementra", "assistant_api_key")] =
       "assistant-key";
-    mockSecureKeys[credentialKey("vellum", "platform_assistant_id")] =
+    mockSecureKeys[credentialKey("mementra", "platform_assistant_id")] =
       "asst-from-vault";
     fetchImpl = async () =>
       new Response(
@@ -194,14 +194,14 @@ describe("rehydratePlatformCredentials", () => {
   });
 
   test("does not populate ids from the vault when validate is unreachable", async () => {
-    mockSecureKeys[credentialKey("vellum", "platform_base_url")] = PROD_URL;
-    mockSecureKeys[credentialKey("vellum", "assistant_api_key")] =
+    mockSecureKeys[credentialKey("mementra", "platform_base_url")] = PROD_URL;
+    mockSecureKeys[credentialKey("mementra", "assistant_api_key")] =
       "assistant-key";
-    mockSecureKeys[credentialKey("vellum", "platform_assistant_id")] =
+    mockSecureKeys[credentialKey("mementra", "platform_assistant_id")] =
       ASSISTANT_ID;
-    mockSecureKeys[credentialKey("vellum", "platform_organization_id")] =
+    mockSecureKeys[credentialKey("mementra", "platform_organization_id")] =
       ORG_ID;
-    mockSecureKeys[credentialKey("vellum", "platform_user_id")] = USER_ID;
+    mockSecureKeys[credentialKey("mementra", "platform_user_id")] = USER_ID;
     fetchImpl = async () => {
       throw new Error("network down");
     };

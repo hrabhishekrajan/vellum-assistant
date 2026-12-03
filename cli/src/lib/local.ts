@@ -21,13 +21,13 @@ import { basename, dirname, isAbsolute, join } from "path";
 import {
   findAssistantCommand,
   isRepoCheckoutPath,
-} from "@vellumai/environments";
+} from "@mementra/environments";
 import {
   isNamedPipePath,
   removeIpcEndpointFile,
   resolveIpcEndpoint,
-} from "@vellumai/ipc-server-utils";
-import { isValidReleaseVersion } from "@vellumai/local-mode";
+} from "@mementra/ipc-server-utils";
+import { isValidReleaseVersion } from "@mementra/local-mode";
 
 import {
   getDaemonPidPath,
@@ -65,7 +65,7 @@ const DARWIN_UNIX_SOCKET_MAX_PATH_BYTES = 103;
 // The longest socket filename we place in the workspace directory.
 // assistant.sock = 14 chars, plus 1 for the "/" separator = 15 overhead.
 const LONGEST_SOCKET_FILENAME = "assistant.sock";
-const LOCAL_RUNTIME_PACKAGE = "vellum";
+const LOCAL_RUNTIME_PACKAGE = "mementra";
 const PATH_DELIMITER = pathListDelimiter(platform());
 const DEFAULT_EXECUTABLE_PATH =
   platform() === "win32"
@@ -87,7 +87,7 @@ export function getLocalRuntimeInstallDir(
 ): string {
   return join(
     resources.instanceDir,
-    ".vellum",
+    ".mementra",
     "runtime",
     normalizeRuntimeVersion(version),
   );
@@ -109,13 +109,13 @@ function packagePath(
 function hasLocalRuntimeComponents(installDir: string): boolean {
   return (
     existsSync(
-      packagePath(installDir, "@vellumai/assistant", "src/index.ts"),
+      packagePath(installDir, "@mementra/assistant", "src/index.ts"),
     ) &&
     existsSync(
-      packagePath(installDir, "@vellumai/vellum-gateway", "src/index.ts"),
+      packagePath(installDir, "@mementra/gateway", "src/index.ts"),
     ) &&
     existsSync(
-      packagePath(installDir, "@vellumai/credential-executor", "src/main.ts"),
+      packagePath(installDir, "@mementra/credential-executor", "src/main.ts"),
     )
   );
 }
@@ -168,7 +168,7 @@ function resolveBunExecutable(): string {
     return process.execPath;
   }
 
-  const envBun = process.env.VELLUM_BUN;
+  const envBun = process.env.MEMENTRA_BUN;
   if (envBun && existsSync(envBun)) return envBun;
 
   const bunName = executableName("bun", platform());
@@ -214,7 +214,7 @@ function localRuntimeAssistantIndex(
   if (!installDir) return undefined;
   const candidate = packagePath(
     installDir,
-    "@vellumai/assistant",
+    "@mementra/assistant",
     "src/index.ts",
   );
   return existsSync(candidate) ? candidate : undefined;
@@ -225,7 +225,7 @@ function localRuntimeGatewayDir(
 ): string | undefined {
   const installDir = resources?.runtimeInstallDir;
   if (!installDir) return undefined;
-  const candidate = packagePath(installDir, "@vellumai/vellum-gateway", "");
+  const candidate = packagePath(installDir, "@mementra/gateway", "");
   return isGatewaySourceDir(candidate) ? candidate : undefined;
 }
 
@@ -236,7 +236,7 @@ function localRuntimeCesDir(
   if (!installDir) return undefined;
   const candidate = packagePath(
     installDir,
-    "@vellumai/credential-executor",
+    "@mementra/credential-executor",
     "",
   );
   return isCesSourceDir(candidate) ? candidate : undefined;
@@ -311,28 +311,28 @@ export function ensureLocalRuntime(
  * Warn when an assistant appears to have legacy data in the global workspace.
  *
  * Old local startup paths could launch the daemon without
- * `VELLUM_WORKSPACE_DIR`, causing writes to fall back to `~/.vellum/workspace`.
+ * `MEMENTRA_WORKSPACE_DIR`, causing writes to fall back to `~/.mementra/workspace`.
  * New local instance launches pin the workspace under
- * `<instanceDir>/.vellum/workspace`. If we detect data only in the legacy
+ * `<instanceDir>/.mementra/workspace`. If we detect data only in the legacy
  * global path, warn with migration instructions so users are not surprised by
  * missing history/settings after the fix.
  */
 function warnIfLegacyWorkspaceFallbackDetected(
   resources: LocalInstanceResources,
 ): void {
-  const instanceWorkspace = join(resources.instanceDir, ".vellum", "workspace");
+  const instanceWorkspace = join(resources.instanceDir, ".mementra", "workspace");
   const instanceDbPath = join(instanceWorkspace, "data", "db", "assistant.db");
 
-  const legacyWorkspace = join(homedir(), ".vellum", "workspace");
+  const legacyWorkspace = join(homedir(), ".mementra", "workspace");
   const legacyDbPath = join(legacyWorkspace, "data", "db", "assistant.db");
 
-  // Legacy "first local" entries use ~/.vellum directly; no drift possible.
+  // Legacy "first local" entries use ~/.mementra directly; no drift possible.
   if (instanceWorkspace === legacyWorkspace) return;
 
   if (existsSync(legacyDbPath) && !existsSync(instanceDbPath)) {
     console.warn("");
     console.warn(
-      "WARNING: Detected legacy workspace data in ~/.vellum/workspace for this local assistant.",
+      "WARNING: Detected legacy workspace data in ~/.mementra/workspace for this local assistant.",
     );
     console.warn("   What this means:");
     console.warn(
@@ -347,10 +347,10 @@ function warnIfLegacyWorkspaceFallbackDetected(
       "   1. Stop the assistant before migrating files (retire/sleep or quit app).",
     );
     console.warn(
-      "   2. Copy needed data from ~/.vellum/workspace into the instance workspace.",
+      "   2. Copy needed data from ~/.mementra/workspace into the instance workspace.",
     );
     console.warn(
-      `      Example: cp -a ~/.vellum/workspace/data/db/assistant.db* ${join(instanceWorkspace, "data", "db")}/`,
+      `      Example: cp -a ~/.mementra/workspace/data/db/assistant.db* ${join(instanceWorkspace, "data", "db")}/`,
     );
     console.warn(
       "   3. Re-launch and confirm history/settings appear as expected.",
@@ -381,7 +381,7 @@ function computeIpcSocketDirOverride(workspaceDir: string): string | undefined {
     .update(workspaceDir)
     .digest("hex")
     .slice(0, 12);
-  return join(tmpdir(), `vellum-ipc-${hash}`);
+  return join(tmpdir(), `mementra-ipc-${hash}`);
 }
 
 /**
@@ -393,7 +393,7 @@ function applyIpcSocketDirOverride(
   env: Record<string, string | undefined>,
 ): void {
   const workspaceDir =
-    env.VELLUM_WORKSPACE_DIR || join(homedir(), ".vellum", "workspace");
+    env.MEMENTRA_WORKSPACE_DIR || join(homedir(), ".mementra", "workspace");
   const override = computeIpcSocketDirOverride(workspaceDir);
   if (!override) return;
 
@@ -408,7 +408,7 @@ function isAssistantSourceDir(dir: string): boolean {
     return false;
   try {
     const pkg = JSON.parse(readFileSync(pkgPath, "utf-8"));
-    return pkg.name === "@vellumai/assistant";
+    return pkg.name === "@mementra/assistant";
   } catch {
     return false;
   }
@@ -438,7 +438,7 @@ function isGatewaySourceDir(dir: string): boolean {
     return false;
   try {
     const pkg = JSON.parse(readFileSync(pkgPath, "utf-8"));
-    return pkg.name === "@vellumai/vellum-gateway";
+    return pkg.name === "@mementra/gateway";
   } catch {
     return false;
   }
@@ -450,7 +450,7 @@ function isCesSourceDir(dir: string): boolean {
     return false;
   try {
     const pkg = JSON.parse(readFileSync(pkgPath, "utf-8"));
-    return pkg.name === "@vellumai/credential-executor";
+    return pkg.name === "@mementra/credential-executor";
   } catch {
     return false;
   }
@@ -496,14 +496,14 @@ function resolveAssistantIndexPath(
     return sourceTreeIndex;
   }
 
-  // bunx layout: @vellumai/cli/src/lib/ -> ../../../.. -> node_modules/vellum/src/index.ts
+  // bunx layout: @mementra/cli/src/lib/ -> ../../../.. -> node_modules/mementra/src/index.ts
   const bunxIndex = join(
     import.meta.dir,
     "..",
     "..",
     "..",
     "..",
-    "vellum",
+    "mementra",
     "src",
     "index.ts",
   );
@@ -523,7 +523,7 @@ function resolveAssistantIndexPath(
 
   try {
     const assistantPkgPath = _require.resolve(
-      "@vellumai/assistant/package.json",
+      "@mementra/assistant/package.json",
     );
     const resolved = join(dirname(assistantPkgPath), "src", "index.ts");
     if (existsSync(resolved)) {
@@ -626,9 +626,9 @@ function resolveCesBootstrapSocketDir(
   env?: Record<string, string | undefined>,
 ): string {
   const securityDir = resources
-    ? join(resources.instanceDir, ".vellum", "protected")
+    ? join(resources.instanceDir, ".mementra", "protected")
     : env?.CREDENTIAL_SECURITY_DIR?.trim() ||
-      join(homedir(), ".vellum", "protected");
+      join(homedir(), ".mementra", "protected");
   return join(securityDir, "credential-executor");
 }
 
@@ -643,19 +643,19 @@ function applyDaemonEnvOverrides(
   options?: DaemonStartOptions,
 ): void {
   if (resources) {
-    env.VELLUM_WORKSPACE_DIR = join(
+    env.MEMENTRA_WORKSPACE_DIR = join(
       resources.instanceDir,
-      ".vellum",
+      ".mementra",
       "workspace",
     );
     env.GATEWAY_SECURITY_DIR = join(
       resources.instanceDir,
-      ".vellum",
+      ".mementra",
       "protected",
     );
     env.CREDENTIAL_SECURITY_DIR = join(
       resources.instanceDir,
-      ".vellum",
+      ".mementra",
       "protected",
     );
     env.RUNTIME_HTTP_PORT = String(resources.daemonPort);
@@ -667,7 +667,7 @@ function applyDaemonEnvOverrides(
     env.ACTOR_TOKEN_SIGNING_KEY = options.signingKey;
   }
   if (options?.defaultWorkspaceConfigPath) {
-    env.VELLUM_DEFAULT_WORKSPACE_CONFIG_PATH =
+    env.MEMENTRA_DEFAULT_WORKSPACE_CONFIG_PATH =
       options.defaultWorkspaceConfigPath;
   }
   // CES and the assistant resolve the socket from CES_BOOTSTRAP_SOCKET_DIR.
@@ -820,7 +820,7 @@ async function startDaemonFromSource(
   const daemonMainPath = resolveDaemonMainPath(assistantIndex);
 
   // Ensure the directory containing PID/socket files exists. For named
-  // instances this is instanceDir/.vellum/workspace/ (matching daemon's getWorkspaceDir()).
+  // instances this is instanceDir/.mementra/workspace/ (matching daemon's getWorkspaceDir()).
   const pidFile = getDaemonPidPath(resources);
   mkdirSync(dirname(pidFile), { recursive: true });
 
@@ -848,15 +848,15 @@ async function startDaemonFromSource(
   const env: Record<string, string | undefined> = {
     ...process.env,
     RUNTIME_HTTP_PORT: process.env.RUNTIME_HTTP_PORT || "7821",
-    VELLUM_CLOUD: "local",
-    VELLUM_ENVIRONMENT: process.env.VELLUM_ENVIRONMENT || "local",
+    MEMENTRA_CLOUD: "local",
+    MEMENTRA_ENVIRONMENT: process.env.MEMENTRA_ENVIRONMENT || "local",
   };
   // "From source" covers both a developer's checkout and the npm-installed
   // runtime the desktop app runs. Only the former is a dev run: marking an
   // installed runtime as dev suppresses its telemetry and skips the
-  // `assistant` command install. An inherited VELLUM_DEV is left alone.
+  // `assistant` command install. An inherited MEMENTRA_DEV is left alone.
   if (isRepoCheckoutPath(assistantIndex)) {
-    env.VELLUM_DEV = "1";
+    env.MEMENTRA_DEV = "1";
   }
   applyDaemonEnvOverrides(env, resources, options);
 
@@ -940,8 +940,8 @@ async function startDaemonWatchFromSource(
   const env: Record<string, string | undefined> = {
     ...process.env,
     RUNTIME_HTTP_PORT: process.env.RUNTIME_HTTP_PORT || "7821",
-    VELLUM_DEV: "1",
-    VELLUM_ENVIRONMENT: process.env.VELLUM_ENVIRONMENT || "local",
+    MEMENTRA_DEV: "1",
+    MEMENTRA_ENVIRONMENT: process.env.MEMENTRA_ENVIRONMENT || "local",
   };
   applyDaemonEnvOverrides(env, resources, options);
 
@@ -983,13 +983,13 @@ function resolveGatewayDir(resources?: LocalInstanceResources): string {
     return sourceDir;
   }
 
-  // npm-installed: @vellumai/cli and @vellumai/vellum-gateway are siblings
+  // npm-installed: @mementra/cli and @mementra/gateway are siblings
   const npmGatewayDir = join(
     import.meta.dir,
     "..",
     "..",
     "..",
-    "vellum-gateway",
+    "mementra-gateway",
   );
   if (isGatewaySourceDir(npmGatewayDir)) {
     return npmGatewayDir;
@@ -1007,11 +1007,11 @@ function resolveGatewayDir(resources?: LocalInstanceResources): string {
   }
 
   try {
-    const pkgPath = _require.resolve("@vellumai/vellum-gateway/package.json");
+    const pkgPath = _require.resolve("@mementra/gateway/package.json");
     return dirname(pkgPath);
   } catch {
     throw new Error(
-      "Gateway not found. Ensure @vellumai/vellum-gateway is installed or run from the source tree.",
+      "Gateway not found. Ensure @mementra/gateway is installed or run from the source tree.",
     );
   }
 }
@@ -1035,12 +1035,12 @@ function resolveCesDir(resources?: LocalInstanceResources): string {
   // npm-installed elsewhere on disk: resolve via the package entry.
   try {
     const pkgPath = _require.resolve(
-      "@vellumai/credential-executor/package.json",
+      "@mementra/credential-executor/package.json",
     );
     return dirname(pkgPath);
   } catch {
     throw new Error(
-      "credential-executor not found. Ensure @vellumai/credential-executor is installed or run from the source tree.",
+      "credential-executor not found. Ensure @mementra/credential-executor is installed or run from the source tree.",
     );
   }
 }
@@ -1090,16 +1090,16 @@ async function isIpcEndpointReady(endpointPath: string): Promise<boolean> {
  *
  * The sibling runs as an independent process with its lifecycle anchored to
  * SIGTERM, mirroring the gateway: a CLI-owned process with a PID file under
- * `.vellum/ces.pid`, started by `wake` and stopped by `sleep`.
+ * `.mementra/ces.pid`, started by `wake` and stopped by `sleep`.
  */
 export async function startCes(
   watch: boolean = false,
   resources?: LocalInstanceResources,
 ): Promise<void> {
-  const vellumDir = resources
-    ? join(resources.instanceDir, ".vellum")
-    : join(homedir(), ".vellum");
-  const cesPidFile = join(vellumDir, "ces.pid");
+  const mementraDir = resources
+    ? join(resources.instanceDir, ".mementra")
+    : join(homedir(), ".mementra");
+  const cesPidFile = join(mementraDir, "ces.pid");
 
   // Kill any existing sibling first — a stale CES holds the socket and would
   // corrupt the shared credential store if a second copy also bound it.
@@ -1113,11 +1113,11 @@ export async function startCes(
   removeIpcEndpointFile(socketPath);
 
   const securityDir = resources
-    ? join(resources.instanceDir, ".vellum", "protected")
-    : join(homedir(), ".vellum", "protected");
+    ? join(resources.instanceDir, ".mementra", "protected")
+    : join(homedir(), ".mementra", "protected");
   const workspaceDir = resources
-    ? join(resources.instanceDir, ".vellum", "workspace")
-    : join(homedir(), ".vellum", "workspace");
+    ? join(resources.instanceDir, ".mementra", "workspace")
+    : join(homedir(), ".mementra", "workspace");
   const bootstrapDir = resolveCesBootstrapSocketDir(resources);
   mkdirSync(securityDir, { recursive: true });
   mkdirSync(bootstrapDir, { recursive: true });
@@ -1125,7 +1125,7 @@ export async function startCes(
   const cesEnv: Record<string, string | undefined> = {
     ...process.env,
     CREDENTIAL_SECURITY_DIR: securityDir,
-    VELLUM_WORKSPACE_DIR: workspaceDir,
+    MEMENTRA_WORKSPACE_DIR: workspaceDir,
     CES_BOOTSTRAP_SOCKET_DIR: bootstrapDir,
   };
 
@@ -1165,7 +1165,7 @@ export async function startCes(
   ces.unref();
 
   if (ces.pid) {
-    mkdirSync(vellumDir, { recursive: true });
+    mkdirSync(mementraDir, { recursive: true });
     writeFileSync(cesPidFile, String(ces.pid), "utf-8");
   }
 
@@ -1496,8 +1496,8 @@ function writeAssistantWrapper(resources: LocalInstanceResources): void {
   const assistantBinary = compiledSibling("assistant");
   if (!isCompiledCli() || !existsSync(assistantBinary)) return;
 
-  const workspaceDir = join(resources.instanceDir, ".vellum", "workspace");
-  const protectedDir = join(resources.instanceDir, ".vellum", "protected");
+  const workspaceDir = join(resources.instanceDir, ".mementra", "workspace");
+  const protectedDir = join(resources.instanceDir, ".mementra", "protected");
   const binDir = join(workspaceDir, "bin");
 
   mkdirSync(binDir, { recursive: true });
@@ -1506,7 +1506,7 @@ function writeAssistantWrapper(resources: LocalInstanceResources): void {
     wrapperPath,
     [
       "#!/bin/sh",
-      `export VELLUM_WORKSPACE_DIR="${workspaceDir}"`,
+      `export MEMENTRA_WORKSPACE_DIR="${workspaceDir}"`,
       `export CREDENTIAL_SECURITY_DIR="${protectedDir}"`,
       `export GATEWAY_SECURITY_DIR="${protectedDir}"`,
       `exec "${assistantBinary}" "$@"`,
@@ -1559,10 +1559,10 @@ export async function startLocalDaemon(
 
   const foreground = options?.foreground ?? false;
   // Check for a compiled daemon binary adjacent to the CLI executable.
-  // This covers both the desktop app (VELLUM_DESKTOP_APP) and the case where
+  // This covers both the desktop app (MEMENTRA_DESKTOP_APP) and the case where
   // the user runs the compiled CLI directly from the terminal (e.g. via a
-  // /usr/local/bin/vellum symlink into the app bundle).
-  const daemonBinary = compiledSibling("vellum-daemon");
+  // /usr/local/bin/mementra symlink into the app bundle).
+  const daemonBinary = compiledSibling("mementra-daemon");
   if (isCompiledCli() && existsSync(daemonBinary) && !watch) {
     // In watch mode, skip the bundled binary and use source (bun --watch
     // only works with source files, not compiled binaries).
@@ -1649,7 +1649,7 @@ export async function startLocalDaemon(
         }
       }
       // Forward optional config env vars the daemon may need.
-      // `VELLUM_ENVIRONMENT` must be forwarded so the daemon resolves
+      // `MEMENTRA_ENVIRONMENT` must be forwarded so the daemon resolves
       // env-scoped paths (device ID, platform/guardian tokens, XDG
       // config dir) to the same location as the CLI that spawned it.
       for (const key of [
@@ -1657,8 +1657,8 @@ export async function startLocalDaemon(
         "APP_VERSION",
         "GATEWAY_SECURITY_DIR",
         "CREDENTIAL_SECURITY_DIR",
-        "VELLUM_ENVIRONMENT",
-        "VELLUM_PLATFORM_URL",
+        "MEMENTRA_ENVIRONMENT",
+        "MEMENTRA_PLATFORM_URL",
         "QDRANT_HTTP_PORT",
         "QDRANT_URL",
         "RUNTIME_HTTP_PORT",
@@ -1666,13 +1666,13 @@ export async function startLocalDaemon(
         "TMPDIR",
         "USER",
         "LANG",
-        "VELLUM_DEBUG",
-        "VELLUM_DEV",
-        "VELLUM_DESKTOP_APP",
-        "VELLUM_DISABLE_PLATFORM",
-        "VELLUM_MIGRATION_EXPORT_ALLOWED_HOSTS",
-        "VELLUM_MIGRATION_IMPORT_ALLOWED_HOSTS",
-        "VELLUM_WORKSPACE_DIR",
+        "MEMENTRA_DEBUG",
+        "MEMENTRA_DEV",
+        "MEMENTRA_DESKTOP_APP",
+        "MEMENTRA_DISABLE_PLATFORM",
+        "MEMENTRA_MIGRATION_EXPORT_ALLOWED_HOSTS",
+        "MEMENTRA_MIGRATION_IMPORT_ALLOWED_HOSTS",
+        "MEMENTRA_WORKSPACE_DIR",
       ]) {
         if (process.env[key]) {
           daemonEnv[key] = process.env[key]!;
@@ -1801,7 +1801,7 @@ export async function startLocalDaemon(
     const assistantIndex = resolveAssistantIndexPath(resources);
     if (!assistantIndex) {
       throw new Error(
-        "vellum-daemon binary not found and assistant source not available.\n" +
+        "mementra-daemon binary not found and assistant source not available.\n" +
           "  Ensure the daemon binary is bundled alongside the CLI, or run from the source tree.",
       );
     }
@@ -1841,8 +1841,8 @@ export async function startGateway(
   // process holds the port (or lingers after losing it), and every restart
   // attempt spawns yet another process that fails with EADDRINUSE.
   const gwPidDir = resources
-    ? join(resources.instanceDir, ".vellum")
-    : join(homedir(), ".vellum");
+    ? join(resources.instanceDir, ".mementra")
+    : join(homedir(), ".mementra");
   const gwPidFile = join(gwPidDir, "gateway.pid");
   await stopProcessByPidFile(gwPidFile, "gateway");
 
@@ -1872,8 +1872,8 @@ export async function startGateway(
       : {}),
     ...(watch
       ? {
-          VELLUM_DEV: "1",
-          VELLUM_ENVIRONMENT: process.env.VELLUM_ENVIRONMENT || "local",
+          MEMENTRA_DEV: "1",
+          MEMENTRA_ENVIRONMENT: process.env.MEMENTRA_ENVIRONMENT || "local",
         }
       : {}),
     // Pin gateway workspace/security paths to the named instance so parent
@@ -1881,19 +1881,19 @@ export async function startGateway(
     // assistant DB directly for guardian bootstrap.
     ...(resources
       ? {
-          VELLUM_WORKSPACE_DIR: join(
+          MEMENTRA_WORKSPACE_DIR: join(
             resources.instanceDir,
-            ".vellum",
+            ".mementra",
             "workspace",
           ),
           GATEWAY_SECURITY_DIR: join(
             resources.instanceDir,
-            ".vellum",
+            ".mementra",
             "protected",
           ),
           CREDENTIAL_SECURITY_DIR: join(
             resources.instanceDir,
-            ".vellum",
+            ".mementra",
             "protected",
           ),
         }
@@ -1907,7 +1907,7 @@ export async function startGateway(
   const runtimeGatewayDir = !watch
     ? localRuntimeGatewayDir(resources)
     : undefined;
-  const gatewayBinary = compiledSibling("vellum-gateway");
+  const gatewayBinary = compiledSibling("mementra-gateway");
   if (
     !runtimeGatewayDir &&
     isCompiledCli() &&
@@ -1929,8 +1929,8 @@ export async function startGateway(
     // Source tree / bunx: resolve the gateway source directory and run via bun.
     const gatewayDir = runtimeGatewayDir ?? resolveGatewayDir(resources);
     const bunArgs = watch
-      ? ["--watch", "run", "src/index.ts", "--vellum-gateway"]
-      : ["run", "src/index.ts", "--vellum-gateway"];
+      ? ["--watch", "run", "src/index.ts", "--mementra-gateway"]
+      : ["run", "src/index.ts", "--mementra-gateway"];
     const gwLogFd = openLogFile("hatch.log");
     gateway = spawn(resolveBunExecutable(), bunArgs, {
       cwd: gatewayDir,
@@ -1949,8 +1949,8 @@ export async function startGateway(
 
   if (gateway.pid) {
     const gwPidDir = resources
-      ? join(resources.instanceDir, ".vellum")
-      : join(homedir(), ".vellum");
+      ? join(resources.instanceDir, ".mementra")
+      : join(homedir(), ".mementra");
     writeFileSync(join(gwPidDir, "gateway.pid"), String(gateway.pid), "utf-8");
   }
 
@@ -1991,14 +1991,14 @@ function isNgrokProcess(pid: number): boolean {
  * so we don't leave orphaned processes with no lock file entry.
  *
  * When `resources` is provided, uses instance-specific paths instead of
- * the default ~/.vellum/ paths.
+ * the default ~/.mementra/ paths.
  */
 export async function stopLocalProcesses(
   resources?: LocalInstanceResources,
 ): Promise<void> {
-  const vellumDir = resources
-    ? join(resources.instanceDir, ".vellum")
-    : join(homedir(), ".vellum");
+  const mementraDir = resources
+    ? join(resources.instanceDir, ".mementra")
+    : join(homedir(), ".mementra");
   const daemonPidFile = getDaemonPidPath(resources);
   await stopProcessByPidFile(
     daemonPidFile,
@@ -2007,19 +2007,19 @@ export async function stopLocalProcesses(
     DAEMON_STOP_TIMEOUT_MS,
   );
 
-  const gatewayPidFile = join(vellumDir, "gateway.pid");
+  const gatewayPidFile = join(mementraDir, "gateway.pid");
   await stopProcessByPidFile(gatewayPidFile, "gateway", undefined, 7000);
 
   // Stop the CES sibling if one was launched. No-op when the
   // PID file is absent.
-  const cesPidFile = join(vellumDir, "ces.pid");
+  const cesPidFile = join(mementraDir, "ces.pid");
   await stopProcessByPidFile(cesPidFile, "credential-executor");
 
   // Kill ngrok directly by PID rather than using stopProcessByPidFile, because
-  // isVellumProcess() won't match the ngrok binary — resulting in a no-op that
+  // isMementraProcess() won't match the ngrok binary — resulting in a no-op that
   // leaves ngrok running. Verify the PID still belongs to ngrok before killing
   // to avoid hitting an unrelated process if the OS has reused the PID.
-  const ngrokPidFile = join(vellumDir, "ngrok.pid");
+  const ngrokPidFile = join(mementraDir, "ngrok.pid");
   if (existsSync(ngrokPidFile)) {
     try {
       const pid = parseInt(readFileSync(ngrokPidFile, "utf-8").trim(), 10);
@@ -2032,5 +2032,5 @@ export async function stopLocalProcesses(
 
   // Stop the nginx ingress if one is fronting this gateway (it guards against
   // PID reuse itself, mirroring the ngrok handling above).
-  await stopIngressNginx(join(vellumDir, "workspace"));
+  await stopIngressNginx(join(mementraDir, "workspace"));
 }

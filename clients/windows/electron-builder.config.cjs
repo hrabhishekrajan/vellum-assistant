@@ -2,7 +2,7 @@
 
 const { spawnSync } = require("node:child_process");
 
-const env = process.env.VELLUM_ENVIRONMENT || "local";
+const env = process.env.MEMENTRA_ENVIRONMENT || "local";
 const bucketEnv = env === "production" ? "prod" : env;
 const targetArch =
   process.env.ELECTRON_TARGET_ARCH ||
@@ -11,18 +11,18 @@ const msbuildPlatform = targetArch === "arm64" ? "ARM64" : "x64";
 
 const productName =
   env === "production"
-    ? "Vellum"
-    : `Vellum ${env.charAt(0).toUpperCase() + env.slice(1)}`;
+    ? "Mementra"
+    : `Mementra ${env.charAt(0).toUpperCase() + env.slice(1)}`;
 
 const appId =
   env === "production"
-    ? "com.vellum.vellum-assistant-electron"
-    : `com.vellum.vellum-assistant-electron-${env}`;
+    ? "com.mementra.mementra-assistant-electron"
+    : `com.mementra.mementra-assistant-electron-${env}`;
 
 const schemes =
   env === "production"
-    ? ["vellum", "vellum-assistant"]
-    : [`vellum-assistant-${env}`];
+    ? ["mementra", "mementra-assistant"]
+    : [`mementra-assistant-${env}`];
 
 const iconEnvironment = ["local", "dev", "staging", "production"].includes(env)
   ? env
@@ -136,7 +136,7 @@ module.exports = {
     provider: "generic",
     // CD publishes latest.yml under the environment's channel name.
     channel: "latest",
-    url: `https://storage.googleapis.com/vellum-ai-${bucketEnv}-releases/win-electron/${targetArch}/`,
+    url: `https://storage.googleapis.com/mementra-ai-${bucketEnv}-releases/win-electron/${targetArch}/`,
   },
   directories: {
     output: "dist",
@@ -168,9 +168,9 @@ module.exports = {
       to: "cli-runtime/node_modules",
     },
     {
-      from: `native/Vellum.PreviewHandler/build/${msbuildPlatform}/Release`,
+      from: `native/Mementra.PreviewHandler/build/${msbuildPlatform}/Release`,
       to: "preview-handler",
-      filter: ["Vellum.PreviewHandler.dll", "registration.json"],
+      filter: ["Mementra.PreviewHandler.dll", "registration.json"],
     },
   ],
   win: {
@@ -203,14 +203,14 @@ module.exports = {
   },
   protocols: [
     {
-      name: "Vellum Deep Links",
+      name: "Mementra Deep Links",
       schemes,
     },
   ],
   fileAssociations: [
     {
-      ext: "vellum",
-      name: "Vellum Bundle",
+      ext: "mementra",
+      name: "Mementra Bundle",
     },
   ],
   beforePack: buildElectronEntrypoints,

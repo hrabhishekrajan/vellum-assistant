@@ -16,9 +16,9 @@ import { useIsOrgReady } from "@/hooks/use-is-org-ready";
 import { isNativeDictationSupported } from "@/runtime/native-dictation-partials";
 import { detectElectronHostOS } from "@/runtime/platform-detection";
 import { getLocalSetting, setLocalSetting } from "@/utils/local-settings";
-import { Select } from "@vellumai/design-library/components/select";
-import { Input } from "@vellumai/design-library/components/input";
-import { toast } from "@vellumai/design-library/components/toast";
+import { Select } from "@mementra/design-library/components/select";
+import { Input } from "@mementra/design-library/components/input";
+import { toast } from "@mementra/design-library/components/toast";
 
 import {
   CredentialsGuide,
@@ -54,14 +54,14 @@ import { useSttLanguageSelection } from "@/components/speech/use-stt-language-se
  * `services.stt.provider` value (the card id and daemon id differ for
  * Whisper), and `credentialService` is the CES namespace for its key.
  * Client-only providers (macOS native dictation) are absent — they never
- * touch the daemon. `vellum` authenticates via the platform connection, so
+ * touch the daemon. `mementra` authenticates via the platform connection, so
  * it has no credential service of its own.
  */
 const STT_DAEMON_PROVIDER: Record<
   string,
   { provider: string; credentialService?: string }
 > = {
-  vellum: { provider: "vellum" },
+  mementra: { provider: "mementra" },
   deepgram: { provider: "deepgram", credentialService: "deepgram" },
   openai: { provider: "openai-whisper", credentialService: "openai" },
 };
@@ -73,7 +73,7 @@ const STT_DAEMON_PROVIDER: Record<
  * (e.g. google-gemini/xai) are intentionally absent so we never coerce them.
  */
 const CARD_ID_BY_DAEMON_PROVIDER: Record<string, string> = {
-  vellum: "vellum",
+  mementra: "mementra",
   deepgram: "deepgram",
   "openai-whisper": "openai",
 };
@@ -81,7 +81,7 @@ const CARD_ID_BY_DAEMON_PROVIDER: Record<string, string> = {
 /**
  * Fallback provider, as both a card id and a daemon id. Mirrors the daemon's
  * `services.stt.provider` schema default. Deliberately not `providers[0]` —
- * the dropdown leads with Vellum, and an unconfigured client must not claim
+ * the dropdown leads with Mementra, and an unconfigured client must not claim
  * the managed provider on its own.
  */
 const DEFAULT_PROVIDER_ID = "deepgram";
@@ -147,10 +147,10 @@ export function SttProviderForm({
     | { provider?: string; mode?: string }
     | undefined;
   // A config written by the legacy mode toggle marks managed via `mode` while
-  // `provider` holds the BYOK restore value — the daemon routes it to Vellum,
-  // so the form must render it as Vellum too.
+  // `provider` holds the BYOK restore value — the daemon routes it to Mementra,
+  // so the form must render it as Mementra too.
   const daemonSttProvider =
-    daemonStt?.mode === "managed" ? "vellum" : daemonStt?.provider;
+    daemonStt?.mode === "managed" ? "mementra" : daemonStt?.provider;
 
   const serverProvider = useMemo(() => {
     const mapped = daemonSttProvider
@@ -186,7 +186,7 @@ export function SttProviderForm({
   // the picker binds to that provider and hides while the dropdown holds an
   // unsaved draft of a different one: offering the draft's languages would
   // write a value the still-active provider may ignore (e.g. Multilingual
-  // drafted for Vellum while xAI runs, whose resolver drops "multi"). A
+  // drafted for Mementra while xAI runs, whose resolver drops "multi"). A
   // settled selection with a daemon mapping shows the picker only when that
   // mapping IS the provider the pick steers (the hook's
   // `configuredProviderId`): with no `services.stt` config, a stale
@@ -292,15 +292,15 @@ export function SttProviderForm({
       // may be a provider the dropdown can't represent (e.g. google-gemini via
       // CLI) that the fallback would silently overwrite.
       //
-      // Leaving Vellum for the client-only native choice still has to write:
+      // Leaving Mementra for the client-only native choice still has to write:
       // that choice has no daemon mapping, so without it the daemon would stay
-      // on Vellum and a refetch would snap the dropdown back.
-      const leavingVellum =
-        daemonSttProvider === "vellum" && draftProvider !== "vellum";
+      // on Mementra and a refetch would snap the dropdown back.
+      const leavingMementra =
+        daemonSttProvider === "mementra" && draftProvider !== "mementra";
       const writeProvider =
         (!!daemon &&
           (draftProvider !== serverProvider || !daemonHasProvider)) ||
-        leavingVellum;
+        leavingMementra;
       if (writeProvider) {
         const providerValue = daemon?.provider ?? DEFAULT_PROVIDER_ID;
         const { response: cfgRes } = await configPatch({
@@ -310,11 +310,11 @@ export function SttProviderForm({
               stt: {
                 // The provider is always written as a pair with `mode`, which
                 // keeps the write valid on every daemon version: older schemas
-                // reject provider "vellum" without mode "managed", and a stale
+                // reject provider "mementra" without mode "managed", and a stale
                 // `mode: "managed"` from the legacy toggle would win over a
                 // BYOK choice unless reset.
                 provider: providerValue,
-                mode: providerValue === "vellum" ? "managed" : "your-own",
+                mode: providerValue === "mementra" ? "managed" : "your-own",
               },
             },
           },
@@ -446,9 +446,9 @@ export function SttProviderForm({
         <CredentialsGuide guide={selectedProvider.credentialsGuide} />
       )}
 
-      {draftProvider === "vellum" && (
+      {draftProvider === "mementra" && (
         <p className="text-body-medium-lighter text-[var(--content-tertiary)]">
-          {t("sttProviderForm.vellumTranscription")}
+          {t("sttProviderForm.mementraTranscription")}
         </p>
       )}
 

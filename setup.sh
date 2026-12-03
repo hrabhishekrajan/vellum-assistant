@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #
-# setup.sh — One-time local development setup for vellum-assistant.
+# setup.sh — One-time local development setup for mementra-assistant.
 #
 # Installs workspace dependencies, registers local packages as linkable,
-# links them into the meta package, and then links the global `vellum`
+# links them into the meta package, and then links the global `mementra`
 # command to the local meta entry point.
 #
 # Usage:
@@ -68,28 +68,28 @@ info "Installing dependencies in scripts/"
 # Link local packages into meta so it resolves to local source
 # ---------------------------------------------------------------------------
 info "Linking local packages into meta/"
-(cd "${REPO_ROOT}/meta" && bun link @vellumai/cli @vellumai/assistant @vellumai/vellum-gateway @vellumai/credential-executor)
+(cd "${REPO_ROOT}/meta" && bun link @mementra/cli @mementra/assistant @mementra/gateway @mementra/credential-executor)
 
 # ---------------------------------------------------------------------------
-# Link the global `vellum` command to this repo's meta package
+# Link the global `mementra` command to this repo's meta package
 # ---------------------------------------------------------------------------
-info "Linking global 'vellum' command to meta/"
+info "Linking global 'mementra' command to meta/"
 (cd "${REPO_ROOT}/meta" && bun link)
 
 # ---------------------------------------------------------------------------
-# Install shell completions for the `vellum` command
+# Install shell completions for the `mementra` command
 # ---------------------------------------------------------------------------
-info "Installing shell completions for vellum"
+info "Installing shell completions for mementra"
 
-VELLUM_COMP_DIR="${HOME}/.config/vellum/completions"
-mkdir -p "${VELLUM_COMP_DIR}"
+MEMENTRA_COMP_DIR="${HOME}/.config/mementra/completions"
+mkdir -p "${MEMENTRA_COMP_DIR}"
 
-LOCKFILE_PATH="${HOME}/.vellum.lock.json"
+LOCKFILE_PATH="${HOME}/.mementra.lock.json"
 LOCKFILE_GREP="grep -o '\"assistantId\"[[:space:]]*:[[:space:]]*\"[^\"]*\"' ${LOCKFILE_PATH} 2>/dev/null | awk -F'\"' '{print \$(NF-1)}'"
 
 # — Bash completions —
-cat > "${VELLUM_COMP_DIR}/completions.bash" << 'BASH_COMP'
-_vellum_completions() {
+cat > "${MEMENTRA_COMP_DIR}/completions.bash" << 'BASH_COMP'
+_mementra_completions() {
   local cur prev commands
   COMPREPLY=()
   cur="${COMP_WORDS[COMP_CWORD]}"
@@ -103,18 +103,18 @@ _vellum_completions() {
 
   case "${COMP_WORDS[1]}" in
     hatch)
-      COMPREPLY=( $(compgen -W "openclaw vellum -d --name --remote" -- "${cur}") )
+      COMPREPLY=( $(compgen -W "openclaw mementra -d --name --remote" -- "${cur}") )
       ;;
     client|retire)
       local instances
 BASH_COMP
 
 # Append the dynamic lockfile lookup (needs variable expansion)
-cat >> "${VELLUM_COMP_DIR}/completions.bash" << BASH_COMP_DYN
+cat >> "${MEMENTRA_COMP_DIR}/completions.bash" << BASH_COMP_DYN
       instances="\$(${LOCKFILE_GREP} | tr '\n' ' ')"
 BASH_COMP_DYN
 
-cat >> "${VELLUM_COMP_DIR}/completions.bash" << 'BASH_COMP_END'
+cat >> "${MEMENTRA_COMP_DIR}/completions.bash" << 'BASH_COMP_END'
       COMPREPLY=( $(compgen -W "${instances}" -- "${cur}") )
       ;;
   esac
@@ -122,12 +122,12 @@ cat >> "${VELLUM_COMP_DIR}/completions.bash" << 'BASH_COMP_END'
   return 0
 }
 
-complete -F _vellum_completions vellum
+complete -F _mementra_completions mementra
 BASH_COMP_END
 
 # — Zsh completions —
-cat > "${VELLUM_COMP_DIR}/completions.zsh" << 'ZSH_COMP'
-_vellum() {
+cat > "${MEMENTRA_COMP_DIR}/completions.zsh" << 'ZSH_COMP'
+_mementra() {
   local -a commands
   commands=(
     'client'
@@ -149,18 +149,18 @@ _vellum() {
     args)
       case $words[1] in
         hatch)
-          _arguments '*:species:(openclaw vellum -d --name --remote)'
+          _arguments '*:species:(openclaw mementra -d --name --remote)'
           ;;
         client|retire)
           local -a instances
 ZSH_COMP
 
 # Append the dynamic lockfile lookup (needs variable expansion)
-cat >> "${VELLUM_COMP_DIR}/completions.zsh" << ZSH_COMP_DYN
+cat >> "${MEMENTRA_COMP_DIR}/completions.zsh" << ZSH_COMP_DYN
           instances=(\${(f)"\$(${LOCKFILE_GREP})"})
 ZSH_COMP_DYN
 
-cat >> "${VELLUM_COMP_DIR}/completions.zsh" << 'ZSH_COMP_END'
+cat >> "${MEMENTRA_COMP_DIR}/completions.zsh" << 'ZSH_COMP_END'
           _describe 'instance' instances
           ;;
       esac
@@ -168,7 +168,7 @@ cat >> "${VELLUM_COMP_DIR}/completions.zsh" << 'ZSH_COMP_END'
   esac
 }
 
-compdef _vellum vellum
+compdef _mementra mementra
 ZSH_COMP_END
 
 # ---------------------------------------------------------------------------
@@ -226,23 +226,23 @@ done
 if [ -e "${HOME}/.bashrc" ]; then
   target="$(rc_target "${HOME}/.bashrc")"
   [ -e "$target" ] || touch "$target"
-  if ! grep -qF '.config/vellum/completions/completions.bash' "$target"; then
-    printf '\n# vellum completions\nsource ~/.config/vellum/completions/completions.bash\n' >> "$target"
+  if ! grep -qF '.config/mementra/completions/completions.bash' "$target"; then
+    printf '\n# mementra completions\nsource ~/.config/mementra/completions/completions.bash\n' >> "$target"
   fi
 fi
 
 if [ -e "${HOME}/.zshrc" ]; then
   target="$(rc_target "${HOME}/.zshrc")"
   [ -e "$target" ] || touch "$target"
-  if ! grep -qF '.config/vellum/completions/completions.zsh' "$target"; then
+  if ! grep -qF '.config/mementra/completions/completions.zsh' "$target"; then
     # The escape hatch may be sourced before compinit defines `compdef`, so
     # ensure the completion system is initialized before sourcing.
     {
-      printf '\n# vellum completions\n'
+      printf '\n# mementra completions\n'
       printf 'if ! whence compdef >/dev/null 2>&1; then autoload -Uz compinit && compinit; fi\n'
-      printf 'source ~/.config/vellum/completions/completions.zsh\n'
+      printf 'source ~/.config/mementra/completions/completions.zsh\n'
     } >> "$target"
   fi
 fi
 
-info "Setup complete! Run 'vellum --version' to verify."
+info "Setup complete! Run 'mementra --version' to verify."

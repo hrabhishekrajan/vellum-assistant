@@ -1,9 +1,9 @@
 /**
- * `vellum message <assistant> <message>`
+ * `mementra message <assistant> <message>`
  *
  * Send a message to a running assistant via its runtime HTTP API and
  * print the result.  This is a fire-and-send command — it does NOT
- * subscribe to SSE events (use `vellum events` for that).
+ * subscribe to SSE events (use `mementra events` for that).
  */
 
 import { readFileSync } from "node:fs";
@@ -12,11 +12,11 @@ import { extractFlag } from "../lib/arg-utils.js";
 import { AssistantClient } from "../lib/assistant-client.js";
 
 function printUsage(): void {
-  console.log(`vellum message - Send a message to a running assistant
+  console.log(`mementra message - Send a message to a running assistant
 
 USAGE:
-    vellum message [assistant] <message>
-    vellum message [assistant] --file <path>
+    mementra message [assistant] <message>
+    mementra message [assistant] --file <path>
 
 ARGUMENTS:
     [assistant]    Instance name (default: active assistant)
@@ -28,13 +28,13 @@ OPTIONS:
     --json                    Output raw JSON response
 
 EXAMPLES:
-    vellum message "hello"
-    vellum message my-assistant "ping"
-    vellum message --file prompt.txt
-    vellum message my-assistant --file prompt.txt
-    cat prompt.txt | vellum message --file -
-    vellum message --conversation-key my-thread "hello"
-    vellum message --json "hello"
+    mementra message "hello"
+    mementra message my-assistant "ping"
+    mementra message --file prompt.txt
+    mementra message my-assistant --file prompt.txt
+    cat prompt.txt | mementra message --file -
+    mementra message --conversation-key my-thread "hello"
+    mementra message --json "hello"
 `);
 }
 
@@ -53,7 +53,7 @@ type ParseResult =
   | { ok: false; error: string };
 
 /**
- * Parse `vellum message` arguments. Pure: does no I/O and never exits, so the
+ * Parse `mementra message` arguments. Pure: does no I/O and never exits, so the
  * positional/flag rules can be unit-tested. File reading and validation of the
  * resolved content happen in {@link message}.
  */
@@ -78,7 +78,7 @@ export function parseMessageArgs(rawArgs: string[]): ParseResult {
   }
 
   if (filePath !== undefined) {
-    // vellum message [assistant] --file <path>
+    // mementra message [assistant] --file <path>
     // The message content comes from the file, so any remaining positional
     // arg is the assistant target.
     if (args.length >= 2) {
@@ -94,7 +94,7 @@ export function parseMessageArgs(rawArgs: string[]): ParseResult {
   }
 
   if (args.length >= 2) {
-    // vellum message <assistant> <message>
+    // mementra message <assistant> <message>
     return {
       ok: true,
       value: {
@@ -106,7 +106,7 @@ export function parseMessageArgs(rawArgs: string[]): ParseResult {
     };
   }
   if (args.length === 1) {
-    // vellum message <message>  (uses active/latest assistant)
+    // mementra message <message>  (uses active/latest assistant)
     return {
       ok: true,
       value: { conversationKey, jsonOutput, inlineMessage: args[0] },
@@ -161,7 +161,7 @@ export async function message(): Promise<void> {
 
   const payload: Record<string, string> = {
     content: messageContent,
-    sourceChannel: "vellum",
+    sourceChannel: "mementra",
     interface: "cli",
   };
   if (conversationKey) {

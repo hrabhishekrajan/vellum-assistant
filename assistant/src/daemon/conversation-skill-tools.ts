@@ -161,24 +161,24 @@ function loadManifestForSkill(skill: SkillSummary): SkillToolManifest | null {
 }
 
 /**
- * Whether a skill is Vellum-produced for `skill_loaded` telemetry purposes:
+ * Whether a skill is Mementra-produced for `skill_loaded` telemetry purposes:
  * bundled skills always are; managed skills only when their install metadata
- * records a `vellum` origin (legacy version.json installs are inferred as
- * vellum by `readInstallMeta`). All other sources (workspace, extra, plugin)
+ * records a `mementra` origin (legacy version.json installs are inferred as
+ * mementra by `readInstallMeta`). All other sources (workspace, extra, plugin)
  * never emit.
  */
-function isVellumProducedSkill(skill: SkillSummary): boolean {
+function isMementraProducedSkill(skill: SkillSummary): boolean {
   if (skill.source === "bundled") {
     return true;
   }
   if (skill.source === "managed") {
-    return readInstallMeta(skill.directoryPath)?.origin === "vellum";
+    return readInstallMeta(skill.directoryPath)?.origin === "mementra";
   }
   return false;
 }
 
 /**
- * Record a `skill_loaded` telemetry event for a newly-activated Vellum-produced
+ * Record a `skill_loaded` telemetry event for a newly-activated Mementra-produced
  * skill. Metadata only — never skill output or conversation content.
  * `skill_updated_at` comes from the cached merged catalog (sync accessor —
  * this runs on the hot tool-projection path). Failures are swallowed at
@@ -192,7 +192,7 @@ function recordSkillLoadedTelemetry(
     return;
   }
   try {
-    if (!isVellumProducedSkill(skill)) {
+    if (!isMementraProducedSkill(skill)) {
       return;
     }
     const catalogEntry = getCachedCatalogSync().find((s) => s.id === skill.id);
@@ -213,7 +213,7 @@ function recordSkillLoadedTelemetry(
 /**
  * Stamp `lastUsedAt` (day-debounced) on a newly-loaded managed skill's
  * install metadata. Independent of telemetry consent and the
- * `isVellumProducedSkill` gate — those suppress `origin: "custom"` skills,
+ * `isMementraProducedSkill` gate — those suppress `origin: "custom"` skills,
  * which are exactly the assistant-authored skills the usage-based prune must
  * track. Only managed skills carry install metadata; bundled, workspace, and
  * plugin skills are skipped. Best-effort: the underlying write never throws.

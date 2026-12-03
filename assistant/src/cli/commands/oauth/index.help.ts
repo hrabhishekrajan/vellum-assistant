@@ -12,10 +12,10 @@ export const oauthHelp: CliCommandHelp = {
   helpText: `
 OAuth providers may support up to two modes – "managed" and "your-own".
   managed:
-    Requires a Vellum Platform account. For providers that support it, managed mode offloads the burden of needing to create and register an oauth app.
-    Vellum Platform manages oauth token management and refresh and proxies requests to the provier.
+    Requires a Mementra Platform account. For providers that support it, managed mode offloads the burden of needing to create and register an oauth app.
+    Mementra Platform manages oauth token management and refresh and proxies requests to the provier.
   you-own:
-    Provides ultimate control and removes dependency on Vellum Platform, but requires that you set up your own oauth app and register it
+    Provides ultimate control and removes dependency on Mementra Platform, but requires that you set up your own oauth app and register it
     via \`assistant oauth apps upsert\`.
 All commands are intended to work regardless of the provider's mode. Check and set the mode for a given provider with \`assistant oauth mode\`.
 
@@ -514,7 +514,7 @@ Arguments:
              Run "assistant oauth providers list" to see available providers.
 
 Modes:
-  managed    OAuth credentials are managed by the Vellum platform. The
+  managed    OAuth credentials are managed by the Mementra platform. The
              assistant connects via a platform-hosted authorization flow.
              No local client ID or secret is needed.
   your-own   You supply your own OAuth app credentials (client ID and
@@ -916,11 +916,11 @@ gateway-based, so the CLI talks to the proxy rather than to the provider
 directly.
 
 Environment variables (printed as \`export\` lines with --export):
-  VELLUM_OAUTH_PROXY_BASE_URL     Proxy base URL to point the CLI at
-  VELLUM_OAUTH_PROXY_TOKEN        Short-lived grant to use as the bearer token
-  VELLUM_OAUTH_PROXY_ACCOUNT      Account the grant resolved to (omitted when
+  MEMENTRA_OAUTH_PROXY_BASE_URL     Proxy base URL to point the CLI at
+  MEMENTRA_OAUTH_PROXY_TOKEN        Short-lived grant to use as the bearer token
+  MEMENTRA_OAUTH_PROXY_ACCOUNT      Account the grant resolved to (omitted when
                                   the connection carries no account)
-  VELLUM_OAUTH_PROXY_EXPIRES_AT   When the grant stops working
+  MEMENTRA_OAUTH_PROXY_EXPIRES_AT   When the grant stops working
 
 Use 'assistant oauth status <provider>' to find account identifiers for
 --account. Unlabeled connections can be selected by their connection ID.
@@ -936,8 +936,8 @@ works, and so does a host-absolute path such as /upload/gmail/... or
 
 Examples:
   $ assistant oauth proxy-url stripe_link
-  $ eval "$(assistant oauth proxy-url stripe_link --export)" && LINK_API_BASE_URL="$VELLUM_OAUTH_PROXY_BASE_URL" LINK_ACCESS_TOKEN="$VELLUM_OAUTH_PROXY_TOKEN" LINK_NO_REFRESH=1 link-cli payment-methods list --format json
-  $ eval "$(assistant oauth proxy-url google --export)" && curl -X POST -H "Authorization: Bearer $VELLUM_OAUTH_PROXY_TOKEN" -H "Content-Type: message/rfc822" --data-binary @draft.eml "$VELLUM_OAUTH_PROXY_BASE_URL/upload/gmail/v1/users/me/drafts?uploadType=media"`,
+  $ eval "$(assistant oauth proxy-url stripe_link --export)" && LINK_API_BASE_URL="$MEMENTRA_OAUTH_PROXY_BASE_URL" LINK_ACCESS_TOKEN="$MEMENTRA_OAUTH_PROXY_TOKEN" LINK_NO_REFRESH=1 link-cli payment-methods list --format json
+  $ eval "$(assistant oauth proxy-url google --export)" && curl -X POST -H "Authorization: Bearer $MEMENTRA_OAUTH_PROXY_TOKEN" -H "Content-Type: message/rfc822" --data-binary @draft.eml "$MEMENTRA_OAUTH_PROXY_BASE_URL/upload/gmail/v1/users/me/drafts?uploadType=media"`,
     },
   ],
 };

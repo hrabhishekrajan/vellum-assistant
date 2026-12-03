@@ -1,7 +1,7 @@
 /**
  * Hand the browser's old pinned-app list to the daemon, once per assistant.
  *
- * The `vellum:pinnedApps` key holds one list for the whole browser profile,
+ * The `mementra:pinnedApps` key holds one list for the whole browser profile,
  * shared by every assistant. That is the defect this migration exists to clean
  * up, and it makes the stored list a union of pins from every assistant the
  * user has opened, with nothing in it saying which pin belongs to which.
@@ -82,7 +82,7 @@ export function useLegacyPinMigration(
 ): void {
   const queryClient = useQueryClient();
   const daemonOwnsPins = useSupportsDaemonAppPins();
-  /* Platform-mode daemon requests carry `Vellum-Organization-Id` from the org
+  /* Platform-mode daemon requests carry `Mementra-Organization-Id` from the org
      store, which hydrates after auth. This hook mounts at the root, so without
      the gate its first request goes out headerless and is rejected, and nothing
      about org hydration would re-run it. */

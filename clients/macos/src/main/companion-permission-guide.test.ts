@@ -8,7 +8,7 @@ import {
   test,
 } from "bun:test";
 import type { PermissionsService } from "./permissions-service";
-import type { PermissionGuideState } from "@vellumai/ipc-contract";
+import type { PermissionGuideState } from "@mementra/ipc-contract";
 
 const handles = new Map<string, Function>();
 const listeners = new Map<string, Function>();
@@ -90,8 +90,8 @@ const avatarIcon = {
   resize: () => avatarIcon,
 };
 mock.module(
-  "@vellumai/electron-desktop/avatar",
-  (): Partial<typeof import("@vellumai/electron-desktop/avatar")> => ({
+  "@mementra/electron-desktop/avatar",
+  (): Partial<typeof import("@mementra/electron-desktop/avatar")> => ({
     getAvatarPng: () => avatarPng,
     getAccentHex: () => accentHex,
     onAvatarChange: (callback: () => void) => {
@@ -106,7 +106,7 @@ mock.module("node:fs/promises", () => ({
 mock.module("electron", () => ({
   nativeImage: { createFromBuffer: () => avatarIcon },
   app: {
-    getPath: () => "/Applications/Vellum.app/Contents/MacOS/Vellum",
+    getPath: () => "/Applications/Mementra.app/Contents/MacOS/Mementra",
     getFileIcon: async (_file: string, options: { size: string }) => {
       // Electron does not support the large icon size on macOS.
       expect(["small", "normal"]).toContain(options.size);
@@ -130,7 +130,7 @@ mock.module("electron", () => ({
     getAnimationSettings: () => ({ prefersReducedMotion: true }),
   },
 }));
-mock.module("@vellumai/electron-desktop/floating-window", () => ({
+mock.module("@mementra/electron-desktop/floating-window", () => ({
   createFloatingWindow: ({ kind }: { kind: string }) => {
     const win = new FakeWindow();
     windows.set(kind, win);
@@ -155,7 +155,7 @@ mock.module("./companion-capture-sources", () => ({
 }));
 mock.module("./sidecar/mac-helper-path", () => ({
   getMacHelperAppPath: () =>
-    "/Applications/Vellum.app/Contents/Resources/bin/Vellum Helper.app",
+    "/Applications/Mementra.app/Contents/Resources/bin/Mementra Helper.app",
 }));
 const preparePresentation = mock(() => undefined);
 mock.module("./permissions-service", () => ({
@@ -181,18 +181,18 @@ installCompanionPermissionGuide({
   refresh: async () => state(),
 } as unknown as PermissionsService);
 const get = (): PermissionGuideState | null =>
-  handles.get("vellum:permissions:guide:get")!([]);
+  handles.get("mementra:permissions:guide:get")!([]);
 const begin = (
   kind = "screen",
   sender: unknown = new FakeWindow().webContents,
-) => handles.get("vellum:permissions:setup:begin")!([kind], { sender });
+) => handles.get("mementra:permissions:setup:begin")!([kind], { sender });
 const flush = async () => {
   await new Promise((resolve) => setImmediate(resolve));
 };
 const dismiss = () => {
   const current = get();
   if (current) {
-    listeners.get("vellum:permissions:guide:dismiss")!([current.id], {
+    listeners.get("mementra:permissions:guide:dismiss")!([current.id], {
       sender: windows.get("permission-guide")!.webContents,
     });
   }
@@ -224,11 +224,11 @@ describe("native permission guide", () => {
     expect(session.appIcon).toBe(avatarIcon.toDataURL());
     expect(session.accentHex).toBe(accentHex);
     const win = windows.get("permission-guide")!;
-    listeners.get("vellum:permissions:guide:drag")!([session.id], {
+    listeners.get("mementra:permissions:guide:drag")!([session.id], {
       sender: win.webContents,
     });
     expect(win.webContents.startDrag).toHaveBeenCalledWith({
-      file: "/Applications/Vellum.app/Contents/Resources/bin/Vellum Helper.app",
+      file: "/Applications/Mementra.app/Contents/Resources/bin/Mementra Helper.app",
       icon: avatarIcon,
     });
   });
@@ -285,15 +285,15 @@ describe("native permission guide", () => {
   test("drags the helper bundle only from its live guide sender", async () => {
     await begin();
     const session = get()!;
-    expect(session.appName).toBe("Vellum Helper");
+    expect(session.appName).toBe("Mementra Helper");
     const win = windows.get("permission-guide")!;
-    const drag = listeners.get("vellum:permissions:guide:drag")!;
+    const drag = listeners.get("mementra:permissions:guide:drag")!;
     drag([session.id], { sender: {} });
     drag([session.id + 1], { sender: win.webContents });
     expect(win.webContents.startDrag).not.toHaveBeenCalled();
     drag([session.id], { sender: win.webContents });
     expect(win.webContents.startDrag).toHaveBeenCalledWith({
-      file: "/Applications/Vellum.app/Contents/Resources/bin/Vellum Helper.app",
+      file: "/Applications/Mementra.app/Contents/Resources/bin/Mementra Helper.app",
       icon,
     });
   });
@@ -303,7 +303,7 @@ describe("native permission guide", () => {
     windows.set("companion", owner);
     await begin("screen", owner.webContents);
     const win = windows.get("permission-guide")!;
-    listeners.get("vellum:permissions:guide:ready")!([get()!.id, 148], {
+    listeners.get("mementra:permissions:guide:ready")!([get()!.id, 148], {
       sender: win.webContents,
     });
     await flush();
@@ -324,7 +324,7 @@ describe("native permission guide", () => {
     await begin("inputMonitoring");
     expect(previousWindow.destroyed).toBe(true);
     expect(get()!.kind).toBe("inputMonitoring");
-    listeners.get("vellum:permissions:guide:drag")!([previous.id], {
+    listeners.get("mementra:permissions:guide:drag")!([previous.id], {
       sender: previousWindow.webContents,
     });
     expect(previousWindow.webContents.startDrag).not.toHaveBeenCalled();
@@ -361,7 +361,7 @@ describe("native permission guide", () => {
     settingsWindows = [dialog, mainSettings];
     await begin();
     const win = windows.get("permission-guide")!;
-    listeners.get("vellum:permissions:guide:ready")!([get()!.id, 148], {
+    listeners.get("mementra:permissions:guide:ready")!([get()!.id, 148], {
       sender: win.webContents,
     });
     await flush();
@@ -378,7 +378,7 @@ describe("native permission guide", () => {
   test("yields before native drag and ignores pending positioning or renderer resize", async () => {
     await begin();
     const win = windows.get("permission-guide")!;
-    const ready = listeners.get("vellum:permissions:guide:ready")!;
+    const ready = listeners.get("mementra:permissions:guide:ready")!;
     ready([get()!.id, 148], { sender: win.webContents });
     await flush();
     const previous = { ...win.bounds };
@@ -391,7 +391,7 @@ describe("native permission guide", () => {
       expect(win.alwaysOnTop).toBe(false);
       expect(preparePresentation).toHaveBeenCalledTimes(1);
     });
-    listeners.get("vellum:permissions:guide:drag")!([get()!.id], {
+    listeners.get("mementra:permissions:guide:drag")!([get()!.id], {
       sender: win.webContents,
     });
     const shows = win.showInactive.mock.calls.length;
@@ -416,7 +416,7 @@ describe("native permission guide", () => {
     win.webContents.startDrag.mockImplementation(() => {
       throw new Error("drag failed");
     });
-    listeners.get("vellum:permissions:guide:drag")!([get()!.id], {
+    listeners.get("mementra:permissions:guide:drag")!([get()!.id], {
       sender: win.webContents,
     });
     expect(win.alwaysOnTop).toBe(true);
@@ -428,7 +428,7 @@ describe("native permission guide", () => {
     windows.set("companion", owner);
     await begin("screen", owner.webContents);
     const win = windows.get("permission-guide")!;
-    handles.get("vellum:permissions:guide:reveal")!([get()!.id], {
+    handles.get("mementra:permissions:guide:reveal")!([get()!.id], {
       sender: win.webContents,
     });
     expect(win.alwaysOnTop).toBe(false);
@@ -444,7 +444,7 @@ describe("native permission guide", () => {
     });
     const pending = begin("screen", owner.webContents);
     await flush();
-    const cancel = listeners.get("vellum:permissions:guide:cancel")!;
+    const cancel = listeners.get("mementra:permissions:guide:cancel")!;
     cancel([], { sender: {} });
     cancel([], { sender: owner.webContents });
     resolve();

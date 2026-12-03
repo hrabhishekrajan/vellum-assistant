@@ -7,7 +7,7 @@
 
 import { beforeEach, describe, expect, mock, test } from "bun:test";
 
-import type { TunnelRecord } from "@vellumai/service-contracts/ingress";
+import type { TunnelRecord } from "@mementra/service-contracts/ingress";
 
 import type { TunnelProbeResult } from "../../../inbound/tunnel-probe.js";
 import { ACTOR_PRINCIPALS } from "../../auth/route-policy.js";
@@ -20,7 +20,7 @@ let ingressConfig = {
   managedCallbacks: false,
   success: true,
 };
-let velayManaged = false;
+let ariaManaged = false;
 let lastTunnel: TunnelRecord | null = null;
 let pairingTunnel: TunnelRecord | null = null;
 let recordedAssistantId: string | null = null;
@@ -35,7 +35,7 @@ const probeTunnelMock = mock(
 
 mock.module("../../../daemon/handlers/config-ingress.js", () => ({
   getIngressConfigResult: () => ingressConfig,
-  isVelayManagedIngress: () => velayManaged,
+  isAriaManagedIngress: () => ariaManaged,
   loadPairingTunnelRecord: () => pairingTunnel,
   // Mirrors the real selector: a pairing-only record wins over the last run.
   loadRestartTunnelRecord: () => pairingTunnel ?? lastTunnel,
@@ -65,7 +65,7 @@ describe("integrations_ingress_status route", () => {
       managedCallbacks: false,
       success: true,
     };
-    velayManaged = false;
+    ariaManaged = false;
     lastTunnel = null;
     pairingTunnel = null;
     recordedAssistantId = null;
@@ -327,10 +327,10 @@ describe("integrations_ingress_status route", () => {
     expect(result).not.toHaveProperty("lastTunnel");
   });
 
-  test("reports unconfigured for a Velay-managed ingress with no URL", async () => {
+  test("reports unconfigured for a Aria-managed ingress with no URL", async () => {
     // The gateway clears the URL when its tunnel drops and reconnects on its
     // own, so there is no tunnel command to offer the user.
-    velayManaged = true;
+    ariaManaged = true;
     ingressConfig = { ...ingressConfig, publicBaseUrl: "" };
     lastTunnel = { provider: "ngrok", publicBaseUrl: TUNNEL_URL };
 
@@ -338,11 +338,11 @@ describe("integrations_ingress_status route", () => {
     expect(probeTunnelMock).not.toHaveBeenCalled();
   });
 
-  test("reports a Velay-managed URL with no pairing tunnel as unconfigured", async () => {
-    // Velay's allowlist (`gateway/src/velay/allowed-paths.ts`) carries neither
+  test("reports a Aria-managed URL with no pairing tunnel as unconfigured", async () => {
+    // Aria's allowlist (`gateway/src/aria/allowed-paths.ts`) carries neither
     // `/healthz` nor the pairing surface, so the callback URL it owns could
     // only ever probe as dead. The card asks for a first tunnel instead.
-    velayManaged = true;
+    ariaManaged = true;
     ingressConfig = { ...ingressConfig, publicBaseUrl: TUNNEL_URL };
     lastTunnel = { provider: "ngrok", publicBaseUrl: TUNNEL_URL };
 
@@ -361,7 +361,7 @@ describe("integrations_ingress_status route", () => {
   });
 
   test("probes the pairing tunnel over the webhook callback base", async () => {
-    // `vellum tunnel --provider tailscale` beside configured webhooks leaves
+    // `mementra tunnel --provider tailscale` beside configured webhooks leaves
     // the callback base alone, so the address the user started for pairing is
     // the one this route exists to report on.
     ingressConfig = {
@@ -408,7 +408,7 @@ describe("integrations_ingress_status route", () => {
   });
 
   test("probes the pairing tunnel while callback ingress is switched off", async () => {
-    // `ingress.enabled` governs webhook callbacks. `vellum tunnel --provider
+    // `ingress.enabled` governs webhook callbacks. `mementra tunnel --provider
     // tailscale` records a pairing tunnel without touching it, so the opt-out
     // must not discard the address the command just established.
     ingressConfig = {
@@ -438,11 +438,11 @@ describe("integrations_ingress_status route", () => {
     expect(result.publicBaseUrl).toBe(PAIRING_URL);
   });
 
-  test("prefers the pairing tunnel over a Velay-managed callback base", async () => {
-    // Velay owns the callback URL, not the tailnet address the user started
-    // for pairing, and the Velay URL exposes neither `/healthz` nor the
-    // pairing surface (`gateway/src/velay/allowed-paths.ts`).
-    velayManaged = true;
+  test("prefers the pairing tunnel over a Aria-managed callback base", async () => {
+    // Aria owns the callback URL, not the tailnet address the user started
+    // for pairing, and the Aria URL exposes neither `/healthz` nor the
+    // pairing surface (`gateway/src/aria/allowed-paths.ts`).
+    ariaManaged = true;
     ingressConfig = { ...ingressConfig, publicBaseUrl: TUNNEL_URL };
     pairingTunnel = { provider: "tailscale", publicBaseUrl: PAIRING_URL };
 
@@ -454,10 +454,10 @@ describe("integrations_ingress_status route", () => {
     });
   });
 
-  test("probes a Velay-managed ingress only through its pairing tunnel", async () => {
-    // The pairing record is the one address on a Velay-managed workspace that
+  test("probes a Aria-managed ingress only through its pairing tunnel", async () => {
+    // The pairing record is the one address on a Aria-managed workspace that
     // a device can reach, so it is probed while the callback base is not.
-    velayManaged = true;
+    ariaManaged = true;
     ingressConfig = { ...ingressConfig, publicBaseUrl: TUNNEL_URL };
     pairingTunnel = { provider: "tailscale", publicBaseUrl: PAIRING_URL };
     recordedAssistantId = "assistant-1";
@@ -473,10 +473,10 @@ describe("integrations_ingress_status route", () => {
     });
   });
 
-  test("names the pairing tunnel to restart on a Velay-managed ingress", async () => {
-    // The restart guidance Velay must never get is for its own ingress; the
+  test("names the pairing tunnel to restart on a Aria-managed ingress", async () => {
+    // The restart guidance Aria must never get is for its own ingress; the
     // pairing tunnel beside it is the user's to start again.
-    velayManaged = true;
+    ariaManaged = true;
     ingressConfig = { ...ingressConfig, publicBaseUrl: TUNNEL_URL };
     pairingTunnel = { provider: "tailscale", publicBaseUrl: PAIRING_URL };
     probeResult = { kind: "unreachable", detail: "HTTP 502" };

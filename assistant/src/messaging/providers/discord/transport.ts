@@ -1,5 +1,5 @@
-import { ChannelDeliveryError } from "@vellumai/gateway-client/http-delivery";
-import { classifyReactionEmojiSpelling } from "@vellumai/service-contracts/reactions";
+import { ChannelDeliveryError } from "@mementra/gateway-client/http-delivery";
+import { classifyReactionEmojiSpelling } from "@mementra/service-contracts/reactions";
 
 import { getLogger } from "../../../util/logger.js";
 import { directDeliveryContext } from "../callback-routing.js";

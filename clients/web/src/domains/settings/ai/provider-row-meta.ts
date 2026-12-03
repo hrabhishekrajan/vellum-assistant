@@ -2,7 +2,7 @@ import { getModelsForProvider } from "@/assistant/llm-model-catalog";
 import { codexServableModels } from "@/domains/settings/ai/codex-subscription-models";
 import {
   CHATGPT_CONNECTION_PROVIDER,
-  VELLUM_CONNECTION_PROVIDER,
+  MEMENTRA_CONNECTION_PROVIDER,
 } from "@/domains/settings/ai/constants";
 import type {
   DefaultProviderStatus,
@@ -20,8 +20,12 @@ const DEFAULT_PROVIDER_ELIGIBLE: Record<DefaultProviderId, true> = {
   fireworks: true,
   openrouter: true,
   chatgpt: true,
-  vellum: true,
+  mementra: true,
   together: true,
+  groq: true,
+  cerebras: true,
+  deepseek: true,
+  mistral: true,
   "vercel-ai-gateway": true,
   minimax: true,
   atlascloud: true,
@@ -84,11 +88,11 @@ function authMeta(conn: ProviderConnection): string | null {
 /**
  * Subtitle for a Providers row (Figma 7412:133539): what the connection
  * serves and how it authenticates, e.g. "8 models  •  Own API key",
- * "Included with your plan" for the managed Vellum row, or the endpoint
+ * "Included with your plan" for the managed Mementra row, or the endpoint
  * meta for a custom provider.
  */
 export function providerRowMeta(conn: ProviderConnection): string {
-  if (conn.provider === VELLUM_CONNECTION_PROVIDER) {
+  if (conn.provider === MEMENTRA_CONNECTION_PROVIDER) {
     return "Included with your plan";
   }
   if (conn.provider === "openai-compatible") {

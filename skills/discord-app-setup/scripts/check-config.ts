@@ -33,7 +33,7 @@ function reportError(error: string, details: string): void {
   process.exitCode = 1;
 }
 
-async function checkVellum(): Promise<void> {
+async function checkMementra(): Promise<void> {
   let proc: ReturnType<typeof Bun.spawn>;
   try {
     proc = Bun.spawn(["assistant", "credentials", "list", "--json"], {
@@ -103,12 +103,12 @@ async function checkVellum(): Promise<void> {
 
 async function main(): Promise<void> {
   switch (species) {
-    case "vellum":
-      await checkVellum();
+    case "mementra":
+      await checkMementra();
       break;
     default:
       console.error(
-        `Unsupported species: ${species ?? "(not set)"}. This skill currently only supports species=vellum.`,
+        `Unsupported species: ${species ?? "(not set)"}. This skill currently only supports species=mementra.`,
       );
       process.exitCode = 1;
   }

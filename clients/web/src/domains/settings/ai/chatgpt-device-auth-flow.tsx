@@ -1,8 +1,8 @@
 import { type PropsWithChildren, useEffect } from "react";
 
-import { Button } from "@vellumai/design-library/components/button";
-import { Notice } from "@vellumai/design-library/components/notice";
-import { Typography } from "@vellumai/design-library/components/typography";
+import { Button } from "@mementra/design-library/components/button";
+import { Notice } from "@mementra/design-library/components/notice";
+import { Typography } from "@mementra/design-library/components/typography";
 import { Check, Copy, Loader2 } from "lucide-react";
 
 import { ExternalAnchor } from "@/components/external-anchor";

@@ -1,10 +1,10 @@
 import { useState } from "react";
 
-import { Button } from "@vellumai/design-library/components/button";
-import { Input } from "@vellumai/design-library/components/input";
-import { SegmentControl } from "@vellumai/design-library/components/segment-control";
-import { Slider } from "@vellumai/design-library/components/slider";
-import { Toggle } from "@vellumai/design-library/components/toggle";
+import { Button } from "@mementra/design-library/components/button";
+import { Input } from "@mementra/design-library/components/input";
+import { SegmentControl } from "@mementra/design-library/components/segment-control";
+import { Slider } from "@mementra/design-library/components/slider";
+import { Toggle } from "@mementra/design-library/components/toggle";
 
 import {
   DEFAULT_CONTEXT_WINDOW_BUDGET_TOKENS,

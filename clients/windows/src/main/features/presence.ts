@@ -1,23 +1,23 @@
 import { app } from "electron";
 
-import { installAvatarIpc } from "@vellumai/electron-desktop/avatar";
+import { installAvatarIpc } from "@mementra/electron-desktop/avatar";
 import type {
   CapabilityModule,
   DesktopCapabilityRegistry,
-} from "@vellumai/electron-desktop/capability-registry";
-import { installConnectivityProbe } from "@vellumai/electron-desktop/connectivity-probe";
-import { installIdentityIpc } from "@vellumai/electron-desktop/identity";
+} from "@mementra/electron-desktop/capability-registry";
+import { installConnectivityProbe } from "@mementra/electron-desktop/connectivity-probe";
+import { installIdentityIpc } from "@mementra/electron-desktop/identity";
 import {
   configureLockfileWatcher,
   installLockfileWatcher,
-} from "@vellumai/electron-desktop/lockfile-watcher";
-import { installPowerEvents } from "@vellumai/electron-desktop/power-events";
-import { configurePresenceRuntime } from "@vellumai/electron-desktop/presence-runtime";
+} from "@mementra/electron-desktop/lockfile-watcher";
+import { installPowerEvents } from "@mementra/electron-desktop/power-events";
+import { configurePresenceRuntime } from "@mementra/electron-desktop/presence-runtime";
 import {
   installConnectivityIpc,
   installStatusIpc,
-} from "@vellumai/electron-desktop/status";
-import { resolveLockfilePaths } from "@vellumai/local-mode";
+} from "@mementra/electron-desktop/status";
+import { resolveLockfilePaths } from "@mementra/local-mode";
 
 import { handle, on } from "../ipc.client";
 import { installFeatureFlagsIpc, isFeatureEnabled } from "../feature-flags";

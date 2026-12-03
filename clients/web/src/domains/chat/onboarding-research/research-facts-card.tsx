@@ -15,9 +15,9 @@
 import { useState } from "react";
 import { Ban } from "lucide-react";
 
-import { Button } from "@vellumai/design-library/components/button";
-import { Popover } from "@vellumai/design-library/components/popover";
-import { Tag } from "@vellumai/design-library/components/tag";
+import { Button } from "@mementra/design-library/components/button";
+import { Popover } from "@mementra/design-library/components/popover";
+import { Tag } from "@mementra/design-library/components/tag";
 
 import { ExternalAnchor } from "@/components/external-anchor";
 import {

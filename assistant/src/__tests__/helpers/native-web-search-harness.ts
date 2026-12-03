@@ -68,8 +68,8 @@ export function createHandlerDeps(reqId = "req-web-search"): HandlerHarness {
     shouldGenerateTitle: false,
     rlog: rlog as unknown as EventHandlerDeps["rlog"],
     turnChannelContext: {
-      userMessageChannel: "vellum",
-      assistantMessageChannel: "vellum",
+      userMessageChannel: "mementra",
+      assistantMessageChannel: "mementra",
     } as EventHandlerDeps["turnChannelContext"],
     turnInterfaceContext: {
       userMessageInterface: "macos",

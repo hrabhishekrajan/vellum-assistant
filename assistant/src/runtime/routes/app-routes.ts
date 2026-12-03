@@ -101,7 +101,7 @@ function serveCompiledApp(
 
   // Rewrite relative asset paths to absolute HTTP routes so browsers and
   // HTTP-based consumers (e.g. /pages/:appId) can resolve them. The macOS
-  // WebView uses the vellumapp:// scheme handler which resolves on disk,
+  // WebView uses the mementraapp:// scheme handler which resolves on disk,
   // but HTTP clients need the /v1/apps/:appId/dist/ route.
   let html = readFileSync(indexPath, "utf-8");
   html = html.replace(
@@ -203,7 +203,7 @@ const MAX_APP_ASSET_BYTES = 25 * 1024 * 1024;
  * data-URI. `readAppFileBytesFromDir` runs the app-store path validation
  * (rejects `..`, absolute paths, symlink escapes, and the protected
  * `records/` directory), so authors bundle assets under the app dir and load
- * them via `window.vellum.asset(path)`.
+ * them via `window.mementra.asset(path)`.
  */
 function handleServeAppAsset({ pathParams }: RouteHandlerArgs): Uint8Array {
   const appId = pathParams?.appId as string;
@@ -448,7 +448,7 @@ export const ROUTES: RouteDefinition[] = [
     tags: ["apps"],
     responseHeaders: {
       "Content-Type": "application/zip",
-      "Content-Disposition": 'attachment; filename="app.vellum"',
+      "Content-Disposition": 'attachment; filename="app.mementra"',
     },
     responseBody: {
       contentType: "application/zip",

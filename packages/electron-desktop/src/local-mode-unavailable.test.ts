@@ -13,8 +13,8 @@ test("the unavailable runtime preserves the structured bridge contract", async (
   installLocalMode();
 
   const invoke = (name: string, ...args: unknown[]) =>
-    handlers[`vellum:localMode:${name}`]!(...args);
-  expect(await invoke("hatch", "vellum")).toEqual({ ok: false, error });
+    handlers[`mementra:localMode:${name}`]!(...args);
+  expect(await invoke("hatch", "mementra")).toEqual({ ok: false, error });
   expect(await invoke("listDevices", "assistant-1")).toEqual({
     ok: false,
     error,

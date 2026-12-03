@@ -1,8 +1,8 @@
 /**
- * Dev-facing chat debug API surfaced on `window._vellumDebug.chat`.
+ * Dev-facing chat debug API surfaced on `window._mementraDebug.chat`.
  *
  * Designed for in-the-moment inspection when a chat-streaming bug shows
- * up — open DevTools, call `window._vellumDebug.chat.getClientMessages()`
+ * up — open DevTools, call `window._mementraDebug.chat.getClientMessages()`
  * to see the message rows the chat page is rendering,
  * `.getTranscriptItems()` to see the full virtualized row list (messages
  * plus trailers like thinking / pending interactions), `.forceReconcile()`
@@ -16,7 +16,7 @@
  * ChatPage) — it adds no new background work and no
  * production-path overhead beyond a global property assignment.
  *
- * The namespace is intentionally nested under `_vellumDebug` so other
+ * The namespace is intentionally nested under `_mementraDebug` so other
  * areas of the app (sync, gateway, telemetry) can hang their own
  * sub-objects off the same root without colliding.
  */
@@ -24,7 +24,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import type { MutableRefObject } from "react";
 
-import * as assistantApi from "@vellumai/assistant-api";
+import * as assistantApi from "@mementra/assistant-api";
 import type { MessagesGetResponse } from "@/generated/daemon/types.gen";
 import {
   type ChatDebugEventsApi,
@@ -255,7 +255,7 @@ export const RECONCILIATION_DIAGNOSTIC_KIND_PREFIXES: readonly string[] = [
   "sse_seq_gap_detected",
 ];
 
-/** The dev API surface attached to `window._vellumDebug.chat`. */
+/** The dev API surface attached to `window._mementraDebug.chat`. */
 export interface ChatDebugApi {
   /**
    * Return up to `limit` chat messages currently held in memory, in the
@@ -384,7 +384,7 @@ export interface ChatDebugApi {
    * `getDiagnostics("reconciliation_applied")`.
    *
    * Reads the sessionStorage-backed ring from `@/lib/diagnostics`
-   * (`vellum:chat-diagnostics:v1`, capped at 200 entries). Synchronous
+   * (`mementra:chat-diagnostics:v1`, capped at 200 entries). Synchronous
    * and side-effect-free; returns defensive copies.
    */
   getDiagnostics(kindPrefix?: string): DiagnosticsEvent[];
@@ -392,7 +392,7 @@ export interface ChatDebugApi {
    * Return the durable lifecycle diagnostics ring — stream open / close /
    * reconnect / watchdog, tab visibility, network, power transitions —
    * newest last. Optionally filter by kind prefix. Kept in a separate
-   * buffer (`vellum:chat-diagnostics-lifecycle:v1`) so high-volume
+   * buffer (`mementra:chat-diagnostics-lifecycle:v1`) so high-volume
    * per-delta events never flush the connection timeline.
    *
    * Synchronous and side-effect-free; returns defensive copies.
@@ -422,7 +422,7 @@ export interface ChatDebugApi {
 // ---------------------------------------------------------------------------
 
 const DEFAULT_CLIENT_MESSAGES_LIMIT = 20;
-const ROOT_NS = "_vellumDebug";
+const ROOT_NS = "_mementraDebug";
 const CHAT_NS = "chat";
 const FLAGS_NS = "flags";
 
@@ -832,7 +832,7 @@ export function createChatDebugApi(refs: ChatDebugRefs): ChatDebugApi {
 
   function help(): void {
     const lines = [
-      "window._vellumDebug.chat — surgical chat debug API",
+      "window._mementraDebug.chat — surgical chat debug API",
       "",
       "  .getClientMessages(n?)     last N DisplayMessage[] the UI is rendering (post-sanitize)",
       "  .getTranscriptItems()      full virtualized row list — messages + thinking + pending prompts",
@@ -888,7 +888,7 @@ const API_NS = "api";
  * or module-load constants reload the page so the new value takes effect
  * cleanly; the rest apply in place.
  */
-export interface VellumDebugFlagsApi {
+export interface MementraDebugFlagsApi {
   /** Override the assistant's reported version for every version-gated
    *  code path in the web client (the wire-field cutover, the
    *  server-mint gate, `useAssistantSupports`, …). Persists to
@@ -927,28 +927,28 @@ export interface VellumDebugFlagsApi {
   toggleAppsSandboxDisabled(value?: boolean): boolean;
 }
 
-interface VellumDebugRoot extends Record<string, unknown> {
+interface MementraDebugRoot extends Record<string, unknown> {
   [EVENTS_NS]?: ChatDebugEventsApi;
   [CHAT_NS]?: ChatDebugApi;
   [API_NS]?: typeof assistantApi;
-  [FLAGS_NS]?: VellumDebugFlagsApi;
+  [FLAGS_NS]?: MementraDebugFlagsApi;
 }
 
 declare global {
   interface Window {
-    _vellumDebug?: VellumDebugRoot;
+    _mementraDebug?: MementraDebugRoot;
   }
 }
 
 /**
  * Single entry point that attaches every half of the debug API to
- * `window._vellumDebug` in one shot:
+ * `window._mementraDebug` in one shot:
  *
  *   - `events` — the SSE client + ring-buffer accessors from
  *     {@link eventsDebugApi}. Stable singleton; same surface every call.
  *   - `chat` — the per-page chat introspection API built from React refs.
  *     Component-scoped; rebuilt on each mount.
- *   - `api` — the full `@vellumai/assistant-api` namespace, so a developer
+ *   - `api` — the full `@mementra/assistant-api` namespace, so a developer
  *     can pull canonical SSE schemas (`RelationshipStateUpdatedEventSchema`, …)
  *     out of the shipped bundle from the console.
  *   - `flags`: dev-toggleable feature flags (`impersonateVersion`,
@@ -964,17 +964,17 @@ declare global {
  * root object if it's empty afterwards. Safe to call on the server —
  * no-op when `window` is undefined.
  */
-export function installVellumDebugApi(
+export function installMementraDebugApi(
   chatApi: ChatDebugApi,
-  flagsApi: VellumDebugFlagsApi,
+  flagsApi: MementraDebugFlagsApi,
 ): () => void {
   if (typeof window === "undefined") {
     return () => {};
   }
   const win = window as Omit<Window, typeof ROOT_NS> & {
-    [ROOT_NS]?: VellumDebugRoot;
+    [ROOT_NS]?: MementraDebugRoot;
   };
-  const existing: VellumDebugRoot = (win[ROOT_NS] ?? {}) as VellumDebugRoot;
+  const existing: MementraDebugRoot = (win[ROOT_NS] ?? {}) as MementraDebugRoot;
   existing[EVENTS_NS] = eventsDebugApi;
   existing[CHAT_NS] = chatApi;
   existing[API_NS] = assistantApi;
@@ -1043,11 +1043,11 @@ export function useChatDebugApi(refs: ChatDebugRefs): void {
       historyFetcher: refs.historyFetcher,
     };
     const api = createChatDebugApi(stableRefs);
-    const flagsApi: VellumDebugFlagsApi = {
+    const flagsApi: MementraDebugFlagsApi = {
       impersonateVersion: setImpersonatedAssistantVersion,
       forceSleepStage,
       toggleAppsSandboxDisabled: toggleAppIframeSandboxDisabled,
     };
-    return installVellumDebugApi(api, flagsApi);
+    return installMementraDebugApi(api, flagsApi);
   }, []);
 }

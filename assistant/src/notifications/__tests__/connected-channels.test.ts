@@ -8,7 +8,7 @@
 
 import { beforeEach, describe, expect, mock, test } from "bun:test";
 
-import type { GuardianDelivery } from "@vellumai/gateway-client";
+import type { GuardianDelivery } from "@mementra/gateway-client";
 
 let deliverableChannels: string[] = [];
 let gatewayGuardians: GuardianDelivery[] | null = null;
@@ -90,12 +90,12 @@ describe("getConnectedChannels gateway connectivity", () => {
     expect(await getConnectedChannels()).not.toContain("discord");
   });
 
-  test("always reports vellum and platform connected", async () => {
-    deliverableChannels = ["vellum", "platform"];
+  test("always reports mementra and platform connected", async () => {
+    deliverableChannels = ["mementra", "platform"];
     gatewayGuardians = null;
 
     const connected = await getConnectedChannels();
-    expect(connected).toContain("vellum");
+    expect(connected).toContain("mementra");
     expect(connected).toContain("platform");
   });
 });

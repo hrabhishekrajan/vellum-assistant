@@ -30,7 +30,7 @@ import { join } from "node:path";
 import { Database } from "bun:sqlite";
 import { afterAll, beforeEach, describe, expect, mock, test } from "bun:test";
 
-import { VOICE_ESCALATION_CONTINUATION_MESSAGE_KIND } from "@vellumai/plugin-api";
+import { VOICE_ESCALATION_CONTINUATION_MESSAGE_KIND } from "@mementra/plugin-api";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 
 import { setConfig } from "../../../../../__tests__/helpers/set-config.js";
@@ -752,7 +752,7 @@ async function produce(conversationId: string, turnIndex: number) {
     turnIndex,
     // v3 sections are personal memory, so the injector only produces for an actor
     // allowed to see them. These cases are about the commit hook, not the gate.
-    trust: { trustClass: "guardian", sourceChannel: "vellum" } as never,
+    trust: { trustClass: "guardian", sourceChannel: "mementra" } as never,
   });
   const commit = block?.meta?.[MEMORY_V3_COMMIT_META_KEY];
   if (typeof commit === "function") {

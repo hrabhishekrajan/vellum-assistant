@@ -59,7 +59,7 @@ function makeContext(): ToolContext {
 }
 
 beforeEach(() => {
-  TEST_DIR = process.env.VELLUM_WORKSPACE_DIR!;
+  TEST_DIR = process.env.MEMENTRA_WORKSPACE_DIR!;
   mkdirSync(join(TEST_DIR, "skills"), { recursive: true });
   seedUpsertSlugs.length = 0;
   _resetSkillStoreForTests();
@@ -77,7 +77,7 @@ describe("managed skill lifecycle: scaffold → catalog → prompt → delete", 
 name: "E2E Custom Skill"
 description: "Exercises custom managed skill loading."
 metadata:
-  vellum:
+  mementra:
     activation-hints:
       - user asks for custom lifecycle verification
 ---

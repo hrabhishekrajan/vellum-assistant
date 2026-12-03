@@ -166,8 +166,8 @@ describe("the descriptor schema", () => {
 
   it("rejects a credential field that could reach out of the plugin's service", () => {
     for (const field of [
-      "../vellum/webhook_secret",
-      "vellum/webhook_secret",
+      "../mementra/webhook_secret",
+      "mementra/webhook_secret",
       "Webhook_Secret",
       "",
     ]) {
@@ -185,7 +185,7 @@ describe("the descriptor schema", () => {
     expect(
       IngressVerificationSchema.safeParse({
         ...BODY_ONLY,
-        secret: { service: "vellum", field: "webhook_secret" },
+        secret: { service: "mementra", field: "webhook_secret" },
       }).success,
     ).toBe(false);
   });
@@ -673,7 +673,7 @@ describe("HMAC URL and form payloads", () => {
       URL_AND_FORM_HMAC,
       {
         "X-Provider-Signature": urlAndFormSignature(injected, PARAMS),
-        "X-Vellum-Ingress-Url": injected,
+        "X-Mementra-Ingress-Url": injected,
       },
       formBody(PARAMS),
       { requestUrl: "http://127.0.0.1:8080/webhooks/plugins/sms/events-twilio/" },

@@ -6,7 +6,7 @@
 
 import { describe, expect, test } from "bun:test";
 
-import type { GuardianDelivery } from "@vellumai/gateway-client";
+import type { GuardianDelivery } from "@mementra/gateway-client";
 
 const { resolveDestinations } = await import("../destination-resolver.js");
 
@@ -22,25 +22,25 @@ function guardian(
 }
 
 describe("resolveDestinations — gateway guardian list", () => {
-  test("vellum carries guardianPrincipalId from the gateway list", () => {
+  test("mementra carries guardianPrincipalId from the gateway list", () => {
     const list = [
       guardian({
-        channelType: "vellum",
+        channelType: "mementra",
         address: "user@example.com",
         principalId: "prin-1",
       }),
     ];
-    const result = resolveDestinations(["vellum"], list);
-    expect(result.get("vellum")).toEqual({
-      channel: "vellum",
+    const result = resolveDestinations(["mementra"], list);
+    expect(result.get("mementra")).toEqual({
+      channel: "mementra",
       metadata: { guardianPrincipalId: "prin-1" },
     });
   });
 
-  test("platform carries guardianPrincipalId from the vellum guardian", () => {
+  test("platform carries guardianPrincipalId from the mementra guardian", () => {
     const list = [
       guardian({
-        channelType: "vellum",
+        channelType: "mementra",
         address: "user@example.com",
         principalId: "prin-1",
       }),
@@ -170,9 +170,9 @@ describe("resolveDestinations — gateway empty or missing channel", () => {
     expect(result.has("telegram")).toBe(false);
   });
 
-  test("null gateway list omits vellum principalId metadata", () => {
-    const result = resolveDestinations(["vellum"], null);
-    expect(result.get("vellum")).toEqual({ channel: "vellum" });
+  test("null gateway list omits mementra principalId metadata", () => {
+    const result = resolveDestinations(["mementra"], null);
+    expect(result.get("mementra")).toEqual({ channel: "mementra" });
   });
 
   test("empty gateway list omits telegram", () => {

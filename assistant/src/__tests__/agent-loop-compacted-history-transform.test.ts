@@ -11,7 +11,7 @@
  */
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
-import type { PostCompactContext } from "@vellumai/plugin-api";
+import type { PostCompactContext } from "@mementra/plugin-api";
 
 import { AgentLoop } from "../agent/loop.js";
 import type { ContextWindowConfig } from "../config/types.js";
@@ -143,7 +143,7 @@ function installOverfullCompactionManager(): { trust: TrustContext } {
     manager.recoverContextOverflow =
       rebuild as unknown as typeof manager.recoverContextOverflow;
   }
-  return { trust: { sourceChannel: "vellum", trustClass: "unknown" } };
+  return { trust: { sourceChannel: "mementra", trustClass: "unknown" } };
 }
 
 /** Image blocks in the last history the provider was asked to send. */

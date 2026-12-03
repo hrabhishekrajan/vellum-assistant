@@ -1512,15 +1512,15 @@ describe("channel-reply-delivery", () => {
     });
 
     it("does NOT call updateMessageMetadata when the assistant row has no envelope", async () => {
-      // vellum outbound: the row's metadata carries no provider envelope.
+      // mementra outbound: the row's metadata carries no provider envelope.
       // The reconciler must short-circuit silently.
       conversationMessages.push({
-        id: "msg-vellum",
+        id: "msg-mementra",
         role: "assistant",
         content: '[{"type":"text","text":"hi"}]',
         metadata: JSON.stringify({
-          userMessageChannel: "vellum",
-          assistantMessageChannel: "vellum",
+          userMessageChannel: "mementra",
+          assistantMessageChannel: "mementra",
         }),
       });
       renderedHistoryContent = {
@@ -1535,10 +1535,10 @@ describe("channel-reply-delivery", () => {
       nextDeliveryTs = "1700000300.000800";
 
       await deliverReplyViaCallback(
-        "conv-vellum",
-        "chat-vellum",
+        "conv-mementra",
+        "chat-mementra",
         "http://gateway/deliver/telegram",
-        "assistant-vellum",
+        "assistant-mementra",
       );
 
       expect(updateMessageMetadataCalls.length).toBe(0);

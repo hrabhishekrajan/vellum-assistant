@@ -113,12 +113,12 @@ mock.module("@/domains/chat/utils/background-task-actions", () => ({
   stopBackgroundTask: stopBackgroundTaskMock,
 }));
 
-// The vellum file action modal builds on the design-library Modal (Radix
+// The mementra file action modal builds on the design-library Modal (Radix
 // dialog). Stub it with bare elements so these tests exercise the modal's
 // action wiring without pulling in Radix's portal and focus machinery. The
 // library Button stays real: the hover actions and the attachment download
 // control are Buttons, and the tests find them by their name and title.
-mock.module("@vellumai/design-library/components/modal", () => {
+mock.module("@mementra/design-library/components/modal", () => {
   const passthrough =
     (slot: string) =>
     ({ children }: { children?: ReactNode }) => (
@@ -147,18 +147,18 @@ mock.module("@/utils/open-workspace-file", () => ({
   openWorkspaceFile: openWorkspaceFileMock,
 }));
 
-// Captures the latest `onVellumLinkClick` handler so tests can drive the
-// vellum:// link download path directly through the mocked markdown renderer.
-let lastVellumLinkClick: ((href: string, linkText: string) => void) | undefined;
+// Captures the latest `onMementraLinkClick` handler so tests can drive the
+// mementra:// link download path directly through the mocked markdown renderer.
+let lastMementraLinkClick: ((href: string, linkText: string) => void) | undefined;
 mock.module("@/domains/chat/components/chat-markdown-message", () => ({
   ChatMarkdownMessage: ({
     content,
     hardLineBreaks,
-    onVellumLinkClick,
+    onMementraLinkClick,
     redactedCredentialChips,
     fileLinkLabels,
   }: ChatMarkdownMessageProps) => {
-    lastVellumLinkClick = onVellumLinkClick;
+    lastMementraLinkClick = onMementraLinkClick;
     return (
       <div
         data-testid="markdown"
@@ -174,7 +174,7 @@ mock.module("@/domains/chat/components/chat-markdown-message", () => ({
   },
 }));
 
-// `handleVellumLinkClick` resolves the clicked link to an attachment and hands
+// `handleMementraLinkClick` resolves the clicked link to an attachment and hands
 // it to `downloadAttachment`; stub it to record which attachment matched.
 // The stub mirrors the real helper's `previewUrl` fallback branch (the only
 // one reachable without an assistantId) so the mid-turn tool-result image
@@ -333,7 +333,7 @@ mock.module("@/runtime/native-file", () => ({
 }));
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ConversationContentBlock } from "@vellumai/assistant-api";
+import type { ConversationContentBlock } from "@mementra/assistant-api";
 import type { ChatMessageToolCall } from "@/domains/chat/api/event-types";
 import type { DisplayMessage, Surface } from "@/domains/chat/types/types";
 import type { ResponseArtifact } from "@/domains/chat/transcript/response-artifacts";
@@ -371,17 +371,17 @@ async function waitForComputerUseScreenshot(
 }
 
 /**
- * Drives a `vellum://` link click through the mocked markdown renderer. The
+ * Drives a `mementra://` link click through the mocked markdown renderer. The
  * click stages the file in component state (opening the action modal), so it
  * must run inside `act`.
  */
-function clickVellumLink(href: string, linkText: string) {
+function clickMementraLink(href: string, linkText: string) {
   act(() => {
-    lastVellumLinkClick?.(href, linkText);
+    lastMementraLinkClick?.(href, linkText);
   });
 }
 
-/** Clicks an action button inside the vellum file action modal. */
+/** Clicks an action button inside the mementra file action modal. */
 function clickModalAction(name: string) {
   fireEvent.click(screen.getByRole("button", { name }));
 }
@@ -3302,7 +3302,7 @@ describe("TranscriptMessageBody", () => {
     expect(container.querySelector("[data-testid='attachments']")).toBeNull();
   });
 
-  test("vellum link click matches the decoded path basename for bare labels", () => {
+  test("mementra link click matches the decoded path basename for bare labels", () => {
     downloadAttachmentMock.mockClear();
     render(
       <TranscriptMessageBody
@@ -3326,7 +3326,7 @@ describe("TranscriptMessageBody", () => {
 
     // Bare label + percent-encoded path: the daemon stored the DECODED
     // basename ("qa shot.png"), so the click must decode before matching.
-    clickVellumLink("vellum://workspace/scratch/qa%20shot.png", "desktop");
+    clickMementraLink("mementra://workspace/scratch/qa%20shot.png", "desktop");
     clickModalAction("Download file");
     expect(downloadAttachmentMock).toHaveBeenCalledTimes(1);
     expect(
@@ -3363,7 +3363,7 @@ describe("TranscriptMessageBody", () => {
       />,
     );
 
-    clickVellumLink("vellum://workspace/b/result.png", "second");
+    clickMementraLink("mementra://workspace/b/result.png", "second");
     clickModalAction("Download file");
     expect(downloadAttachmentMock).toHaveBeenCalledTimes(1);
     expect(
@@ -3403,8 +3403,8 @@ describe("TranscriptMessageBody", () => {
       />,
     );
 
-    clickVellumLink(
-      "vellum://workspace/qa-delete-desktop-dialog.png",
+    clickMementraLink(
+      "mementra://workspace/qa-delete-desktop-dialog.png",
       "desktop",
     );
     clickModalAction("Download file");
@@ -3428,8 +3428,8 @@ describe("TranscriptMessageBody", () => {
       />,
     );
 
-    clickVellumLink(
-      "vellum://workspace/skills/foo/weekly%20plan.md",
+    clickMementraLink(
+      "mementra://workspace/skills/foo/weekly%20plan.md",
       "weekly plan.md",
     );
     // Both actions are offered for a workspace file.
@@ -3460,7 +3460,7 @@ describe("TranscriptMessageBody", () => {
       />,
     );
 
-    clickVellumLink("vellum://host/Users/user1/doc.pdf", "doc.pdf");
+    clickMementraLink("mementra://host/Users/user1/doc.pdf", "doc.pdf");
     // Host files cannot open in the workspace browser.
     expect(screen.queryByRole("button", { name: "Go to file" })).toBeNull();
     expect(
@@ -3468,7 +3468,7 @@ describe("TranscriptMessageBody", () => {
     ).not.toBeNull();
   });
 
-  test("vellum link click still matches link text and raw basename", () => {
+  test("mementra link click still matches link text and raw basename", () => {
     downloadAttachmentMock.mockClear();
     render(
       <TranscriptMessageBody
@@ -3498,7 +3498,7 @@ describe("TranscriptMessageBody", () => {
     );
 
     // Link text still wins when it names the attachment.
-    clickVellumLink("vellum://workspace/out/final.pdf", "report.pdf");
+    clickMementraLink("mementra://workspace/out/final.pdf", "report.pdf");
     clickModalAction("Download file");
     expect(
       (downloadAttachmentMock.mock.calls[0] as unknown[])[0],
@@ -3506,7 +3506,7 @@ describe("TranscriptMessageBody", () => {
 
     // Malformed percent-encoding: decodeURIComponent throws, raw basename
     // fallback still finds the attachment.
-    clickVellumLink("vellum://workspace/qa%ZZshot.png", "shot");
+    clickMementraLink("mementra://workspace/qa%ZZshot.png", "shot");
     clickModalAction("Download file");
     expect(
       (downloadAttachmentMock.mock.calls[1] as unknown[])[0],
@@ -3894,7 +3894,7 @@ describe("TranscriptMessageBody: file link captions", () => {
             id: "m-file-link",
             role,
             contentBlocks: [
-              textBlock("[my chart](vellum://workspace/chart.png)"),
+              textBlock("[my chart](mementra://workspace/chart.png)"),
             ],
             timestamp: 1_000,
           }}

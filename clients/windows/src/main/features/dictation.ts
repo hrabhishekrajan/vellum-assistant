@@ -4,14 +4,14 @@ import { z } from "zod";
 import type {
   CapabilityModule,
   DesktopCapabilityRegistry,
-} from "@vellumai/electron-desktop/capability-registry";
+} from "@mementra/electron-desktop/capability-registry";
 import {
   DICTATION_PUSH_SAMPLE_RATE,
   dictationPartialsHelperResultSchema,
   DictationOwnerRouter,
   requestDictationTranscription,
   toAudioBuffer,
-} from "@vellumai/electron-desktop/dictation-routing";
+} from "@mementra/electron-desktop/dictation-routing";
 import {
   HELPER_DICTATION_FINALIZED_EVENT,
   HELPER_DICTATION_PARTIAL_EVENT,
@@ -24,11 +24,11 @@ import {
   HELPER_STATE_EVENT,
   type DictationPartialsResult,
   type HelperRestartResult,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 import {
   type NativeSidecarClient,
   type NativeSidecarState,
-} from "@vellumai/native-sidecar/supervisor";
+} from "@mementra/native-sidecar/supervisor";
 
 import { handle, on } from "../ipc.client";
 import log from "../logger";
@@ -36,7 +36,7 @@ import { getWindowsHelperClient } from "../windows-helper";
 
 /**
  * Windows native helper bridge for dictation partials, served over the
- * same `vellum:helper:*` channels as the macOS shell. The renderer owns
+ * same `mementra:helper:*` channels as the macOS shell. The renderer owns
  * the microphone and pushes 16 kHz mono Int16 PCM; the helper only runs
  * the recognizer, so no audio or transcript content is ever persisted.
  */
@@ -226,7 +226,7 @@ export const installDictation = (): void => {
   );
   // Fire-and-forget PCM from the partials owner (no per-chunk round-trip).
   on(
-    "vellum:helper:dictation:audio",
+    "mementra:helper:dictation:audio",
     z.tuple([z.unknown()]),
     ([chunk], event) => {
       if (!dictationOwners.ownsPartials(event.sender)) {

@@ -32,7 +32,7 @@ let workspaceDir: string;
 function freshWorkspace(): void {
   workspaceDir = join(
     tmpdir(),
-    `vellum-migration-134-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    `mementra-migration-134-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
   );
   mkdirSync(workspaceDir, { recursive: true });
 }
@@ -86,7 +86,7 @@ describe("134-image-generation-mode-to-provider", () => {
     expect(numericId(last!)).toBe(highest);
   });
 
-  test("rewrites a managed gemini service to provider vellum, model preserved", () => {
+  test("rewrites a managed gemini service to provider mementra, model preserved", () => {
     writeConfig({
       services: {
         "image-generation": {
@@ -100,15 +100,15 @@ describe("134-image-generation-mode-to-provider", () => {
     imageGenerationModeToProviderMigration.run(workspaceDir);
 
     expect(imageGen(readConfig())).toEqual({
-      provider: "vellum",
+      provider: "mementra",
       model: "gemini-3-pro-image-preview",
     });
   });
 
   // Managed OpenAI has no exemption: the backend derives from the model
   // prefix at request time, so a managed gpt-image-2 user keeps routing to
-  // the OpenAI proxy through provider vellum.
-  test("rewrites a managed openai service to provider vellum, model preserved", () => {
+  // the OpenAI proxy through provider mementra.
+  test("rewrites a managed openai service to provider mementra, model preserved", () => {
     writeConfig({
       services: {
         "image-generation": {
@@ -122,7 +122,7 @@ describe("134-image-generation-mode-to-provider", () => {
     imageGenerationModeToProviderMigration.run(workspaceDir);
 
     expect(imageGen(readConfig())).toEqual({
-      provider: "vellum",
+      provider: "mementra",
       model: "gpt-image-2",
     });
   });
@@ -148,7 +148,7 @@ describe("134-image-generation-mode-to-provider", () => {
 
   test("pins the gemini default for your-own with no persisted provider", () => {
     // With `mode` gone, an absent provider leaf would be context-filled to
-    // "vellum" on platform deployments — a silent your-own -> managed flip.
+    // "mementra" on platform deployments — a silent your-own -> managed flip.
     writeConfig({
       services: { "image-generation": { mode: "your-own" } },
     });
@@ -179,7 +179,7 @@ describe("134-image-generation-mode-to-provider", () => {
   test("leaves configs without an image-generation mode alone", () => {
     const original = {
       services: {
-        "image-generation": { provider: "vellum", model: "gpt-image-2" },
+        "image-generation": { provider: "mementra", model: "gpt-image-2" },
         "google-oauth": { mode: "managed" },
       },
     };
@@ -202,9 +202,9 @@ describe("134-image-generation-mode-to-provider", () => {
   });
 
   // The migrated shape is what the daemon actually parses, so a managed user
-  // must land on vellum with their model intact rather than falling back to
+  // must land on mementra with their model intact rather than falling back to
   // a keyless BYOK provider.
-  test("migrated output parses to the vellum provider", () => {
+  test("migrated output parses to the mementra provider", () => {
     writeConfig({
       services: {
         "image-generation": {
@@ -218,7 +218,7 @@ describe("134-image-generation-mode-to-provider", () => {
     imageGenerationModeToProviderMigration.run(workspaceDir);
     const parsed = AssistantConfigSchema.parse(readConfig());
 
-    expect(parsed.services["image-generation"].provider).toBe("vellum");
+    expect(parsed.services["image-generation"].provider).toBe("mementra");
     expect(parsed.services["image-generation"].model).toBe("gpt-image-2");
   });
 
@@ -238,11 +238,11 @@ describe("134-image-generation-mode-to-provider", () => {
       imageGenerationModeToProviderMigration.down!(workspaceDir);
 
       // The pre-migration backend provider (gemini) is not recoverable — it
-      // was overwritten with vellum on the way up and re-derives from the
+      // was overwritten with mementra on the way up and re-derives from the
       // model prefix on the next model write.
       expect(imageGen(readConfig())).toEqual({
         mode: "managed",
-        provider: "vellum",
+        provider: "mementra",
         model: "gemini-3-pro-image-preview",
       });
     });

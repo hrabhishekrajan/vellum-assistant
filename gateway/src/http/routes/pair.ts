@@ -15,7 +15,7 @@
  *     at 10/minute per peer IP.
  *   - **Audit logging**: every rejected request emits a structured warn log.
  *
- * The client declares its type via the standard `X-Vellum-Interface-Id`
+ * The client declares its type via the standard `X-Mementra-Interface-Id`
  * header (e.g. `chrome-extension`). The returned JWT uses the
  * `actor_client_v1` scope profile (includes `approval.write`) and is valid
  * as a gateway edge token — send it as `Authorization: Bearer <token>` on
@@ -121,7 +121,7 @@ export async function resolveLocalGuardianPrincipalId(): Promise<string> {
       .where(
         and(
           eq(gwContacts.role, "guardian"),
-          eq(gwContactChannels.type, "vellum"),
+          eq(gwContactChannels.type, "mementra"),
           eq(gwContactChannels.status, "active"),
         ),
       )
@@ -170,7 +170,7 @@ function auditDeny(
 
 function getExternalAssistantId(): string {
   return (
-    process.env.VELLUM_ASSISTANT_NAME?.trim() || DAEMON_INTERNAL_ASSISTANT_ID
+    process.env.MEMENTRA_ASSISTANT_NAME?.trim() || DAEMON_INTERNAL_ASSISTANT_ID
   );
 }
 
@@ -185,7 +185,7 @@ export async function handlePair(
     });
   }
 
-  // Loopback-only boundary (Velay/edge markers, peer IP, Host header,
+  // Loopback-only boundary (Aria/edge markers, peer IP, Host header,
   // X-Forwarded-For) — shared with the other local-machine endpoints.
   const guardError = enforceLoopbackOnly(req, clientIp, "pair");
   if (guardError) return guardError;
@@ -214,13 +214,13 @@ export async function handlePair(
     );
   }
 
-  const interfaceId = req.headers.get("x-vellum-interface-id");
-  const clientId = req.headers.get("x-vellum-client-id");
+  const interfaceId = req.headers.get("x-mementra-interface-id");
+  const clientId = req.headers.get("x-mementra-client-id");
 
   if (!interfaceId) {
     return errorResponse(
       "BAD_REQUEST",
-      "missing required header: X-Vellum-Interface-Id",
+      "missing required header: X-Mementra-Interface-Id",
       400,
     );
   }
@@ -260,13 +260,13 @@ export async function handlePair(
   }
 
   if (interfaceId === "chrome-extension") {
-    // Require the request to originate from a known Vellum extension origin.
+    // Require the request to originate from a known Mementra extension origin.
     //
     // Chrome sets the `Origin: chrome-extension://<id>` header on cross-origin
     // requests from extension service workers and enforces it at the network
     // layer — no extension can impersonate another extension's origin. Combined
     // with Chrome's Private Network Access preflight requirement for localhost
-    // access, this ensures only the Vellum extension (across all known
+    // access, this ensures only the Mementra extension (across all known
     // environments) can pair via this interface ID.
     //
     // The residual risk is a local process spoofing the Origin header, which
@@ -279,7 +279,7 @@ export async function handlePair(
       });
       return errorResponse(
         "FORBIDDEN",
-        "origin does not match a known Vellum extension",
+        "origin does not match a known Mementra extension",
         403,
       );
     }
@@ -299,7 +299,7 @@ export async function handlePair(
 
     const expiresAt = Date.now() + PAIR_TOKEN_TTL_SECONDS * 1000;
     const token = mintToken({
-      aud: "vellum-gateway",
+      aud: "mementra-gateway",
       sub: `actor:${assistantId}:${guardianPrincipalId}`,
       scope_profile: "actor_client_v1",
       policy_epoch: CURRENT_POLICY_EPOCH,
@@ -323,14 +323,14 @@ export async function handlePair(
     );
   }
 
-  // CLI pairing (e.g. `vellum pair`): a loopback-local caller mints a
+  // CLI pairing (e.g. `mementra pair`): a loopback-local caller mints a
   // device-bound token for another machine. The loopback / X-Forwarded-For /
   // edge-marker guards above are the boundary. A deviceId is required — CLI
   // pairing is always device-scoped (and thus revocable).
   if (interfaceId === "cli") {
-    // A real `vellum pair` is a terminal process and never sends an Origin
+    // A real `mementra pair` is a terminal process and never sends an Origin
     // header; any Origin means a browser/WebView is calling (e.g. dynamic
-    // surface JS at https://<appId>.vellum.local). Reject it: combined with the
+    // surface JS at https://<appId>.mementra.local). Reject it: combined with the
     // gateway's WebView CORS allowance, such JS could otherwise mint and read
     // back a broadly-scoped actor_client_v1 token. (A local non-browser process
     // omitting Origin can still mint — that's the intentional loopback trust

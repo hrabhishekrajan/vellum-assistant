@@ -20,21 +20,21 @@ type SpawnCli = (
 ) => { error?: Error; status: number | null };
 
 export function resolveOwnedCliTarget(execPath: string): string {
-  const ownershipPath = path.join(path.dirname(execPath), ".vellum-owned.json");
+  const ownershipPath = path.join(path.dirname(execPath), ".mementra-owned.json");
   let ownership: LauncherOwnership;
   try {
     ownership = JSON.parse(
       readFileSync(ownershipPath, "utf8"),
     ) as LauncherOwnership;
   } catch {
-    throw new Error("The Vellum CLI launcher ownership file is invalid.");
+    throw new Error("The Mementra CLI launcher ownership file is invalid.");
   }
   if (
     typeof ownership.sourcePath !== "string" ||
     sameWindowsPath(ownership.sourcePath, execPath) ||
     !existsSync(ownership.sourcePath)
   ) {
-    throw new Error("The installed Vellum CLI runtime is unavailable.");
+    throw new Error("The installed Mementra CLI runtime is unavailable.");
   }
   return ownership.sourcePath;
 }

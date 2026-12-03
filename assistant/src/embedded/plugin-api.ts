@@ -1,5 +1,5 @@
 /**
- * Embedded handle for `@vellumai/plugin-api`.
+ * Embedded handle for `@mementra/plugin-api`.
  *
  * Standard `import * as pluginApi from "../plugin-api/index.ts"` lets Bun's
  * normal bundler walk the plugin-api module graph at build time — relative
@@ -11,11 +11,11 @@
  * The loaded namespace is then installed on `globalThis` under a well-known
  * symbol. The boot-time shim writer (`ensurePluginApiShim`) enumerates
  * {@link PLUGIN_API_EXPORTS} and generates a tiny ESM module at
- * `<workspaceDir>/node_modules/@vellumai/plugin-api/index.js` that
+ * `<workspaceDir>/node_modules/@mementra/plugin-api/index.js` that
  * re-binds each runtime export from `globalThis` (falling back to a
  * direct import of the plugin-api source in processes where no host
  * installed the namespace). User plugins that
- * `import { ... } from "@vellumai/plugin-api"` walk up to that shim and
+ * `import { ... } from "@mementra/plugin-api"` walk up to that shim and
  * pick up the bindings.
  *
  * Type-only exports erase before this module loads, so `Object.keys`
@@ -28,7 +28,7 @@
 import * as pluginApi from "../plugin-api/index.js";
 
 /** Symbol key under which the plugin-api namespace is published on globalThis. */
-export const PLUGIN_API_REGISTRY_KEY = Symbol.for("vellum.plugin-api");
+export const PLUGIN_API_REGISTRY_KEY = Symbol.for("mementra.plugin-api");
 
 // Install on globalThis once at module-load time. The shim writer reads
 // `PLUGIN_API_EXPORTS` to know which bindings to re-export; the shim's

@@ -11,17 +11,17 @@ import {
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-import { ActionMenu } from "@vellumai/design-library/components/action-menu";
-import { Button } from "@vellumai/design-library/components/button";
-import { Checkbox } from "@vellumai/design-library/components/checkbox";
-import { Collapsible } from "@vellumai/design-library/components/collapsible";
-import { ConfirmDialog } from "@vellumai/design-library/components/confirm-dialog";
-import { Input } from "@vellumai/design-library/components/input";
-import { ListRow } from "@vellumai/design-library/components/list-row";
-import { Modal } from "@vellumai/design-library/components/modal";
-import { Notice } from "@vellumai/design-library/components/notice";
-import { SplitButton } from "@vellumai/design-library/components/split-button";
-import { Tag } from "@vellumai/design-library/components/tag";
+import { ActionMenu } from "@mementra/design-library/components/action-menu";
+import { Button } from "@mementra/design-library/components/button";
+import { Checkbox } from "@mementra/design-library/components/checkbox";
+import { Collapsible } from "@mementra/design-library/components/collapsible";
+import { ConfirmDialog } from "@mementra/design-library/components/confirm-dialog";
+import { Input } from "@mementra/design-library/components/input";
+import { ListRow } from "@mementra/design-library/components/list-row";
+import { Modal } from "@mementra/design-library/components/modal";
+import { Notice } from "@mementra/design-library/components/notice";
+import { SplitButton } from "@mementra/design-library/components/split-button";
+import { Tag } from "@mementra/design-library/components/tag";
 
 import { IntegrationIcon } from "@/components/integrations/integration-icon";
 import {
@@ -239,7 +239,7 @@ export function IntegrationConnectModal({
       case "mcp-manual":
         return t("integrationConnect.tagMcp");
       case "managed-oauth":
-        return t("integrationConnect.tagVellum");
+        return t("integrationConnect.tagMementra");
       case "own-oauth":
         return t("integrationConnect.tagOwnApp");
     }

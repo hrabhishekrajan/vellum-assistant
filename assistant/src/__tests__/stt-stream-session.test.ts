@@ -144,7 +144,7 @@ class FailingTranscriber implements StreamingTranscriber {
  * mirroring the managed relay's mapped dial rejection.
  */
 class ManagedFailingTranscriber implements StreamingTranscriber {
-  readonly providerId = "vellum" as const;
+  readonly providerId = "mementra" as const;
   readonly boundaryId = "daemon-streaming" as const;
 
   constructor(private readonly message: string) {}
@@ -357,9 +357,9 @@ describe("SttStreamSession", () => {
     });
 
     test("managed start failure surfaces its remediation verbatim", async () => {
-      const { ws, session } = createSession("vellum");
+      const { ws, session } = createSession("mementra");
       const managedMessage =
-        "Managed speech needs a working Vellum platform connection — reconnect with 'assistant platform connect'.";
+        "Managed speech needs a working Mementra platform connection — reconnect with 'assistant platform connect'.";
 
       await session.start(
         async () => new ManagedFailingTranscriber(managedMessage),

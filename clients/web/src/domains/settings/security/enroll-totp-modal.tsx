@@ -11,10 +11,10 @@ import {
 import { userMfaFactorsDestroy } from "@/generated/api/sdk.gen";
 import { useTranslation } from "@/i18n";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
-import { Button } from "@vellumai/design-library/components/button";
-import { Input } from "@vellumai/design-library/components/input";
-import { Modal } from "@vellumai/design-library/components/modal";
-import { toast } from "@vellumai/design-library/components/toast";
+import { Button } from "@mementra/design-library/components/button";
+import { Input } from "@mementra/design-library/components/input";
+import { Modal } from "@mementra/design-library/components/modal";
+import { toast } from "@mementra/design-library/components/toast";
 
 import { mfaErrorCode } from "./mfa-error";
 

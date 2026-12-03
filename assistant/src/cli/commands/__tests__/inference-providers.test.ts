@@ -450,8 +450,8 @@ describe("providers list output", () => {
       result: {
         connections: [
           {
-            name: "vellum",
-            provider: "vellum",
+            name: "mementra",
+            provider: "mementra",
             auth: { type: "platform" },
           },
           {
@@ -463,7 +463,7 @@ describe("providers list output", () => {
       },
     };
     const { stdout } = await run(["providers", "list"]);
-    expect(stdout).toContain("vellum  provider=vellum");
+    expect(stdout).toContain("mementra  provider=mementra");
     expect(stdout).toContain("anthropic-personal  provider=anthropic");
     expect(stdout).not.toContain("auth=");
     expect(stdout).not.toContain("api_key");

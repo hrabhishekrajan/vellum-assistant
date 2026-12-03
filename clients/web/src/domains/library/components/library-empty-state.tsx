@@ -5,7 +5,7 @@
 
 import { LayoutGrid } from "lucide-react";
 
-import { Button } from "@vellumai/design-library";
+import { Button } from "@mementra/design-library";
 
 import { useTranslation } from "@/i18n";
 

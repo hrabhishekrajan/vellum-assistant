@@ -42,7 +42,7 @@ mock.module("../skills/catalog-cache.js", () => ({
 
 mock.module("../skills/catalog-files.js", () => ({
   catalogSkillToSlim: () => ({}),
-  createVellumCatalogProvider: () => ({}),
+  createMementraCatalogProvider: () => ({}),
   hasHiddenOrSkippedSegment: () => false,
   readCatalogSkillFiles: async () => null,
   readCatalogSkillFileContent: async () => null,
@@ -148,7 +148,7 @@ function makeCatalogSkill(id: string, category: string): CatalogSkill {
     id,
     name: id,
     description: "",
-    metadata: { vellum: { category } },
+    metadata: { mementra: { category } },
   };
 }
 

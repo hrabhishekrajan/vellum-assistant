@@ -1,16 +1,16 @@
 import { Menu, type MenuItemConstructorOptions, app, shell } from "electron";
 import { z } from "zod";
 
-import { companionVisibilityItem } from "@vellumai/electron-desktop/companion-menu";
+import { companionVisibilityItem } from "@mementra/electron-desktop/companion-menu";
 import {
   onSettingChange,
   readSetting,
-} from "@vellumai/electron-desktop/settings";
+} from "@mementra/electron-desktop/settings";
 import {
   onCompanionHiddenChange,
   readCompanionHidden,
   readOnboardingActive,
-} from "@vellumai/electron-desktop/window-state";
+} from "@mementra/electron-desktop/window-state";
 
 import { openAboutWindow } from "./about.client";
 import { checkForUpdates } from "./auto-update.client";
@@ -26,7 +26,7 @@ import {
 import {
   acceleratorOption,
   dispatchToFocused,
-  type VellumCommand,
+  type MementraCommand,
 } from "./commands.client";
 import {
   closeCommandPaletteWindow,
@@ -77,7 +77,7 @@ const cliPathFlowItem = (
 });
 
 const cliPathItems = (): MenuItemConstructorOptions[] => {
-  // Only packaged builds manage the shared ~/.local/bin/vellum wrapper.
+  // Only packaged builds manage the shared ~/.local/bin/mementra wrapper.
   if (!app.isPackaged) return [];
   const cliState = cliPathState;
   if (cliState?.kind === "installed" || cliState?.kind === "shadowed") {
@@ -85,7 +85,7 @@ const cliPathItems = (): MenuItemConstructorOptions[] => {
       ...(cliState.kind === "shadowed"
         ? [
             {
-              label: "⚠ vellum is shadowed by another install",
+              label: "⚠ mementra is shadowed by another install",
               enabled: false,
             },
           ]
@@ -95,16 +95,16 @@ const cliPathItems = (): MenuItemConstructorOptions[] => {
       ...(!cliState.runtimeReady
         ? [
             cliPathFlowItem(
-              "Repair vellum Command\u2026",
+              "Repair mementra Command\u2026",
               runInstallCliCommandFlow,
             ),
           ]
         : []),
-      cliPathFlowItem("Uninstall vellum Command", runUninstallCliCommandFlow),
+      cliPathFlowItem("Uninstall mementra Command", runUninstallCliCommandFlow),
     ];
   }
   return [
-    cliPathFlowItem("Install vellum Command\u2026", runInstallCliCommandFlow),
+    cliPathFlowItem("Install mementra Command\u2026", runInstallCliCommandFlow),
   ];
 };
 
@@ -113,7 +113,7 @@ const isDeveloperMenuEnabled = (): boolean => {
   return flags?.["developer-menu-items"] === true;
 };
 
-export const dispatchMenuCommand = (command: VellumCommand): void => {
+export const dispatchMenuCommand = (command: MementraCommand): void => {
   if (command.kind === "commandPalette") {
     if (isCommandPaletteWindowFocused()) {
       closeCommandPaletteWindow();
@@ -137,7 +137,7 @@ const buildTemplate = (): MenuItemConstructorOptions[] => {
 
   const fileItem = (
     label: string,
-    command: VellumCommand,
+    command: MementraCommand,
   ): MenuItemConstructorOptions => ({
     label,
     ...acceleratorOption(command.kind),
@@ -306,9 +306,9 @@ const buildTemplate = (): MenuItemConstructorOptions[] => {
         },
         { type: "separator" },
         {
-          label: "Vellum Documentation",
+          label: "Mementra Documentation",
           click: () => {
-            void shell.openExternal("https://www.vellum.ai/docs");
+            void shell.openExternal("https://www.mementra.ai/docs");
           },
         },
       ],
@@ -339,7 +339,7 @@ export const installApplicationMenu = (): void => {
   installed = true;
 
   handle(
-    "vellum:menu:setPlatformSession",
+    "mementra:menu:setPlatformSession",
     z.tuple([z.boolean()]),
     ([has]) => {
       if (state.hasPlatformSession === has) return;
@@ -370,7 +370,7 @@ export const installApplicationMenu = (): void => {
 
   applyMenu();
 
-  // Detect the vellum CLI install state asynchronously so menu setup never
+  // Detect the mementra CLI install state asynchronously so menu setup never
   // waits on (or breaks from) login-shell PATH resolution; packaged-only
   // gating lives inside refreshCliPathMenuState.
   void refreshCliPathMenuState();

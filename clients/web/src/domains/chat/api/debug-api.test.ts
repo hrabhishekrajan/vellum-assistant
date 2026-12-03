@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
 
-import type { AssistantEventEnvelope } from "@vellumai/assistant-api";
+import type { AssistantEventEnvelope } from "@mementra/assistant-api";
 
 import { eventsDebugApi } from "@/domains/chat/api/debug-api";
 import { __resetForTesting, publish } from "@/lib/event-bus";
@@ -47,7 +47,7 @@ describe("eventsDebugApi", () => {
       // THEN the envelope is logged once
       expect(logSpy).toHaveBeenCalledTimes(1);
       expect(logSpy).toHaveBeenLastCalledWith(
-        "[_vellumDebug.events]",
+        "[_mementraDebug.events]",
         envelope,
       );
 

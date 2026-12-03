@@ -8,7 +8,7 @@
 
 import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
 
-import type { WindowAttentionPayload } from "@vellumai/ipc-contract";
+import type { WindowAttentionPayload } from "@mementra/ipc-contract";
 
 import * as eventBus from "@/lib/event-bus";
 import { publishElectronWindowAttentionSource } from "@/runtime/event-sources/electron-window-attention";
@@ -28,7 +28,7 @@ let teardown: (() => void) | null = null;
 
 /** Stand in for the preload bridge's window-attention subscriber. */
 function installBridge(): void {
-  window.vellum = {
+  window.mementra = {
     platform: "electron",
     notifications: {
       onWindowAttention: (
@@ -41,7 +41,7 @@ function installBridge(): void {
         };
       },
     },
-  } as unknown as Window["vellum"];
+  } as unknown as Window["mementra"];
 }
 
 function start(): void {
@@ -66,7 +66,7 @@ beforeEach(() => {
 afterEach(() => {
   teardown?.();
   teardown = null;
-  delete window.vellum;
+  delete window.mementra;
   publishSpy.mockClear();
 });
 

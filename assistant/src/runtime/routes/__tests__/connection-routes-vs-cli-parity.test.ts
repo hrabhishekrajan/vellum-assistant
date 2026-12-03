@@ -99,8 +99,8 @@ describe("CLI vs HTTP route parity", () => {
 
   test("platform connection: CLI createConnection and HTTP POST produce identical DB rows", async () => {
     const payload = {
-      name: "parity-vellum-managed",
-      provider: "vellum" as const,
+      name: "parity-mementra-managed",
+      provider: "mementra" as const,
       auth: { type: "platform" as const },
     };
 

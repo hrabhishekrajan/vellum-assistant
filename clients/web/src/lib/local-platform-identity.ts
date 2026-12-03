@@ -3,7 +3,7 @@ import type {
   PlatformVerifycredentialPostResponses,
 } from "@/generated/daemon/types.gen";
 import { PlatformIdentityInjectionError } from "@/lib/platform-identity-errors";
-import { buildVellumMutatingHeaders } from "@/lib/auth/request-headers";
+import { buildMementraMutatingHeaders } from "@/lib/auth/request-headers";
 import { resolveSupportsCredentialVerification } from "@/lib/backwards-compat/credential-verification";
 import {
   getActiveAssistant,
@@ -32,7 +32,7 @@ import {
 } from "@/stores/organization-store";
 import { isUuid } from "@/utils/uuid";
 
-const ELECTRON_RENDERER_ORIGIN_HEADER = "X-Vellum-Electron-Renderer-Origin";
+const ELECTRON_RENDERER_ORIGIN_HEADER = "X-Mementra-Electron-Renderer-Origin";
 
 export { isUuid } from "@/utils/uuid";
 
@@ -495,7 +495,7 @@ async function ensureLocalAssistantPlatformIdentity(
   );
   if (!organizationId) {
     throw new Error(
-      "Sign in to Vellum and select an organization to register this local assistant.",
+      "Sign in to Mementra and select an organization to register this local assistant.",
     );
   }
 
@@ -731,7 +731,7 @@ async function platformPost<T>(
   clientInstallationId: string,
 ): Promise<T> {
   const headers = new Headers({
-    ...(await buildVellumMutatingHeaders(
+    ...(await buildMementraMutatingHeaders(
       {
         Accept: "application/json",
         "Content-Type": "application/json",
@@ -747,7 +747,7 @@ async function platformPost<T>(
   const electronHostOS = detectElectronHostOS();
   if (electronHostOS) {
     if (!sessionToken) {
-      throw new Error("Sign in to Vellum to register this local assistant.");
+      throw new Error("Sign in to Mementra to register this local assistant.");
     }
     headers.set(
       ELECTRON_RENDERER_ORIGIN_HEADER,
@@ -798,8 +798,8 @@ async function injectPlatformCredentials(
   },
 ): Promise<void> {
   const entries: Array<[string, string | null]> = [
-    ["vellum:platform_base_url", params.platformBaseUrl],
-    ["vellum:webhook_secret", params.webhookSecret],
+    ["mementra:platform_base_url", params.platformBaseUrl],
+    ["mementra:webhook_secret", params.webhookSecret],
   ];
 
   await Promise.all(
@@ -816,7 +816,7 @@ async function injectPlatformCredentials(
   if (params.assistantApiKey) {
     await injectCredential(
       gateway,
-      "vellum:assistant_api_key",
+      "mementra:assistant_api_key",
       params.assistantApiKey,
     );
   }

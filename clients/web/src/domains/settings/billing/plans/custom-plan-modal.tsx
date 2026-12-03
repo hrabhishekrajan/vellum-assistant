@@ -22,12 +22,12 @@ import type {
 } from "@/generated/api/types.gen";
 import { useTranslation } from "@/i18n";
 import { ExternalAnchor } from "@/components/external-anchor";
-import { Button } from "@vellumai/design-library/components/button";
+import { Button } from "@mementra/design-library/components/button";
 import {
   Select,
   type SelectOption,
-} from "@vellumai/design-library/components/select";
-import { Modal } from "@vellumai/design-library/components/modal";
+} from "@mementra/design-library/components/select";
+import { Modal } from "@mementra/design-library/components/modal";
 
 import {
   BASELINE_MACHINE,

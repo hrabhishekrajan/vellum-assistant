@@ -37,7 +37,7 @@ let originalIsPlatform: string | undefined;
 function freshWorkspace(): void {
   workspaceDir = join(
     tmpdir(),
-    `vellum-default-provider-ensure-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    `mementra-default-provider-ensure-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
   );
   mkdirSync(workspaceDir, { recursive: true });
 }
@@ -114,13 +114,13 @@ describe("ensureDefaultProvider", () => {
     expect(llm().defaultProvider).toEqual({ provider: "fireworks" });
   });
 
-  test("IS_PLATFORM true resolves to vellum", async () => {
+  test("IS_PLATFORM true resolves to mementra", async () => {
     process.env.IS_PLATFORM = "true";
     writeConfig({ llm: {} });
 
     await ensureDefaultProvider(workspaceDir);
 
-    expect(llm().defaultProvider).toEqual({ provider: "vellum" });
+    expect(llm().defaultProvider).toEqual({ provider: "mementra" });
   });
 
   test("IS_PLATFORM outranks a legacy provider signal", async () => {
@@ -129,7 +129,7 @@ describe("ensureDefaultProvider", () => {
 
     await ensureDefaultProvider(workspaceDir);
 
-    expect(llm().defaultProvider).toEqual({ provider: "vellum" });
+    expect(llm().defaultProvider).toEqual({ provider: "mementra" });
   });
 
   test("a legacy BYOK signal outranks the login fallback off-platform", async () => {
@@ -141,13 +141,13 @@ describe("ensureDefaultProvider", () => {
     expect(llm().defaultProvider).toEqual({ provider: "openai" });
   });
 
-  test("hasManagedProxyPrereqs true resolves to vellum when off-platform", async () => {
+  test("hasManagedProxyPrereqs true resolves to mementra when off-platform", async () => {
     proxyState.prereqs = true;
     writeConfig({ llm: {} });
 
     await ensureDefaultProvider(workspaceDir);
 
-    expect(llm().defaultProvider).toEqual({ provider: "vellum" });
+    expect(llm().defaultProvider).toEqual({ provider: "mementra" });
   });
 
   test("falls back to anthropic when not on platform and not logged in", async () => {
@@ -198,7 +198,7 @@ describe("ensureDefaultProvider", () => {
 
     await ensureDefaultProvider(workspaceDir);
 
-    expect(llm().defaultProvider).toEqual({ provider: "vellum" });
+    expect(llm().defaultProvider).toEqual({ provider: "mementra" });
   });
 
   test("a valid object with a connectionName is left untouched", async () => {
@@ -250,7 +250,7 @@ describe("ensureDefaultProvider", () => {
 
     await ensureDefaultProvider(workspaceDir);
 
-    expect(llm().defaultProvider).toEqual({ provider: "vellum" });
+    expect(llm().defaultProvider).toEqual({ provider: "mementra" });
     expect(
       (llm().defaultProvider as Record<string, unknown>).connectionName,
     ).toBeUndefined();
@@ -290,13 +290,13 @@ describe("ensureDefaultProvider", () => {
       expect(llm().defaultProvider).toEqual({ provider: "anthropic" });
     });
 
-    test("no key + logged in falls through to the vellum login fallback", async () => {
+    test("no key + logged in falls through to the mementra login fallback", async () => {
       proxyState.prereqs = true;
       writeConfig({ llm: { default: { provider: "anthropic" } } });
 
       await ensureDefaultProvider(workspaceDir);
 
-      expect(llm().defaultProvider).toEqual({ provider: "vellum" });
+      expect(llm().defaultProvider).toEqual({ provider: "mementra" });
     });
 
     test("no key + not logged in falls through to the anthropic login fallback", async () => {
@@ -332,7 +332,7 @@ describe("ensureDefaultProvider", () => {
 
       await ensureDefaultProvider(workspaceDir);
 
-      expect(llm().defaultProvider).toEqual({ provider: "vellum" });
+      expect(llm().defaultProvider).toEqual({ provider: "mementra" });
     });
 
     test("a valid existing defaultProvider is never overwritten by the echo path", async () => {

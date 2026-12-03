@@ -136,12 +136,12 @@ mock.module("../../notifications/emit-signal.js", () => ({
 }));
 
 // Guardian principalId is resolved from the gateway binding reader. Mirror the
-// vellum binding seeded by resetTables so guardian dispatch can resolve it.
+// mementra binding seeded by resetTables so guardian dispatch can resolve it.
 mock.module("../../contacts/guardian-delivery-reader.js", () => ({
   getGuardianDelivery: async () => [
     {
-      channelType: "vellum",
-      contactId: "guardian-vellum",
+      channelType: "mementra",
+      contactId: "guardian-mementra",
       principalId: "test-principal-id",
       address: "local",
       status: "active",
@@ -372,9 +372,9 @@ function resetTables() {
     "contact_channels",
     "contacts",
   );
-  // Seed the vellum guardian binding (gateway does this at startup in production)
+  // Seed the mementra guardian binding (gateway does this at startup in production)
   createGuardianBinding({
-    channel: "vellum",
+    channel: "mementra",
     guardianExternalUserId: "test-principal-id",
     guardianDeliveryChatId: "local",
     guardianPrincipalId: "test-principal-id",

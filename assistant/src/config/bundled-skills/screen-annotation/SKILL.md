@@ -1,10 +1,10 @@
 ---
 name: screen-annotation
 description: Point at things on the screen the user is showing you
-compatibility: "Designed for Vellum personal assistants"
+compatibility: "Designed for Mementra personal assistants"
 metadata:
   emoji: "🫵"
-  vellum:
+  mementra:
     display-name: "Screen Annotation"
     category: "system"
     activation-hints:

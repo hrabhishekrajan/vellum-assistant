@@ -19,8 +19,8 @@ import {
 const lightManagerTheme = create({
   base: "light",
 
-  brandTitle: "Vellum Design Library",
-  brandUrl: "https://github.com/vellum-ai/vellum-assistant",
+  brandTitle: "Mementra Design Library",
+  brandUrl: "https://github.com/mementra-ai/mementra-assistant",
   appBorderRadius: 8,
 
   appBg: "#F6F5F4",
@@ -51,7 +51,7 @@ addons.setConfig({
 
 const SIBLING = siblingOf("design-library");
 
-addons.add("vellum/sibling-storybook", {
+addons.add("mementra/sibling-storybook", {
   type: types.TOOL,
   title: STORYBOOKS[SIBLING].label,
   render: () => (

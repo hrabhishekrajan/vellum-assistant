@@ -3,7 +3,7 @@ name: geo-audit
 description: Runs a one-command technical GEO audit on any domain. Checks AI crawler access, llms.txt presence, server-side rendering, sitemap, and schema markup. Streams results live and ends with a 0–100 score plus the top 3 prioritized fixes. Built to be both genuinely useful and great to demo on camera.
 metadata:
   emoji: "🔎"
-  vellum:
+  mementra:
     display-name: "GEO Audit"
     category: "development"
     activation-hints:
@@ -51,12 +51,12 @@ python3 {baseDir}/scripts/audit.py <domain>
 Examples:
 
 ```bash
-python3 {baseDir}/scripts/audit.py vellum.ai
+python3 {baseDir}/scripts/audit.py mementra.ai
 python3 {baseDir}/scripts/audit.py https://stripe.com
 python3 {baseDir}/scripts/audit.py example.com --json
 ```
 
-The script accepts a bare domain (`vellum.ai`), a full URL (`https://vellum.ai`), or anything in between. It normalizes.
+The script accepts a bare domain (`mementra.ai`), a full URL (`https://mementra.ai`), or anything in between. It normalizes.
 
 **If the script runs cleanly → stream the output and summarize (default).**
 **If the domain is unreachable / DNS fails / times out →** report the specific failure plainly, suggest the user double-check the domain or bump `--timeout`, and do not invent a score.

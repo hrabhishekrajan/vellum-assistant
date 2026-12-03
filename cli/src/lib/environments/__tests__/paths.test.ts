@@ -44,18 +44,18 @@ const {
   getMultiInstanceDir,
 } = await import("../paths.js");
 type EnvironmentDefinition =
-  import("@vellumai/environments").EnvironmentDefinition;
+  import("@mementra/environments").EnvironmentDefinition;
 
 const prod: EnvironmentDefinition = {
   name: "production",
-  platformUrl: "https://platform.vellum.ai",
-  webUrl: "https://www.vellum.ai",
+  platformUrl: "https://platform.mementra.ai",
+  webUrl: "https://www.mementra.ai",
 };
 
 const dev: EnvironmentDefinition = {
   name: "dev",
-  platformUrl: "https://dev-platform.vellum.ai",
-  webUrl: "https://dev-assistant.vellum.ai",
+  platformUrl: "https://dev-platform.mementra.ai",
+  webUrl: "https://dev-assistant.mementra.ai",
 };
 
 const XDG_ENV_VARS = ["XDG_DATA_HOME", "XDG_CONFIG_HOME", "APPDATA"] as const;
@@ -92,32 +92,32 @@ describe("path helpers", () => {
         process.env.APPDATA = "C:\\AppData";
         process.env.XDG_CONFIG_HOME = "D:\\Legacy";
         expect(getConfigDirs(dev)).toEqual([
-          "C:\\AppData\\vellum-dev",
-          "D:\\Legacy\\vellum-dev",
+          "C:\\AppData\\mementra-dev",
+          "D:\\Legacy\\mementra-dev",
         ]);
       } finally {
         Object.defineProperty(process, "platform", descriptor);
       }
     });
 
-    test("production returns ~/.config/vellum/", () => {
-      expect(getConfigDir(prod)).toBe(join(TEST_HOME, ".config", "vellum"));
+    test("production returns ~/.config/mementra/", () => {
+      expect(getConfigDir(prod)).toBe(join(TEST_HOME, ".config", "mementra"));
     });
 
-    test("dev returns ~/.config/vellum-dev/", () => {
-      expect(getConfigDir(dev)).toBe(join(TEST_HOME, ".config", "vellum-dev"));
+    test("dev returns ~/.config/mementra-dev/", () => {
+      expect(getConfigDir(dev)).toBe(join(TEST_HOME, ".config", "mementra-dev"));
     });
 
     test("respects XDG_CONFIG_HOME for non-prod envs", () => {
       process.env.XDG_CONFIG_HOME = "/custom/config";
-      expect(getConfigDir(dev)).toBe("/custom/config/vellum-dev");
+      expect(getConfigDir(dev)).toBe("/custom/config/mementra-dev");
     });
 
     test("respects XDG_CONFIG_HOME for production too", () => {
       // Production's XDG config dir already follows XDG conventions, so the
       // standard XDG override applies.
       process.env.XDG_CONFIG_HOME = "/custom/config";
-      expect(getConfigDir(prod)).toBe("/custom/config/vellum");
+      expect(getConfigDir(prod)).toBe("/custom/config/mementra");
     });
 
     test("respects env.configDirOverride", () => {
@@ -130,13 +130,13 @@ describe("path helpers", () => {
   });
 
   describe("getLockfilePath", () => {
-    test("production returns ~/.vellum.lock.json", () => {
-      expect(getLockfilePath(prod)).toBe(join(TEST_HOME, ".vellum.lock.json"));
+    test("production returns ~/.mementra.lock.json", () => {
+      expect(getLockfilePath(prod)).toBe(join(TEST_HOME, ".mementra.lock.json"));
     });
 
-    test("dev returns ~/.config/vellum-dev/lockfile.json", () => {
+    test("dev returns ~/.config/mementra-dev/lockfile.json", () => {
       expect(getLockfilePath(dev)).toBe(
-        join(TEST_HOME, ".config", "vellum-dev", "lockfile.json"),
+        join(TEST_HOME, ".config", "mementra-dev", "lockfile.json"),
       );
     });
 
@@ -153,7 +153,7 @@ describe("path helpers", () => {
         ...prod,
         lockfileDirOverride: "/tmp/lock",
       };
-      expect(getLockfilePath(env)).toBe("/tmp/lock/.vellum.lock.json");
+      expect(getLockfilePath(env)).toBe("/tmp/lock/.mementra.lock.json");
     });
 
     test("non-prod respects lockfileDirOverride (overrides configDir)", () => {
@@ -169,14 +169,14 @@ describe("path helpers", () => {
   describe("getLockfilePaths", () => {
     test("production returns both current and legacy filenames in priority order", () => {
       expect(getLockfilePaths(prod)).toEqual([
-        join(TEST_HOME, ".vellum.lock.json"),
-        join(TEST_HOME, ".vellum.lockfile.json"),
+        join(TEST_HOME, ".mementra.lock.json"),
+        join(TEST_HOME, ".mementra.lockfile.json"),
       ]);
     });
 
     test("non-prod returns a single canonical path", () => {
       expect(getLockfilePaths(dev)).toEqual([
-        join(TEST_HOME, ".config", "vellum-dev", "lockfile.json"),
+        join(TEST_HOME, ".config", "mementra-dev", "lockfile.json"),
       ]);
     });
 
@@ -186,8 +186,8 @@ describe("path helpers", () => {
         lockfileDirOverride: "/tmp/lock",
       };
       expect(getLockfilePaths(env)).toEqual([
-        "/tmp/lock/.vellum.lock.json",
-        "/tmp/lock/.vellum.lockfile.json",
+        "/tmp/lock/.mementra.lock.json",
+        "/tmp/lock/.mementra.lockfile.json",
       ]);
     });
 
@@ -206,22 +206,22 @@ describe("path helpers", () => {
   });
 
   describe("getMultiInstanceDir", () => {
-    test("production returns ~/.local/share/vellum/assistants", () => {
+    test("production returns ~/.local/share/mementra/assistants", () => {
       expect(getMultiInstanceDir(prod)).toBe(
-        join(TEST_HOME, ".local", "share", "vellum", "assistants"),
+        join(TEST_HOME, ".local", "share", "mementra", "assistants"),
       );
     });
 
-    test("dev returns ~/.local/share/vellum-dev/assistants", () => {
+    test("dev returns ~/.local/share/mementra-dev/assistants", () => {
       expect(getMultiInstanceDir(dev)).toBe(
-        join(TEST_HOME, ".local", "share", "vellum-dev", "assistants"),
+        join(TEST_HOME, ".local", "share", "mementra-dev", "assistants"),
       );
     });
 
     test("respects XDG_DATA_HOME", () => {
       process.env.XDG_DATA_HOME = "/custom/data";
       expect(getMultiInstanceDir(dev)).toBe(
-        "/custom/data/vellum-dev/assistants",
+        "/custom/data/mementra-dev/assistants",
       );
     });
   });

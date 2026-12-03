@@ -1,11 +1,11 @@
 ---
 name: discord-app-setup
 description: Connect a Discord bot to the assistant via the Discord Gateway with guided application creation and intent configuration
-compatibility: "Designed for Vellum personal assistants"
+compatibility: "Designed for Mementra personal assistants"
 metadata:
   icon: assets/icon.svg
   emoji: "🎮"
-  vellum:
+  mementra:
     category: "messaging"
     display-name: "Discord App Setup"
 ---
@@ -68,7 +68,7 @@ Tell the user:
 
 Wait for the user to confirm they've created the app before proceeding. Discord does not support manifest-based creation — the rest of the configuration happens step by step in the portal.
 
-**Offer the assistant's avatar as the app icon.** General Information is where Discord takes one, so this is the moment to mention it; the wizard path in Step 0.5 shows the same thing on its own create step. The rendered PNG sits at `$VELLUM_WORKSPACE_DIR/data/avatar/avatar-image.png` and is 512x512 for a character avatar. Tell the user:
+**Offer the assistant's avatar as the app icon.** General Information is where Discord takes one, so this is the moment to mention it; the wizard path in Step 0.5 shows the same thing on its own create step. The rendered PNG sits at `$MEMENTRA_WORKSPACE_DIR/data/avatar/avatar-image.png` and is 512x512 for a character avatar. Tell the user:
 
 > While you're on **General Information**, you can set the bot's icon to your assistant's avatar. I can point you at the file if you'd like it.
 

@@ -1,14 +1,14 @@
 ---
 name: amazon
 description: Shop on Amazon and Amazon Fresh through your browser
-compatibility: "Designed for Vellum personal assistants"
+compatibility: "Designed for Mementra personal assistants"
 metadata:
   icon: assets/icon.svg
   emoji: "🛒"
-  vellum:
+  mementra:
     category: "commerce"
     display-name: "Amazon"
-    includes: ["vellum-browser-use"]
+    includes: ["mementra-browser-use"]
 ---
 
 Use browser automation for all Amazon actions. All browser operations are executed through the `assistant browser` CLI, invoked via `host_bash`. Use helper scripts with `host_bash` to normalize extraction results and decide the next step.

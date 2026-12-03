@@ -4,11 +4,11 @@ description: Reference guide for running Claude Code in third-party headless, co
 compatibility: "Any environment running Claude Code headlessly"
 metadata:
   emoji: "🖥️"
-  vellum:
+  mementra:
     category: "development"
     display-name: "Headless Claude Code"
     avoid-when:
-      - "Setting up or authenticating Claude Code inside a Vellum assistant: the ACP skill owns that path"
+      - "Setting up or authenticating Claude Code inside a Mementra assistant: the ACP skill owns that path"
 ---
 
 # Headless Claude Code

@@ -5,7 +5,7 @@ import { NEW_ASSISTANT_PARAM } from "@/domains/onboarding/onboarding-destination
 import { SETUP_NAVIGATE } from "@/domains/onboarding/onboarding-navigation";
 import { useTranslation } from "@/i18n";
 import { routes } from "@/utils/routes";
-import { Button } from "@vellumai/design-library/components/button";
+import { Button } from "@mementra/design-library/components/button";
 
 /**
  * Platform onboarding welcome / front door.
@@ -15,7 +15,7 @@ import { Button } from "@vellumai/design-library/components/button";
  * happy-path predecessor (hosting) is local-only, so before this screen a
  * platform Back had nowhere in-SPA to go — sending it to the marketing host
  * (`/`) would have navigated a Capacitor staging/dev shell onto production
- * (its CTA points at `www.vellum.ai/assistant`). Keeping Back inside the SPA
+ * (its CTA points at `www.mementra.ai/assistant`). Keeping Back inside the SPA
  * preserves the running environment on every platform.
  *
  * It is deliberately a single-CTA welcome: the button re-enters the funnel at

@@ -71,7 +71,7 @@ describe("SttServiceSchema", () => {
     // infer one from an absent key. Omitting the param entirely is not a
     // neutral state on Deepgram and the managed relay: it decodes as
     // English, which is what this default exists to stop.
-    const parsed = SttServiceSchema.parse({ provider: "vellum" });
+    const parsed = SttServiceSchema.parse({ provider: "mementra" });
     expect(parsed.language).toBe("multi");
   });
 
@@ -86,7 +86,7 @@ describe("SttServiceSchema", () => {
 
   test("language round-trips a code and the multi code-switching mode", () => {
     expect(
-      SttServiceSchema.parse({ provider: "vellum", language: "multi" })
+      SttServiceSchema.parse({ provider: "mementra", language: "multi" })
         .language,
     ).toBe("multi");
     expect(
@@ -96,19 +96,19 @@ describe("SttServiceSchema", () => {
 
   test("language is trimmed and rejects blank strings", () => {
     expect(
-      SttServiceSchema.parse({ provider: "vellum", language: "  multi  " })
+      SttServiceSchema.parse({ provider: "mementra", language: "  multi  " })
         .language,
     ).toBe("multi");
     expect(() =>
-      SttServiceSchema.parse({ provider: "vellum", language: "   " }),
+      SttServiceSchema.parse({ provider: "mementra", language: "   " }),
     ).toThrow(/must not be empty/);
   });
 });
 
 describe("managed provider", () => {
-  test("accepts vellum as an ordinary provider choice", () => {
-    const parsed = SttServiceSchema.parse({ provider: "vellum" });
-    expect(parsed.provider).toBe("vellum");
+  test("accepts mementra as an ordinary provider choice", () => {
+    const parsed = SttServiceSchema.parse({ provider: "mementra" });
+    expect(parsed.provider).toBe("mementra");
   });
 
   // Migration 130 folds mode into provider; a stale key must not resurrect
@@ -116,10 +116,10 @@ describe("managed provider", () => {
   test("ignores a legacy mode key", () => {
     const parsed = SttServiceSchema.parse({
       mode: "managed",
-      provider: "vellum",
+      provider: "mementra",
     });
     expect(parsed).toEqual({
-      provider: "vellum",
+      provider: "mementra",
       language: "multi",
       providers: {},
       roles: {},

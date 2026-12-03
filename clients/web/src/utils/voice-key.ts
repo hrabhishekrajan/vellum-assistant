@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import type { KeyboardModifier } from "@vellumai/ipc-contract";
+import type { KeyboardModifier } from "@mementra/ipc-contract";
 
 import {
   getLocalSetting,
@@ -25,7 +25,7 @@ export type VoiceKey =
   | { kind: "off" }
   | { kind: "modifierOnly"; modifiers: KeyboardModifier[] };
 
-export const LS_VOICE_KEY = "vellum:voice:voiceKey";
+export const LS_VOICE_KEY = "mementra:voice:voiceKey";
 
 /**
  * Fn, out of the box.
@@ -49,8 +49,8 @@ const LEGACY_HOLD_MODIFIERS: KeyboardModifier[] = ["control", "option"];
  * a chosen Fn tap lands on Fn, and anything the user switched off (the hold,
  * or the shortcut) stays off rather than becoming a key they never asked for.
  */
-const LS_LEGACY_HOLD_TO_DICTATE = "vellum:voice:holdToDictate";
-const LS_LEGACY_VOICE_MODE_ACTIVATION = "vellum:voice:voiceModeActivation";
+const LS_LEGACY_HOLD_TO_DICTATE = "mementra:voice:holdToDictate";
+const LS_LEGACY_VOICE_MODE_ACTIVATION = "mementra:voice:voiceModeActivation";
 
 const MODIFIER_NAMES: ReadonlySet<string> = new Set<KeyboardModifier>([
   "function",

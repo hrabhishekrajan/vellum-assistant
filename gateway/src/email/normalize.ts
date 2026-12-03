@@ -2,7 +2,7 @@ import type { GatewayInboundEvent } from "../types.js";
 
 /**
  * A single inbound email attachment, inlined as base64 by the upstream
- * caller (the Vellum platform fetches the blob from the provider's
+ * caller (the Mementra platform fetches the blob from the provider's
  * Attachments API and embeds it here, bounded by a per-file / per-message
  * cap). The gateway uploads each attachment to the assistant's attachment
  * store so it lands in the conversation workspace.
@@ -21,15 +21,15 @@ export interface EmailAttachment {
 }
 
 /**
- * Shape of a normalized inbound email event as sent by the Vellum
+ * Shape of a normalized inbound email event as sent by the Mementra
  * platform (or any upstream caller).
  *
  * The platform is responsible for provider-specific parsing (e.g.
  * Mailgun multipart → JSON). By the time the payload reaches the
  * gateway it should already be in this canonical shape.
  */
-export interface VellumEmailPayload {
-  /** Sender email address (e.g. "user@vellum.me"). */
+export interface MementraEmailPayload {
+  /** Sender email address (e.g. "user@mementra.me"). */
   from: string;
   /** Sender display name (e.g. "Alice Smith"). Optional. */
   fromName?: string;
@@ -77,7 +77,7 @@ export interface NormalizedEmailEvent {
   /** Original recipient address for routing. */
   recipientAddress: string;
   /**
-   * The payload's {@link VellumEmailPayload.senderAuthenticated} signal,
+   * The payload's {@link MementraEmailPayload.senderAuthenticated} signal,
    * forwarded to the trust-verdict downgrade in `handleInbound`. Omitted when
    * the payload carried no boolean value.
    */
@@ -262,7 +262,7 @@ export function evaluateSenderAuthentication(args: {
 }
 
 /**
- * Normalize a Vellum email webhook payload into a GatewayInboundEvent.
+ * Normalize a Mementra email webhook payload into a GatewayInboundEvent.
  *
  * Returns null if required fields are missing.
  */

@@ -6,32 +6,32 @@ import path from "node:path";
 
 import {
   BUNDLES_DIR_NAME,
-  VELLUMAPP_PROTOCOL,
-} from "@vellumai/electron-desktop/bundle-platform";
-import { installCsp } from "@vellumai/electron-desktop/csp";
-import { getDeviceId } from "@vellumai/electron-desktop/device-id";
+  MEMENTRAAPP_PROTOCOL,
+} from "@mementra/electron-desktop/bundle-platform";
+import { installCsp } from "@mementra/electron-desktop/csp";
+import { getDeviceId } from "@mementra/electron-desktop/device-id";
 import {
   forwardGatewayRequest,
   forwardPairedGatewayRequest,
   type GatewayForwardFetcher,
-} from "@vellumai/electron-desktop/gateway-forward";
-import { getPairedGuardianAccessToken } from "@vellumai/electron-desktop/local-mode";
-import { getWatchedLockfileSnapshot } from "@vellumai/electron-desktop/lockfile-watcher";
-import { installPairedGatewayRequestGuard } from "@vellumai/electron-desktop/paired-gateway-request-guard";
-import { installPermissionHandler } from "@vellumai/electron-desktop/permissions";
+} from "@mementra/electron-desktop/gateway-forward";
+import { getPairedGuardianAccessToken } from "@mementra/electron-desktop/local-mode";
+import { getWatchedLockfileSnapshot } from "@mementra/electron-desktop/lockfile-watcher";
+import { installPairedGatewayRequestGuard } from "@mementra/electron-desktop/paired-gateway-request-guard";
+import { installPermissionHandler } from "@mementra/electron-desktop/permissions";
 import {
   executePlatformForwardPlan,
   planPlatformForward,
-} from "@vellumai/electron-desktop/platform-forward";
-import { registerVellumAppProtocol } from "@vellumai/electron-desktop/vellumapp-protocol";
-import { planAppProtocolAssetRequest } from "@vellumai/electron-utils/app-protocol";
+} from "@mementra/electron-desktop/platform-forward";
+import { registerMementraAppProtocol } from "@mementra/electron-desktop/mementraapp-protocol";
+import { planAppProtocolAssetRequest } from "@mementra/electron-utils/app-protocol";
 import {
   pairedGatewayTargetsFromLockfile,
   readAllowedGatewayPorts,
   readPairedGatewayTargets,
   resolveLocalConfigFromEnv,
   resolveLockfilePaths,
-} from "@vellumai/local-mode";
+} from "@mementra/local-mode";
 
 import {
   APP_HOST,
@@ -51,7 +51,7 @@ import { ensureVisible } from "./main-window";
 import { installWebContentsSecurity } from "./windows.client";
 
 /**
- * Windows shell for the Vellum Assistant: a hardened BrowserWindow loading
+ * Windows shell for the Mementra Assistant: a hardened BrowserWindow loading
  * the clients/web renderer (Vite dev server in dev, `app://` static serving
  * of `resources/cli-runtime/web-dist` in packaged builds). Every desktop
  * capability is a module under `./features/`, composed through the capability
@@ -59,14 +59,14 @@ import { installWebContentsSecurity } from "./windows.client";
  * macOS counterparts.
  */
 
-// Dev-only: override the package `name` (`@vellumai/windows`) so
+// Dev-only: override the package `name` (`@mementra/windows`) so
 // `app.getPath("userData")` resolves to its own directory, cleanly separate
-// from other Vellum installs (including the macOS Electron shell when
+// from other Mementra installs (including the macOS Electron shell when
 // developing this package on a Mac). Packaged builds get a real
 // `productName` from electron-builder. Must run before `userData` is first
 // read.
 if (!app.isPackaged) {
-  app.setName("Vellum Electron Windows");
+  app.setName("Mementra Electron Windows");
 }
 
 // Toasts and taskbar grouping key off the AppUserModelID. Packaged builds
@@ -109,7 +109,7 @@ protocol.registerSchemesAsPrivileged([
     },
   },
   {
-    scheme: VELLUMAPP_PROTOCOL,
+    scheme: MEMENTRAAPP_PROTOCOL,
     privileges: {
       standard: true,
       secure: true,
@@ -120,7 +120,7 @@ protocol.registerSchemesAsPrivileged([
   },
 ]);
 
-// Serve clients/web/dist/ as static files via `app://vellum.ai/...`. Route-like
+// Serve clients/web/dist/ as static files via `app://mementra.ai/...`. Route-like
 // paths (no file extension, or `.html`) fall back to index.html so React
 // Router can handle client-side routes on reload; requests for missing
 // static assets return 404 so a stale or partial deploy surfaces as a load
@@ -216,14 +216,14 @@ const registerAppProtocol = (): void => {
 };
 
 // Synchronous config snapshot the preload reads at startup and exposes to the
-// renderer as `window.__VELLUM_CONFIG__`.
+// renderer as `window.__MEMENTRA_CONFIG__`.
 const resolvedConfig = resolveLocalConfigFromEnv(process.env);
-handleSync("vellum:config:get", () => ({
+handleSync("mementra:config:get", () => ({
   webUrl: resolvedConfig.webUrl,
   platformUrl: resolvedConfig.platformUrl,
   disablePlatform:
     ["true", "1"].includes(
-      (process.env.VELLUM_DISABLE_PLATFORM ?? "").toLowerCase(),
+      (process.env.MEMENTRA_DISABLE_PLATFORM ?? "").toLowerCase(),
     ) || undefined,
   deviceId: getDeviceId(),
 }));
@@ -269,7 +269,7 @@ app
         resolveAllowedOrigin,
       });
     }
-    registerVellumAppProtocol(
+    registerMementraAppProtocol(
       path.join(app.getPath("userData"), BUNDLES_DIR_NAME),
     );
     installPermissionHandler(resolveAllowedOrigin);

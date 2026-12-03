@@ -28,7 +28,7 @@ const setApplicationMenuMock = mock((_menu: unknown) => undefined);
 // Mutable so tests can flip packaged/dev; the CLI path items only exist in
 // packaged builds, so packaged is the default here.
 const electronApp = {
-  name: "Vellum Electron",
+  name: "Mementra Electron",
   isPackaged: true,
 };
 
@@ -76,7 +76,7 @@ mock.module("./main-window", () => ({
 
 // Full `./settings` surface so this mock — which leaks into co-run test files
 // via the global module registry — doesn't break sibling modules.
-mock.module("@vellumai/electron-desktop/settings", () => ({
+mock.module("@mementra/electron-desktop/settings", () => ({
   readSetting: () => null,
   writeSetting: () => {},
   onSettingChange: () => () => {},
@@ -84,7 +84,7 @@ mock.module("@vellumai/electron-desktop/settings", () => ({
 
 let companionHidden = false;
 let companionHiddenListener: ((hidden: boolean) => void) | null = null;
-mock.module("@vellumai/electron-desktop/window-state", () => ({
+mock.module("@mementra/electron-desktop/window-state", () => ({
   readOnboardingActive: () => false,
   readCompanionHidden: () => companionHidden,
   onCompanionHiddenChange: (callback: (hidden: boolean) => void) => {
@@ -106,9 +106,9 @@ const getCliPathInstallStateMock = mock(
 // Full `./cli-path-installer` surface so this mock — which leaks into co-run
 // test files via the global module registry — doesn't break sibling modules.
 mock.module("./cli-path-installer", () => ({
-  WRAPPER_MARKER: "# vellum-cli-wrapper v1",
+  WRAPPER_MARKER: "# mementra-cli-wrapper v1",
   getWrapperDir: () => "/tmp/.local/bin",
-  getWrapperPath: () => "/tmp/.local/bin/vellum",
+  getWrapperPath: () => "/tmp/.local/bin/mementra",
   buildWrapperScript: () => "",
   readWrapperOwnership: () => "absent",
   installWrapper: () => "installed",
@@ -156,10 +156,10 @@ const setStateAndRefresh = async (state: CliPathInstallState) => {
   await refreshCliPathMenuState();
 };
 
-const INSTALL_LABEL = "Install vellum Command…";
-const REPAIR_LABEL = "Repair vellum Command…";
-const UNINSTALL_LABEL = "Uninstall vellum Command";
-const SHADOWED_LABEL = "⚠ vellum is shadowed by another install";
+const INSTALL_LABEL = "Install mementra Command…";
+const REPAIR_LABEL = "Repair mementra Command…";
+const UNINSTALL_LABEL = "Uninstall mementra Command";
+const SHADOWED_LABEL = "⚠ mementra is shadowed by another install";
 
 installApplicationMenu();
 
@@ -236,7 +236,7 @@ describe("CLI path menu items", () => {
   test("shows Repair when shadowed with a missing runtime", async () => {
     await setStateAndRefresh({
       kind: "shadowed",
-      shadowedBy: "/usr/local/bin/vellum",
+      shadowedBy: "/usr/local/bin/mementra",
       inPath: true,
       runtimeReady: false,
     });
@@ -266,7 +266,7 @@ describe("CLI path menu items", () => {
   test("shows Uninstall plus a disabled shadowed indicator when shadowed", async () => {
     await setStateAndRefresh({
       kind: "shadowed",
-      shadowedBy: "/usr/local/bin/vellum",
+      shadowedBy: "/usr/local/bin/mementra",
       inPath: true,
       runtimeReady: true,
     });

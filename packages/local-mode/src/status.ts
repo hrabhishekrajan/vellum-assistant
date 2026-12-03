@@ -2,7 +2,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
 
-import { SEEDS } from "@vellumai/environments";
+import { SEEDS } from "@mementra/environments";
 
 import { resolveInstanceDir } from "./config";
 import { resolveEnvironmentName } from "./environment";
@@ -51,11 +51,11 @@ interface StatusResources {
 }
 
 function getDaemonPidPath(instanceDir: string): string {
-  return path.join(instanceDir, ".vellum", "workspace", "vellum.pid");
+  return path.join(instanceDir, ".mementra", "workspace", "mementra.pid");
 }
 
 function getGatewayPidPath(instanceDir: string): string {
-  return path.join(instanceDir, ".vellum", "gateway.pid");
+  return path.join(instanceDir, ".mementra", "gateway.pid");
 }
 
 function readPidState(pidFile: string): PidState {

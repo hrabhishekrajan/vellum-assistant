@@ -1,7 +1,7 @@
 import { Loader2 } from "lucide-react";
 import type { FC, MouseEvent } from "react";
 import { useCallback, useMemo } from "react";
-import { resolveComputerUseToolName } from "@vellumai/assistant-api";
+import { resolveComputerUseToolName } from "@mementra/assistant-api";
 
 import { AttachmentDownloadOverlay } from "@/domains/chat/components/chat-attachments/attachment-download-overlay";
 import { AttachmentPreviewBox } from "@/domains/chat/components/chat-attachments/attachment-preview-box";
@@ -141,7 +141,7 @@ function imageFileNamesInResult(result: string | undefined): string[] {
  * The image filenames a message's own prose embeds with markdown image syntax.
  *
  * A media skill asks the model to present its result by embedding the saved
- * path in the reply (`![alt](vellum://workspace/...)`), which the markdown
+ * path in the reply (`![alt](mementra://workspace/...)`), which the markdown
  * renderer draws at full width where the text refers to it. That embed is the
  * presentation, so the mid-turn strip owes nothing for the same file.
  */

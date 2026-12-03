@@ -15,7 +15,7 @@ mock.module("../fetch.js", () => ({
   fetchImpl: (...args: Parameters<FetchFn>) => fetchMock(...args),
 }));
 
-let velayWebhooksEnabled = false;
+let ariaWebhooksEnabled = false;
 let claimedRoutes: { path: string; type: string }[] = [];
 let claimError: Error | undefined;
 
@@ -39,7 +39,7 @@ const actualFlagResolver = await import("../feature-flag-resolver.js");
 mock.module("../feature-flag-resolver.js", () => ({
   ...actualFlagResolver,
   isFeatureFlagEnabled: (flag: string) =>
-    flag === "velay-webhooks" ? velayWebhooksEnabled : false,
+    flag === "aria-webhooks" ? ariaWebhooksEnabled : false,
 }));
 
 const { reconcileTelegramWebhook } =
@@ -49,12 +49,12 @@ const { applyPlatformIdentityIds, _resetPlatformIdentityForTests } =
 
 afterEach(() => {
   fetchMock = mock(async () => new Response());
-  velayWebhooksEnabled = false;
+  ariaWebhooksEnabled = false;
   claimedRoutes = [];
   claimError = undefined;
   delete process.env.IS_CONTAINERIZED;
   delete process.env.IS_PLATFORM;
-  delete process.env.VELLUM_PLATFORM_URL;
+  delete process.env.MEMENTRA_PLATFORM_URL;
   delete process.env.ASSISTANT_API_KEY;
   _resetPlatformIdentityForTests();
 });
@@ -100,9 +100,9 @@ function makeCaches(
   const credentialMap: Record<string, string | undefined> = {
     [credentialKey("telegram", "bot_token")]: botToken,
     [credentialKey("telegram", "webhook_secret")]: webhookSecret,
-    [credentialKey("vellum", "platform_base_url")]: platformBaseUrl,
-    [credentialKey("vellum", "assistant_api_key")]: assistantApiKey,
-    [credentialKey("vellum", "platform_assistant_id")]: platformAssistantId,
+    [credentialKey("mementra", "platform_base_url")]: platformBaseUrl,
+    [credentialKey("mementra", "assistant_api_key")]: assistantApiKey,
+    [credentialKey("mementra", "platform_assistant_id")]: platformAssistantId,
   };
   const credentials = {
     get: async (key: string) => credentialMap[key],
@@ -149,7 +149,7 @@ function makePlatformCaches(ingressUrl: string | undefined) {
 /**
  * Answer every endpoint a reconcile can reach, in call order. Managed callback
  * registration 404s unless `callbackUrl` is given, so a test expecting the
- * Velay tier fails loudly if the resolver falls back instead.
+ * Aria tier fails loudly if the resolver falls back instead.
  */
 function mockReconcileFetch(opts: { callbackUrl?: string } = {}): {
   calls: string[];
@@ -488,7 +488,7 @@ describe("reconcileTelegramWebhook", () => {
     process.env.IS_PLATFORM = "true";
     process.env.IS_CONTAINERIZED = "true";
     const caches = makeCaches({
-      ingressUrl: "https://velay.example.com",
+      ingressUrl: "https://aria.example.com",
       platformBaseUrl: "https://platform.example.com",
       assistantApiKey: "ast-managed-key",
       platformAssistantId: "11111111-2222-4333-8444-555555555555",
@@ -543,7 +543,7 @@ describe("reconcileTelegramWebhook", () => {
       assistant_id: "11111111-2222-4333-8444-555555555555",
       callback_path: "webhooks/telegram",
       type: "telegram",
-      callback_base_url: "https://velay.example.com",
+      callback_base_url: "https://aria.example.com",
     });
     expect((calls[2].body as { url: string }).url).toBe(
       "https://platform.example.com/v1/gateway/callbacks/11111111-2222-4333-8444-555555555555/webhooks/telegram/",
@@ -663,17 +663,17 @@ describe("reconcileTelegramWebhook", () => {
     ]);
   });
 
-  test("prefers the managed callback route over the Velay ingress URL on platform pods", async () => {
+  test("prefers the managed callback route over the Aria ingress URL on platform pods", async () => {
     const calls: string[] = [];
     let registeredUrl: string | undefined;
     process.env.IS_PLATFORM = "true";
-    // A platform pod always has an `ingress.publicBaseUrl`: the Velay tunnel
+    // A platform pod always has an `ingress.publicBaseUrl`: the Aria tunnel
     // client publishes one at boot. It must not win over the managed callback
-    // route — the Velay address dies with the tunnel, and the daemon's
+    // route — the Aria address dies with the tunnel, and the daemon's
     // `hasWebhookRoutingConfigured` reports this pod as managed-callback mode.
     const caches = makeCaches({
       ingressUrl:
-        "https://velay.vellum.ai/11111111-2222-4333-8444-555555555555",
+        "https://aria.mementra.ai/11111111-2222-4333-8444-555555555555",
       platformBaseUrl: "https://platform.example.com",
       assistantApiKey: "ast-managed-key",
       platformAssistantId: "11111111-2222-4333-8444-555555555555",
@@ -730,14 +730,14 @@ describe("reconcileTelegramWebhook", () => {
     expect(claimedRoutes).toEqual([]);
   });
 
-  test("points a pod at its published Velay URL and claims the path first when the flag is on", async () => {
+  test("points a pod at its published Aria URL and claims the path first when the flag is on", async () => {
     process.env.IS_PLATFORM = "true";
-    velayWebhooksEnabled = true;
+    ariaWebhooksEnabled = true;
     const { calls, result } = mockReconcileFetch();
 
     await reconcileTelegramWebhook(
       makePlatformCaches(
-        "https://velay.vellum.ai/11111111-2222-4333-8444-555555555555/",
+        "https://aria.mementra.ai/11111111-2222-4333-8444-555555555555/",
       ),
     );
 
@@ -748,13 +748,13 @@ describe("reconcileTelegramWebhook", () => {
     // The claim is what makes the URL reachable, so it has to land first.
     expect(result.claimsAtSetWebhook).toBe(1);
     expect(result.registeredUrl).toBe(
-      "https://velay.vellum.ai/11111111-2222-4333-8444-555555555555/webhooks/telegram",
+      "https://aria.mementra.ai/11111111-2222-4333-8444-555555555555/webhooks/telegram",
     );
   });
 
   test("falls back to the managed callback route when the path claim fails", async () => {
     process.env.IS_PLATFORM = "true";
-    velayWebhooksEnabled = true;
+    ariaWebhooksEnabled = true;
     claimError = new Error("database disk image is malformed");
     const { calls, result } = mockReconcileFetch({
       callbackUrl: MANAGED_CALLBACK_URL,
@@ -762,7 +762,7 @@ describe("reconcileTelegramWebhook", () => {
 
     await reconcileTelegramWebhook(
       makePlatformCaches(
-        "https://velay.vellum.ai/11111111-2222-4333-8444-555555555555",
+        "https://aria.mementra.ai/11111111-2222-4333-8444-555555555555",
       ),
     );
 
@@ -776,7 +776,7 @@ describe("reconcileTelegramWebhook", () => {
 
   test("falls back to the managed callback route when the flag is on but no URL is published", async () => {
     process.env.IS_PLATFORM = "true";
-    velayWebhooksEnabled = true;
+    ariaWebhooksEnabled = true;
     const { calls, result } = mockReconcileFetch({
       callbackUrl: MANAGED_CALLBACK_URL,
     });
@@ -793,7 +793,7 @@ describe("reconcileTelegramWebhook", () => {
   });
 
   test("does not claim a path for a self-hosted ingress URL", async () => {
-    velayWebhooksEnabled = true;
+    ariaWebhooksEnabled = true;
     const { result } = mockReconcileFetch();
 
     await reconcileTelegramWebhook(makeCaches());
@@ -820,7 +820,7 @@ describe("reconcileTelegramWebhook", () => {
       headers?: Record<string, string>;
     }[] = [];
     process.env.IS_CONTAINERIZED = "true";
-    process.env.VELLUM_PLATFORM_URL = "https://env-platform.example.com";
+    process.env.MEMENTRA_PLATFORM_URL = "https://env-platform.example.com";
     process.env.ASSISTANT_API_KEY = "env-key";
 
     const caches = makeCaches({
@@ -893,7 +893,7 @@ describe("reconcileTelegramWebhook", () => {
       headers?: Record<string, string>;
     }[] = [];
     process.env.IS_CONTAINERIZED = "true";
-    process.env.VELLUM_PLATFORM_URL = "https://env-platform.example.com";
+    process.env.MEMENTRA_PLATFORM_URL = "https://env-platform.example.com";
 
     const caches = makeCaches({
       ingressUrl: undefined,
@@ -1008,8 +1008,8 @@ describe("reconcileTelegramWebhook", () => {
   });
 });
 
-const VELAY_BASE_URL = `https://velay.vellum.ai/${PLATFORM_ASSISTANT_ID}`;
-const VELAY_WEBHOOK_URL = `${VELAY_BASE_URL}/webhooks/telegram`;
+const ARIA_BASE_URL = `https://aria.mementra.ai/${PLATFORM_ASSISTANT_ID}`;
+const ARIA_WEBHOOK_URL = `${ARIA_BASE_URL}/webhooks/telegram`;
 
 /**
  * Platform caches that read the published ingress URL live, so a reconcile
@@ -1020,10 +1020,10 @@ function makeLivePlatformCaches(readIngressUrl: () => string | undefined) {
   const credentialMap: Record<string, string | undefined> = {
     [credentialKey("telegram", "bot_token")]: "test-bot-token",
     [credentialKey("telegram", "webhook_secret")]: "test-webhook-secret",
-    [credentialKey("vellum", "platform_base_url")]:
+    [credentialKey("mementra", "platform_base_url")]:
       "https://platform.example.com",
-    [credentialKey("vellum", "assistant_api_key")]: "ast-managed-key",
-    [credentialKey("vellum", "platform_assistant_id")]: PLATFORM_ASSISTANT_ID,
+    [credentialKey("mementra", "assistant_api_key")]: "ast-managed-key",
+    [credentialKey("mementra", "platform_assistant_id")]: PLATFORM_ASSISTANT_ID,
   };
   applyPlatformIdentityIds({
     assistantId: PLATFORM_ASSISTANT_ID,
@@ -1065,11 +1065,11 @@ async function waitFor(condition: () => boolean): Promise<void> {
 describe("reconcileTelegramWebhook serialization", () => {
   test("a reconcile latched behind a slow one settles on the newer address", async () => {
     process.env.IS_PLATFORM = "true";
-    velayWebhooksEnabled = true;
+    ariaWebhooksEnabled = true;
 
     // The tunnel clears its published URL and republishes it moments later.
     // The first reconcile sees the cleared state and resolves the managed
-    // callback route; the second must win with the Velay URL.
+    // callback route; the second must win with the Aria URL.
     const published: { ingressUrl?: string } = {};
     const { caches, refreshes } = makeLivePlatformCaches(
       () => published.ingressUrl,
@@ -1122,14 +1122,14 @@ describe("reconcileTelegramWebhook serialization", () => {
     const first = reconcileTelegramWebhook(caches);
     await waitFor(() => registeredUrls.length === 1);
 
-    published.ingressUrl = VELAY_BASE_URL;
+    published.ingressUrl = ARIA_BASE_URL;
     const second = reconcileTelegramWebhook(caches);
     releaseFirstSetWebhook();
     await Promise.all([first, second]);
 
     // The managed registration is the stale one, so it must not be what
     // Telegram is left pointed at.
-    expect(registeredUrls).toEqual([MANAGED_CALLBACK_URL, VELAY_WEBHOOK_URL]);
+    expect(registeredUrls).toEqual([MANAGED_CALLBACK_URL, ARIA_WEBHOOK_URL]);
     expect(claimedRoutes).toEqual([
       { path: "/webhooks/telegram", type: "telegram" },
     ]);

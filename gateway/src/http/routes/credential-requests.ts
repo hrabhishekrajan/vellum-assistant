@@ -16,7 +16,7 @@
 
 import { z } from "zod";
 
-import { hashInviteToken } from "@vellumai/gateway-client";
+import { hashInviteToken } from "@mementra/gateway-client";
 import {
   type CredentialRequestRow,
   CredentialRequestStore,

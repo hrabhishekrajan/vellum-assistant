@@ -1,7 +1,7 @@
 ---
 name: cli-testing
 description: >
-  Manually test a running Vellum assistant end-to-end purely from the CLI — no
+  Manually test a running Mementra assistant end-to-end purely from the CLI — no
   desktop app or web UI. Hatch an instance, send messages, watch the reply, and
   tear it down. Use when verifying assistant behavior, reproducing a bug, or
   smoke-testing a change without the macOS/web clients.
@@ -9,20 +9,20 @@ description: >
 
 # CLI Testing — Exercise the Assistant End-to-End
 
-Drive a real assistant from the terminal only. The `vellum` CLI (`cli/`, package
-`@vellumai/cli`) manages instance lifecycle; `vellum message` / `vellum events`
+Drive a real assistant from the terminal only. The `mementra` CLI (`cli/`, package
+`@mementra/cli`) manages instance lifecycle; `mementra message` / `mementra events`
 exercise a running instance. See [`cli/AGENTS.md`](../../../cli/AGENTS.md) and
 the root [`README.md`](../../../README.md) § CLI for command reference.
 
 ## 0. Prerequisites
 
 ```bash
-export PATH="$HOME/.bun/bin:$PATH"   # bun + the linked `vellum` binary
-vellum ps                            # sanity check the CLI resolves
+export PATH="$HOME/.bun/bin:$PATH"   # bun + the linked `mementra` binary
+mementra ps                            # sanity check the CLI resolves
 ```
 
-If `vellum` is missing, run `./setup.sh` from the repo root once (installs deps,
-links the `vellum` command). Docker must be running for the default flow below.
+If `mementra` is missing, run `./setup.sh` from the repo root once (installs deps,
+links the `mementra` command). Docker must be running for the default flow below.
 
 ## 1. Provide an LLM provider key (from the environment)
 
@@ -48,7 +48,7 @@ test off your host process table. Reserve `--remote local` (§5) for the rare
 case where Docker is unavailable.
 
 **Build from source — that's the point of testing.** A bare
-`vellum hatch --remote docker` **pulls the published platform images** even when
+`mementra hatch --remote docker` **pulls the published platform images** even when
 the CLI itself runs from your checkout, so it would test released code, not your
 changes. Source-build is opt-in via a flag
 ([`resolveDockerHatchMode` in `cli/src/lib/docker.ts`](../../../cli/src/lib/docker.ts)):
@@ -62,8 +62,8 @@ changes. Source-build is opt-in via a flag
   process, so prefer `--source` for unattended/scripted runs.
 
 ```bash
-vellum hatch --remote docker --source . --name clitest   # build from cwd
-# → "Mode: build-from-source" then "Images (local build): vellum-assistant:local-clitest …"
+mementra hatch --remote docker --source . --name clitest   # build from cwd
+# → "Mode: build-from-source" then "Images (local build): mementra-assistant:local-clitest …"
 ```
 
 > If `--source`/`--watch` is passed but no full source tree is found (e.g. the
@@ -73,30 +73,30 @@ vellum hatch --remote docker --source . --name clitest   # build from cwd
 
 **Hatch attached — do not pass `-d`.** An attached hatch leases the guardian
 token and configures the provider credential from your environment **inline**,
-then returns once the containers are healthy — no follow-up `vellum setup`
+then returns once the containers are healthy — no follow-up `mementra setup`
 needed. Detached mode (`-d`) defers the guardian-token lease, so a later
-`vellum setup` cannot authenticate against the gateway and fails with an
-`invalid_signature` 401. Confirm readiness with `vellum ps` (`🟢 healthy`)
+`mementra setup` cannot authenticate against the gateway and fails with an
+`invalid_signature` 401. Confirm readiness with `mementra ps` (`🟢 healthy`)
 before messaging.
 
 ## 3. Verify functionality
 
-`vellum message` is async (returns a message id, not the reply — `--json` only
-adds `{accepted, messageId}`). `vellum events` streams the reply but is
+`mementra message` is async (returns a message id, not the reply — `--json` only
+adds `{accepted, messageId}`). `mementra events` streams the reply but is
 long-running, so background it, send, wait, then read.
 
 **Assert on a token the assistant must *generate*, never one you put in the
-prompt.** `vellum events` echoes your prompt as `**You:** <text>`
+prompt.** `mementra events` echoes your prompt as `**You:** <text>`
 ([`cli/src/commands/events.ts`](../../../cli/src/commands/events.ts)), so
 grepping for a word that appears in the prompt passes even when the assistant
 never replied. Ask a question whose answer is absent from the prompt:
 
 ```bash
-( vellum events > /tmp/vel_events.log 2>&1 & )   # stream in background
+( mementra events > /tmp/vel_events.log 2>&1 & )   # stream in background
 sleep 2
-vellum message "What is 6 multiplied by 7? Reply with only the number."
+mementra message "What is 6 multiplied by 7? Reply with only the number."
 sleep 25                                          # let the assistant respond
-pkill -f "vellum events"
+pkill -f "mementra events"
 grep -w 42 /tmp/vel_events.log                    # "42" is NOT in the prompt,
                                                   # so a match proves a real reply
 ```
@@ -110,17 +110,17 @@ a fixed sentinel string, strip the echoed prompt first
 
 | Command | Purpose |
 |---|---|
-| `vellum ps` | List instances + health (`🟢 healthy`), id, runtime URL, cloud |
-| `vellum message "<text>"` | Send a message (async; prints message id) |
-| `vellum events` | Stream live events/replies (long-running — background it) |
-| `vellum logs -n 100` | Last 100 log lines; add `-f` to follow, `-s assistant`/`-s gateway` to filter |
-| `vellum client` | Interactive terminal chat session (manual exploration) |
-| `vellum message --json "<text>"` | Send-ack as JSON (`{accepted, messageId}`) — the reply still arrives via `vellum events`, not here |
+| `mementra ps` | List instances + health (`🟢 healthy`), id, runtime URL, cloud |
+| `mementra message "<text>"` | Send a message (async; prints message id) |
+| `mementra events` | Stream live events/replies (long-running — background it) |
+| `mementra logs -n 100` | Last 100 log lines; add `-f` to follow, `-s assistant`/`-s gateway` to filter |
+| `mementra client` | Interactive terminal chat session (manual exploration) |
+| `mementra message --json "<text>"` | Send-ack as JSON (`{accepted, messageId}`) — the reply still arrives via `mementra events`, not here |
 
 ## 4. Tear down
 
 ```bash
-vellum retire clitest --yes          # stops containers and removes the instance
+mementra retire clitest --yes          # stops containers and removes the instance
 ```
 
 `retire` is destructive (removes per-instance Docker volumes); always clean up
@@ -132,7 +132,7 @@ Only when Docker is unavailable. Runs the daemon + gateway as plain host
 processes; configures the provider key automatically from the env at hatch time:
 
 ```bash
-vellum hatch --name clitest          # defaults to --remote local
-# verify via the `vellum events` + generated-answer pattern in §3, then:
-vellum retire clitest --yes
+mementra hatch --name clitest          # defaults to --remote local
+# verify via the `mementra events` + generated-answer pattern in §3, then:
+mementra retire clitest --yes
 ```

@@ -57,13 +57,13 @@ mock.module("./main-window", () => ({
 }));
 // The shared module imports `electron.Notification`, which does not exist
 // outside an Electron runtime.
-mock.module("@vellumai/electron-desktop/notifications", () => ({
+mock.module("@mementra/electron-desktop/notifications", () => ({
   configureNotifications: () => undefined,
   installNotifications: () => undefined,
 }));
 const windowAttentionInstalls = { count: 0 };
 const teardownWindowAttention = mock(() => undefined);
-mock.module("@vellumai/electron-desktop/window-attention", () => ({
+mock.module("@mementra/electron-desktop/window-attention", () => ({
   installWindowAttention: () => {
     windowAttentionInstalls.count += 1;
     return teardownWindowAttention;
@@ -99,7 +99,7 @@ class FakeSidecarClient {
     return Promise.resolve({ success: true });
   }
 }
-mock.module("@vellumai/native-sidecar/supervisor", () => ({
+mock.module("@mementra/native-sidecar/supervisor", () => ({
   NativeSidecarClient: FakeSidecarClient,
 }));
 
@@ -109,7 +109,7 @@ const { default: windowAttentionFeature } =
 const { default: shareFeature, sanitizeFilename } =
   await import("./features/share");
 const { DesktopCapabilityRegistry } =
-  await import("@vellumai/electron-desktop/capability-registry");
+  await import("@mementra/electron-desktop/capability-registry");
 
 beforeEach(() => {
   handleRegistrations.length = 0;
@@ -182,7 +182,7 @@ describe("helper toast factory", () => {
   });
 
   test("a sender puts the avatar in the logo slot and demotes the title", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "vellum-toast-avatar-"));
+    const dir = await mkdtemp(path.join(tmpdir(), "mementra-toast-avatar-"));
     userDataDir = dir;
     try {
       const avatarPng = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
@@ -224,7 +224,7 @@ describe("helper toast factory", () => {
   test("an unwritable avatar directory falls back to the plain toast", async () => {
     // A file, not a directory, so the cache write cannot succeed.
     const file = path.join(
-      await mkdtemp(path.join(tmpdir(), "vellum-toast-")),
+      await mkdtemp(path.join(tmpdir(), "mementra-toast-")),
       "blocked",
     );
     await writeFile(file, "");
@@ -285,7 +285,7 @@ describe("share feature", () => {
   const installShare = (): HandleRegistration => {
     shareFeature.install(new DesktopCapabilityRegistry());
     const registration = handleRegistrations.find(
-      (candidate) => candidate.channel === "vellum:share:file",
+      (candidate) => candidate.channel === "mementra:share:file",
     );
     if (!registration) throw new Error("share handler was not registered");
     return registration;
@@ -300,7 +300,7 @@ describe("share feature", () => {
   });
 
   test("writes the bytes to the picked path and cancelling writes nothing", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "vellum-share-test-"));
+    const dir = await mkdtemp(path.join(tmpdir(), "mementra-share-test-"));
     try {
       const target = path.join(dir, "out.bin");
       saveDialogResult = { canceled: false, filePath: target };

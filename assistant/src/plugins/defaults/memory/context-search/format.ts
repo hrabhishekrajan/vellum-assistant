@@ -1,4 +1,4 @@
-import { safeStringSlice } from "@vellumai/plugin-api";
+import { safeStringSlice } from "@mementra/plugin-api";
 
 import type {
   RecallMetadata,

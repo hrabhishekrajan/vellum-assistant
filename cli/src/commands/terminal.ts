@@ -1,14 +1,14 @@
 /**
- * `vellum terminal` — Interactive shell into a managed assistant container.
+ * `mementra terminal` — Interactive shell into a managed assistant container.
  *
  * Bridges the local tty to a platform terminal session (K8s exec) so the
  * user can interact with their assistant's sandbox from iTerm2 or any
  * local terminal emulator.
  *
  * Subcommands:
- *   vellum terminal                     — Interactive shell
- *   vellum terminal attach <name>       — Attach to a tmux session
- *   vellum terminal list                — List tmux sessions
+ *   mementra terminal                     — Interactive shell
+ *   mementra terminal attach <name>       — Attach to a tmux session
+ *   mementra terminal list                — List tmux sessions
  */
 
 import {
@@ -28,7 +28,7 @@ import type { ResolvedManagedAssistant } from "../lib/terminal-session.js";
 // ---------------------------------------------------------------------------
 
 function printHelp(): void {
-  console.log("Usage: vellum terminal [subcommand] [options]");
+  console.log("Usage: mementra terminal [subcommand] [options]");
   console.log("");
   console.log(
     "Open an interactive terminal session into a managed assistant container.",
@@ -52,10 +52,10 @@ function printHelp(): void {
   );
   console.log("");
   console.log("Examples:");
-  console.log("  vellum terminal");
-  console.log("  vellum terminal attach my-session");
-  console.log("  vellum terminal list");
-  console.log("  vellum terminal --assistant my-assistant");
+  console.log("  mementra terminal");
+  console.log("  mementra terminal attach my-session");
+  console.log("  mementra terminal list");
+  console.log("  mementra terminal --assistant my-assistant");
 }
 
 // ---------------------------------------------------------------------------
@@ -170,9 +170,9 @@ export async function terminal(): Promise<void> {
   // Parse arguments
   //
   // Accepted forms:
-  //   vellum terminal [--assistant <name>]
-  //   vellum terminal list [--assistant <name>]
-  //   vellum terminal attach <session> [--assistant <name>]
+  //   mementra terminal [--assistant <name>]
+  //   mementra terminal list [--assistant <name>]
+  //   mementra terminal attach <session> [--assistant <name>]
   let subcommand: string | undefined;
   let assistantName: string | undefined;
   let tmuxSessionName: string | undefined;
@@ -208,9 +208,9 @@ export async function terminal(): Promise<void> {
 
   if (subcommand === "attach") {
     if (!tmuxSessionName) {
-      console.error("Usage: vellum terminal attach <session-name>");
+      console.error("Usage: mementra terminal attach <session-name>");
       console.error(
-        "\nUse 'vellum terminal list' to see available tmux sessions.",
+        "\nUse 'mementra terminal list' to see available tmux sessions.",
       );
       process.exit(1);
     }

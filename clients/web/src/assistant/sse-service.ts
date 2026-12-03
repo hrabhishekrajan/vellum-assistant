@@ -25,7 +25,7 @@
  */
 
 import * as Sentry from "@sentry/react";
-import type { AssistantEventEnvelope } from "@vellumai/assistant-api";
+import type { AssistantEventEnvelope } from "@mementra/assistant-api";
 
 import { lifecycleService } from "@/assistant/lifecycle-service";
 import {
@@ -457,7 +457,7 @@ export const sseService: SseService = {
     };
 
     // Manual reconnect for QA of the disconnect/reconnect path, driven
-    // by `_vellumDebug.events.reconnectClient(timeout?)`. Tears the
+    // by `_mementraDebug.events.reconnectClient(timeout?)`. Tears the
     // connection down now and reopens after `delayMs` so a tester can
     // observe the offline window and the post-reconnect catch-up. The
     // reopen is labeled `cause: "debug"` so reconcile consumers still

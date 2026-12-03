@@ -18,11 +18,11 @@ import { CHANNEL_IDS } from "../channels/types.js";
 import {
   isAdmissionPolicyExemptChannel,
   isAdmissionPolicyHiddenChannel,
-} from "@vellumai/gateway-client";
+} from "@mementra/gateway-client";
 import "./test-preload.js";
 
 // Channels the GET list is expected to return: neither exempt (no runtime
-// admission model) nor hidden (`vellum`/`whatsapp`, enforced but not shown).
+// admission model) nor hidden (`mementra`/`whatsapp`, enforced but not shown).
 const VISIBLE_CHANNEL_IDS = CHANNEL_IDS.filter(
   (channel) =>
     !isAdmissionPolicyExemptChannel(channel) &&
@@ -125,15 +125,15 @@ describe("GET /v1/channel-admission-policy", () => {
     expect(phone?.policy).toBe(ADMISSION_POLICY_DEFAULT);
   });
 
-  test("omits exempt `a2a` and hidden `vellum`/`whatsapp` but includes enforced `phone`", async () => {
-    // a2a stays exempt (no runtime admission model). vellum/whatsapp are still
+  test("omits exempt `a2a` and hidden `mementra`/`whatsapp` but includes enforced `phone`", async () => {
+    // a2a stays exempt (no runtime admission model). mementra/whatsapp are still
     // enforced at runtime but hidden from the Channel Trust Floors UI, so they
     // must not surface even when a row is persisted. phone is now enforced and
     // visible, so it must surface.
     store.set("a2a", "guardian_only");
-    store.set("vellum", "guardian_only");
+    store.set("mementra", "guardian_only");
     store.set("whatsapp", "guardian_only");
-    store.set("vellum-shared", "guardian_only");
+    store.set("mementra-shared", "guardian_only");
 
     const handler = createChannelAdmissionPolicyListHandler();
     const res = await handler(
@@ -144,9 +144,9 @@ describe("GET /v1/channel-admission-policy", () => {
     };
     const seen = new Set(body.policies.map((p) => p.channelType));
     expect(seen.has("a2a")).toBe(false);
-    expect(seen.has("vellum")).toBe(false);
+    expect(seen.has("mementra")).toBe(false);
     expect(seen.has("whatsapp")).toBe(false);
-    expect(seen.has("vellum-shared")).toBe(false);
+    expect(seen.has("mementra-shared")).toBe(false);
     // phone is enforced + visible; other visible channels still surface.
     expect(seen.has("phone")).toBe(true);
     expect(seen.has("telegram")).toBe(true);
@@ -241,11 +241,11 @@ describe("PUT /v1/channel-admission-policy/:channelType", () => {
     expect(body.policy.note).toBeNull();
   });
 
-  test("rejects PUT for hidden channels (`vellum`, `vellum-shared`, `whatsapp`) with 403", async () => {
+  test("rejects PUT for hidden channels (`mementra`, `mementra-shared`, `whatsapp`) with 403", async () => {
     // Hidden channels are managed automatically and not user-configurable;
     // even a non-kill-switch policy must be rejected so no stranded row forms.
     const handler = createChannelAdmissionPolicySetHandler();
-    for (const channel of ["vellum", "vellum-shared", "whatsapp"] as const) {
+    for (const channel of ["mementra", "mementra-shared", "whatsapp"] as const) {
       const res = await handler(
         jsonRequest(
           `http://localhost/v1/channel-admission-policy/${channel}`,
@@ -307,10 +307,10 @@ describe("DELETE /v1/channel-admission-policy/:channelType", () => {
     expect(store.get("slack")).toBe(ADMISSION_POLICY_DEFAULT);
   });
 
-  test("rejects DELETE for hidden channels (`vellum`, `whatsapp`) with 403", async () => {
+  test("rejects DELETE for hidden channels (`mementra`, `whatsapp`) with 403", async () => {
     store.set("whatsapp", "no_one");
     const handler = createChannelAdmissionPolicyDeleteHandler();
-    for (const channel of ["vellum", "whatsapp"] as const) {
+    for (const channel of ["mementra", "whatsapp"] as const) {
       const res = await handler(
         jsonRequest(
           `http://localhost/v1/channel-admission-policy/${channel}`,

@@ -35,7 +35,7 @@ describe("WorkspaceGitService", () => {
     // Create a unique test directory for each test
     testDir = join(
       tmpdir(),
-      `vellum-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      `mementra-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
     );
     mkdirSync(testDir, { recursive: true });
     _resetGitServiceRegistry();
@@ -118,8 +118,8 @@ describe("WorkspaceGitService", () => {
         encoding: "utf-8",
       }).trim();
 
-      expect(userName).toBe("Vellum Assistant");
-      expect(userEmail).toBe("assistant@vellum.ai");
+      expect(userName).toBe("Mementra Assistant");
+      expect(userEmail).toBe("assistant@mementra.ai");
     });
 
     test("installs branch guard hook that blocks non-main branches", async () => {
@@ -708,7 +708,7 @@ describe("WorkspaceGitService", () => {
     });
 
     test("returns different instances for different workspaces", () => {
-      const testDir2 = join(tmpdir(), `vellum-test-${Date.now()}-other`);
+      const testDir2 = join(tmpdir(), `mementra-test-${Date.now()}-other`);
       mkdirSync(testDir2, { recursive: true });
 
       try {
@@ -736,7 +736,7 @@ describe("WorkspaceGitService", () => {
       // Create a service pointing to a directory that doesn't exist yet
       const retryDir = join(
         tmpdir(),
-        `vellum-retry-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        `mementra-retry-${Date.now()}-${Math.random().toString(36).slice(2)}`,
       );
       const service = new WorkspaceGitService(retryDir);
 
@@ -942,7 +942,7 @@ describe("WorkspaceGitService", () => {
       execFileSync("git", ["config", "user.email", "user@example.com"], {
         cwd: testDir,
       });
-      // main: committed runtime junk and a .gitignore without Vellum rules
+      // main: committed runtime junk and a .gitignore without Mementra rules
       writeFileSync(join(testDir, ".gitignore"), "main-rule\n");
       mkdirSync(join(testDir, "embedding-models"), { recursive: true });
       writeFileSync(join(testDir, "embedding-models", "model.bin"), "weights");
@@ -958,7 +958,7 @@ describe("WorkspaceGitService", () => {
       const service = new WorkspaceGitService(testDir);
       await service.ensureInitialized();
 
-      // Landed on main with the Vellum rules applied to MAIN's .gitignore
+      // Landed on main with the Mementra rules applied to MAIN's .gitignore
       const branch = execFileSync("git", ["symbolic-ref", "--short", "HEAD"], {
         cwd: testDir,
         encoding: "utf-8",
@@ -1067,7 +1067,7 @@ describe("WorkspaceGitService", () => {
       expect(headFiles).toContain("notes.md");
     });
 
-    test("untracking is limited to Vellum rules and keeps avatar/sounds state", async () => {
+    test("untracking is limited to Mementra rules and keeps avatar/sounds state", async () => {
       execFileSync("git", ["init", "-b", "main"], { cwd: testDir });
       execFileSync("git", ["config", "user.name", "Test"], { cwd: testDir });
       execFileSync("git", ["config", "user.email", "user@example.com"], {
@@ -1103,7 +1103,7 @@ describe("WorkspaceGitService", () => {
         "fixture-keep.md\n",
       );
       // Force-added despite a user-authored .gitignore rule — the untrack
-      // step matches Vellum-managed rules only, so it must stay tracked.
+      // step matches Mementra-managed rules only, so it must stay tracked.
       writeFileSync(join(testDir, ".gitignore"), "user-secret.md\n");
       writeFileSync(join(testDir, "user-secret.md"), "keep");
       execFileSync("git", ["add", "-A", "-f"], { cwd: testDir });
@@ -1173,7 +1173,7 @@ describe("WorkspaceGitService", () => {
         cwd: testDir,
       });
       const oldGitignore =
-        "# Runtime state - excluded from git tracking\ndata/\nlogs/\n*.log\n*.sock\n*.pid\n*.sqlite\n*.sqlite-journal\n*.sqlite-wal\n*.sqlite-shm\n*.db\n*.db-journal\n*.db-wal\n*.db-shm\nvellum.pid\nsession-token\n";
+        "# Runtime state - excluded from git tracking\ndata/\nlogs/\n*.log\n*.sock\n*.pid\n*.sqlite\n*.sqlite-journal\n*.sqlite-wal\n*.sqlite-shm\n*.db\n*.db-journal\n*.db-wal\n*.db-shm\nmementra.pid\nsession-token\n";
       writeFileSync(join(testDir, ".gitignore"), oldGitignore);
       writeFileSync(join(testDir, "file.txt"), "content");
       execFileSync("git", ["add", "-A"], { cwd: testDir });
@@ -1228,8 +1228,8 @@ describe("WorkspaceGitService", () => {
         encoding: "utf-8",
       }).trim();
 
-      expect(userName).toBe("Vellum Assistant");
-      expect(userEmail).toBe("assistant@vellum.ai");
+      expect(userName).toBe("Mementra Assistant");
+      expect(userEmail).toBe("assistant@mementra.ai");
     });
 
     test("existing repo gets branch guard installed on init", async () => {
@@ -1265,10 +1265,10 @@ describe("WorkspaceGitService", () => {
     test("existing repo with correct config is idempotent", async () => {
       // Set up a repo that already has everything configured correctly
       execFileSync("git", ["init", "-b", "main"], { cwd: testDir });
-      execFileSync("git", ["config", "user.name", "Vellum Assistant"], {
+      execFileSync("git", ["config", "user.name", "Mementra Assistant"], {
         cwd: testDir,
       });
-      execFileSync("git", ["config", "user.email", "assistant@vellum.ai"], {
+      execFileSync("git", ["config", "user.email", "assistant@mementra.ai"], {
         cwd: testDir,
       });
       const gitignoreContent =
@@ -1295,7 +1295,7 @@ describe("WorkspaceGitService", () => {
         cwd: testDir,
         encoding: "utf-8",
       }).trim();
-      expect(userName).toBe("Vellum Assistant");
+      expect(userName).toBe("Mementra Assistant");
 
       const branch = execFileSync("git", ["symbolic-ref", "--short", "HEAD"], {
         cwd: testDir,

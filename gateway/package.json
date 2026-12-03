@@ -1,5 +1,5 @@
 {
-  "name": "@vellumai/vellum-gateway",
+  "name": "@mementra/gateway",
   "version": "0.12.10",
   "license": "MIT",
   "type": "module",
@@ -28,14 +28,14 @@
     "postinstall": "cd .. && (git config core.hooksPath || git config core.hooksPath .githooks 2>/dev/null || true) && ([ -f meta/sync-bundled-copies.ts ] && bun run meta/sync-bundled-copies.ts 2>/dev/null || true)"
   },
   "dependencies": {
-    "@vellumai/assistant-client": "workspace:*",
-    "@vellumai/ces-client": "workspace:*",
-    "@vellumai/environments": "workspace:*",
-    "@vellumai/gateway-client": "workspace:*",
-    "@vellumai/ipc-server-utils": "workspace:*",
-    "@vellumai/service-contracts": "workspace:*",
-    "@vellumai/slack-text": "workspace:*",
-    "@vellumai/twilio-client": "workspace:*",
+    "@mementra/assistant-client": "workspace:*",
+    "@mementra/ces-client": "workspace:*",
+    "@mementra/environments": "workspace:*",
+    "@mementra/gateway-client": "workspace:*",
+    "@mementra/ipc-server-utils": "workspace:*",
+    "@mementra/service-contracts": "workspace:*",
+    "@mementra/slack-text": "workspace:*",
+    "@mementra/twilio-client": "workspace:*",
     "drizzle-kit": "0.31.10",
     "drizzle-orm": "0.45.2",
     "file-type": "21.3.0",
@@ -47,14 +47,14 @@
     "zod-openapi": "5.4.6"
   },
   "bundledDependencies": [
-    "@vellumai/assistant-client",
-    "@vellumai/ces-client",
-    "@vellumai/environments",
-    "@vellumai/gateway-client",
-    "@vellumai/ipc-server-utils",
-    "@vellumai/service-contracts",
-    "@vellumai/slack-text",
-    "@vellumai/twilio-client"
+    "@mementra/assistant-client",
+    "@mementra/ces-client",
+    "@mementra/environments",
+    "@mementra/gateway-client",
+    "@mementra/ipc-server-utils",
+    "@mementra/service-contracts",
+    "@mementra/slack-text",
+    "@mementra/twilio-client"
   ],
   "devDependencies": {
     "@grammyjs/types": "4.0.0",

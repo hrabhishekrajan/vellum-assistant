@@ -1,4 +1,4 @@
-import { toast } from "@vellumai/design-library/components/toast";
+import { toast } from "@mementra/design-library/components/toast";
 
 import { PROVIDER_DISPLAY_NAMES } from "@/assistant/llm-model-catalog";
 import type { TFunction } from "@/i18n";
@@ -32,6 +32,10 @@ export const CONNECTION_PROVIDERS: ConnectionProvider[] = [
   "ollama",
   "fireworks",
   "together",
+  "groq",
+  "cerebras",
+  "deepseek",
+  "mistral",
   "openrouter",
   "vercel-ai-gateway",
   "minimax",

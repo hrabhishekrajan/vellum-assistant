@@ -878,11 +878,11 @@ describe("skill_loaded telemetry recording", () => {
     });
   });
 
-  test("managed skill with vellum install origin records an event", () => {
+  test("managed skill with mementra install origin records an event", () => {
     mockCatalog = [makeSkill("deploy")];
     mockManifests = { deploy: makeManifest(["deploy_run"]) };
     mockInstallMetas = {
-      deploy: { origin: "vellum", installedAt: "2026-01-01T00:00:00Z" },
+      deploy: { origin: "mementra", installedAt: "2026-01-01T00:00:00Z" },
     };
 
     const history: Message[] = [
@@ -1139,12 +1139,12 @@ describe("skill_loaded telemetry recording", () => {
     expect(recordedSkillLoadedEvents).toHaveLength(1);
   });
 
-  test("instruction-only managed skill with vellum origin records exactly one event", () => {
+  test("instruction-only managed skill with mementra origin records exactly one event", () => {
     mockCatalog = [makeSkill("catalog-skill")];
     // No manifest — mirrors installSkillLocally output for catalog skills.
     mockInstallMetas = {
       "catalog-skill": {
-        origin: "vellum",
+        origin: "mementra",
         installedAt: "2026-01-01T00:00:00Z",
       },
     };
@@ -1165,7 +1165,7 @@ describe("skill_loaded telemetry recording", () => {
     expect(recordedSkillLoadedEvents[0].skillName).toBe("catalog-skill");
   });
 
-  test("instruction-only non-Vellum skills never record", () => {
+  test("instruction-only non-Mementra skills never record", () => {
     mockCatalog = [
       makeSkill("local-notes", undefined, "workspace"),
       makeSkill("homemade"),
@@ -1298,7 +1298,7 @@ describe("lastUsedAt stamping on managed-skill load", () => {
     // No manifest — instruction-only managed skill.
     mockInstallMetas = {
       "catalog-skill": {
-        origin: "vellum",
+        origin: "mementra",
         installedAt: "2026-01-01T00:00:00Z",
       },
     };
@@ -2437,14 +2437,14 @@ describe("bundled skill: browser — CLI-only projection", () => {
 
   test("browser skill loads without projecting any skill tools", () => {
     mockCatalog = [
-      makeSkill("vellum-browser-use", "/path/to/skills/vellum-browser-use"),
+      makeSkill("mementra-browser-use", "/path/to/skills/mementra-browser-use"),
     ];
     // Browser skill has no TOOLS.json manifest — operations are
     // dispatched via `assistant browser` CLI commands.
     mockManifests = {};
 
     const history: Message[] = [
-      ...buildSkillLoadHistory("vellum-browser-use", "v1:testhash"),
+      ...buildSkillLoadHistory("mementra-browser-use", "v1:testhash"),
     ];
 
     const result = projectSkillTools(history, {

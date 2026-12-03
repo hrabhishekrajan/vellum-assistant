@@ -13,8 +13,8 @@ import {
   showContextWindowIndicator,
 } from "@/utils/composer-settings";
 import { isPointerCoarse } from "@/utils/pointer";
-import { Modal } from "@vellumai/design-library/components/modal";
-import { Toggle } from "@vellumai/design-library/components/toggle";
+import { Modal } from "@mementra/design-library/components/modal";
+import { Toggle } from "@mementra/design-library/components/toggle";
 
 /**
  * Preferences section for composer behavior: the Enter-key mode (at parity

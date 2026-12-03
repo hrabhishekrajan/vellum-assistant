@@ -13,7 +13,7 @@
 
 import { randomUUID } from "node:crypto";
 
-import { isGuardianRequestExpired } from "@vellumai/gateway-client";
+import { isGuardianRequestExpired } from "@mementra/gateway-client";
 
 import {
   createGuardianRequest,
@@ -25,7 +25,7 @@ import {
   recordApprovalCardDelivery,
   recordGuardianRequestDeliveries,
 } from "../notifications/guardian-delivery-recorder.js";
-import { buildVellumCardAffinity } from "../notifications/vellum-card-affinity.js";
+import { buildMementraCardAffinity } from "../notifications/mementra-card-affinity.js";
 import { getLogger } from "../util/logger.js";
 import { resolveApprovalSourceReference } from "./approval-source-link.js";
 import { getGuardianBinding } from "./channel-verification-service.js";
@@ -100,7 +100,7 @@ export async function createOrReuseToolGrantRequest(
     return { failed: true, reason: "no_guardian_binding" };
   }
 
-  // A binding with no principal is unresolved, not empty: adopt the vellum
+  // A binding with no principal is unresolved, not empty: adopt the mementra
   // anchor principal so the resulting request is decidable by the guardian.
   // When neither resolves, fail closed — a principal-less tool_grant_request
   // can never be authorized by anyone.
@@ -174,9 +174,9 @@ export async function createOrReuseToolGrantRequest(
   const requestCode =
     guardianRequest.requestCode ?? guardianRequest.id.slice(0, 6).toUpperCase();
 
-  // The vellum delivery row is created up front in onConversationCreated so the
+  // The mementra delivery row is created up front in onConversationCreated so the
   // in-app client sees it immediately; the post-resolve recorder reuses it.
-  let vellumDeliveryIdPromise: Promise<string | undefined> | undefined;
+  let mementraDeliveryIdPromise: Promise<string | undefined> | undefined;
 
   // Emit notification so guardian is alerted. Uses 'guardian.question' as
   // sourceEventName so that existing request-code guidance in the notification
@@ -186,9 +186,9 @@ export async function createOrReuseToolGrantRequest(
     sourceChannel,
     sourceContextId: conversationId,
     requiresConversation: true,
-    // Pin the in-app (vellum) card to the conversation the escalated tool is
+    // Pin the in-app (mementra) card to the conversation the escalated tool is
     // running in, so the guardian decides it in context.
-    ...(buildVellumCardAffinity(conversationId) ?? {}),
+    ...(buildMementraCardAffinity(conversationId) ?? {}),
     attentionHints: {
       requiresAction: true,
       urgency: "high",
@@ -217,12 +217,12 @@ export async function createOrReuseToolGrantRequest(
     // The broadcaster awaits the returned promise, so the delivery row is
     // durable before the client can act on the conversation.
     onConversationCreated: (info) => {
-      vellumDeliveryIdPromise ??= recordApprovalCardDelivery({
+      mementraDeliveryIdPromise ??= recordApprovalCardDelivery({
         requestId: guardianRequest.id,
-        channel: "vellum",
+        channel: "mementra",
         conversationId: info.conversationId,
       }).then((delivery) => delivery?.id);
-      return vellumDeliveryIdPromise.then(() => undefined);
+      return mementraDeliveryIdPromise.then(() => undefined);
     },
   });
 
@@ -232,7 +232,7 @@ export async function createOrReuseToolGrantRequest(
     await recordGuardianRequestDeliveries({
       requestId: guardianRequest.id,
       deliveryResults: signalResult.deliveryResults,
-      vellumDeliveryId: await vellumDeliveryIdPromise,
+      mementraDeliveryId: await mementraDeliveryIdPromise,
     });
   });
 

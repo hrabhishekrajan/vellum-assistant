@@ -1,11 +1,11 @@
 /**
- * Redeems a `vellum-shared` invite link token for a new trusted-contact
+ * Redeems a `mementra-shared` invite link token for a new trusted-contact
  * principal and a device-bound token pair.
  */
 
 import { randomUUID } from "node:crypto";
 
-import { hashInviteToken } from "@vellumai/gateway-client";
+import { hashInviteToken } from "@mementra/gateway-client";
 
 import { mintAndRecordDeviceBoundTokenPair } from "../auth/guardian-bootstrap.js";
 import { getGatewayDb } from "../db/connection.js";
@@ -32,13 +32,13 @@ export type SharedInviteRedemptionResult =
       accessTokenExpiresAt: number;
       refreshToken: string;
     }
-  /** No live, unused `vellum-shared` invite matches the token. */
+  /** No live, unused `mementra-shared` invite matches the token. */
   | { status: "invalid" }
   /** The invite's contact cannot take a new principal. */
   | { status: "contact_unavailable" };
 
 /**
- * Redeem a `vellum-shared` invite by its link token: claim one use, mint a
+ * Redeem a `mementra-shared` invite by its link token: claim one use, mint a
  * fresh principal, record it on the invite's contact, and mint a contact-role
  * token pair bound to `deviceId`.
  *

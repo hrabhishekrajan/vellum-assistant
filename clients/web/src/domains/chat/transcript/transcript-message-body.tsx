@@ -1,8 +1,8 @@
 import {
   isNoResponseOnlyText,
   isPotentialNoResponsePrefix,
-} from "@vellumai/service-contracts/no-response";
-import { isComputerUseToolCall } from "@vellumai/assistant-api";
+} from "@mementra/service-contracts/no-response";
+import { isComputerUseToolCall } from "@mementra/assistant-api";
 import {
   Fragment,
   type MouseEvent as ReactMouseEvent,
@@ -19,7 +19,7 @@ import { MessageEmailReferences } from "@/domains/chat/components/chat-attachmen
 import { extractEmailReferences } from "@/domains/chat/email-reference";
 import { CameraFrameGrid } from "@/domains/chat/components/chat-attachments/camera-frame-grid";
 import { getMessageRenderKind } from "@/domains/chat/transcript/message-render-kind";
-import { resolveAttachmentFilename } from "@vellumai/service-contracts/attachment-naming";
+import { resolveAttachmentFilename } from "@mementra/service-contracts/attachment-naming";
 
 import { downloadAttachment } from "@/domains/chat/components/chat-attachments/download-attachment";
 import { MessageAttachments } from "@/domains/chat/components/chat-attachments/message-attachments";
@@ -32,10 +32,10 @@ import {
 import { deriveTranscriptImagePresentation } from "@/domains/chat/transcript/computer-use-image-presentation";
 import { ChatMarkdownMessage } from "@/domains/chat/components/chat-markdown-message";
 import {
-  VellumFileActionModal,
-  type VellumFileActionTarget,
-} from "@/domains/chat/components/vellum-file-action-modal";
-import { toast } from "@vellumai/design-library";
+  MementraFileActionModal,
+  type MementraFileActionTarget,
+} from "@/domains/chat/components/mementra-file-action-modal";
+import { toast } from "@mementra/design-library";
 import { MessageHoverActions } from "@/domains/chat/components/message-hover-actions/message-hover-actions";
 import { MessageLongPressActions } from "@/domains/chat/components/message-hover-actions/message-long-press-actions";
 import { SubagentSpawnGroup } from "@/domains/chat/components/subagent-inline-progress-card/subagent-spawn-group";
@@ -103,7 +103,7 @@ import { useInteractionStore } from "@/domains/chat/interaction-store";
 import { useClientFeatureFlagStore } from "@/stores/client-feature-flag-store";
 import { useViewerStore } from "@/stores/viewer-store";
 import type { ChatMessageToolCall } from "@/domains/chat/api/event-types";
-import type { ConversationMessageSurface } from "@vellumai/assistant-api";
+import type { ConversationMessageSurface } from "@mementra/assistant-api";
 import {
   computeCardBackedWorkflowRunIds,
   extractBgIdFromResult,
@@ -546,20 +546,20 @@ export function TranscriptMessageBody({
     useViewerStore.getState().openBackgroundTaskDetail(id);
   }, []);
 
-  // The `vellum://` file link awaiting an action choice in the modal, plus
+  // The `mementra://` file link awaiting an action choice in the modal, plus
   // the context needed to execute either action.
-  const [pendingVellumFile, setPendingVellumFile] = useState<
-    | (VellumFileActionTarget & {
+  const [pendingMementraFile, setPendingMementraFile] = useState<
+    | (MementraFileActionTarget & {
         attachment?: NonNullable<DisplayMessage["attachments"]>[number];
         isHost: boolean;
       })
     | null
   >(null);
 
-  const handleVellumLinkClick = useCallback(
+  const handleMementraLinkClick = useCallback(
     (href: string, linkText: string) => {
       const rawBasename = href.split("/").pop() ?? "";
-      // The daemon percent-decodes vellum:// paths before storing attachment
+      // The daemon percent-decodes mementra:// paths before storing attachment
       // filenames, so match on the decoded basename. Keep the raw form as a
       // defensive fallback for malformed encodings.
       const pathBasename = safeDecodeURIComponent(rawBasename);
@@ -580,30 +580,30 @@ export function TranscriptMessageBody({
         message.attachments?.find((a) => a.filename === linkText) ??
         message.attachments?.find((a) => a.filename === pathBasename) ??
         message.attachments?.find((a) => a.filename === rawBasename);
-      const WORKSPACE_PREFIX = "vellum://workspace/";
-      setPendingVellumFile({
+      const WORKSPACE_PREFIX = "mementra://workspace/";
+      setPendingMementraFile({
         filename: attachment?.filename ?? expectedFilename,
         workspacePath: href.startsWith(WORKSPACE_PREFIX)
           ? safeDecodeURIComponent(href.slice(WORKSPACE_PREFIX.length))
           : undefined,
         attachment,
-        isHost: href.startsWith("vellum://host/"),
+        isHost: href.startsWith("mementra://host/"),
       });
     },
     [message.attachments],
   );
 
   const handleGoToPendingFile = useCallback(() => {
-    const workspacePath = pendingVellumFile?.workspacePath;
-    setPendingVellumFile(null);
+    const workspacePath = pendingMementraFile?.workspacePath;
+    setPendingMementraFile(null);
     if (workspacePath) {
       void openWorkspaceFile(workspacePath);
     }
-  }, [pendingVellumFile]);
+  }, [pendingMementraFile]);
 
   const handleDownloadPendingFile = useCallback(() => {
-    const pending = pendingVellumFile;
-    setPendingVellumFile(null);
+    const pending = pendingMementraFile;
+    setPendingMementraFile(null);
     if (!pending) {
       return;
     }
@@ -612,7 +612,7 @@ export function TranscriptMessageBody({
     } else if (pending.workspacePath) {
       // Fallback for files not registered as message attachments — e.g.
       // files linked only inside component/surface HTML. The daemon's
-      // cleanAssistantContent only extracts vellum:// links from assistant
+      // cleanAssistantContent only extracts mementra:// links from assistant
       // TEXT blocks, not from dynamic_page surface HTML, so a file cited
       // only in a component never becomes an attachment. Fetch it by path
       // from the workspace file content endpoint instead — the same route
@@ -643,14 +643,14 @@ export function TranscriptMessageBody({
         { description: pending.filename },
       );
     }
-  }, [pendingVellumFile, assistantId, t]);
+  }, [pendingMementraFile, assistantId, t]);
 
-  const vellumFileModal = (
-    <VellumFileActionModal
-      target={pendingVellumFile}
+  const mementraFileModal = (
+    <MementraFileActionModal
+      target={pendingMementraFile}
       onGoToFile={handleGoToPendingFile}
       onDownload={handleDownloadPendingFile}
-      onClose={() => setPendingVellumFile(null)}
+      onClose={() => setPendingMementraFile(null)}
     />
   );
 
@@ -704,7 +704,7 @@ export function TranscriptMessageBody({
                     assistantId={assistantId}
                     assistantDisplayName={assistantDisplayName}
                     toolCalls={message.toolCalls}
-                    onVellumLinkClick={handleVellumLinkClick}
+                    onMementraLinkClick={handleMementraLinkClick}
                   />
                 </div>
               );
@@ -719,7 +719,7 @@ export function TranscriptMessageBody({
                   content={seg.content}
                   className={markdownClass}
                   hardLineBreaks
-                  onVellumLinkClick={handleVellumLinkClick}
+                  onMementraLinkClick={handleMementraLinkClick}
                   attachments={message.attachments}
                   assistantId={assistantId}
                   streamWordFade={streamWordFade}
@@ -741,7 +741,7 @@ export function TranscriptMessageBody({
           content={text}
           className={markdownClass}
           hardLineBreaks
-          onVellumLinkClick={handleVellumLinkClick}
+          onMementraLinkClick={handleMementraLinkClick}
           attachments={message.attachments}
           assistantId={assistantId}
           streamWordFade={streamWordFade}
@@ -945,7 +945,7 @@ export function TranscriptMessageBody({
           onOpenDocument={onOpenDocument}
           assistantId={assistantId}
           toolCalls={message.toolCalls}
-          onVellumLinkClick={handleVellumLinkClick}
+          onMementraLinkClick={handleMementraLinkClick}
         />
       </div>
     );
@@ -1338,7 +1338,7 @@ export function TranscriptMessageBody({
           {renderUserContent(userItems)}
           {trailer}
         </div>
-        {vellumFileModal}
+        {mementraFileModal}
         {isTouch && (
           <div onClick={(e) => e.stopPropagation()}>
             <MessageLongPressActions
@@ -1567,7 +1567,7 @@ export function TranscriptMessageBody({
         {responseArtifactCards}
         {trailer}
       </div>
-      {vellumFileModal}
+      {mementraFileModal}
       {screenshotTransition.previewModal}
       {isTouch && !isAssistant && (
         <div onClick={(e) => e.stopPropagation()}>

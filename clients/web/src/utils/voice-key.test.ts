@@ -10,8 +10,8 @@ import {
   writeVoiceKey,
 } from "@/utils/voice-key";
 
-const LS_LEGACY_HOLD = "vellum:voice:holdToDictate";
-const LS_LEGACY_ACTIVATION = "vellum:voice:voiceModeActivation";
+const LS_LEGACY_HOLD = "mementra:voice:holdToDictate";
+const LS_LEGACY_ACTIVATION = "mementra:voice:voiceModeActivation";
 
 afterEach(() => {
   markHoldDictation(false);

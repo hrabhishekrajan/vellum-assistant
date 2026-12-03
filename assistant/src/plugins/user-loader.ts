@@ -12,7 +12,7 @@
  * The loader deliberately:
  *
  * - Uses `getWorkspaceDir()` so each instance loads its own plugin set
- *   when `VELLUM_WORKSPACE_DIR` is set.
+ *   when `MEMENTRA_WORKSPACE_DIR` is set.
  * - Prefers `.js` over `.ts` per surface file (compiled-binary semantics);
  *   the rule is applied by `buildExternalPlugin`.
  * - Treats any error from a plugin load as a per-plugin isolation
@@ -72,9 +72,9 @@ export async function loadUserPlugins(
   const importTimeoutMs =
     options.importTimeoutMs ?? USER_PLUGIN_IMPORT_TIMEOUT_MS;
 
-  // Materialize the workspace-level `@vellumai/plugin-api` shim *before*
+  // Materialize the workspace-level `@mementra/plugin-api` shim *before*
   // we dynamic-import any user plugins. The shim file must exist on disk
-  // before the first plugin's `import "@vellumai/plugin-api"` is parsed.
+  // before the first plugin's `import "@mementra/plugin-api"` is parsed.
   //
   // Wrapped in try/catch because per `AGENTS.md` the daemon must never
   // block startup. A shim-write failure (ENOSPC, read-only workspace,

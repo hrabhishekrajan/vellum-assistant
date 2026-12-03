@@ -8,7 +8,7 @@ let assistantInitiatedCandidate = false;
 const resolveAssistantInitiatedThreadMock = mock(
   (signal: NotificationSignal) => ({
     isCandidate: assistantInitiatedCandidate,
-    vellumSignal: assistantInitiatedCandidate
+    mementraSignal: assistantInitiatedCandidate
       ? {
           ...signal,
           requiresConversation: true,
@@ -39,7 +39,7 @@ mock.module("../notifications/home-feed-side-effect.js", () => ({
 }));
 
 mock.module("../channels/config.js", () => ({
-  getDeliverableChannels: () => ["vellum", "telegram"],
+  getDeliverableChannels: () => ["mementra", "telegram"],
 }));
 
 // Guardian connectivity is resolved from the gateway pull. No active guardian
@@ -52,7 +52,7 @@ mock.module("../contacts/guardian-delivery-reader.js", () => ({
 }));
 
 mock.module("../notifications/adapters/macos.js", () => ({
-  VellumAdapter: class {
+  MementraAdapter: class {
     constructor(_broadcastFn: unknown) {}
   },
 }));
@@ -116,7 +116,7 @@ mock.module("../notifications/runtime-dispatch.js", () => ({
 mock.module("../platform/client.js", () => ({
   // The adapter import graph needs the class symbol; nothing in these tests
   // dispatches through it.
-  VellumPlatformClient: class {
+  MementraPlatformClient: class {
     static async create(): Promise<null> {
       return null;
     }
@@ -165,7 +165,7 @@ describe("emitNotificationSignal chat reply preference", () => {
     async (initial, enabled) => {
       saveRawConfig({ notifications: { newMessageEnabled: initial } });
       const selectedChannels: NotificationChannel[] = [
-        "vellum",
+        "mementra",
         "platform",
         "telegram",
       ];
@@ -174,7 +174,7 @@ describe("emitNotificationSignal chat reply preference", () => {
         selectedChannels,
         reasoningSummary: "Selected reply delivery",
         renderedCopy: {
-          vellum: { title: "Answer", body: "The result is ready." },
+          mementra: { title: "Answer", body: "The result is ready." },
         },
         dedupeKey: "reply-1",
         confidence: 1,
@@ -190,7 +190,7 @@ describe("emitNotificationSignal chat reply preference", () => {
       });
       const result = await emitNotificationSignal({
         sourceEventName: "chat.assistant_reply",
-        sourceChannel: "vellum",
+        sourceChannel: "mementra",
         sourceContextId: "conv-1",
         attentionHints: {
           urgency: "high",
@@ -228,9 +228,9 @@ describe("emitNotificationSignal chat reply preference", () => {
     saveRawConfig({ notifications: { newMessageEnabled: false } });
     evaluateSignalMock.mockResolvedValue({
       shouldNotify: true,
-      selectedChannels: ["vellum", "platform"],
+      selectedChannels: ["mementra", "platform"],
       reasoningSummary: "Urgent delivery",
-      renderedCopy: { vellum: { title: "Alert", body: "Action required." } },
+      renderedCopy: { mementra: { title: "Alert", body: "Action required." } },
       dedupeKey: "alert-1",
       confidence: 1,
       fallbackUsed: false,
@@ -238,7 +238,7 @@ describe("emitNotificationSignal chat reply preference", () => {
     });
     const result = await emitNotificationSignal({
       sourceEventName,
-      sourceChannel: "vellum",
+      sourceChannel: "mementra",
       sourceContextId: "conv-1",
       attentionHints: {
         urgency: "critical",
@@ -247,7 +247,7 @@ describe("emitNotificationSignal chat reply preference", () => {
         visibleInSourceNow: false,
       },
     });
-    expect(result.selectedChannels).toEqual(["vellum", "platform"]);
+    expect(result.selectedChannels).toEqual(["mementra", "platform"]);
     expect(updateDecisionMock).not.toHaveBeenCalled();
   });
 });
@@ -256,10 +256,10 @@ describe("emitNotificationSignal routing intent re-persistence", () => {
   test("re-persists selectedChannels/reasoningSummary when enforcement changes the decision", async () => {
     const preDecision = {
       shouldNotify: true,
-      selectedChannels: ["vellum"],
-      reasoningSummary: "LLM selected vellum only",
+      selectedChannels: ["mementra"],
+      reasoningSummary: "LLM selected mementra only",
       renderedCopy: {
-        vellum: { title: "Reminder", body: "Take out trash" },
+        mementra: { title: "Reminder", body: "Take out trash" },
       },
       dedupeKey: "dedupe-rem-1",
       confidence: 0.9,
@@ -269,8 +269,8 @@ describe("emitNotificationSignal routing intent re-persistence", () => {
 
     const enforcedDecision = {
       ...preDecision,
-      selectedChannels: ["vellum", "telegram"],
-      reasoningSummary: `${preDecision.reasoningSummary} [routing_intent=all_channels enforced: vellum, telegram]`,
+      selectedChannels: ["mementra", "telegram"],
+      reasoningSummary: `${preDecision.reasoningSummary} [routing_intent=all_channels enforced: mementra, telegram]`,
     };
 
     evaluateSignalMock.mockResolvedValue(preDecision);
@@ -293,8 +293,8 @@ describe("emitNotificationSignal routing intent re-persistence", () => {
     expect(result.dispatched).toBe(true);
     expect(updateDecisionMock).toHaveBeenCalledTimes(1);
     expect(updateDecisionMock).toHaveBeenCalledWith("dec-1", {
-      selectedChannels: ["vellum", "telegram"],
-      reasoningSummary: `${preDecision.reasoningSummary} [routing_intent=all_channels enforced: vellum, telegram]`,
+      selectedChannels: ["mementra", "telegram"],
+      reasoningSummary: `${preDecision.reasoningSummary} [routing_intent=all_channels enforced: mementra, telegram]`,
       validationResults: {
         dedupeKey: "dedupe-rem-1",
         channelCount: 2,
@@ -306,10 +306,10 @@ describe("emitNotificationSignal routing intent re-persistence", () => {
   test("does not re-persist when enforcement leaves the decision unchanged", async () => {
     const decision = {
       shouldNotify: true,
-      selectedChannels: ["vellum"],
+      selectedChannels: ["mementra"],
       reasoningSummary: "No routing override needed",
       renderedCopy: {
-        vellum: { title: "Reminder", body: "Drink water" },
+        mementra: { title: "Reminder", body: "Drink water" },
       },
       dedupeKey: "dedupe-rem-2",
       confidence: 0.8,
@@ -342,10 +342,10 @@ describe("emitNotificationSignal routing intent re-persistence", () => {
   test("excludes unverified binding channels from connected channel candidates", async () => {
     const decision = {
       shouldNotify: true,
-      selectedChannels: ["vellum"],
+      selectedChannels: ["mementra"],
       reasoningSummary: "Local only",
       renderedCopy: {
-        vellum: { title: "Reminder", body: "Check this" },
+        mementra: { title: "Reminder", body: "Check this" },
       },
       dedupeKey: "dedupe-rem-3",
       confidence: 0.8,
@@ -375,7 +375,7 @@ describe("emitNotificationSignal routing intent re-persistence", () => {
     expect(evaluateSignalMock).toHaveBeenCalled();
     const callArgs = evaluateSignalMock.mock.calls[0];
     expect(callArgs).toBeDefined();
-    expect(callArgs?.[1]).toEqual(["vellum"]);
+    expect(callArgs?.[1]).toEqual(["mementra"]);
   });
 });
 
@@ -432,8 +432,8 @@ describe("emitNotificationSignal source-active pre-gate", () => {
   });
 });
 
-describe("access-request vellum floor", () => {
-  test("rescues a suppressed access-request decision onto the vellum channel", async () => {
+describe("access-request mementra floor", () => {
+  test("rescues a suppressed access-request decision onto the mementra channel", async () => {
     evaluateSignalMock.mockResolvedValue({
       shouldNotify: false,
       selectedChannels: [],
@@ -484,9 +484,9 @@ describe("access-request vellum floor", () => {
       reasoningSummary: string;
     };
     expect(dispatched.shouldNotify).toBe(true);
-    expect(dispatched.selectedChannels).toContain("vellum");
+    expect(dispatched.selectedChannels).toContain("mementra");
     expect(dispatched.reasoningSummary).toContain(
-      "vellum forced: decisionable access request",
+      "mementra forced: decisionable access request",
     );
   });
 
@@ -536,7 +536,7 @@ describe("access-request vellum floor", () => {
         actorUsername: null,
         senderIdentifier: "stranger@example.com",
         guardianBindingChannel: null,
-        guardianResolutionSource: "vellum-anchor",
+        guardianResolutionSource: "mementra-anchor",
         previousMemberStatus: null,
         messagePreview: null,
       },
@@ -549,14 +549,14 @@ describe("access-request vellum floor", () => {
     const dispatched = dispatchDecisionMock.mock.calls[0][1] as {
       selectedChannels: string[];
     };
-    expect(dispatched.selectedChannels).toContain("vellum");
+    expect(dispatched.selectedChannels).toContain("mementra");
   });
 
-  test("re-adds vellum when single_channel routing enforcement strips it", async () => {
+  test("re-adds mementra when single_channel routing enforcement strips it", async () => {
     evaluateSignalMock.mockResolvedValue({
       shouldNotify: true,
-      selectedChannels: ["vellum", "telegram"],
-      reasoningSummary: "LLM selected vellum + telegram",
+      selectedChannels: ["mementra", "telegram"],
+      reasoningSummary: "LLM selected mementra + telegram",
       renderedCopy: {},
       dedupeKey: "dedupe-ar-2",
       confidence: 0.9,
@@ -602,13 +602,13 @@ describe("access-request vellum floor", () => {
     const dispatched = dispatchDecisionMock.mock.calls[0][1] as {
       selectedChannels: string[];
     };
-    expect(dispatched.selectedChannels).toContain("vellum");
+    expect(dispatched.selectedChannels).toContain("mementra");
     expect(dispatched.selectedChannels).toContain("telegram");
     // The floor's change is re-persisted alongside enforcement's.
     expect(updateDecisionMock).toHaveBeenCalledWith(
       "dec-ar-2",
       expect.objectContaining({
-        selectedChannels: expect.arrayContaining(["vellum", "telegram"]),
+        selectedChannels: expect.arrayContaining(["mementra", "telegram"]),
       }),
     );
   });
@@ -648,7 +648,7 @@ describe("access-request vellum floor", () => {
       reasoningSummary: string;
     };
     expect(dispatched.shouldNotify).toBe(false);
-    expect(dispatched.reasoningSummary).not.toContain("vellum forced");
+    expect(dispatched.reasoningSummary).not.toContain("mementra forced");
   });
 });
 
@@ -682,7 +682,7 @@ describe("high/critical urgency channel force", () => {
     });
   }
 
-  test("forces vellum and platform onto a high-urgency decision missing both", async () => {
+  test("forces mementra and platform onto a high-urgency decision missing both", async () => {
     evaluateSignalMock.mockResolvedValue(makeDecision({}));
 
     const result = await emitWithUrgency("high");
@@ -692,11 +692,11 @@ describe("high/critical urgency channel force", () => {
       selectedChannels: string[];
       reasoningSummary: string;
     };
-    expect(dispatched.selectedChannels).toContain("vellum");
+    expect(dispatched.selectedChannels).toContain("mementra");
     expect(dispatched.selectedChannels).toContain("platform");
     expect(dispatched.selectedChannels).toContain("telegram");
     expect(dispatched.reasoningSummary).toContain(
-      "(vellum, platform forced: high urgency)",
+      "(mementra, platform forced: high urgency)",
     );
   });
 
@@ -710,9 +710,9 @@ describe("high/critical urgency channel force", () => {
     // row must still be synced to the dispatched channels.
     expect(updateDecisionMock).toHaveBeenCalledTimes(1);
     expect(updateDecisionMock).toHaveBeenCalledWith("dec-urg-1", {
-      selectedChannels: ["vellum", "telegram", "platform"],
+      selectedChannels: ["mementra", "telegram", "platform"],
       reasoningSummary:
-        "LLM selected telegram only (vellum, platform forced: high urgency)",
+        "LLM selected telegram only (mementra, platform forced: high urgency)",
       validationResults: {
         dedupeKey: "dedupe-urg-1",
         channelCount: 3,
@@ -723,7 +723,7 @@ describe("high/critical urgency channel force", () => {
 
   test("forces only the missing channel when the other is already selected", async () => {
     evaluateSignalMock.mockResolvedValue(
-      makeDecision({ selectedChannels: ["vellum"] }),
+      makeDecision({ selectedChannels: ["mementra"] }),
     );
 
     await emitWithUrgency("critical");
@@ -732,7 +732,7 @@ describe("high/critical urgency channel force", () => {
       selectedChannels: string[];
       reasoningSummary: string;
     };
-    expect(dispatched.selectedChannels).toEqual(["vellum", "platform"]);
+    expect(dispatched.selectedChannels).toEqual(["mementra", "platform"]);
     expect(dispatched.reasoningSummary).toContain(
       "(platform forced: critical urgency)",
     );
@@ -740,7 +740,7 @@ describe("high/critical urgency channel force", () => {
 
   test("leaves a high-urgency decision untouched when both channels are already selected", async () => {
     evaluateSignalMock.mockResolvedValue(
-      makeDecision({ selectedChannels: ["vellum", "platform"] }),
+      makeDecision({ selectedChannels: ["mementra", "platform"] }),
     );
 
     await emitWithUrgency("high");
@@ -749,7 +749,7 @@ describe("high/critical urgency channel force", () => {
       selectedChannels: string[];
       reasoningSummary: string;
     };
-    expect(dispatched.selectedChannels).toEqual(["vellum", "platform"]);
+    expect(dispatched.selectedChannels).toEqual(["mementra", "platform"]);
     expect(dispatched.reasoningSummary).not.toContain("forced");
     expect(updateDecisionMock).not.toHaveBeenCalled();
   });
@@ -816,7 +816,7 @@ describe("high/critical urgency channel force", () => {
       selectedChannels: string[];
     };
     expect(enforcedInput.selectedChannels).toEqual([
-      "vellum",
+      "mementra",
       "telegram",
       "platform",
     ]);
@@ -827,7 +827,7 @@ describe("high/critical urgency channel force", () => {
     expect(dispatched.selectedChannels).toEqual(["telegram"]);
   });
 
-  test("forces only vellum when the platform client is not configured", async () => {
+  test("forces only mementra when the platform client is not configured", async () => {
     isPlatformClientConfiguredMock.mockResolvedValue(false);
     evaluateSignalMock.mockResolvedValue(makeDecision({}));
 
@@ -837,15 +837,15 @@ describe("high/critical urgency channel force", () => {
       selectedChannels: string[];
       reasoningSummary: string;
     };
-    expect(dispatched.selectedChannels).toEqual(["vellum", "telegram"]);
+    expect(dispatched.selectedChannels).toEqual(["mementra", "telegram"]);
     expect(dispatched.reasoningSummary).toContain(
-      "(vellum forced: high urgency)",
+      "(mementra forced: high urgency)",
     );
   });
 
   // Real single_channel enforcement caps to the source channel when it is
   // connected, else to the FIRST selected channel. The force-add prepends
-  // vellum precisely so that fallback keeps the in-app banner; these tests
+  // mementra precisely so that fallback keeps the in-app banner; these tests
   // run the genuine enforcement to pin the interplay.
   describe("interplay with real single_channel enforcement", () => {
     beforeEach(() => {
@@ -872,34 +872,34 @@ describe("high/critical urgency channel force", () => {
       });
     }
 
-    test("vellum survives the cap when the decision selected only vellum", async () => {
+    test("mementra survives the cap when the decision selected only mementra", async () => {
       evaluateSignalMock.mockResolvedValue(
-        makeDecision({ selectedChannels: ["vellum"] }),
+        makeDecision({ selectedChannels: ["mementra"] }),
       );
 
       await emitHighUrgencySingleChannel("watcher");
 
-      // Force-add appends platform: ["vellum", "platform"]. The source
+      // Force-add appends platform: ["mementra", "platform"]. The source
       // channel is not connected, so the cap falls back to index 0.
       const dispatched = dispatchDecisionMock.mock.calls[0][1] as {
         selectedChannels: string[];
       };
-      expect(dispatched.selectedChannels).toEqual(["vellum"]);
+      expect(dispatched.selectedChannels).toEqual(["mementra"]);
     });
 
-    test("the cap picks the prepended vellum when the decision selected another channel", async () => {
+    test("the cap picks the prepended mementra when the decision selected another channel", async () => {
       evaluateSignalMock.mockResolvedValue(
         makeDecision({ selectedChannels: ["telegram"] }),
       );
 
       await emitHighUrgencySingleChannel("assistant_tool");
 
-      // Force-add yields ["vellum", "telegram", "platform"]; the
+      // Force-add yields ["mementra", "telegram", "platform"]; the
       // non-connected source channel makes the cap take index 0.
       const dispatched = dispatchDecisionMock.mock.calls[0][1] as {
         selectedChannels: string[];
       };
-      expect(dispatched.selectedChannels).toEqual(["vellum"]);
+      expect(dispatched.selectedChannels).toEqual(["mementra"]);
     });
   });
 });
@@ -919,9 +919,9 @@ describe("exclusive channelAllowlist policy", () => {
     };
   }
 
-  test("skips urgent vellum and platform force", async () => {
+  test("skips urgent mementra and platform force", async () => {
     evaluateSignalMock.mockResolvedValue(
-      makeDecision({ selectedChannels: ["vellum"] }),
+      makeDecision({ selectedChannels: ["mementra"] }),
     );
 
     const result = await emitNotificationSignal({
@@ -936,7 +936,7 @@ describe("exclusive channelAllowlist policy", () => {
       },
       contextPayload: {
         requestedMessage: "telegram only",
-        channelAllowlist: ["vellum"],
+        channelAllowlist: ["mementra"],
       },
     });
 
@@ -945,15 +945,15 @@ describe("exclusive channelAllowlist policy", () => {
       selectedChannels: string[];
       reasoningSummary: string;
     };
-    expect(dispatched.selectedChannels).toEqual(["vellum"]);
+    expect(dispatched.selectedChannels).toEqual(["mementra"]);
     expect(dispatched.reasoningSummary).not.toContain("forced");
-    expect(result.selectedChannels).toEqual(["vellum"]);
+    expect(result.selectedChannels).toEqual(["mementra"]);
     expect(result.receiptClass).toBe("unknown");
   });
 
   test("replaces an LLM selection with the connected allowlist", async () => {
     evaluateSignalMock.mockResolvedValue(
-      makeDecision({ selectedChannels: ["vellum", "telegram", "platform"] }),
+      makeDecision({ selectedChannels: ["mementra", "telegram", "platform"] }),
     );
 
     await emitNotificationSignal({
@@ -966,7 +966,7 @@ describe("exclusive channelAllowlist policy", () => {
         isAsyncBackground: false,
         visibleInSourceNow: false,
       },
-      contextPayload: { channelAllowlist: ["vellum"] },
+      contextPayload: { channelAllowlist: ["mementra"] },
     });
 
     const dispatched = dispatchDecisionMock.mock.calls[0][1] as {
@@ -974,12 +974,12 @@ describe("exclusive channelAllowlist policy", () => {
       shouldNotify: boolean;
       reasoningSummary: string;
     };
-    expect(dispatched.selectedChannels).toEqual(["vellum"]);
+    expect(dispatched.selectedChannels).toEqual(["mementra"]);
     expect(dispatched.shouldNotify).toBe(true);
-    expect(dispatched.reasoningSummary).toContain("channelAllowlist: vellum");
+    expect(dispatched.reasoningSummary).toContain("channelAllowlist: mementra");
   });
 
-  test("access-request floor still adds vellum when the allowlist omitted it", async () => {
+  test("access-request floor still adds mementra when the allowlist omitted it", async () => {
     evaluateSignalMock.mockResolvedValue(
       makeDecision({ shouldNotify: false, selectedChannels: [] }),
     );
@@ -1007,9 +1007,9 @@ describe("exclusive channelAllowlist policy", () => {
       reasoningSummary: string;
     };
     expect(dispatched.shouldNotify).toBe(true);
-    expect(dispatched.selectedChannels).toContain("vellum");
+    expect(dispatched.selectedChannels).toContain("mementra");
     expect(dispatched.reasoningSummary).toContain(
-      "vellum forced: decisionable access request",
+      "mementra forced: decisionable access request",
     );
   });
 });
@@ -1019,7 +1019,7 @@ describe("classifyNotificationReceipt", () => {
     expect(
       classifyNotificationReceipt([
         { channel: "telegram", destination: "chat-1", status: "sent" },
-        { channel: "vellum", destination: "vellum", status: "sent" },
+        { channel: "mementra", destination: "mementra", status: "sent" },
       ]),
     ).toBe("provider_accepted");
   });
@@ -1032,10 +1032,10 @@ describe("classifyNotificationReceipt", () => {
     ).toBe("gateway_accepted");
   });
 
-  test("does not claim client_os_posted from a vellum sent row", () => {
+  test("does not claim client_os_posted from a mementra sent row", () => {
     expect(
       classifyNotificationReceipt([
-        { channel: "vellum", destination: "vellum", status: "sent" },
+        { channel: "mementra", destination: "mementra", status: "sent" },
       ]),
     ).toBe("unknown");
   });
@@ -1053,11 +1053,11 @@ describe("emitNotificationSignal From me push defaults", () => {
       visibleInSourceNow: false,
     },
   };
-  const decision = (selectedChannels: NotificationChannel[] = ["vellum"]) => ({
+  const decision = (selectedChannels: NotificationChannel[] = ["mementra"]) => ({
     shouldNotify: true,
     selectedChannels,
     reasoningSummary: "Assistant-authored share",
-    renderedCopy: { vellum: { title: "An update", body: "A useful result." } },
+    renderedCopy: { mementra: { title: "An update", body: "A useful result." } },
     dedupeKey: "share-1",
     confidence: 1,
     fallbackUsed: false,
@@ -1071,12 +1071,12 @@ describe("emitNotificationSignal From me push defaults", () => {
 
   test("adds configured platform after routing and persists the final decision", async () => {
     const result = await emitNotificationSignal(params);
-    expect(result.selectedChannels).toEqual(["vellum", "platform"]);
+    expect(result.selectedChannels).toEqual(["mementra", "platform"]);
     expect(resolveAssistantInitiatedThreadMock).toHaveBeenCalledTimes(1);
     expect(updateDecisionMock).toHaveBeenCalledWith(
       "decision-share",
       expect.objectContaining({
-        selectedChannels: ["vellum", "platform"],
+        selectedChannels: ["mementra", "platform"],
       }),
     );
     expect(dispatchDecisionMock.mock.calls[0]?.[0]).toMatchObject({
@@ -1087,7 +1087,7 @@ describe("emitNotificationSignal From me push defaults", () => {
         platformAdded: true,
         resolution: {
           isCandidate: true,
-          vellumSignal: {
+          mementraSignal: {
             requiresConversation: true,
             conversationMetadata: { source: "assistant_initiated" },
           },
@@ -1103,14 +1103,14 @@ describe("emitNotificationSignal From me push defaults", () => {
     "suppressed",
     "single_channel",
     "external_only",
-    "vellum_allowlist",
+    "mementra_allowlist",
   ])("respects %s policy without adding platform", async (scenario) => {
     assistantInitiatedCandidate = scenario !== "noncandidate";
     isPlatformClientConfiguredMock.mockResolvedValue(
       scenario !== "unconfigured",
     );
     evaluateSignalMock.mockResolvedValue({
-      ...decision(scenario === "external_only" ? ["telegram"] : ["vellum"]),
+      ...decision(scenario === "external_only" ? ["telegram"] : ["mementra"]),
       shouldNotify: scenario !== "suppressed",
     });
     const result = await emitNotificationSignal({
@@ -1119,8 +1119,8 @@ describe("emitNotificationSignal From me push defaults", () => {
         scenario === "single_channel" ? "single_channel" : undefined,
       contextPayload: {
         quiet: scenario === "quiet",
-        ...(scenario === "vellum_allowlist"
-          ? { channelAllowlist: ["vellum"] }
+        ...(scenario === "mementra_allowlist"
+          ? { channelAllowlist: ["mementra"] }
           : {}),
       },
     });
@@ -1132,13 +1132,13 @@ describe("emitNotificationSignal From me push defaults", () => {
 
   test("keeps existing platform and external selections independent of this feature", async () => {
     evaluateSignalMock.mockResolvedValue(
-      decision(["vellum", "platform", "telegram"]),
+      decision(["mementra", "platform", "telegram"]),
     );
     const result = await emitNotificationSignal({
       ...params,
       contextPayload: { quiet: true },
     });
-    expect(result.selectedChannels).toEqual(["vellum", "platform", "telegram"]);
+    expect(result.selectedChannels).toEqual(["mementra", "platform", "telegram"]);
     expect(isPlatformClientConfiguredMock).not.toHaveBeenCalled();
     expect(dispatchDecisionMock.mock.calls[0]?.[3]).toMatchObject({
       assistantInitiatedThread: { platformAdded: false },
@@ -1151,14 +1151,14 @@ describe("emitNotificationSignal From me push defaults", () => {
       ...params,
       attentionHints: { ...params.attentionHints, urgency: "high" },
     });
-    expect(result.selectedChannels).toEqual(["vellum"]);
+    expect(result.selectedChannels).toEqual(["mementra"]);
     expect(isPlatformClientConfiguredMock).toHaveBeenCalledTimes(1);
   });
 
   test("preserves preferred external selections while adding the platform default", async () => {
-    evaluateSignalMock.mockResolvedValue(decision(["vellum", "telegram"]));
+    evaluateSignalMock.mockResolvedValue(decision(["mementra", "telegram"]));
     const result = await emitNotificationSignal(params);
-    expect(result.selectedChannels).toEqual(["vellum", "telegram", "platform"]);
+    expect(result.selectedChannels).toEqual(["mementra", "telegram", "platform"]);
   });
 
   test.each(["deduplicated", "source_active"])(

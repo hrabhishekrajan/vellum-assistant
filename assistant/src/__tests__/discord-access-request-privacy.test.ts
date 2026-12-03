@@ -96,7 +96,7 @@ function desktopGuardian(): ActorContext {
   return {
     actorPrincipalId: TEST_PRINCIPAL_ID,
     actorExternalUserId: undefined,
-    channel: "vellum",
+    channel: "mementra",
     guardianPrincipalId: TEST_PRINCIPAL_ID,
   };
 }

@@ -1,7 +1,7 @@
 import { app } from "electron";
 import path from "node:path";
 
-import { NativeSidecarClient } from "@vellumai/native-sidecar/supervisor";
+import { NativeSidecarClient } from "@mementra/native-sidecar/supervisor";
 
 import log from "./logger";
 
@@ -13,14 +13,14 @@ export const getWindowsHelperPath = (): string =>
         process.resourcesPath,
         "native-helper",
         HELPER_ARCH,
-        "Vellum.WindowsHelper.exe",
+        "Mementra.WindowsHelper.exe",
       )
     : path.join(
         app.getAppPath(),
         "resources",
         "native-helper",
         HELPER_ARCH,
-        "Vellum.WindowsHelper.exe",
+        "Mementra.WindowsHelper.exe",
       );
 
 let client: NativeSidecarClient | null = null;

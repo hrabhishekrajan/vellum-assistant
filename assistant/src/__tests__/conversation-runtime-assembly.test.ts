@@ -2,7 +2,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 
-import type { PostCompactContext } from "@vellumai/plugin-api";
+import type { PostCompactContext } from "@mementra/plugin-api";
 import { eq } from "drizzle-orm";
 
 import { setConfig } from "./helpers/set-config.js";
@@ -295,69 +295,69 @@ function seedChannelCapabilitiesConversation(
 // ---------------------------------------------------------------------------
 
 describe("resolveChannelCapabilities", () => {
-  test("defaults to vellum when no source channel is provided", () => {
+  test("defaults to mementra when no source channel is provided", () => {
     const caps = resolveChannelCapabilities();
-    expect(caps.channel).toBe("vellum");
+    expect(caps.channel).toBe("mementra");
     // Without a sourceInterface, desktop UI capabilities are false
     expect(caps.dashboardCapable).toBe(false);
     expect(caps.supportsDynamicUi).toBe(false);
     expect(caps.supportsVoiceInput).toBe(false);
   });
 
-  test("vellum channel with macos interface has full desktop capabilities", () => {
+  test("mementra channel with macos interface has full desktop capabilities", () => {
     const caps = resolveChannelCapabilities(undefined, "macos");
-    expect(caps.channel).toBe("vellum");
+    expect(caps.channel).toBe("mementra");
     expect(caps.dashboardCapable).toBe(true);
     expect(caps.supportsDynamicUi).toBe(true);
     expect(caps.supportsVoiceInput).toBe(true);
   });
 
-  test("vellum channel with vellum interface supports dynamic UI", () => {
-    const caps = resolveChannelCapabilities("vellum", "vellum");
-    expect(caps.channel).toBe("vellum");
+  test("mementra channel with mementra interface supports dynamic UI", () => {
+    const caps = resolveChannelCapabilities("mementra", "mementra");
+    expect(caps.channel).toBe("mementra");
     expect(caps.dashboardCapable).toBe(false);
     expect(caps.supportsDynamicUi).toBe(true);
     expect(caps.supportsVoiceInput).toBe(false);
   });
 
-  test("defaults to vellum for null source channel", () => {
+  test("defaults to mementra for null source channel", () => {
     const caps = resolveChannelCapabilities(null);
-    expect(caps.channel).toBe("vellum");
+    expect(caps.channel).toBe("mementra");
     expect(caps.dashboardCapable).toBe(false);
   });
 
-  test('normalises "dashboard" to "vellum"', () => {
+  test('normalises "dashboard" to "mementra"', () => {
     const caps = resolveChannelCapabilities("dashboard");
-    expect(caps.channel).toBe("vellum");
+    expect(caps.channel).toBe("mementra");
     // Without macos interface, capabilities are false
     expect(caps.dashboardCapable).toBe(false);
     expect(caps.supportsDynamicUi).toBe(false);
     expect(caps.supportsVoiceInput).toBe(false);
   });
 
-  test('normalises "http-api" to "vellum"', () => {
+  test('normalises "http-api" to "mementra"', () => {
     const caps = resolveChannelCapabilities("http-api");
-    expect(caps.channel).toBe("vellum");
+    expect(caps.channel).toBe("mementra");
     expect(caps.dashboardCapable).toBe(false);
     expect(caps.supportsDynamicUi).toBe(false);
     expect(caps.supportsVoiceInput).toBe(false);
   });
 
-  test('normalises "mac" to "vellum"', () => {
+  test('normalises "mac" to "mementra"', () => {
     const caps = resolveChannelCapabilities("mac");
-    expect(caps.channel).toBe("vellum");
+    expect(caps.channel).toBe("mementra");
     expect(caps.dashboardCapable).toBe(false);
   });
 
-  test('normalises "macos" to "vellum"', () => {
+  test('normalises "macos" to "mementra"', () => {
     const caps = resolveChannelCapabilities("macos");
-    expect(caps.channel).toBe("vellum");
+    expect(caps.channel).toBe("mementra");
     expect(caps.dashboardCapable).toBe(false);
   });
 
-  test('normalises "ios" to "vellum"', () => {
+  test('normalises "ios" to "mementra"', () => {
     const caps = resolveChannelCapabilities("ios");
-    expect(caps.channel).toBe("vellum");
+    expect(caps.channel).toBe("mementra");
     expect(caps.dashboardCapable).toBe(false);
   });
 
@@ -451,7 +451,7 @@ describe("injectChannelCapabilityContext", () => {
 
   test("skips injection entirely for desktop happy path (all capabilities true)", () => {
     const caps: ChannelCapabilities = {
-      channel: "vellum",
+      channel: "mementra",
       dashboardCapable: true,
       supportsDynamicUi: true,
       supportsVoiceInput: true,
@@ -920,8 +920,8 @@ describe("applyRuntimeInjections with channelCapabilities", () => {
 // ---------------------------------------------------------------------------
 
 describe("trust-gating via channel capabilities", () => {
-  test("vellum channel with macos interface injects macOS guidance", () => {
-    const caps = resolveChannelCapabilities("vellum", "macos");
+  test("mementra channel with macos interface injects macOS guidance", () => {
+    const caps = resolveChannelCapabilities("mementra", "macos");
     const message: Message = {
       role: "user",
       content: [{ type: "text", text: "Enable my microphone" }],
@@ -939,9 +939,9 @@ describe("trust-gating via channel capabilities", () => {
     expect(injected).not.toContain("CHANNEL CONSTRAINTS");
   });
 
-  test("vellum channel with Windows client OS injects PowerShell guidance", () => {
+  test("mementra channel with Windows client OS injects PowerShell guidance", () => {
     const caps: ChannelCapabilities = {
-      channel: "vellum",
+      channel: "mementra",
       dashboardCapable: true,
       supportsDynamicUi: true,
       supportsVoiceInput: true,
@@ -962,9 +962,9 @@ describe("trust-gating via channel capabilities", () => {
     expect(injected).not.toContain("CHANNEL CONSTRAINTS");
   });
 
-  test("vellum channel with Linux client OS injects host_bash guidance", () => {
+  test("mementra channel with Linux client OS injects host_bash guidance", () => {
     const caps: ChannelCapabilities = {
-      channel: "vellum",
+      channel: "mementra",
       dashboardCapable: true,
       supportsDynamicUi: true,
       supportsVoiceInput: true,
@@ -1002,8 +1002,8 @@ describe("trust-gating via channel capabilities", () => {
     expect(injected).not.toContain("complete those steps");
   });
 
-  test("vellum web interface allows dynamic UI but constrains dashboard references", () => {
-    const caps = resolveChannelCapabilities("vellum", "vellum");
+  test("mementra web interface allows dynamic UI but constrains dashboard references", () => {
+    const caps = resolveChannelCapabilities("mementra", "mementra");
     const message: Message = {
       role: "user",
       content: [{ type: "text", text: "Show me a form" }],
@@ -1096,7 +1096,7 @@ describe("applyRuntimeInjections — injection mode", () => {
     // of the telegram channel capabilities under test, letting the reminder
     // gate hinge purely on PKB content presence.
     trust: {
-      sourceChannel: "vellum" as const,
+      sourceChannel: "mementra" as const,
       trustClass: "guardian" as const,
     },
   };
@@ -1454,7 +1454,7 @@ describe("stripInjectionsForCompaction preserves persistent blocks", () => {
         content: [
           {
             type: "text",
-            text: "<workspace>\nRoot: /home/user/.vellum/workspace\nDirectories: src, tests\nFiles: README.md\n</workspace>",
+            text: "<workspace>\nRoot: /home/user/.mementra/workspace\nDirectories: src, tests\nFiles: README.md\n</workspace>",
           },
           { type: "text", text: "Hello" },
         ],
@@ -1626,7 +1626,7 @@ describe("stripInjectionsForCompaction memory/info wrapper matching", () => {
  */
 const GUARDIAN_TRUST_FIXTURE = {
   trustClass: "guardian",
-  sourceChannel: "vellum",
+  sourceChannel: "mementra",
 } as const;
 
 describe("applyRuntimeInjections with nowScratchpad", () => {
@@ -1731,7 +1731,7 @@ describe("resolveTurnInboundActorContext", () => {
   test("returns null on guardian turns", () => {
     // GIVEN a guardian trust context
     const trustContext: TrustContext = {
-      sourceChannel: "vellum",
+      sourceChannel: "mementra",
       trustClass: "guardian",
       requesterDisplayName: "Alice",
     };
@@ -2029,11 +2029,11 @@ describe("buildUnifiedTurnContextBlock", () => {
     expect(text).toContain("</turn_context>");
   });
 
-  test("response discretion only for non-vellum channels", () => {
-    const vellumOptions: UnifiedTurnContextOptions = {
+  test("response discretion only for non-mementra channels", () => {
+    const mementraOptions: UnifiedTurnContextOptions = {
       timestamp: "2026-04-02T12:00:00Z",
       interfaceName: "macos",
-      channelName: "vellum",
+      channelName: "mementra",
     };
 
     const telegramOptions: UnifiedTurnContextOptions = {
@@ -2042,10 +2042,10 @@ describe("buildUnifiedTurnContextBlock", () => {
       channelName: "telegram",
     };
 
-    const vellumText = buildUnifiedTurnContextBlock(vellumOptions);
+    const mementraText = buildUnifiedTurnContextBlock(mementraOptions);
     const telegramText = buildUnifiedTurnContextBlock(telegramOptions);
 
-    expect(vellumText).not.toContain("response_discretion:");
+    expect(mementraText).not.toContain("response_discretion:");
     expect(telegramText).toContain("response_discretion:");
     expect(telegramText).toContain("<no_response/>");
   });
@@ -2069,13 +2069,13 @@ describe("buildUnifiedTurnContextBlock", () => {
   });
 
   test("dedup logic: fields matching canonical_actor_identity are omitted", () => {
-    const uuid = "vellum-principal-b77e94f5-67c0-4599-8baa-871b925b3da8";
+    const uuid = "mementra-principal-b77e94f5-67c0-4599-8baa-871b925b3da8";
     const options: UnifiedTurnContextOptions = {
       timestamp: "2026-04-02T12:00:00Z",
       interfaceName: "macos",
-      channelName: "vellum",
+      channelName: "mementra",
       actorContext: {
-        sourceChannel: "vellum",
+        sourceChannel: "mementra",
         canonicalActorIdentity: uuid,
         actorIdentifier: uuid,
         actorDisplayName: uuid,
@@ -2091,7 +2091,7 @@ describe("buildUnifiedTurnContextBlock", () => {
 
     const text = buildUnifiedTurnContextBlock(options);
     // Essential fields remain
-    expect(text).toContain("source_channel: vellum");
+    expect(text).toContain("source_channel: mementra");
     expect(text).toContain(`canonical_actor_identity: ${uuid}`);
     expect(text).toContain("trust_class: guardian");
     // Redundant fields are omitted
@@ -3001,7 +3001,7 @@ describe("applyRuntimeInjections — PKB relevance hints", () => {
     graphHandle.dispose();
   });
 
-  // PKB content makes `readPkbContext()` non-null so the (vellum/guardian-
+  // PKB content makes `readPkbContext()` non-null so the (mementra/guardian-
   // equivalent) fallback trust gate admits the reminder; cleared after each
   // test to avoid leaking into suites that assert the reminder is absent.
   beforeEach(seedPkbContent);
@@ -3744,10 +3744,10 @@ describe("Slack channel chronological rendering — multi-thread", () => {
   test("non-slack conversations bypass chronological rendering", async () => {
     const lastUserMessage: Message = {
       role: "user",
-      content: [{ type: "text", text: "vellum question" }],
+      content: [{ type: "text", text: "mementra question" }],
     };
     seedChannelCapabilitiesConversation({
-      channel: "vellum",
+      channel: "mementra",
       dashboardCapable: true,
       supportsDynamicUi: true,
       supportsVoiceInput: true,
@@ -3761,7 +3761,7 @@ describe("Slack channel chronological rendering — multi-thread", () => {
       .filter((b): b is { type: "text"; text: string } => b.type === "text")
       .map((b) => b.text)
       .join("\n");
-    expect(allText).toContain("vellum question");
+    expect(allText).toContain("mementra question");
   });
 
   // ── DMs (chatType === "im") use chronological rendering ────────────────
@@ -4145,7 +4145,7 @@ describe("Slack channel chronological rendering — multi-thread", () => {
     registerPluginInjectors(V3_PROBE_PLUGIN, [probeMemoryV3Injector(seen)]);
     try {
       seedChannelCapabilitiesConversation({
-        channel: "vellum",
+        channel: "mementra",
         dashboardCapable: true,
         supportsDynamicUi: true,
         supportsVoiceInput: true,
@@ -4842,7 +4842,7 @@ describe("Slack channel chronological rendering — multi-thread", () => {
         workspaceTopLevelDirty: false,
         surfaceState: new Map(),
         channelCapabilities: caps,
-        trustContext: { trustClass: "guardian", sourceChannel: "vellum" },
+        trustContext: { trustClass: "guardian", sourceChannel: "mementra" },
         slackContextCompactionWatermarkTs:
           compaction.slackContextCompactionWatermarkTs ?? null,
         contextCompactedMessageCount:
@@ -5296,13 +5296,13 @@ describe("Slack channel chronological rendering — multi-thread", () => {
     // (`isSlackChannelConversation`). A non-Slack conversation must never
     // self-resolve an `<active_thread>` block.
     seedChannelCapabilitiesConversation({
-      channel: "vellum",
+      channel: "mementra",
       dashboardCapable: true,
       supportsDynamicUi: true,
       supportsVoiceInput: true,
     });
     const { messages: result } = await applyRuntimeInjections(
-      [{ role: "user", content: [{ type: "text", text: "vellum question" }] }],
+      [{ role: "user", content: [{ type: "text", text: "mementra question" }] }],
       { conversationId: FALLBACK_CONVERSATION_ID },
     );
     const allText = result
@@ -5311,7 +5311,7 @@ describe("Slack channel chronological rendering — multi-thread", () => {
       .map((b) => b.text)
       .join("\n");
     expect(allText).not.toContain("<active_thread>");
-    expect(allText).toContain("vellum question");
+    expect(allText).toContain("mementra question");
   });
 
   test("slack DMs never get an active-thread focus block", async () => {

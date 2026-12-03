@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 
-import type { CommandPaletteWindowDependencies } from "@vellumai/electron-desktop/command-palette-window";
-import type { FloatingWindowDependencies } from "@vellumai/electron-desktop/floating-window";
+import type { CommandPaletteWindowDependencies } from "@mementra/electron-desktop/command-palette-window";
+import type { FloatingWindowDependencies } from "@mementra/electron-desktop/floating-window";
 
 import { RENDERER_BASE_PROD, getDevRendererBase } from "./app-config";
 
@@ -44,7 +44,7 @@ type CreateWindowOptions = {
   navigation: unknown;
 };
 
-const appState = { isPackaged: false, name: "Vellum" };
+const appState = { isPackaged: false, name: "Mementra" };
 const created: Array<{ opts: CreateWindowOptions; win: StubWindow }> = [];
 const ipcHandlers = new Map<string, (...args: unknown[]) => unknown>();
 
@@ -232,7 +232,7 @@ mock.module("./main-window", () => ({
   dispatchToMain: dispatchToMainMock,
 }));
 
-mock.module("@vellumai/electron-desktop/settings", () => ({
+mock.module("@mementra/electron-desktop/settings", () => ({
   readHotkeyOverride: () => null,
   readSetting: () => null,
   writeSetting: () => {},
@@ -251,7 +251,7 @@ mock.module("./devtools", () => ({
   areChromeDevToolsEnabled: () => false,
 }));
 
-mock.module("@vellumai/electron-desktop/window-state", () => ({
+mock.module("@mementra/electron-desktop/window-state", () => ({
   readOnboardingActive: () => false,
   readCompanionHidden: () => false,
   onCompanionHiddenChange: () => () => {},
@@ -267,9 +267,9 @@ mock.module("./companion-window", () => ({
 // Full `./cli-path-installer` surface so this mock — which leaks into co-run
 // test files via the global module registry — doesn't break sibling modules.
 mock.module("./cli-path-installer", () => ({
-  WRAPPER_MARKER: "# vellum-cli-wrapper v1",
+  WRAPPER_MARKER: "# mementra-cli-wrapper v1",
   getWrapperDir: () => "/tmp/.local/bin",
-  getWrapperPath: () => "/tmp/.local/bin/vellum",
+  getWrapperPath: () => "/tmp/.local/bin/mementra",
   buildWrapperScript: () => "",
   readWrapperOwnership: () => "absent",
   installWrapper: () => "installed",
@@ -290,9 +290,9 @@ const {
   installCommandPaletteWindow,
   openCommandPaletteWindow,
   selectCommandPaletteCommand,
-} = await import("@vellumai/electron-desktop/command-palette-window");
+} = await import("@mementra/electron-desktop/command-palette-window");
 const { configureFloatingWindows, createWindowRouteResolver } = await import(
-  "@vellumai/electron-desktop/floating-window"
+  "@mementra/electron-desktop/floating-window"
 );
 
 configureFloatingWindows({
@@ -321,7 +321,7 @@ beforeEach(() => {
   ensureVisibleMock.mockClear();
   dispatchToMainMock.mockClear();
   appState.isPackaged = false;
-  process.env.VELLUM_DEV_URL = "http://localhost:4242/assistant/";
+  process.env.MEMENTRA_DEV_URL = "http://localhost:4242/assistant/";
   activeWorkArea = { x: 1440, y: 100, width: 1600, height: 900 };
   focusedWindow = makeFocusedSource();
   currentMainWindow = null;
@@ -332,7 +332,7 @@ afterEach(() => {
   for (const { win } of created) {
     if (!win.isDestroyed()) win.close();
   }
-  delete process.env.VELLUM_DEV_URL;
+  delete process.env.MEMENTRA_DEV_URL;
 });
 
 describe("openCommandPaletteWindow", () => {
@@ -408,24 +408,24 @@ describe("installCommandPaletteWindow", () => {
     installCommandPaletteWindow();
 
     expect(handleMock.mock.calls.map((call) => call[0])).toEqual([
-      "vellum:commandPalette:open",
-      "vellum:commandPalette:dismiss",
-      "vellum:commandPalette:select",
+      "mementra:commandPalette:open",
+      "mementra:commandPalette:dismiss",
+      "mementra:commandPalette:select",
     ]);
 
-    ipcHandlers.get("vellum:commandPalette:open")?.([]);
+    ipcHandlers.get("mementra:commandPalette:open")?.([]);
     expect(created).toHaveLength(1);
 
-    ipcHandlers.get("vellum:commandPalette:dismiss")?.([]);
+    ipcHandlers.get("mementra:commandPalette:dismiss")?.([]);
     expect(created[0]!.win.close).toHaveBeenCalledTimes(1);
 
     currentMainWindow = makeMainWindow({ visible: true });
-    await ipcHandlers.get("vellum:commandPalette:select")?.([
+    await ipcHandlers.get("mementra:commandPalette:select")?.([
       { kind: "sidebarToggle" },
     ]);
     expect(dispatchToMainMock).toHaveBeenCalledWith({ kind: "sidebarToggle" });
 
-    await ipcHandlers.get("vellum:commandPalette:select")?.([
+    await ipcHandlers.get("mementra:commandPalette:select")?.([
       { kind: "openConversation", conversationId: "conv-123" },
     ]);
     expect(dispatchToMainMock).toHaveBeenCalledWith({
@@ -515,7 +515,7 @@ describe("dispatchMenuCommand", () => {
     dispatchMenuCommand({ kind: "newConversation" });
 
     expect(created).toHaveLength(0);
-    expect(source.webContents.send).toHaveBeenCalledWith("vellum:command", {
+    expect(source.webContents.send).toHaveBeenCalledWith("mementra:command", {
       kind: "newConversation",
     });
   });
@@ -527,7 +527,7 @@ describe("dispatchMenuCommand", () => {
     dispatchMenuCommand({ kind: "openSettings" });
 
     expect(palette.webContents.send).not.toHaveBeenCalledWith(
-      "vellum:command",
+      "mementra:command",
       { kind: "openSettings" },
     );
     expect(dispatchToMainMock).toHaveBeenCalledWith({ kind: "openSettings" });

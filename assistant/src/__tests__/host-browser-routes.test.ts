@@ -133,7 +133,7 @@ describe("handleHostBrowserResult — same-actor guard", () => {
 
   // ── Targeted + correct headers → 200 ─────────────────────────────────
 
-  describe("targeted + correct x-vellum-client-id + actor-principal", () => {
+  describe("targeted + correct x-mementra-client-id + actor-principal", () => {
     test("returns { accepted: true } and resolves the interaction", async () => {
       const requestId = "browser-req-targeted-match";
       pendingInteractions.register(requestId, {
@@ -146,8 +146,8 @@ describe("handleHostBrowserResult — same-actor guard", () => {
       const result = await handleHostBrowserResult({
         body: { requestId, content: "ok", isError: false },
         headers: {
-          "x-vellum-client-id": "client-A",
-          "x-vellum-actor-principal-id": "user-1",
+          "x-mementra-client-id": "client-A",
+          "x-mementra-actor-principal-id": "user-1",
         },
       });
 
@@ -155,7 +155,7 @@ describe("handleHostBrowserResult — same-actor guard", () => {
       expect(pendingInteractions.get(requestId)).toBeUndefined();
     });
 
-    test("trims whitespace from x-vellum-client-id before comparing", async () => {
+    test("trims whitespace from x-mementra-client-id before comparing", async () => {
       const requestId = "browser-req-targeted-trim";
       pendingInteractions.register(requestId, {
         conversationId: "conv-1",
@@ -167,8 +167,8 @@ describe("handleHostBrowserResult — same-actor guard", () => {
       const result = await handleHostBrowserResult({
         body: { requestId, content: "ok", isError: false },
         headers: {
-          "x-vellum-client-id": "  client-A  ",
-          "x-vellum-actor-principal-id": "user-1",
+          "x-mementra-client-id": "  client-A  ",
+          "x-mementra-actor-principal-id": "user-1",
         },
       });
 
@@ -176,9 +176,9 @@ describe("handleHostBrowserResult — same-actor guard", () => {
     });
   });
 
-  // ── Targeted + missing x-vellum-client-id → 400 ──────────────────────
+  // ── Targeted + missing x-mementra-client-id → 400 ──────────────────────
 
-  describe("targeted + missing x-vellum-client-id", () => {
+  describe("targeted + missing x-mementra-client-id", () => {
     test("throws BadRequestError when header is absent", () => {
       const requestId = "browser-req-targeted-no-header";
       pendingInteractions.register(requestId, {
@@ -207,7 +207,7 @@ describe("handleHostBrowserResult — same-actor guard", () => {
       expect(() =>
         handleHostBrowserResult({
           body: { requestId, content: "ok", isError: false },
-          headers: { "x-vellum-client-id": "   " },
+          headers: { "x-mementra-client-id": "   " },
         }),
       ).toThrow(BadRequestError);
     });
@@ -231,9 +231,9 @@ describe("handleHostBrowserResult — same-actor guard", () => {
     });
   });
 
-  // ── Targeted + wrong x-vellum-client-id → 403 ────────────────────────
+  // ── Targeted + wrong x-mementra-client-id → 403 ────────────────────────
 
-  describe("targeted + wrong x-vellum-client-id", () => {
+  describe("targeted + wrong x-mementra-client-id", () => {
     test("throws ForbiddenError when client id does not match target", () => {
       const requestId = "browser-req-targeted-client-mismatch";
       pendingInteractions.register(requestId, {
@@ -247,8 +247,8 @@ describe("handleHostBrowserResult — same-actor guard", () => {
         handleHostBrowserResult({
           body: { requestId, content: "ok", isError: false },
           headers: {
-            "x-vellum-client-id": "client-B",
-            "x-vellum-actor-principal-id": "user-1",
+            "x-mementra-client-id": "client-B",
+            "x-mementra-actor-principal-id": "user-1",
           },
         }),
       ).toThrow(ForbiddenError);
@@ -268,8 +268,8 @@ describe("handleHostBrowserResult — same-actor guard", () => {
         await handleHostBrowserResult({
           body: { requestId, content: "ok", isError: false },
           headers: {
-            "x-vellum-client-id": "client-B",
-            "x-vellum-actor-principal-id": "user-1",
+            "x-mementra-client-id": "client-B",
+            "x-mementra-actor-principal-id": "user-1",
           },
         });
       } catch (e) {
@@ -294,8 +294,8 @@ describe("handleHostBrowserResult — same-actor guard", () => {
       await handleHostBrowserResult({
         body: { requestId, content: "ok", isError: false },
         headers: {
-          "x-vellum-client-id": "client-B",
-          "x-vellum-actor-principal-id": "user-1",
+          "x-mementra-client-id": "client-B",
+          "x-mementra-actor-principal-id": "user-1",
         },
       }).catch(() => {
         // expected
@@ -321,8 +321,8 @@ describe("handleHostBrowserResult — same-actor guard", () => {
         handleHostBrowserResult({
           body: { requestId, content: "ok", isError: false },
           headers: {
-            "x-vellum-client-id": "client-A",
-            "x-vellum-actor-principal-id": "user-2",
+            "x-mementra-client-id": "client-A",
+            "x-mementra-actor-principal-id": "user-2",
           },
         }),
       ).toThrow(ForbiddenError);
@@ -340,7 +340,7 @@ describe("handleHostBrowserResult — same-actor guard", () => {
       expect(() =>
         handleHostBrowserResult({
           body: { requestId, content: "ok", isError: false },
-          headers: { "x-vellum-client-id": "client-A" },
+          headers: { "x-mementra-client-id": "client-A" },
         }),
       ).toThrow(ForbiddenError);
     });
@@ -358,8 +358,8 @@ describe("handleHostBrowserResult — same-actor guard", () => {
         handleHostBrowserResult({
           body: { requestId, content: "ok", isError: false },
           headers: {
-            "x-vellum-client-id": "client-A",
-            "x-vellum-actor-principal-id": "user-1",
+            "x-mementra-client-id": "client-A",
+            "x-mementra-actor-principal-id": "user-1",
           },
         }),
       ).toThrow(ForbiddenError);
@@ -377,8 +377,8 @@ describe("handleHostBrowserResult — same-actor guard", () => {
       await handleHostBrowserResult({
         body: { requestId, content: "ok", isError: false },
         headers: {
-          "x-vellum-client-id": "client-A",
-          "x-vellum-actor-principal-id": "user-2",
+          "x-mementra-client-id": "client-A",
+          "x-mementra-actor-principal-id": "user-2",
         },
       }).catch(() => {
         // expected
@@ -415,7 +415,7 @@ describe("handleHostBrowserResult — same-actor guard", () => {
 
       const result = await handleHostBrowserResult({
         body: { requestId, content: "ok", isError: false },
-        headers: { "x-vellum-client-id": "anything" },
+        headers: { "x-mementra-client-id": "anything" },
       });
 
       expect(result).toEqual({ accepted: true });
@@ -433,7 +433,7 @@ describe("handleHostBrowserResult — same-actor guard", () => {
       expect(() =>
         handleHostBrowserResult({
           body: { requestId, content: "ok", isError: false },
-          headers: { "x-vellum-actor-principal-id": "user-attacker" },
+          headers: { "x-mementra-actor-principal-id": "user-attacker" },
         }),
       ).toThrow(ForbiddenError);
       expect(pendingInteractions.get(requestId)).toBeDefined();
@@ -449,7 +449,7 @@ describe("handleHostBrowserResult — same-actor guard", () => {
 
       const result = await handleHostBrowserResult({
         body: { requestId, content: "ok", isError: false },
-        headers: { "x-vellum-actor-principal-id": "user-owner" },
+        headers: { "x-mementra-actor-principal-id": "user-owner" },
       });
 
       expect(result).toEqual({ accepted: true });

@@ -11,12 +11,12 @@ import {
   pairedHostLabel,
   type Lockfile,
   type LockfileAssistant,
-} from "@vellumai/local-mode/contract";
+} from "@mementra/local-mode/contract";
 import {
   type CompanionSize,
   type CompanionSizeAxis,
-  type VellumCommand,
-} from "@vellumai/ipc-contract";
+  type MementraCommand,
+} from "@mementra/ipc-contract";
 
 import { onAvatarChange } from "./avatar";
 import { getName, onNameChange } from "./identity";
@@ -45,7 +45,7 @@ export type TrayMenuIcon =
 
 export interface TrayModelRuntime {
   accelerator: (
-    command: VellumCommand["kind"],
+    command: MementraCommand["kind"],
   ) => Pick<MenuItemConstructorOptions, "accelerator">;
   /**
    * Whether this platform has a companion surface at all.
@@ -59,7 +59,7 @@ export interface TrayModelRuntime {
   companionHidden: () => boolean;
   /** Which named size one axis of the companion surface is drawn at. */
   companionSize: (axis: CompanionSizeAxis) => CompanionSize;
-  dispatch: (command: VellumCommand) => void;
+  dispatch: (command: MementraCommand) => void;
   featureEnabled: (flag: string) => boolean;
   getLockfile: () => Lockfile;
   icon: (icon: TrayMenuIcon) => NativeImage | undefined;
@@ -210,7 +210,7 @@ const buildTrayMenu = (
     // belong in the switcher. Local/Docker lockfile entries are handled by
     // separate flows and would mis-route through the platform selection path.
     const assistants = lockfile.assistants.filter(
-      (a) => a.cloud === "vellum" || a.cloud === "paired",
+      (a) => a.cloud === "mementra" || a.cloud === "paired",
     );
     const activeId = lockfile.activeAssistant;
 

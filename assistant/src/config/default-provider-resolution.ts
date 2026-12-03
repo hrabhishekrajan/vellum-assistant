@@ -7,7 +7,7 @@
  * `setDefaultProvider`) live in `default-provider.ts`.
  */
 import { CHATGPT_SUBSCRIPTION_CONNECTION_NAME } from "../providers/inference/auth.js";
-import { VELLUM_MANAGED_CONNECTION_NAME } from "../providers/vellum-model-routing.js";
+import { MEMENTRA_MANAGED_CONNECTION_NAME } from "../providers/mementra-model-routing.js";
 import type { DefaultProviderConfig } from "./schemas/llm.js";
 import type { AssistantConfig } from "./types.js";
 
@@ -27,8 +27,8 @@ export function resolveDefaultConnectionName(
   if (dp.connectionName) {
     return dp.connectionName;
   }
-  if (dp.provider === "vellum") {
-    return VELLUM_MANAGED_CONNECTION_NAME;
+  if (dp.provider === "mementra") {
+    return MEMENTRA_MANAGED_CONNECTION_NAME;
   }
   if (dp.provider === "chatgpt") {
     return CHATGPT_SUBSCRIPTION_CONNECTION_NAME;

@@ -1,4 +1,4 @@
-import type { ConversationMessageToolCall } from "@vellumai/assistant-api";
+import type { ConversationMessageToolCall } from "@mementra/assistant-api";
 
 type ToolCallStateFields = Pick<
   ConversationMessageToolCall,
@@ -58,7 +58,7 @@ export function perceivedStartedAt(
  *
  * This defensive read should collapse to a single field check once the daemon
  * stamps the terminal fields consistently — see
- * https://github.com/vellum-ai/vellum-assistant/issues/33501.
+ * https://github.com/mementra-ai/mementra-assistant/issues/33501.
  */
 export function isToolCallRunning(tc: ToolCallStateFields): boolean {
   return !tc.isError && tc.result === undefined && tc.completedAt == null;

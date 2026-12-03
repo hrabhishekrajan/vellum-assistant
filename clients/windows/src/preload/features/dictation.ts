@@ -3,7 +3,7 @@ import { ipcRenderer, type IpcRendererEvent } from "electron";
 import type {
   BridgeCapabilityRegistry,
   CapabilityModule,
-} from "@vellumai/electron-desktop/capability-registry";
+} from "@mementra/electron-desktop/capability-registry";
 import {
   HELPER_DICTATION_FINALIZED_EVENT,
   HELPER_DICTATION_PARTIAL_EVENT,
@@ -21,8 +21,8 @@ import {
   type HelperState,
   type HotkeyEvent,
   type VoiceModeChordRegistrationResult,
-  type VellumBridge,
-} from "@vellumai/ipc-contract";
+  type MementraBridge,
+} from "@mementra/ipc-contract";
 
 const subscribe =
   <T>(channel: string) =>
@@ -43,7 +43,7 @@ const subscribe =
  * voice mode shortcut's bare-modifier chord with the helper's keyboard hook
  * instead.
  */
-const dictation: CapabilityModule<BridgeCapabilityRegistry<VellumBridge>> = {
+const dictation: CapabilityModule<BridgeCapabilityRegistry<MementraBridge>> = {
   id: "dictation",
   install: (registry) => {
     registry.contribute("helper", {
@@ -71,7 +71,7 @@ const dictation: CapabilityModule<BridgeCapabilityRegistry<VellumBridge>> = {
             pushAudio,
           ),
         pushAudioChunk: (chunk) => {
-          ipcRenderer.send("vellum:helper:dictation:audio", chunk);
+          ipcRenderer.send("mementra:helper:dictation:audio", chunk);
         },
         onPartial: subscribe<DictationPartialEvent>(
           HELPER_DICTATION_PARTIAL_EVENT,

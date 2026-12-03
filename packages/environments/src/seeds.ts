@@ -37,11 +37,11 @@ function portBlock(base: number): PortMap {
  * reach a local or per-developer web URL.
  *
  * The `/assistant` suffix is deliberate: booting on the bare host lands on
- * the marketing page, whose CTA redirects to `www.vellum.ai/assistant` and
+ * the marketing page, whose CTA redirects to `www.mementra.ai/assistant` and
  * bounces non-prod shells off their own host.
  *
  * NOTE: this module is loaded by Capacitor's single-file TS config loader
- * (via the `@vellumai/environments/seeds` subpath), which cannot follow the
+ * (via the `@mementra/environments/seeds` subpath), which cannot follow the
  * package index's `.js`-suffixed runtime re-exports. Keep this file's
  * imports type-only so it stays loadable on its own.
  */
@@ -64,27 +64,27 @@ export function cloudAssistantHubUrl(envName: string | undefined): string {
 export const SEEDS: Record<string, EnvironmentDefinition> = {
   production: {
     name: "production",
-    platformUrl: "https://platform.vellum.ai",
-    webUrl: "https://www.vellum.ai",
+    platformUrl: "https://platform.mementra.ai",
+    webUrl: "https://www.mementra.ai",
   },
   staging: {
     name: "staging",
-    platformUrl: "https://staging-platform.vellum.ai",
-    webUrl: "https://staging-assistant.vellum.ai",
+    platformUrl: "https://staging-platform.mementra.ai",
+    webUrl: "https://staging-assistant.mementra.ai",
     portsOverride: portBlock(17000),
   },
   test: {
     name: "test",
     // Non-functional URL — used only by unit tests for URL resolution, never
     // hit in production.
-    platformUrl: "https://test-platform.vellum.ai",
-    webUrl: "https://dev-assistant.vellum.ai",
+    platformUrl: "https://test-platform.mementra.ai",
+    webUrl: "https://dev-assistant.mementra.ai",
     portsOverride: portBlock(19000),
   },
   dev: {
     name: "dev",
-    platformUrl: "https://dev-platform.vellum.ai",
-    webUrl: "https://dev-assistant.vellum.ai",
+    platformUrl: "https://dev-platform.mementra.ai",
+    webUrl: "https://dev-assistant.mementra.ai",
     portsOverride: portBlock(18000),
   },
   local: {

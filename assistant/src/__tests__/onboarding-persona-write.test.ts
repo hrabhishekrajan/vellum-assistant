@@ -42,11 +42,11 @@ let mockWorkspaceDir: string = "";
 let mockGuardianDeliveries: GuardianDeliveryStub[] = [];
 let mockContactsByAddress: Record<string, { userFile: string | null }> = {};
 
-function seedVellumGuardian(userFile: string | null): void {
+function seedMementraGuardian(userFile: string | null): void {
   mockGuardianDeliveries = [
-    { channelType: "vellum", address: "vellum:self", status: "active" },
+    { channelType: "mementra", address: "mementra:self", status: "active" },
   ];
-  mockContactsByAddress["vellum:vellum:self"] = { userFile };
+  mockContactsByAddress["mementra:mementra:self"] = { userFile };
 }
 
 // ── Mock modules (must precede imports from the module under test) ──
@@ -124,7 +124,7 @@ afterEach(() => {
 
 describe("writeOnboardingSection", () => {
   test("writes section to guardian persona file when it exists", () => {
-    seedVellumGuardian("alice.md");
+    seedMementraGuardian("alice.md");
     const guardianPath = workspacePath("users/alice.md");
     mkdirSync(workspacePath("users"), { recursive: true });
     writeFileSync(guardianPath, "# User Profile\n\n- **Name:** Alice\n");
@@ -146,7 +146,7 @@ describe("writeOnboardingSection", () => {
   });
 
   test("renders user-confirmed research findings as nested bullets", () => {
-    seedVellumGuardian("alice.md");
+    seedMementraGuardian("alice.md");
     const guardianPath = workspacePath("users/alice.md");
     mkdirSync(workspacePath("users"), { recursive: true });
     writeFileSync(guardianPath, "# User Profile\n\n- **Name:** Alice\n");

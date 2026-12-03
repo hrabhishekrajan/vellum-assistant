@@ -48,10 +48,10 @@ describe("channel policy registry", () => {
   });
 
   test("getDeliverableChannels returns a non-empty array", () => {
-    // At minimum, vellum should always be deliverable.
+    // At minimum, mementra should always be deliverable.
     const deliverable = getDeliverableChannels();
     expect(deliverable.length).toBeGreaterThan(0);
-    expect(deliverable).toContain("vellum");
+    expect(deliverable).toContain("mementra");
   });
 
   test("getDeliverableChannels does not include channels with deliveryEnabled: false", () => {
@@ -97,7 +97,7 @@ describe("channel policy registry", () => {
   test("getConversationStrategy returns correct strategies per channel", () => {
     // Known assertions for current policy (regression guard)
     const expectedStrategies: [ChannelId, ConversationStrategy][] = [
-      ["vellum", "start_new_conversation"],
+      ["mementra", "start_new_conversation"],
       ["telegram", "continue_existing_conversation"],
       ["slack", "continue_existing_conversation"],
       ["phone", "not_deliverable"],
@@ -134,15 +134,15 @@ describe("channel policy registry", () => {
     expect(getConversationStrategy("phone")).toBe("not_deliverable");
   });
 
-  test("vellum-shared has no transport and receives no notifications", () => {
-    expect(isNotificationDeliverable("vellum-shared")).toBe(false);
-    expect(getConversationStrategy("vellum-shared")).toBe("not_deliverable");
-    expect(getTransportForChannel("vellum-shared")).toBeUndefined();
+  test("mementra-shared has no transport and receives no notifications", () => {
+    expect(isNotificationDeliverable("mementra-shared")).toBe(false);
+    expect(getConversationStrategy("mementra-shared")).toBe("not_deliverable");
+    expect(getTransportForChannel("mementra-shared")).toBeUndefined();
   });
 
-  test("deliverable channels include vellum and telegram", () => {
+  test("deliverable channels include mementra and telegram", () => {
     const deliverable = getDeliverableChannels();
-    expect(deliverable).toContain("vellum");
+    expect(deliverable).toContain("mementra");
     expect(deliverable).toContain("telegram");
   });
 

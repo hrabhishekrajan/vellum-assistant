@@ -3,8 +3,8 @@ import { ipcRenderer, type IpcRendererEvent } from "electron";
 import type {
   ConnectivityState,
   PowerEvent,
-  VellumBridge,
-} from "@vellumai/ipc-contract";
+  MementraBridge,
+} from "@mementra/ipc-contract";
 import {
   CONNECTIVITY_GET,
   CONNECTIVITY_RETRY,
@@ -17,13 +17,13 @@ import {
   IDENTITY_NAME,
   POWER_EVENT,
   STATUS_CONNECTION,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 import type {
   BridgeCapabilityRegistry,
   CapabilityModule,
-} from "@vellumai/electron-desktop/capability-registry";
+} from "@mementra/electron-desktop/capability-registry";
 
-const presence: CapabilityModule<BridgeCapabilityRegistry<VellumBridge>> = {
+const presence: CapabilityModule<BridgeCapabilityRegistry<MementraBridge>> = {
   id: "presence",
   install: (bridge) => {
     bridge.contribute("featureFlags", {

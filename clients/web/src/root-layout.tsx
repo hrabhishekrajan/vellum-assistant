@@ -43,7 +43,7 @@ import {
 } from "@/lib/local-mode";
 import { useOnboardingLogin } from "@/hooks/use-onboarding-login";
 import { setMenuPlatformSession } from "@/runtime/menu";
-import { useVellumCommands } from "@/runtime/vellum-commands";
+import { useMementraCommands } from "@/runtime/mementra-commands";
 import { handleToggleWatchCommand } from "@/runtime/watch-command";
 
 import { autoSendPromptState } from "@/utils/auto-send-prompt";
@@ -116,7 +116,7 @@ import { CreateAssistantDialog } from "@/components/create-assistant-dialog";
 import { RemoveFromDeviceDialog } from "@/components/remove-from-device-dialog";
 import { RetireConfirmDialog } from "@/components/retire-confirm-dialog";
 import { useTranslation } from "@/i18n";
-import { toast } from "@vellumai/design-library/components/toast";
+import { toast } from "@mementra/design-library/components/toast";
 import { answerDictationOffer } from "@/domains/chat/voice/dictation-offer-actions";
 import { answerCompanionPopover } from "@/domains/chat/companion-popover-actions";
 import { toggleCompanionPicker } from "@/domains/chat/companion-popover";
@@ -373,7 +373,7 @@ export function RootLayout() {
     [navigate],
   );
   // Inbound deep-link navigation + window activation. Mounted here
-  // (not in `ChatPage`) so a `vellum://thread/...` arriving while
+  // (not in `ChatPage`) so a `mementra://thread/...` arriving while
   // the user is on `/assistant/settings`, `/logs`, etc. still
   // navigates. The composer-pre-fill half lives in `ChatPage`'s
   // `useDeepLinkConsumer` because it owns `setInput`; the two
@@ -405,7 +405,7 @@ export function RootLayout() {
   const [createOpen, setCreateOpen] = useState(false);
   const { login } = useOnboardingLogin();
 
-  useVellumCommands({
+  useMementraCommands({
     openSettings: () => {
       void navigate(routes.settings.root);
     },

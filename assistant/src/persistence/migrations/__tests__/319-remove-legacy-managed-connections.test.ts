@@ -61,16 +61,16 @@ describe("migration 319 — remove legacy *-managed connections", () => {
     }
   });
 
-  test("leaves the vellum connection and personal connections untouched", () => {
+  test("leaves the mementra connection and personal connections untouched", () => {
     const db = createTestDb();
     migrateCreateProviderConnections(db);
-    insertConnection(db, "vellum", "vellum");
+    insertConnection(db, "mementra", "mementra");
     insertConnection(db, "anthropic-personal", "anthropic");
 
     migrateRemoveLegacyManagedConnections(db);
 
     const names = connectionNames(db);
-    expect(names).toContain("vellum");
+    expect(names).toContain("mementra");
     expect(names).toContain("anthropic-personal");
   });
 

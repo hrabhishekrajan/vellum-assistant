@@ -11,7 +11,7 @@ import {
 } from "bun:test";
 
 const WORKSPACE_DIR = mkdtempSync(join(tmpdir(), "skill-md-mtime-refresh-"));
-process.env.VELLUM_WORKSPACE_DIR = WORKSPACE_DIR;
+process.env.MEMENTRA_WORKSPACE_DIR = WORKSPACE_DIR;
 
 const seedGraphCalls: number[] = [];
 const seedV2Calls: number[] = [];

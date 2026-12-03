@@ -90,8 +90,8 @@ function seedGuardian(input: {
     [
       `${input.id}-ch`,
       input.id,
-      input.channelType ?? "vellum",
-      input.address ?? "vellum:self",
+      input.channelType ?? "mementra",
+      input.address ?? "mementra:self",
       input.verifiedAt ?? now,
       now,
     ],
@@ -125,10 +125,10 @@ function guardianUserFile(id: string): string | null {
 // ── Test workspace scaffold ───────────────────────────────────────
 
 function workspaceDir(): string {
-  const dir = process.env.VELLUM_WORKSPACE_DIR;
+  const dir = process.env.MEMENTRA_WORKSPACE_DIR;
   if (!dir) {
     throw new Error(
-      "VELLUM_WORKSPACE_DIR should be set by the test preload — aborting",
+      "MEMENTRA_WORKSPACE_DIR should be set by the test preload — aborting",
     );
   }
   return dir;
@@ -170,7 +170,7 @@ function customizedContent(): string {
 - Preferred name/reference: Chris
 - Pronouns: they/them
 - Work role: Engineer
-- Daily tools: Vellum, vim, tmux
+- Daily tools: Mementra, vim, tmux
 `;
 }
 
@@ -306,7 +306,7 @@ describe("workspace migration 031-drop-user-md", () => {
     expect(existsSync(userMdPath())).toBe(false);
   });
 
-  test("falls back to any guardian when no vellum-channel guardian exists", () => {
+  test("falls back to any guardian when no mementra-channel guardian exists", () => {
     seedGuardian({
       id: "guardian-5",
       displayName: "Carol",
@@ -325,14 +325,14 @@ describe("workspace migration 031-drop-user-md", () => {
     expect(existsSync(userMdPath())).toBe(false);
   });
 
-  test("prefers vellum-channel guardian over a more-recently-verified other guardian", () => {
-    // Older vellum guardian vs newer telegram guardian: vellum wins.
+  test("prefers mementra-channel guardian over a more-recently-verified other guardian", () => {
+    // Older mementra guardian vs newer telegram guardian: mementra wins.
     seedGuardian({
-      id: "guardian-vellum",
+      id: "guardian-mementra",
       displayName: "Vee",
       userFile: "vee.md",
-      channelType: "vellum",
-      address: "vellum:self",
+      channelType: "mementra",
+      address: "mementra:self",
       verifiedAt: 1_000,
     });
     seedGuardian({

@@ -33,14 +33,14 @@ const {
 const realFetch = globalThis.fetch;
 
 type WindowWithConfig = {
-  vellum?: unknown;
-  __VELLUM_CONFIG__?: { mode?: string };
+  mementra?: unknown;
+  __MEMENTRA_CONFIG__?: { mode?: string };
 };
 
 beforeEach(() => {
   // Injected config marks the web/dev branch as an available local-mode host,
   // so the HTTP transport runs rather than short-circuiting.
-  (window as WindowWithConfig).__VELLUM_CONFIG__ = {};
+  (window as WindowWithConfig).__MEMENTRA_CONFIG__ = {};
 });
 
 /** bun aliases `import.meta.env` to `process.env`, so this is the Vite dev flag. */
@@ -52,8 +52,8 @@ afterEach(() => {
   runningInElectron = false;
   delete process.env.DEV;
   globalThis.fetch = realFetch;
-  delete (window as { vellum?: unknown }).vellum;
-  delete (window as WindowWithConfig).__VELLUM_CONFIG__;
+  delete (window as { mementra?: unknown }).mementra;
+  delete (window as WindowWithConfig).__MEMENTRA_CONFIG__;
 });
 
 describe("hatchLocalAssistant", () => {
@@ -76,7 +76,7 @@ describe("hatchLocalAssistant", () => {
     expect(JSON.parse(init.body as string)).toEqual({ species: "openclaw" });
   });
 
-  test('defaults the species to "vellum" when the caller passes none', async () => {
+  test('defaults the species to "mementra" when the caller passes none', async () => {
     const fetchMock = mock(async () => ({ json: async () => ({ ok: true }) }));
     globalThis.fetch = fetchMock as unknown as typeof fetch;
 
@@ -86,7 +86,7 @@ describe("hatchLocalAssistant", () => {
       string,
       RequestInit,
     ];
-    expect(JSON.parse(init.body as string)).toEqual({ species: "vellum" });
+    expect(JSON.parse(init.body as string)).toEqual({ species: "mementra" });
   });
 
   test("web/dev host forwards the remote parameter when provided", async () => {
@@ -102,7 +102,7 @@ describe("hatchLocalAssistant", () => {
       RequestInit,
     ];
     expect(JSON.parse(init.body as string)).toEqual({
-      species: "vellum",
+      species: "mementra",
       remote: "docker",
     });
   });
@@ -115,13 +115,13 @@ describe("hatchLocalAssistant", () => {
     });
     globalThis.fetch = fetchMock as unknown as typeof fetch;
     (
-      window as unknown as { vellum: { localMode: { hatch: typeof hatch } } }
-    ).vellum = { localMode: { hatch } };
+      window as unknown as { mementra: { localMode: { hatch: typeof hatch } } }
+    ).mementra = { localMode: { hatch } };
 
-    const result = await hatchLocalAssistant("vellum");
+    const result = await hatchLocalAssistant("mementra");
 
     expect(result).toEqual({ ok: true, assistantId: "electron-1" });
-    expect(hatch).toHaveBeenCalledWith("vellum", undefined);
+    expect(hatch).toHaveBeenCalledWith("mementra", undefined);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -136,13 +136,13 @@ describe("hatchLocalAssistant", () => {
     });
     globalThis.fetch = fetchMock as unknown as typeof fetch;
     (
-      window as unknown as { vellum: { localMode: { hatch: typeof hatch } } }
-    ).vellum = { localMode: { hatch } };
+      window as unknown as { mementra: { localMode: { hatch: typeof hatch } } }
+    ).mementra = { localMode: { hatch } };
 
-    const result = await hatchLocalAssistant("vellum", "docker");
+    const result = await hatchLocalAssistant("mementra", "docker");
 
     expect(result).toEqual({ ok: true, assistantId: "electron-docker-1" });
-    expect(hatch).toHaveBeenCalledWith("vellum", "docker");
+    expect(hatch).toHaveBeenCalledWith("mementra", "docker");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
@@ -150,8 +150,8 @@ describe("hatchLocalAssistant", () => {
 const setElectronBridge = (localMode: Record<string, unknown>): void => {
   runningInElectron = true;
   (
-    window as unknown as { vellum: { localMode: Record<string, unknown> } }
-  ).vellum = { localMode };
+    window as unknown as { mementra: { localMode: Record<string, unknown> } }
+  ).mementra = { localMode };
 };
 
 describe("loadLockfileHost", () => {
@@ -934,7 +934,7 @@ describe("canReadAvatarFromLocalHost", () => {
 
   test("is false when no local-mode host is available", () => {
     onViteDevHost();
-    delete (window as WindowWithConfig).__VELLUM_CONFIG__;
+    delete (window as WindowWithConfig).__MEMENTRA_CONFIG__;
     expect(canReadAvatarFromLocalHost()).toBe(false);
   });
 });
@@ -1023,22 +1023,22 @@ describe("requiresGuardianReprovision", () => {
 describe("isLocalModeHostAvailable", () => {
   test("true on the Electron host regardless of injected config", () => {
     runningInElectron = true;
-    delete (window as WindowWithConfig).__VELLUM_CONFIG__;
+    delete (window as WindowWithConfig).__MEMENTRA_CONFIG__;
     expect(isLocalModeHostAvailable()).toBe(true);
   });
 
   test("true on a web/dev host that injects runtime config", () => {
-    (window as WindowWithConfig).__VELLUM_CONFIG__ = {};
+    (window as WindowWithConfig).__MEMENTRA_CONFIG__ = {};
     expect(isLocalModeHostAvailable()).toBe(true);
   });
 
   test("false on the managed static build (no injected config)", () => {
-    delete (window as WindowWithConfig).__VELLUM_CONFIG__;
+    delete (window as WindowWithConfig).__MEMENTRA_CONFIG__;
     expect(isLocalModeHostAvailable()).toBe(false);
   });
 
   test("false in remote-gateway mode — the ingress 404s /assistant/__local/*", () => {
-    (window as WindowWithConfig).__VELLUM_CONFIG__ = { mode: "remote-gateway" };
+    (window as WindowWithConfig).__MEMENTRA_CONFIG__ = { mode: "remote-gateway" };
     expect(isLocalModeHostAvailable()).toBe(false);
   });
 });
@@ -1061,7 +1061,7 @@ describe("web/dev transport resilience", () => {
   });
 
   test("wake short-circuits without a request when no local-mode host is available", async () => {
-    delete (window as WindowWithConfig).__VELLUM_CONFIG__;
+    delete (window as WindowWithConfig).__MEMENTRA_CONFIG__;
     const fetchMock = mock(async () => {
       throw new Error("fetch must not run when the host is unavailable");
     });
@@ -1095,7 +1095,7 @@ describe("web/dev transport resilience", () => {
   });
 
   test("avatar short-circuits without a request when no local-mode host is available", async () => {
-    delete (window as WindowWithConfig).__VELLUM_CONFIG__;
+    delete (window as WindowWithConfig).__MEMENTRA_CONFIG__;
     const fetchMock = mock(async () => {
       throw new Error("fetch must not run when the host is unavailable");
     });
@@ -1107,7 +1107,7 @@ describe("web/dev transport resilience", () => {
   });
 
   test("status short-circuits without a request when no local-mode host is available", async () => {
-    delete (window as WindowWithConfig).__VELLUM_CONFIG__;
+    delete (window as WindowWithConfig).__MEMENTRA_CONFIG__;
     const fetchMock = mock(async () => {
       throw new Error("fetch must not run when the host is unavailable");
     });

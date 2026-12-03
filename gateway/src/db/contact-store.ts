@@ -5,11 +5,11 @@ import { and, desc, eq, gt, ne, sql } from "drizzle-orm";
 import {
   isBindingDemotion,
   type RiskThreshold,
-} from "@vellumai/gateway-client";
+} from "@mementra/gateway-client";
 import {
   type AssistantContactMetadata,
   type ContactRead,
-} from "@vellumai/gateway-client/gateway-ipc-contracts";
+} from "@mementra/gateway-client/gateway-ipc-contracts";
 
 import { type GatewayDb, getGatewayDb } from "./connection.js";
 import { parseContactAutoApproveThreshold } from "./contact-auto-approve-threshold.js";
@@ -45,7 +45,7 @@ export const GUARDIAN_BINDING_REVOKE_REASON = "guardian_binding_revoked";
  * The channel a shared-conversation principal is recorded on. Written only by
  * {@link writeSharedPrincipalChannel}.
  */
-export const SHARED_PRINCIPAL_CHANNEL_TYPE = "vellum-shared";
+export const SHARED_PRINCIPAL_CHANNEL_TYPE = "mementra-shared";
 
 /**
  * Channel types the generic contact writes refuse. Rows under one of these
@@ -63,9 +63,9 @@ export function assertChannelTypeWritable(type: string): void {
 }
 
 /**
- * The only writer of `vellum-shared` rows. Binds `principalId` to the
+ * The only writer of `mementra-shared` rows. Binds `principalId` to the
  * contact-role contact `contactId` and records it as that contact's active
- * `vellum-shared` channel, both or neither. Synchronous, so a caller can
+ * `mementra-shared` channel, both or neither. Synchronous, so a caller can
  * compose it with other gateway writes in one transaction.
  *
  * Throws {@link BindContactPrincipalError} when the contact is missing, is not

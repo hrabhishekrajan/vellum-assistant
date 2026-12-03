@@ -369,8 +369,8 @@ describe("LiveVoiceSession assistant turn", () => {
     expect(voiceTurnOptions).toMatchObject({
       conversationId: "conversation-123",
       voiceSessionId: "session-123",
-      userMessageChannel: "vellum",
-      assistantMessageChannel: "vellum",
+      userMessageChannel: "mementra",
+      assistantMessageChannel: "mementra",
       userMessageInterface: "macos",
       assistantMessageInterface: "macos",
       content: "hello world",

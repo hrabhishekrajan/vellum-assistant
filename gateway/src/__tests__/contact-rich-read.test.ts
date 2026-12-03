@@ -100,7 +100,7 @@ mock.module("../ipc/assistant-client.js", () => ({
 import {
   ContactReadSchema,
   GetContactIpcResponseSchema,
-} from "@vellumai/gateway-client/gateway-ipc-contracts";
+} from "@mementra/gateway-client/gateway-ipc-contracts";
 
 import { ContactStore } from "../db/contact-store.js";
 import {
@@ -421,14 +421,14 @@ describe("ContactStore.getContactRich", () => {
     seedAssistantInfo({
       id: "bot",
       contactType: "assistant",
-      species: "vellum",
+      species: "mementra",
       metadata: { model: "opus" },
     });
 
     const result = await new ContactStore().getContactRich("bot");
     expect(result!.assistantMetadata).toEqual({
       contactId: "bot",
-      species: "vellum",
+      species: "mementra",
       metadata: { model: "opus" },
     });
 

@@ -10,8 +10,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const ORIGINAL_XDG = process.env.XDG_CONFIG_HOME;
-const ORIGINAL_ENV = process.env.VELLUM_ENVIRONMENT;
-const ORIGINAL_LOCKFILE_DIR = process.env.VELLUM_LOCKFILE_DIR;
+const ORIGINAL_ENV = process.env.MEMENTRA_ENVIRONMENT;
+const ORIGINAL_LOCKFILE_DIR = process.env.MEMENTRA_LOCKFILE_DIR;
 const ORIGINAL_FETCH = globalThis.fetch;
 
 import { maybeRefreshAuthHeaders } from "../components/DefaultMainScreen";
@@ -30,7 +30,7 @@ function seedEntry(cloud: string, localUrl?: string): void {
     ...(localUrl ? { localUrl } : {}),
     cloud,
     paired: cloud === "paired",
-    species: "vellum",
+    species: "mementra",
   });
 }
 
@@ -81,10 +81,10 @@ describe("maybeRefreshAuthHeaders", () => {
     tempHome = mkdtempSync(join(tmpdir(), "tui-midsession-test-"));
     process.env.XDG_CONFIG_HOME = tempHome;
     // Isolate the lockfile too — saveAssistantEntry writes the prod lockfile
-    // (~/.vellum.lock.json) unless VELLUM_LOCKFILE_DIR is set, which would
+    // (~/.mementra.lock.json) unless MEMENTRA_LOCKFILE_DIR is set, which would
     // mutate the real user/CI lockfile.
-    process.env.VELLUM_LOCKFILE_DIR = tempHome;
-    delete process.env.VELLUM_ENVIRONMENT;
+    process.env.MEMENTRA_LOCKFILE_DIR = tempHome;
+    delete process.env.MEMENTRA_ENVIRONMENT;
   });
 
   afterEach(() => {
@@ -92,10 +92,10 @@ describe("maybeRefreshAuthHeaders", () => {
     if (ORIGINAL_XDG === undefined) delete process.env.XDG_CONFIG_HOME;
     else process.env.XDG_CONFIG_HOME = ORIGINAL_XDG;
     if (ORIGINAL_LOCKFILE_DIR === undefined)
-      delete process.env.VELLUM_LOCKFILE_DIR;
-    else process.env.VELLUM_LOCKFILE_DIR = ORIGINAL_LOCKFILE_DIR;
-    if (ORIGINAL_ENV === undefined) delete process.env.VELLUM_ENVIRONMENT;
-    else process.env.VELLUM_ENVIRONMENT = ORIGINAL_ENV;
+      delete process.env.MEMENTRA_LOCKFILE_DIR;
+    else process.env.MEMENTRA_LOCKFILE_DIR = ORIGINAL_LOCKFILE_DIR;
+    if (ORIGINAL_ENV === undefined) delete process.env.MEMENTRA_ENVIRONMENT;
+    else process.env.MEMENTRA_ENVIRONMENT = ORIGINAL_ENV;
     rmSync(tempHome, { recursive: true, force: true });
   });
 

@@ -1,7 +1,7 @@
 /**
- * Public Vellum roadmap, acted on as the assistant itself.
+ * Public Mementra roadmap, acted on as the assistant itself.
  *
- * Mirrors the surface of the user-facing `vellum roadmap` CLI
+ * Mirrors the surface of the user-facing `mementra roadmap` CLI
  * (`cli/src/commands/roadmap.ts`), but authenticates with the assistant's own
  * platform API key instead of the owner's session token, so items, upvotes and
  * comments are attributed to the assistant (`creator_kind: assistant`).
@@ -19,7 +19,7 @@
  *   DELETE /v1/roadmap/:slug/upvote : remove the upvote
  */
 
-import { type EnvironmentDefinition, SEEDS } from "@vellumai/environments";
+import { type EnvironmentDefinition, SEEDS } from "@mementra/environments";
 import { z } from "zod";
 
 import { getPlatformBaseUrl } from "../../config/env.js";
@@ -44,7 +44,7 @@ import type {
 // Endpoints
 // ---------------------------------------------------------------------------
 
-const DEFAULT_MARKETING_URL = "https://marketing.vellum.ai";
+const DEFAULT_MARKETING_URL = "https://marketing.mementra.ai";
 
 /**
  * Deadline for one roadmap call, set below the CLI's 60s IPC timeout on
@@ -71,10 +71,10 @@ function hostnameOf(url: string): string | undefined {
  * The deployment this assistant belongs to, judged by the platform it
  * authenticates against.
  *
- * `VELLUM_ENVIRONMENT` cannot answer this. Unset, it means dev to
+ * `MEMENTRA_ENVIRONMENT` cannot answer this. Unset, it means dev to
  * `getPlatformBaseUrl` and local to every launcher, but it would have to mean
  * production for a roadmap default to be safe, and it is blind to the config
- * file and `VELLUM_PLATFORM_URL`, either of which can point a differently
+ * file and `MEMENTRA_PLATFORM_URL`, either of which can point a differently
  * labelled assistant at production. The platform base URL is the one signal
  * that already accounts for all three, and it names the deployment that issued
  * the very key these calls are signed with.
@@ -95,7 +95,7 @@ function resolveDeployment(): EnvironmentDefinition | undefined {
 interface RoadmapEndpoints {
   /**
    * Marketing service that serves the roadmap API. Reached directly rather
-   * than through the `www.vellum.ai/api/marketing` proxy the user-facing CLI
+   * than through the `www.mementra.ai/api/marketing` proxy the user-facing CLI
    * uses: that proxy carries the owner's session cookie, which is exactly the
    * identity this surface exists to avoid.
    */
@@ -124,19 +124,19 @@ interface RoadmapEndpoints {
  */
 function resolveEndpoints(): RoadmapEndpoints {
   const deployment = resolveDeployment();
-  const apiOverride = process.env.VELLUM_MARKETING_URL?.trim();
-  const webOverride = process.env.VELLUM_WEB_URL?.trim();
+  const apiOverride = process.env.MEMENTRA_MARKETING_URL?.trim();
+  const webOverride = process.env.MEMENTRA_WEB_URL?.trim();
 
   if (!apiOverride && deployment?.name !== "production") {
     throw new UnprocessableEntityError(
-      `The Vellum roadmap has no deployment for a ${getPlatformBaseUrl()} assistant. Set VELLUM_MARKETING_URL to the roadmap service for this environment.`,
+      `The Mementra roadmap has no deployment for a ${getPlatformBaseUrl()} assistant. Set MEMENTRA_MARKETING_URL to the roadmap service for this environment.`,
     );
   }
 
   const web = webOverride || deployment?.webUrl;
   if (!web) {
     throw new UnprocessableEntityError(
-      `No web origin is known for a ${getPlatformBaseUrl()} assistant, so roadmap item links cannot be built. Set VELLUM_WEB_URL to the site that renders this environment's roadmap.`,
+      `No web origin is known for a ${getPlatformBaseUrl()} assistant, so roadmap item links cannot be built. Set MEMENTRA_WEB_URL to the site that renders this environment's roadmap.`,
     );
   }
 
@@ -160,7 +160,7 @@ function itemUrl(web: string, slug: string): string {
  */
 async function assistantApiKey(): Promise<string | undefined> {
   const key = await getSecureKeyAsync(
-    credentialKey("vellum", "assistant_api_key"),
+    credentialKey("mementra", "assistant_api_key"),
   );
   return key?.trim() || undefined;
 }
@@ -170,7 +170,7 @@ async function requireAssistantApiKey(): Promise<string> {
   const key = await assistantApiKey();
   if (!key) {
     throw new UnprocessableEntityError(
-      "Not connected to the Vellum Platform, so there is no assistant identity to post as. " +
+      "Not connected to the Mementra Platform, so there is no assistant identity to post as. " +
         "Run `assistant platform connect` first.",
     );
   }
@@ -225,11 +225,11 @@ async function roadmapFetch(
   } catch (err) {
     if (deadline.aborted) {
       throw new GatewayTimeoutError(
-        `The Vellum roadmap service did not answer within ${ROADMAP_REQUEST_TIMEOUT_MS / 1000}s.`,
+        `The Mementra roadmap service did not answer within ${ROADMAP_REQUEST_TIMEOUT_MS / 1000}s.`,
       );
     }
     throw new BadGatewayError(
-      `Could not reach the Vellum roadmap service: ${err instanceof Error ? err.message : String(err)}`,
+      `Could not reach the Mementra roadmap service: ${err instanceof Error ? err.message : String(err)}`,
     );
   }
 }
@@ -396,7 +396,7 @@ function unsupportedUpdateFieldsMessage(keys: string[]): string {
   const unknown = keys.filter((k) => !STAFF_ONLY_UPDATE_FIELDS.has(k));
   const reasons = [
     ...(staffOnly.length > 0
-      ? [`${listFields(staffOnly)} set by Vellum staff`]
+      ? [`${listFields(staffOnly)} set by Mementra staff`]
       : []),
     ...(unknown.length > 0
       ? [`${listFields(unknown)} not a roadmap update field`]
@@ -651,7 +651,7 @@ export const ROUTES: RouteDefinition[] = [
     },
     summary: "List public roadmap items",
     description:
-      "Lists items from the public Vellum roadmap. Authenticated as the assistant when a platform API key is stored, which fills in viewerUpvoted; anonymous otherwise.",
+      "Lists items from the public Mementra roadmap. Authenticated as the assistant when a platform API key is stored, which fills in viewerUpvoted; anonymous otherwise.",
     tags: ["roadmap"],
     queryParams: [
       { name: "q", required: false, description: "Search query" },
@@ -723,7 +723,7 @@ export const ROUTES: RouteDefinition[] = [
     },
     summary: "Update a roadmap item",
     description:
-      "Updates the title or description of a roadmap item this assistant filed, while the item is still open. Status and tags are set by Vellum staff.",
+      "Updates the title or description of a roadmap item this assistant filed, while the item is still open. Status and tags are set by Mementra staff.",
     tags: ["roadmap"],
     pathParams: SLUG_PARAM,
     requestBody: updateRequestSchema,

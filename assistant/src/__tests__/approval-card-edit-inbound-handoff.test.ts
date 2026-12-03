@@ -19,10 +19,10 @@ mock.module("../daemon/conversation-registry.js", () => ({
 }));
 
 mock.module("../runtime/local-actor-identity.js", () => ({
-  findLocalGuardianPrincipalId: async () => "vellum-principal-1",
+  findLocalGuardianPrincipalId: async () => "mementra-principal-1",
 }));
 
-import type { TrustVerdict } from "@vellumai/gateway-client";
+import type { TrustVerdict } from "@mementra/gateway-client";
 
 import type { Conversation } from "../daemon/conversation.js";
 import * as providers from "../messaging/providers/index.js";
@@ -65,7 +65,7 @@ function guardianVerdict(): TrustVerdict {
     policy: "allow",
     guardianExternalUserId: GUARDIAN,
     guardianDeliveryChatId: CHAT_ID,
-    guardianPrincipalId: "vellum-principal-1",
+    guardianPrincipalId: "mementra-principal-1",
   } satisfies TrustVerdict;
 }
 

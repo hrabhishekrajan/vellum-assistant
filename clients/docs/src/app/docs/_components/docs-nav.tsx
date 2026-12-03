@@ -132,8 +132,8 @@ const NAV_ITEMS: DocsNavItem[] = [
     icon: icon(Rocket),
     children: [
       {
-        label: "What is Vellum?",
-        href: "/docs/getting-started/what-is-vellum",
+        label: "What is Mementra?",
+        href: "/docs/getting-started/what-is-mementra",
         icon: icon(Sparkles),
       },
       {

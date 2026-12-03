@@ -1,10 +1,10 @@
 ---
 name: gmail-trigger
 description: "Beta. Act on new Gmail as it arrives: get pinged only for urgent mail, digest newsletters, forward invoices — any standing instruction, across one or several accounts."
-compatibility: "Designed for Vellum personal assistants"
+compatibility: "Designed for Mementra personal assistants"
 metadata:
   emoji: "📬"
-  vellum:
+  mementra:
     category: "email"
     display-name: "Gmail Triggers (Beta)"
     includes: ["schedule"]
@@ -39,7 +39,7 @@ The trigger reads Gmail through the user's Google OAuth connection with Gmail re
 assistant oauth status google
 ```
 
-If no connection is found, load the `vellum-oauth-integrations` skill — it evaluates whether managed or your-own mode is appropriate and guides the user through connecting. Managed (proxy) and your-own OAuth both work — `poll.ts` calls Gmail via `assistant oauth request`, which resolves either automatically.
+If no connection is found, load the `mementra-oauth-integrations` skill — it evaluates whether managed or your-own mode is appropriate and guides the user through connecting. Managed (proxy) and your-own OAuth both work — `poll.ts` calls Gmail via `assistant oauth request`, which resolves either automatically.
 
 ### 2. Choose the accounts to watch
 
@@ -58,7 +58,7 @@ By default the trigger starts from now and never escalates pre-existing email. A
 Create a recurring **script-mode** schedule (default cadence every 15 minutes unless the user asks for a different one) whose command runs the schedule's own copy of the poll script with the flags chosen above:
 
 ```
-bun "$VELLUM_WORKSPACE_DIR/schedules/$__SCHEDULE_ID/poll.ts" --account you@example.com --action-prompt 'Summarize new email; flag anything urgent'
+bun "$MEMENTRA_WORKSPACE_DIR/schedules/$__SCHEDULE_ID/poll.ts" --account you@example.com --action-prompt 'Summarize new email; flag anything urgent'
 ```
 
 Pass `timeout_ms: 900000` — the poll's runtime includes the woken assistant turn. Single-quote the action prompt (the command runs through `sh`). All configuration lives in this command string, so it is visible in the schedule and editable later with `assistant schedules update <id> --script "..."`.
@@ -68,8 +68,8 @@ Pass `timeout_ms: 900000` — the poll's runtime includes the woken assistant tu
 Read the schedule id from the create result, then:
 
 ```bash
-mkdir -p "$VELLUM_WORKSPACE_DIR/schedules/<id>"
-cp "$VELLUM_WORKSPACE_DIR/skills/gmail-trigger/scripts/poll.ts" "$VELLUM_WORKSPACE_DIR/schedules/<id>/poll.ts"
+mkdir -p "$MEMENTRA_WORKSPACE_DIR/schedules/<id>"
+cp "$MEMENTRA_WORKSPACE_DIR/skills/gmail-trigger/scripts/poll.ts" "$MEMENTRA_WORKSPACE_DIR/schedules/<id>/poll.ts"
 ```
 
 The schedule owns this copy — customizations made to it are never touched by skill upgrades. `poll.ts` self-provisions its state on first run; create nothing else.
@@ -100,4 +100,4 @@ The first run records `{"ok":true,"new":0,"accounts":[{"account":"you@example.co
 - Update to a newer shipped script: re-copy `poll.ts` from the skill directory into `schedules/<id>/`, re-applying any custom edits.
 - Pause / resume: disable / enable the schedule.
 - Remove: delete the schedule; optionally clean up its `schedules/<id>/` directory.
-- If polls start failing on auth, try `assistant oauth ping google` (often refreshes an expired token); if that fails, load the `vellum-oauth-integrations` skill to reconnect.
+- If polls start failing on auth, try `assistant oauth ping google` (often refreshes an expired token); if that fails, load the `mementra-oauth-integrations` skill to reconnect.

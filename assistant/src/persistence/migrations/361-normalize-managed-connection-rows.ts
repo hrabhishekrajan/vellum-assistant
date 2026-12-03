@@ -1,26 +1,26 @@
 import { type DrizzleDb, getSqliteFrom } from "../db-connection.js";
 
-const VELLUM_PROVIDER = "vellum";
+const MEMENTRA_PROVIDER = "mementra";
 const PLATFORM_AUTH_JSON = JSON.stringify({ type: "platform" });
 
 /**
  * Reconcile `provider_connections` rows so platform auth and provider
- * "vellum" always pair. The two columns record the same fact (the managed,
+ * "mementra" always pair. The two columns record the same fact (the managed,
  * platform-billed route); auth derivation sets them together and the
  * connection routes reject writes that split them, but rows written before
  * that guard can disagree. The provider column is the authoritative managed
- * signal (`isVellumManagedConnection`), so mismatched rows must converge:
+ * signal (`isMementraManagedConnection`), so mismatched rows must converge:
  *
- * - Platform auth with any other provider: the provider becomes "vellum".
+ * - Platform auth with any other provider: the provider becomes "mementra".
  *   These rows dispatch through the managed proxy (transport selection keys
  *   on the managed identity), so normalizing the provider preserves billing
  *   and transport behavior, while normalizing the auth instead would
  *   silently turn a platform-billed row into a keyless BYOK row. This also
- *   heals a stuck pre-consolidation canonical row (name "vellum", concrete
+ *   heals a stuck pre-consolidation canonical row (name "mementra", concrete
  *   provider, platform auth) that boot seeding skips because its provider
  *   differs from the sentinel.
- * - Provider "vellum" with any other auth: the auth becomes
- *   `{"type":"platform"}`. A vellum row means the managed route by
+ * - Provider "mementra" with any other auth: the auth becomes
+ *   `{"type":"platform"}`. A mementra row means the managed route by
  *   definition, and non-platform auth on it never yields a usable adapter.
  *
  * Rows whose auth column is not valid JSON are left alone (the DB loaders
@@ -59,13 +59,13 @@ export function migrateNormalizeManagedConnectionRows(
       continue;
     }
 
-    if (authType === "platform" && row.provider !== VELLUM_PROVIDER) {
+    if (authType === "platform" && row.provider !== MEMENTRA_PROVIDER) {
       raw
         .prepare(
           `UPDATE provider_connections SET provider = ?, updated_at = ? WHERE name = ?`,
         )
-        .run(VELLUM_PROVIDER, now, row.name);
-    } else if (row.provider === VELLUM_PROVIDER && authType !== "platform") {
+        .run(MEMENTRA_PROVIDER, now, row.name);
+    } else if (row.provider === MEMENTRA_PROVIDER && authType !== "platform") {
       raw
         .prepare(
           `UPDATE provider_connections SET auth = ?, updated_at = ? WHERE name = ?`,

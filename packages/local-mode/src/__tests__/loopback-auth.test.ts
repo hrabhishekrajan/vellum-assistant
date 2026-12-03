@@ -96,7 +96,7 @@ describe("isActiveAssistant", () => {
   });
 
   function makeTempDir(): string {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vellum-local-mode-test-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mementra-local-mode-test-"));
     tempDirs.push(dir);
     return dir;
   }

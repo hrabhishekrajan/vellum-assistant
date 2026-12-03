@@ -1,4 +1,4 @@
-import { createPermissionSetupBridge } from "@vellumai/electron-desktop/preload";
+import { createPermissionSetupBridge } from "@mementra/electron-desktop/preload";
 import {
   contextBridge,
   ipcRenderer,
@@ -6,10 +6,10 @@ import {
   type IpcRendererEvent,
 } from "electron";
 
-import { createLocalModeBridge } from "@vellumai/electron-desktop/local-mode-bridge";
-import { createFileOpenPreloadBridge } from "@vellumai/electron-desktop/file-open-preload";
+import { createLocalModeBridge } from "@mementra/electron-desktop/local-mode-bridge";
+import { createFileOpenPreloadBridge } from "@mementra/electron-desktop/file-open-preload";
 
-import type { Lockfile, LockfileWriteResult } from "@vellumai/local-mode";
+import type { Lockfile, LockfileWriteResult } from "@mementra/local-mode";
 import type {
   AppVersionInfo,
   AssistantStatus,
@@ -59,12 +59,12 @@ import type {
   SystemPermissionsState,
   TextInsertionResult,
   UpdateState,
-  VellumBridge,
-  VellumCommand,
+  MementraBridge,
+  MementraCommand,
   VoiceActivityContent,
   VoiceActivityControl,
   VoiceActivityStart,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 import {
   DIAGNOSTICS_SET_SHARE,
   FEATURE_FLAGS_SET,
@@ -83,7 +83,7 @@ import {
   HELPER_HOTKEY_SET_MODIFIER_HOLD,
   HELPER_INPUT_ACTIVITY_EVENT,
   HELPER_INPUT_SET_ACTIVITY_WATCH,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 import {
   createBundleConfirmBridge,
   createDeepLinksBridge,
@@ -93,7 +93,7 @@ import {
   createLaunchAtLoginBridge,
   createNotificationsBridge,
   createUpdateBridge,
-} from "@vellumai/electron-desktop/preload";
+} from "@mementra/electron-desktop/preload";
 
 export type {
   AppVersionInfo,
@@ -118,12 +118,12 @@ export type {
   SystemPermissionsState,
   TextInsertionResult,
   UpdateState,
-  VellumBridge,
-  VellumCommand,
+  MementraBridge,
+  MementraCommand,
 };
 
 const notImplemented = (name: string) => (): Promise<never> =>
-  Promise.reject(new Error(`window.vellum.${name} is not implemented yet`));
+  Promise.reject(new Error(`window.mementra.${name} is not implemented yet`));
 
 const subscribeDictationEvent =
   (channel: string) =>
@@ -142,26 +142,26 @@ const subscribeDictationEvent =
 
 const fileOpenBridge = createFileOpenPreloadBridge({ ipcRenderer, webUtils });
 
-const bridge: VellumBridge = {
+const bridge: MementraBridge = {
   platform: "electron",
   hostOS: "macos",
   app: {
     versionInfo: (): Promise<AppVersionInfo> =>
-      ipcRenderer.invoke("vellum:app:versionInfo") as Promise<AppVersionInfo>,
+      ipcRenderer.invoke("mementra:app:versionInfo") as Promise<AppVersionInfo>,
     openWebsite: (): Promise<void> =>
-      ipcRenderer.invoke("vellum:app:openWebsite") as Promise<void>,
+      ipcRenderer.invoke("mementra:app:openWebsite") as Promise<void>,
   },
   text: {
     insertIntoFrontApp: (text: string): Promise<TextInsertionResult> =>
       ipcRenderer.invoke(
-        "vellum:text:insertIntoFrontApp",
+        "mementra:text:insertIntoFrontApp",
         text,
       ) as Promise<TextInsertionResult>,
     openAutomationSettings: (): Promise<void> =>
-      ipcRenderer.invoke("vellum:text:openAutomationSettings") as Promise<void>,
+      ipcRenderer.invoke("mementra:text:openAutomationSettings") as Promise<void>,
     undoInFrontApp: (): Promise<TextInsertionResult> =>
       ipcRenderer.invoke(
-        "vellum:text:undoInFrontApp",
+        "mementra:text:undoInFrontApp",
       ) as Promise<TextInsertionResult>,
   },
   auth: {
@@ -169,15 +169,15 @@ const bridge: VellumBridge = {
       loginHint?: string;
       intent?: string;
     }): Promise<{ sessionToken: string }> =>
-      ipcRenderer.invoke("vellum:auth:startOAuth", options) as Promise<{
+      ipcRenderer.invoke("mementra:auth:startOAuth", options) as Promise<{
         sessionToken: string;
       }>,
     cancelOAuth: (): Promise<void> =>
-      ipcRenderer.invoke("vellum:auth:cancelOAuth") as Promise<void>,
+      ipcRenderer.invoke("mementra:auth:cancelOAuth") as Promise<void>,
     getSessionToken: (): string | null =>
-      ipcRenderer.sendSync("vellum:auth:getSessionToken") as string | null,
+      ipcRenderer.sendSync("mementra:auth:getSessionToken") as string | null,
     signOut: (): Promise<void> =>
-      ipcRenderer.invoke("vellum:auth:signOut") as Promise<void>,
+      ipcRenderer.invoke("mementra:auth:signOut") as Promise<void>,
   },
   hotkeys: createHotkeysBridge(ipcRenderer),
   launchAtLogin: createLaunchAtLoginBridge(ipcRenderer),
@@ -192,20 +192,20 @@ const bridge: VellumBridge = {
     },
   },
   helper: {
-    ping: () => ipcRenderer.invoke("vellum:helper:ping") as Promise<"pong">,
+    ping: () => ipcRenderer.invoke("mementra:helper:ping") as Promise<"pong">,
     getState: () =>
-      ipcRenderer.invoke("vellum:helper:state:get") as Promise<HelperState>,
+      ipcRenderer.invoke("mementra:helper:state:get") as Promise<HelperState>,
     restart: () =>
       ipcRenderer.invoke(
-        "vellum:helper:restart",
+        "mementra:helper:restart",
       ) as Promise<HelperRestartResult>,
     onState: (callback) => {
       const handler = (_event: IpcRendererEvent, payload: HelperState) => {
         callback(payload);
       };
-      ipcRenderer.on("vellum:helper:state", handler);
+      ipcRenderer.on("mementra:helper:state", handler);
       return () => {
-        ipcRenderer.off("vellum:helper:state", handler);
+        ipcRenderer.off("mementra:helper:state", handler);
       };
     },
     hotkey: {
@@ -229,9 +229,9 @@ const bridge: VellumBridge = {
         const handler = (_event: IpcRendererEvent, payload: HotkeyEvent) => {
           callback(payload);
         };
-        ipcRenderer.on("vellum:helper:hotkey:event", handler);
+        ipcRenderer.on("mementra:helper:hotkey:event", handler);
         return () => {
-          ipcRenderer.off("vellum:helper:hotkey:event", handler);
+          ipcRenderer.off("mementra:helper:hotkey:event", handler);
         };
       },
     },
@@ -274,7 +274,7 @@ const bridge: VellumBridge = {
           pushAudio,
         ) as Promise<DictationPartialsResult>,
       pushAudioChunk: (chunk: ArrayBuffer): void => {
-        ipcRenderer.send("vellum:helper:dictation:audio", chunk);
+        ipcRenderer.send("mementra:helper:dictation:audio", chunk);
       },
       onPartial: subscribeDictationEvent(HELPER_DICTATION_PARTIAL_EVENT),
       onFinalized: subscribeDictationEvent(HELPER_DICTATION_FINALIZED_EVENT),
@@ -292,31 +292,31 @@ const bridge: VellumBridge = {
     setup: createPermissionSetupBridge(ipcRenderer),
     getState: (): Promise<SystemPermissionsState> =>
       ipcRenderer.invoke(
-        "vellum:permissions:getState",
+        "mementra:permissions:getState",
       ) as Promise<SystemPermissionsState>,
     request: (
       kind: SystemPermissionKind,
-      presentation?: Parameters<VellumBridge["permissions"]["request"]>[1],
+      presentation?: Parameters<MementraBridge["permissions"]["request"]>[1],
     ): Promise<SystemPermissionStateItem> =>
       (presentation
         ? ipcRenderer.invoke(
-            "vellum:permissions:request",
+            "mementra:permissions:request",
             kind,
             presentation,
           )
         : ipcRenderer.invoke(
-            "vellum:permissions:request",
+            "mementra:permissions:request",
             kind,
           )) as Promise<SystemPermissionStateItem>,
     openSettings: (
       kind: SystemPermissionKind,
     ): Promise<SystemPermissionStateItem> =>
       ipcRenderer.invoke(
-        "vellum:permissions:openSettings",
+        "mementra:permissions:openSettings",
         kind,
       ) as Promise<SystemPermissionStateItem>,
     quitAndReopen: (): Promise<void> =>
-      ipcRenderer.invoke("vellum:permissions:quitAndReopen") as Promise<void>,
+      ipcRenderer.invoke("mementra:permissions:quitAndReopen") as Promise<void>,
     onState: (callback) => {
       const handler = (
         _event: IpcRendererEvent,
@@ -324,40 +324,40 @@ const bridge: VellumBridge = {
       ) => {
         callback(state);
       };
-      ipcRenderer.on("vellum:permissions:state", handler);
+      ipcRenderer.on("mementra:permissions:state", handler);
       return () => {
-        ipcRenderer.off("vellum:permissions:state", handler);
+        ipcRenderer.off("mementra:permissions:state", handler);
       };
     },
   },
   commands: {
     on: (callback) => {
-      const handler = (_event: IpcRendererEvent, command: VellumCommand) => {
+      const handler = (_event: IpcRendererEvent, command: MementraCommand) => {
         callback(command);
       };
-      ipcRenderer.on("vellum:command", handler);
+      ipcRenderer.on("mementra:command", handler);
       return () => {
-        ipcRenderer.off("vellum:command", handler);
+        ipcRenderer.off("mementra:command", handler);
       };
     },
   },
   status: {
     setConnection: (status: AssistantStatus): void => {
-      ipcRenderer.send("vellum:status:connection", status);
+      ipcRenderer.send("mementra:status:connection", status);
     },
   },
   identity: {
     setName: (name: string): void => {
-      ipcRenderer.send("vellum:identity:name", name);
+      ipcRenderer.send("mementra:identity:name", name);
     },
   },
   icon: {
     setAvatar: (png: Uint8Array | null): void => {
-      ipcRenderer.send("vellum:icon:setAvatar", png);
+      ipcRenderer.send("mementra:icon:setAvatar", png);
     },
     setCharacter: (character, accentHex): void => {
       ipcRenderer.send(
-        "vellum:icon:setCharacter",
+        "mementra:icon:setCharacter",
         character,
         accentHex ?? null,
       );
@@ -365,28 +365,28 @@ const bridge: VellumBridge = {
   },
   dock: {
     setBadge: (count: number): void => {
-      ipcRenderer.send("vellum:dock:setBadge", count);
+      ipcRenderer.send("mementra:dock:setBadge", count);
     },
   },
   share: {
     shareFile: (bytes: Uint8Array, filename: string): Promise<void> =>
-      ipcRenderer.invoke("vellum:share:file", bytes, filename),
+      ipcRenderer.invoke("mementra:share:file", bytes, filename),
   },
   downloads: createDownloadsBridge(ipcRenderer),
   localMode: createLocalModeBridge(ipcRenderer),
   menu: {
     setPlatformSession: (has: boolean): Promise<void> =>
       ipcRenderer.invoke(
-        "vellum:menu:setPlatformSession",
+        "mementra:menu:setPlatformSession",
         has,
       ) as Promise<void>,
   },
   mainWindow: {
     ensureVisible: (): Promise<void> =>
-      ipcRenderer.invoke("vellum:mainWindow:ensureVisible") as Promise<void>,
+      ipcRenderer.invoke("mementra:mainWindow:ensureVisible") as Promise<void>,
     setOnboarding: (active: boolean): Promise<void> =>
       ipcRenderer.invoke(
-        "vellum:mainWindow:setOnboarding",
+        "mementra:mainWindow:setOnboarding",
         active,
       ) as Promise<void>,
   },
@@ -395,9 +395,9 @@ const bridge: VellumBridge = {
       const handler = (_event: IpcRendererEvent, payload: PowerEvent) => {
         callback(payload);
       };
-      ipcRenderer.on("vellum:power:event", handler);
+      ipcRenderer.on("mementra:power:event", handler);
       return () => {
-        ipcRenderer.off("vellum:power:event", handler);
+        ipcRenderer.off("mementra:power:event", handler);
       };
     },
   },
@@ -416,52 +416,52 @@ const bridge: VellumBridge = {
       const handler = (_event: IpcRendererEvent, state: ConnectivityState) => {
         callback(state);
       };
-      ipcRenderer.on("vellum:connectivity:state", handler);
+      ipcRenderer.on("mementra:connectivity:state", handler);
       // Emit the current state so late subscribers (window loaded after
       // the first probe) don't wait for the next state transition.
       void (
         ipcRenderer.invoke(
-          "vellum:connectivity:get",
+          "mementra:connectivity:get",
         ) as Promise<ConnectivityState>
       ).then(callback);
       return () => {
-        ipcRenderer.off("vellum:connectivity:state", handler);
+        ipcRenderer.off("mementra:connectivity:state", handler);
       };
     },
     get: () =>
       ipcRenderer.invoke(
-        "vellum:connectivity:get",
+        "mementra:connectivity:get",
       ) as Promise<ConnectivityState>,
     setDevice: (online: boolean): void => {
-      ipcRenderer.send("vellum:connectivity:device", online);
+      ipcRenderer.send("mementra:connectivity:device", online);
     },
     retry: () =>
       ipcRenderer.invoke(
-        "vellum:connectivity:retry",
+        "mementra:connectivity:retry",
       ) as Promise<ConnectivityState>,
   },
   notifications: createNotificationsBridge(ipcRenderer),
   bundleConfirm: createBundleConfirmBridge(ipcRenderer),
   quickInput: {
     submit: (message: string): Promise<void> =>
-      ipcRenderer.invoke("vellum:quickInput:submit", message) as Promise<void>,
+      ipcRenderer.invoke("mementra:quickInput:submit", message) as Promise<void>,
     dismiss: (): Promise<void> =>
-      ipcRenderer.invoke("vellum:quickInput:dismiss") as Promise<void>,
+      ipcRenderer.invoke("mementra:quickInput:dismiss") as Promise<void>,
   },
   commandPalette: {
     open: (): Promise<void> =>
-      ipcRenderer.invoke("vellum:commandPalette:open") as Promise<void>,
+      ipcRenderer.invoke("mementra:commandPalette:open") as Promise<void>,
     dismiss: (): Promise<void> =>
-      ipcRenderer.invoke("vellum:commandPalette:dismiss") as Promise<void>,
-    select: (command: VellumCommand): Promise<void> =>
+      ipcRenderer.invoke("mementra:commandPalette:dismiss") as Promise<void>,
+    select: (command: MementraCommand): Promise<void> =>
       ipcRenderer.invoke(
-        "vellum:commandPalette:select",
+        "mementra:commandPalette:select",
         command,
       ) as Promise<void>,
   },
   dictationOverlay: {
     setState: (state: DictationOverlayMessage): void => {
-      ipcRenderer.send("vellum:dictationOverlay:setState", state);
+      ipcRenderer.send("mementra:dictationOverlay:setState", state);
     },
     onState: (callback) => {
       const handler = (
@@ -470,46 +470,46 @@ const bridge: VellumBridge = {
       ) => {
         callback(payload);
       };
-      ipcRenderer.on("vellum:dictationOverlay:state", handler);
+      ipcRenderer.on("mementra:dictationOverlay:state", handler);
       return () => {
-        ipcRenderer.off("vellum:dictationOverlay:state", handler);
+        ipcRenderer.off("mementra:dictationOverlay:state", handler);
       };
     },
     getState: (): Promise<DictationOverlayState | null> =>
       ipcRenderer.invoke(
-        "vellum:dictationOverlay:getState",
+        "mementra:dictationOverlay:getState",
       ) as Promise<DictationOverlayState | null>,
     requestStop: (): void => {
-      ipcRenderer.send("vellum:dictationOverlay:requestStop");
+      ipcRenderer.send("mementra:dictationOverlay:requestStop");
     },
     onStopRequested: (callback) => {
       const handler = () => {
         callback();
       };
-      ipcRenderer.on("vellum:dictationOverlay:stopRequested", handler);
+      ipcRenderer.on("mementra:dictationOverlay:stopRequested", handler);
       return () => {
-        ipcRenderer.off("vellum:dictationOverlay:stopRequested", handler);
+        ipcRenderer.off("mementra:dictationOverlay:stopRequested", handler);
       };
     },
     setInteractive: (interactive: boolean): void => {
-      ipcRenderer.send("vellum:dictationOverlay:setInteractive", interactive);
+      ipcRenderer.send("mementra:dictationOverlay:setInteractive", interactive);
     },
     setHitRegion: (region: DictationOverlayHitRegion | null): void => {
-      ipcRenderer.send("vellum:dictationOverlay:setHitRegion", region);
+      ipcRenderer.send("mementra:dictationOverlay:setHitRegion", region);
     },
   },
   voiceActivity: {
     start: (state: VoiceActivityStart): void => {
-      ipcRenderer.send("vellum:voiceActivity:start", state);
+      ipcRenderer.send("mementra:voiceActivity:start", state);
     },
     update: (content: VoiceActivityContent): void => {
-      ipcRenderer.send("vellum:voiceActivity:update", content);
+      ipcRenderer.send("mementra:voiceActivity:update", content);
     },
     end: (): void => {
-      ipcRenderer.send("vellum:voiceActivity:end");
+      ipcRenderer.send("mementra:voiceActivity:end");
     },
     control: (control: VoiceActivityControl): void => {
-      ipcRenderer.send("vellum:voiceActivity:control", control);
+      ipcRenderer.send("mementra:voiceActivity:control", control);
     },
     onControl: (callback) => {
       const handler = (
@@ -518,16 +518,16 @@ const bridge: VellumBridge = {
       ) => {
         callback(payload);
       };
-      ipcRenderer.on("vellum:voiceActivity:controlEvent", handler);
+      ipcRenderer.on("mementra:voiceActivity:controlEvent", handler);
       return () => {
-        ipcRenderer.off("vellum:voiceActivity:controlEvent", handler);
+        ipcRenderer.off("mementra:voiceActivity:controlEvent", handler);
       };
     },
   },
   companion: {
     getState: (): Promise<CompanionSurfaceState | null> =>
       ipcRenderer.invoke(
-        "vellum:companion:getState",
+        "mementra:companion:getState",
       ) as Promise<CompanionSurfaceState | null>,
     onState: (callback) => {
       const handler = (
@@ -536,43 +536,43 @@ const bridge: VellumBridge = {
       ) => {
         callback(state);
       };
-      ipcRenderer.on("vellum:companion:state", handler);
+      ipcRenderer.on("mementra:companion:state", handler);
       return () => {
-        ipcRenderer.off("vellum:companion:state", handler);
+        ipcRenderer.off("mementra:companion:state", handler);
       };
     },
     getIntroAnnouncement: (): Promise<boolean> =>
       ipcRenderer.invoke(
-        "vellum:companion:getIntroAnnouncement",
+        "mementra:companion:getIntroAnnouncement",
       ) as Promise<boolean>,
     answerIntroAnnouncement: (
       action: CompanionIntroAnnouncementAction,
     ): void => {
-      ipcRenderer.send("vellum:companion:answerIntroAnnouncement", action);
+      ipcRenderer.send("mementra:companion:answerIntroAnnouncement", action);
     },
     onIntroAnnouncement: (callback) => {
       const handler = (_event: IpcRendererEvent, open: boolean) => {
         callback(open);
       };
-      ipcRenderer.on("vellum:companion:introAnnouncement", handler);
+      ipcRenderer.on("mementra:companion:introAnnouncement", handler);
       return () => {
-        ipcRenderer.off("vellum:companion:introAnnouncement", handler);
+        ipcRenderer.off("mementra:companion:introAnnouncement", handler);
       };
     },
     getIntroStage: (): Promise<boolean> =>
-      ipcRenderer.invoke("vellum:companion:getIntroStage") as Promise<boolean>,
+      ipcRenderer.invoke("mementra:companion:getIntroStage") as Promise<boolean>,
     onIntroStage: (callback) => {
       const handler = (_event: IpcRendererEvent, staged: boolean) => {
         callback(staged);
       };
-      ipcRenderer.on("vellum:companion:introStage", handler);
+      ipcRenderer.on("mementra:companion:introStage", handler);
       return () => {
-        ipcRenderer.off("vellum:companion:introStage", handler);
+        ipcRenderer.off("mementra:companion:introStage", handler);
       };
     },
     getIntroChord: (): Promise<CompanionIntroCallControl | null> =>
       ipcRenderer.invoke(
-        "vellum:companion:getIntroChord",
+        "mementra:companion:getIntroChord",
       ) as Promise<CompanionIntroCallControl | null>,
     onIntroChord: (callback) => {
       const handler = (
@@ -581,9 +581,9 @@ const bridge: VellumBridge = {
       ) => {
         callback(control);
       };
-      ipcRenderer.on("vellum:companion:introChord", handler);
+      ipcRenderer.on("mementra:companion:introChord", handler);
       return () => {
-        ipcRenderer.off("vellum:companion:introChord", handler);
+        ipcRenderer.off("mementra:companion:introChord", handler);
       };
     },
     onIntroReport: (callback) => {
@@ -593,103 +593,103 @@ const bridge: VellumBridge = {
       ) => {
         callback(report);
       };
-      ipcRenderer.on("vellum:companion:introReport", handler);
+      ipcRenderer.on("mementra:companion:introReport", handler);
       return () => {
-        ipcRenderer.off("vellum:companion:introReport", handler);
+        ipcRenderer.off("mementra:companion:introReport", handler);
       };
     },
     // Reports main held because there was no window listening for them, which
     // is how the run's own ending survives an app the user had closed. Taken,
     // not read: a second reader would report the same rows again.
     takeIntroReports: (): Promise<CompanionIntroReport[]> =>
-      ipcRenderer.invoke("vellum:companion:takeIntroReports") as Promise<
+      ipcRenderer.invoke("mementra:companion:takeIntroReports") as Promise<
         CompanionIntroReport[]
       >,
     setInteractive: (interactive: boolean): void => {
-      ipcRenderer.send("vellum:companion:setInteractive", interactive);
+      ipcRenderer.send("mementra:companion:setInteractive", interactive);
     },
     moveBy: (dx: number, dy: number): void => {
-      ipcRenderer.send("vellum:companion:moveBy", dx, dy);
+      ipcRenderer.send("mementra:companion:moveBy", dx, dy);
     },
     release: (): void => {
-      ipcRenderer.send("vellum:companion:release");
+      ipcRenderer.send("mementra:companion:release");
     },
     startVoice: (): void => {
-      ipcRenderer.send("vellum:companion:startVoice");
+      ipcRenderer.send("mementra:companion:startVoice");
     },
     toggleWatch: (pick?: CompanionCapturePick): void => {
       // Sent with no argument at all when there is no pick, so a main that
       // predates the picker still sees the empty tuple its schema expects.
       if (pick === undefined) {
-        ipcRenderer.send("vellum:companion:toggleWatch");
+        ipcRenderer.send("mementra:companion:toggleWatch");
         return;
       }
-      ipcRenderer.send("vellum:companion:toggleWatch", pick);
+      ipcRenderer.send("mementra:companion:toggleWatch", pick);
     },
     listCaptureSources: (): Promise<CompanionCaptureSources> =>
       ipcRenderer.invoke(
-        "vellum:companion:listCaptureSources",
+        "mementra:companion:listCaptureSources",
       ) as Promise<CompanionCaptureSources>,
     setScreenShare: (pick?: CompanionCapturePick): void => {
       // Two shapes rather than an optional element, the way `toggleWatch` is
       // sent: a stop carries nothing at all.
       if (pick === undefined) {
-        ipcRenderer.send("vellum:companion:setScreenShare");
+        ipcRenderer.send("mementra:companion:setScreenShare");
         return;
       }
-      ipcRenderer.send("vellum:companion:setScreenShare", pick);
+      ipcRenderer.send("mementra:companion:setScreenShare", pick);
     },
     setAnnotating: (annotating: boolean): void => {
-      ipcRenderer.send("vellum:companion:setAnnotating", annotating);
+      ipcRenderer.send("mementra:companion:setAnnotating", annotating);
     },
     toggleAnnotating: (): void => {
-      ipcRenderer.send("vellum:companion:toggleAnnotating");
+      ipcRenderer.send("mementra:companion:toggleAnnotating");
     },
     clearMarks: (): void => {
-      ipcRenderer.send("vellum:companion:clearMarks");
+      ipcRenderer.send("mementra:companion:clearMarks");
     },
     setAnnotationTool: (tool: CompanionAnnotationTool): void => {
-      ipcRenderer.send("vellum:companion:setAnnotationTool", tool);
+      ipcRenderer.send("mementra:companion:setAnnotationTool", tool);
     },
     annotateShare: (
       phase: CompanionAnnotationPhase,
       strokes: readonly CompanionAnnotationStroke[],
       ink: string,
     ): void => {
-      ipcRenderer.send("vellum:companion:annotateShare", phase, strokes, ink);
+      ipcRenderer.send("mementra:companion:annotateShare", phase, strokes, ink);
     },
     setFrameScrolling: (scrolling: boolean): void => {
-      ipcRenderer.send("vellum:companion:setFrameScrolling", scrolling);
+      ipcRenderer.send("mementra:companion:setFrameScrolling", scrolling);
     },
     frameDrawn: (): void => {
-      ipcRenderer.send("vellum:companion:frameDrawn");
+      ipcRenderer.send("mementra:companion:frameDrawn");
     },
     sharedFrame: (target: WatchCaptureTarget): void => {
-      ipcRenderer.send("vellum:companion:sharedFrame", target);
+      ipcRenderer.send("mementra:companion:sharedFrame", target);
     },
     captureScreen: (
       target: WatchCaptureTarget,
     ): Promise<ScreenCaptureFrame | null> =>
       ipcRenderer.invoke(
-        "vellum:companion:captureScreen",
+        "mementra:companion:captureScreen",
         target,
       ) as Promise<ScreenCaptureFrame | null>,
     shareTargets: (
       target: WatchCaptureTarget,
     ): Promise<ShareTargetSnapshot | null> =>
       ipcRenderer.invoke(
-        "vellum:companion:shareTargets",
+        "mementra:companion:shareTargets",
         target,
       ) as Promise<ShareTargetSnapshot | null>,
     captureSourceThumbnail: (
       target: WatchCaptureTarget,
     ): Promise<string | null> =>
       ipcRenderer.invoke(
-        "vellum:companion:captureSourceThumbnail",
+        "mementra:companion:captureSourceThumbnail",
         target,
       ) as Promise<string | null>,
     answerWatchRetro: (open: boolean): void => {
-      ipcRenderer.send("vellum:companion:answerWatchRetro", open);
+      ipcRenderer.send("mementra:companion:answerWatchRetro", open);
     },
     ...createDictationOfferBridge(ipcRenderer),
     answerDictationOffer: (
@@ -697,7 +697,7 @@ const bridge: VellumBridge = {
       offerId: string,
     ): void => {
       ipcRenderer.send(
-        "vellum:companion:answerDictationOffer",
+        "mementra:companion:answerDictationOffer",
         answer,
         offerId,
       );
@@ -706,71 +706,71 @@ const bridge: VellumBridge = {
       answer: CompanionPopoverAnswer,
       popoverId: string,
     ): void => {
-      ipcRenderer.send("vellum:companion:answerPopover", answer, popoverId);
+      ipcRenderer.send("mementra:companion:answerPopover", answer, popoverId);
     },
     setPopoverSize: (popoverId: string, width: number, height: number): void => {
       ipcRenderer.send(
-        "vellum:companion:setPopoverSize",
+        "mementra:companion:setPopoverSize",
         popoverId,
         width,
         height,
       );
     },
     setPopoverView: (popoverId: string, view: CompanionPopoverView): void => {
-      ipcRenderer.send("vellum:companion:setPopoverView", popoverId, view);
+      ipcRenderer.send("mementra:companion:setPopoverView", popoverId, view);
     },
     setAttachedPopoverHeight: (popoverId: string, height: number): void => {
       ipcRenderer.send(
-        "vellum:companion:setAttachedPopoverHeight",
+        "mementra:companion:setAttachedPopoverHeight",
         popoverId,
         height,
       );
     },
     togglePicker: (picker: CompanionPicker): void => {
-      ipcRenderer.send("vellum:companion:togglePicker", picker);
+      ipcRenderer.send("mementra:companion:togglePicker", picker);
     },
     openLink: (url: string): void => {
-      ipcRenderer.send("vellum:companion:openLink", url);
+      ipcRenderer.send("mementra:companion:openLink", url);
     },
     takesPrompts: (): Promise<boolean> =>
-      ipcRenderer.invoke("vellum:companion:takesPrompts") as Promise<boolean>,
+      ipcRenderer.invoke("mementra:companion:takesPrompts") as Promise<boolean>,
     activate: (): void => {
-      ipcRenderer.send("vellum:companion:activate");
+      ipcRenderer.send("mementra:companion:activate");
     },
     setContext: (context: CompanionContext): void => {
-      ipcRenderer.send("vellum:companion:setContext", context);
+      ipcRenderer.send("mementra:companion:setContext", context);
     },
     advanceIntro: (action: CompanionIntroAction): void => {
-      ipcRenderer.send("vellum:companion:advanceIntro", action);
+      ipcRenderer.send("mementra:companion:advanceIntro", action);
     },
     showContextMenu: (): void => {
-      ipcRenderer.send("vellum:companion:contextMenu");
+      ipcRenderer.send("mementra:companion:contextMenu");
     },
   },
   popout: {
     open: (conversationId: string): Promise<void> =>
-      ipcRenderer.invoke("vellum:popout:open", conversationId) as Promise<void>,
+      ipcRenderer.invoke("mementra:popout:open", conversationId) as Promise<void>,
   },
   update: createUpdateBridge(ipcRenderer),
 };
 
-contextBridge.exposeInMainWorld("vellum", bridge);
+contextBridge.exposeInMainWorld("mementra", bridge);
 
-const vellumConfig = ipcRenderer.sendSync("vellum:config:get") as {
+const mementraConfig = ipcRenderer.sendSync("mementra:config:get") as {
   webUrl: string;
   platformUrl: string;
   disablePlatform?: boolean;
   deviceId: string | null;
 } | null;
-if (vellumConfig) {
-  contextBridge.exposeInMainWorld("__VELLUM_CONFIG__", vellumConfig);
+if (mementraConfig) {
+  contextBridge.exposeInMainWorld("__MEMENTRA_CONFIG__", mementraConfig);
 }
 
 const flagOverrides: Record<string, boolean | string> = {};
 for (const [key, value] of Object.entries(process.env)) {
-  if (!key.startsWith("VELLUM_FLAG_") || value === undefined) continue;
+  if (!key.startsWith("MEMENTRA_FLAG_") || value === undefined) continue;
   const flagKey = key
-    .slice("VELLUM_FLAG_".length)
+    .slice("MEMENTRA_FLAG_".length)
     .toLowerCase()
     .replace(/_/g, "-");
   const lower = value.trim().toLowerCase();
@@ -780,12 +780,12 @@ for (const [key, value] of Object.entries(process.env)) {
   else flagOverrides[flagKey] = value.trim();
 }
 if (Object.keys(flagOverrides).length > 0) {
-  contextBridge.exposeInMainWorld("__VELLUM_FLAG_OVERRIDES__", flagOverrides);
+  contextBridge.exposeInMainWorld("__MEMENTRA_FLAG_OVERRIDES__", flagOverrides);
 }
 
 declare global {
   interface Window {
-    vellum: VellumBridge;
-    __VELLUM_FLAG_OVERRIDES__?: Record<string, boolean | string>;
+    mementra: MementraBridge;
+    __MEMENTRA_FLAG_OVERRIDES__?: Record<string, boolean | string>;
   }
 }

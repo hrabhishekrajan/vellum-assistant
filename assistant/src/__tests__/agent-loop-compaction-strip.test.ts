@@ -11,7 +11,7 @@
  */
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
-import type { PostCompactContext } from "@vellumai/plugin-api";
+import type { PostCompactContext } from "@mementra/plugin-api";
 
 import type { AgentEvent } from "../agent/loop.js";
 import { AgentLoop } from "../agent/loop.js";
@@ -128,7 +128,7 @@ function installCapturingManager(capture: CompactionInputCapture): {
       };
     }) as unknown as typeof manager.recoverContextOverflow;
   }
-  return { trust: { sourceChannel: "vellum", trustClass: "unknown" } };
+  return { trust: { sourceChannel: "mementra", trustClass: "unknown" } };
 }
 
 function serialize(messages: Message[] | null): string {

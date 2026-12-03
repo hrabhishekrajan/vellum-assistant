@@ -21,8 +21,8 @@ import { captureError } from "@/lib/sentry/capture-error";
 import { useAuthStore } from "@/stores/auth-store";
 import { useEnvironmentStore } from "@/stores/environment-store";
 import { isTransientNetworkError } from "@/utils/is-transient-network-error";
-import { toast } from "@vellumai/design-library";
-import { Tag } from "@vellumai/design-library/components/tag";
+import { toast } from "@mementra/design-library";
+import { Tag } from "@mementra/design-library/components/tag";
 
 const CURRENT_ASSISTANT_QUERY_KEY = "currentAssistant";
 
@@ -115,7 +115,7 @@ export function useAssistantWithHealthz(): AssistantWithHealthz {
     },
     retry: false,
   });
-  /* A platform-mode read needs `Vellum-Organization-Id`, which the org store
+  /* A platform-mode read needs `Mementra-Organization-Id`, which the org store
      hydrates after auth. Without this gate the request can go out headerless
      and be rejected. Ready immediately when there is no platform session, so
      self-hosted and gateway-only sessions are not held up by it. */

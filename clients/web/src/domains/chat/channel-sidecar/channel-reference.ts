@@ -1,5 +1,5 @@
 /**
- * The reference a reader stages when they pick "Reference in Vellum" on a
+ * The reference a reader stages when they pick "Reference in Mementra" on a
  * message in the channel drawer, and how it reaches the assistant.
  *
  * ## Why the reference ships as text
@@ -31,7 +31,7 @@ import {
 } from "@/domains/chat/channel-sidecar/channel-sidecar-transcript";
 
 /**
- * One staged external-channel message, pinned to the Vellum composer.
+ * One staged external-channel message, pinned to the Mementra composer.
  *
  * Field names are the neutral vocabulary, not any channel's: a Slack
  * `channelTs` and an email `Message-ID` both land in `externalMessageId`.
@@ -128,8 +128,8 @@ export function toChannelReference({
  * it is a protocol token the assistant matches on, so it is not translated and
  * not reworded for tone. The same reasoning applies to the field names below.
  */
-const REFERENCE_OPEN = "[vellum:channel-reference]";
-const REFERENCE_CLOSE = "[/vellum:channel-reference]";
+const REFERENCE_OPEN = "[mementra:channel-reference]";
+const REFERENCE_CLOSE = "[/mementra:channel-reference]";
 
 /**
  * Render a reference as the delimited block that ships inside the outgoing

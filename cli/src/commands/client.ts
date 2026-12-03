@@ -60,7 +60,7 @@ import {
   resolveLockfilePaths,
   resolveConfigDir,
   type CliInvocation,
-} from "@vellumai/local-mode";
+} from "@mementra/local-mode";
 import { parseAssistantTargetArg } from "../lib/assistant-target-args.js";
 import { parseFeatureFlagArgs, readAmbientFlagEnvVars } from "../lib/flag-args";
 import {
@@ -95,15 +95,15 @@ interface ParsedArgs {
   assistantId: string;
   assistantName?: string;
   species: Species;
-  /** "vellum" for platform-hosted assistants, undefined for local. */
+  /** "mementra" for platform-hosted assistants, undefined for local. */
   cloud?: string;
-  /** Platform session token (X-Session-Token), set when cloud === "vellum". */
+  /** Platform session token (X-Session-Token), set when cloud === "mementra". */
   platformToken?: string;
   /** Guardian JWT (Authorization: Bearer), set for local assistants. */
   bearerToken?: string;
-  /** Interface identifier sent as X-Vellum-Interface-Id on all requests. */
+  /** Interface identifier sent as X-Mementra-Interface-Id on all requests. */
   interfaceId: SupportedInterface;
-  /** VELLUM_FLAG_* env vars for the gateway (process.env propagation). */
+  /** MEMENTRA_FLAG_* env vars for the gateway (process.env propagation). */
   flagEnvVars: Record<string, string>;
   /** Parsed --flag overrides: kebab-case key -> typed value (for web injection). */
   parsedFlagOverrides: Record<string, boolean | string>;
@@ -129,16 +129,16 @@ export function parseArgs(): ParsedArgs {
     parseFeatureFlagArgs(process.argv.slice(3));
   const flagEnvVars = { ...readAmbientFlagEnvVars(), ...cliFlagVars };
   const disablePlatformAmbient =
-    process.env.VELLUM_DISABLE_PLATFORM?.trim().toLowerCase();
+    process.env.MEMENTRA_DISABLE_PLATFORM?.trim().toLowerCase();
   let disablePlatform =
     disablePlatformAmbient === "true" || disablePlatformAmbient === "1";
   const args = argsWithoutFlags;
 
   // Build parsedFlagOverrides from the extracted env vars:
-  // VELLUM_FLAG_UPPER_SNAKE -> kebab-case key with typed value.
+  // MEMENTRA_FLAG_UPPER_SNAKE -> kebab-case key with typed value.
   const parsedFlagOverrides: Record<string, boolean | string> = {};
   for (const [envName, rawValue] of Object.entries(flagEnvVars)) {
-    const snake = envName.replace(/^VELLUM_FLAG_/, "");
+    const snake = envName.replace(/^MEMENTRA_FLAG_/, "");
     const kebab = snake.toLowerCase().replace(/_/g, "-");
     const lower = rawValue.toLowerCase();
     if (["true", "1", "yes", "on"].includes(lower)) {
@@ -222,7 +222,7 @@ export function parseArgs(): ParsedArgs {
       }
       if (!entry && !hasExplicitUrl) {
         console.error(
-          `Active assistant '${active}' not found in lockfile. Set an active assistant with 'vellum use <name-or-id>'.`,
+          `Active assistant '${active}' not found in lockfile. Set an active assistant with 'mementra use <name-or-id>'.`,
         );
         process.exit(1);
       }
@@ -232,7 +232,7 @@ export function parseArgs(): ParsedArgs {
       entry = resolveAssistant();
     } else if (!entry) {
       console.error(
-        "No active assistant set. Set one with 'vellum use <name-or-id>' or specify one: 'vellum client <name-or-id>'.",
+        "No active assistant set. Set one with 'mementra use <name-or-id>' or specify one: 'mementra client <name-or-id>'.",
       );
       process.exit(1);
     }
@@ -242,9 +242,9 @@ export function parseArgs(): ParsedArgs {
   let assistantId = entry?.assistantId || DAEMON_INTERNAL_ASSISTANT_ID;
   let assistantName = readAssistantName(entry);
   const cloud = entry?.cloud;
-  const species: Species = (entry?.species as Species) ?? "vellum";
+  const species: Species = (entry?.species as Species) ?? "mementra";
 
-  // Ephemeral auth: a handed-over token (e.g. from `vellum pair`) used for this
+  // Ephemeral auth: a handed-over token (e.g. from `mementra pair`) used for this
   // session only. Resolve it BEFORE the credential lookup below so an ephemeral
   // session never reads (or writes) the local token store.
   let bearerTokenOverride: string | undefined;
@@ -257,18 +257,18 @@ export function parseArgs(): ParsedArgs {
     }
   }
 
-  // Platform-hosted assistants (cloud "vellum") use a session token; every
+  // Platform-hosted assistants (cloud "mementra") use a session token; every
   // other topology — local, docker, and "paired" (a remote assistant paired
   // from another machine) — uses a bearer guardian JWT. Both are skipped
   // entirely when --token supplies the credential, so no saved creds are read.
   const platformToken = bearerTokenOverride
     ? undefined
-    : cloud === "vellum"
+    : cloud === "mementra"
       ? (readPlatformToken() ?? undefined)
       : undefined;
   const bearerToken = bearerTokenOverride
     ? bearerTokenOverride
-    : cloud === "vellum"
+    : cloud === "mementra"
       ? undefined
       : (loadGuardianToken(entry?.assistantId ?? "")?.accessToken ?? undefined);
 
@@ -326,10 +326,10 @@ export function parseArgs(): ParsedArgs {
 }
 
 function printUsage(): void {
-  console.log(`${ANSI.bold}vellum client${ANSI.reset} - Connect to a hatched assistant
+  console.log(`${ANSI.bold}mementra client${ANSI.reset} - Connect to a hatched assistant
 
 ${ANSI.bold}USAGE:${ANSI.reset}
-    vellum client [name-or-id] [options]
+    mementra client [name-or-id] [options]
 
 ${ANSI.bold}ARGUMENTS:${ANSI.reset}
     [name-or-id]               Assistant display name or ID (default: active)
@@ -337,7 +337,7 @@ ${ANSI.bold}ARGUMENTS:${ANSI.reset}
 ${ANSI.bold}OPTIONS:${ANSI.reset}
     -u, --url <url>            Runtime URL
     -t, --token <jwt>          Bearer token to use for this session (e.g. from
-                              'vellum pair'). Overrides the stored token and is
+                              'mementra pair'). Overrides the stored token and is
                               not persisted.
     -a, --assistant-id <id>    Assistant ID
     -i, --interface <id>       Interface identifier: cli (default) or web
@@ -353,23 +353,23 @@ ${ANSI.bold}OPTIONS:${ANSI.reset}
     -h, --help                 Show this help message
 
 ${ANSI.bold}DEFAULTS:${ANSI.reset}
-    Reads from ~/.vellum.lock.json (created by vellum hatch).
+    Reads from ~/.mementra.lock.json (created by mementra hatch).
     Override with flags above.
 
 ${ANSI.bold}EXAMPLES:${ANSI.reset}
-    vellum client
-    vellum client vellum-assistant-foo
+    mementra client
+    mementra client mementra-assistant-foo
     # Remote assistants must be reached over https (e.g. a tunnel) — the
     # guardian refresh token is only sent over https or a loopback address:
-    vellum client --url https://your-tunnel.example
-    vellum client vellum-assistant-foo --url http://localhost:${GATEWAY_PORT}
+    mementra client --url https://your-tunnel.example
+    mementra client mementra-assistant-foo --url http://localhost:${GATEWAY_PORT}
 
     # Ephemeral: connect to another machine's assistant with a paired token
     # (no lockfile entry, nothing persisted):
-    vellum client --url https://your-tunnel.example --token <jwt>
+    mementra client --url https://your-tunnel.example --token <jwt>
 
     # Web interface on a fixed port, detached from the shell:
-    vellum client --interface web --port 4000 --background
+    mementra client --interface web --port 4000 --background
 `);
 }
 
@@ -379,7 +379,7 @@ async function maybeHydratePlatformAssistantName(
   cloud: string | undefined,
   platformToken: string | undefined,
 ): Promise<string | undefined> {
-  if (cloud !== "vellum" || assistantName || !platformToken) {
+  if (cloud !== "mementra" || assistantName || !platformToken) {
     return assistantName;
   }
 
@@ -455,7 +455,7 @@ const PLATFORM_SESSION_PATTERN =
   /^(?:\/assistant)?\/__local\/platform-session$/;
 
 // The loopback platform session token. Persisted via the same store the CLI
-// uses (so `vellum client` restarts and CLI logins stay in sync), cached here
+// uses (so `mementra client` restarts and CLI logins stay in sync), cached here
 // to keep it off the per-request proxy path. Set only after the SPA validates
 // the loopback `state`, so an unsolicited /callback can't fixate a session.
 let platformSessionToken: string | null | undefined;
@@ -605,7 +605,7 @@ async function handleLocalEndpoints(
   if (HATCH_PATTERN.test(pathname)) {
     if (req.method !== "POST") return new Response(null, { status: 405 });
 
-    let species = "vellum";
+    let species = "mementra";
     let remote: string | undefined;
     const contentType = req.headers.get("content-type") ?? "";
     if (contentType.includes("json")) {
@@ -731,7 +731,7 @@ async function handleLocalEndpoints(
     );
   }
 
-  // Paired devices: list and revoke via the CLI (`vellum devices … --json`).
+  // Paired devices: list and revoke via the CLI (`mementra devices … --json`).
   // Always 200 with `ok` discriminating success, matching the other hosts.
   const isDevicesRevoke = DEVICES_REVOKE_PATTERN.test(pathname);
   if (DEVICES_PATTERN.test(pathname) || isDevicesRevoke) {
@@ -1174,14 +1174,14 @@ const WEB_BACKGROUND_LOG_FILE = "client-web.log";
 const WEB_BACKGROUND_START_TIMEOUT_MS = 30_000;
 
 /**
- * Launch `vellum client --interface web` as a detached background process.
+ * Launch `mementra client --interface web` as a detached background process.
  *
  * The port is resolved up front (explicit --port must be free; otherwise the
  * first free port at/above 3000) and pinned via `--port` on the child so the
  * URL printed here is the one the child binds. The child's stdout/stderr go to
  * `<xdg-log-dir>/client-web.log` — same detach idiom as the nginx/ngrok
  * spawns. Success is only reported once the child is accepting connections on
- * the port; an early child exit (e.g. missing @vellumai/web assets) or a
+ * the port; an early child exit (e.g. missing @mementra/web assets) or a
  * startup timeout fails with a pointer at the log file.
  */
 async function spawnBackgroundWebInterface(
@@ -1207,7 +1207,7 @@ async function spawnBackgroundWebInterface(
   childArgs.push("--port", String(port));
 
   // Don't report success until the child is actually serving: watch for an
-  // early exit (e.g. missing @vellumai/web assets, port lost to the TOCTOU
+  // early exit (e.g. missing @mementra/web assets, port lost to the TOCTOU
   // window) and poll the port until it accepts connections.
   const { child, logPath, ready, exitCode } = await relaunchDetached({
     args: childArgs,
@@ -1240,13 +1240,13 @@ async function spawnBackgroundWebInterface(
     process.exit(1);
   }
 
-  console.log(`Vellum web interface: http://localhost:${port}${SPA_BASE}`);
+  console.log(`Mementra web interface: http://localhost:${port}${SPA_BASE}`);
   console.log(`Running in background (pid ${child.pid}). Logs: ${logPath}`);
   console.log(`Stop with: kill ${child.pid}`);
 }
 
 /**
- * Config the local web host injects as `window.__VELLUM_CONFIG__` and serves at
+ * Config the local web host injects as `window.__MEMENTRA_CONFIG__` and serves at
  * `/assistant/__config`, the document a caller probes to learn which assistant
  * an origin fronts.
  *
@@ -1293,8 +1293,8 @@ async function runWebInterface(
   if (!distDir) {
     console.error(
       `${ANSI.bold}--interface web${ANSI.reset}: unable to locate ` +
-        `@vellumai/web assets.\n\n` +
-        `  npm/bunx install:   npm install @vellumai/web\n` +
+        `@mementra/web assets.\n\n` +
+        `  npm/bunx install:   npm install @mementra/web\n` +
         `  source checkout:    cd clients/web && VITE_PLATFORM_MODE=false bun run build`,
     );
     process.exit(1);
@@ -1310,11 +1310,11 @@ async function runWebInterface(
   );
   const hasOverrides = Object.keys(parsedFlagOverrides).length > 0;
   const flagOverridesSnippet = hasOverrides
-    ? `;window.__VELLUM_FLAG_OVERRIDES__=${safeJson(parsedFlagOverrides)}`
+    ? `;window.__MEMENTRA_FLAG_OVERRIDES__=${safeJson(parsedFlagOverrides)}`
     : "";
   const indexHtml = rawIndexHtml.replace(
     "</head>",
-    `<script>window.__VELLUM_CONFIG__=${configJson}${flagOverridesSnippet}</script></head>`,
+    `<script>window.__MEMENTRA_CONFIG__=${configJson}${flagOverridesSnippet}</script></head>`,
   );
 
   // The shell names this build's hashed chunks and carries the host's injected
@@ -1466,7 +1466,7 @@ async function runWebInterface(
   // the platform hardcodes in its loopback callback. We bind both loopback
   // families above so `localhost` reaches us whichever one it resolves to.
   const webInterfaceUrl = `http://localhost:${port}${SPA_BASE}`;
-  console.log(`Vellum web interface: ${webInterfaceUrl}`);
+  console.log(`Mementra web interface: ${webInterfaceUrl}`);
   if (openInBrowser) openBrowser(webInterfaceUrl);
 
   const shutdown = (): void => {
@@ -1488,7 +1488,7 @@ async function runViteDevServer(
 ): Promise<void> {
   const platformUrl = getPlatformUrl();
 
-  // Build VITE_VELLUM_FLAG_* vars so Vite exposes them to the browser bundle.
+  // Build VITE_MEMENTRA_FLAG_* vars so Vite exposes them to the browser bundle.
   const viteFlagVars: Record<string, string> = {};
   for (const [envName, value] of Object.entries(flagEnvVars)) {
     viteFlagVars[`VITE_${envName}`] = value;
@@ -1511,11 +1511,11 @@ async function runViteDevServer(
       ...process.env,
       ...flagEnvVars,
       ...viteFlagVars,
-      ...(disablePlatform ? { VITE_VELLUM_DISABLE_PLATFORM: "true" } : {}),
+      ...(disablePlatform ? { VITE_MEMENTRA_DISABLE_PLATFORM: "true" } : {}),
       VITE_PLATFORM_MODE: "false",
       API_PROXY_TARGET: platformUrl,
-      VELLUM_WEB_URL: getWebUrl(),
-      VELLUM_PLATFORM_URL: platformUrl,
+      MEMENTRA_WEB_URL: getWebUrl(),
+      MEMENTRA_PLATFORM_URL: platformUrl,
       PORT: String(port),
     },
   });
@@ -1546,7 +1546,7 @@ async function runViteDevServer(
  * Return a possibly-refreshed bearer token for the TUI's startup auth.
  *
  * Only a STORED guardian token is refreshable: platform session auth
- * (`cloud === "vellum"`) and ephemeral `--token` overrides (whose token won't
+ * (`cloud === "mementra"`) and ephemeral `--token` overrides (whose token won't
  * match the store) are left untouched, as is a token that's still fresh. When
  * the stored token has passed its `refreshAfter` (or expiry) and a refresh
  * token is available, refresh once via the concurrency-safe refreshGuardianToken
@@ -1559,7 +1559,7 @@ export async function resolveFreshBearerToken(
   bearerToken: string | undefined,
   cloud: string | undefined,
 ): Promise<string | undefined> {
-  if (cloud === "vellum" || !bearerToken || !assistantId) return bearerToken;
+  if (cloud === "mementra" || !bearerToken || !assistantId) return bearerToken;
 
   const stored = loadGuardianToken(assistantId);
   // Refresh only the stored token (an ephemeral --token won't match), and only
@@ -1604,7 +1604,7 @@ export async function client(): Promise<void> {
   } = parseArgs();
 
   if (disablePlatform) {
-    process.env.VELLUM_DISABLE_PLATFORM = "true";
+    process.env.MEMENTRA_DISABLE_PLATFORM = "true";
   }
 
   if (interfaceId === WEB_INTERFACE_ID) {
@@ -1641,14 +1641,14 @@ export async function client(): Promise<void> {
   // Build pre-constructed request headers merged from auth + client registration.
   // Spreading into every fetch site ensures consistency across REST and SSE endpoints.
   let auth: Record<string, string> | undefined;
-  if (cloud === "vellum" && platformToken) {
+  if (cloud === "mementra" && platformToken) {
     const orgId = await fetchOrganizationId(platformToken).catch((err) => {
       tuiLog.warn("failed to fetch organization id", { err: String(err) });
       return undefined;
     });
     auth = {
       "X-Session-Token": platformToken,
-      ...(orgId ? { "Vellum-Organization-Id": orgId } : {}),
+      ...(orgId ? { "Mementra-Organization-Id": orgId } : {}),
       ...getClientRegistrationHeaders(interfaceId),
     };
   } else {

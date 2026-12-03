@@ -27,9 +27,9 @@ export function SignupShell({ children }: { children?: ReactNode }) {
       <div className="signup__left">
         <div className="signup__logo">
           <img
-            src={publicAsset("/vellum-logo-white.svg")}
+            src={publicAsset("/mementra-logo-white.svg")}
             // eslint-disable-next-line local/no-untranslated-strings -- brand name
-            alt="Vellum"
+            alt="Mementra"
             width={82}
             height={25}
           />
@@ -46,7 +46,7 @@ export function SignupShell({ children }: { children?: ReactNode }) {
       >
         <video
           className="signup__video"
-          src={publicAsset("/vellum-scene-cut.mp4")}
+          src={publicAsset("/mementra-scene-cut.mp4")}
           autoPlay
           loop
           muted

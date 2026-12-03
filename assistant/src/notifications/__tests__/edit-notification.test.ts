@@ -173,9 +173,9 @@ let workspaceDir: string;
 let origWorkspaceDir: string | undefined;
 
 beforeEach(() => {
-  workspaceDir = mkdtempSync(join(tmpdir(), "vellum-edit-notif-"));
-  origWorkspaceDir = process.env.VELLUM_WORKSPACE_DIR;
-  process.env.VELLUM_WORKSPACE_DIR = workspaceDir;
+  workspaceDir = mkdtempSync(join(tmpdir(), "mementra-edit-notif-"));
+  origWorkspaceDir = process.env.MEMENTRA_WORKSPACE_DIR;
+  process.env.MEMENTRA_WORKSPACE_DIR = workspaceDir;
   decisionRow = null;
   deliveryRows = [];
   renderedCopyPatches.length = 0;
@@ -191,9 +191,9 @@ beforeEach(() => {
 
 afterEach(() => {
   if (origWorkspaceDir === undefined) {
-    delete process.env.VELLUM_WORKSPACE_DIR;
+    delete process.env.MEMENTRA_WORKSPACE_DIR;
   } else {
-    process.env.VELLUM_WORKSPACE_DIR = origWorkspaceDir;
+    process.env.MEMENTRA_WORKSPACE_DIR = origWorkspaceDir;
   }
   try {
     rmSync(workspaceDir, { recursive: true, force: true });
@@ -470,11 +470,11 @@ describe("editNotification", () => {
     });
 
     test("stands down when the adapter already rewrote that row", async () => {
-      // The ordinary vellum case: the delivery walk rewrites the paired row,
+      // The ordinary mementra case: the delivery walk rewrites the paired row,
       // so the card must not write it a second time.
       await appendFeedItem(makeItem(OWNED));
       decisionRow = { id: "dec-1" };
-      deliveryRows = [makeDelivery({ channel: "vellum", messageId: "msg-9" })];
+      deliveryRows = [makeDelivery({ channel: "mementra", messageId: "msg-9" })];
 
       await editNotification({ id: FEED_ITEM_ID, body: "New body" });
 
@@ -489,7 +489,7 @@ describe("editNotification", () => {
       decisionRow = { id: "dec-1" };
       deliveryRows = [
         makeDelivery({
-          channel: "vellum",
+          channel: "mementra",
           messageId: "msg-9",
           status: "pending",
         }),
@@ -506,7 +506,7 @@ describe("editNotification", () => {
     test("rewrites when the adapter update failed", async () => {
       await appendFeedItem(makeItem(OWNED));
       decisionRow = { id: "dec-1" };
-      deliveryRows = [makeDelivery({ channel: "vellum", messageId: "msg-9" })];
+      deliveryRows = [makeDelivery({ channel: "mementra", messageId: "msg-9" })];
       adapterSupportsUpdate = false;
 
       await editNotification({ id: FEED_ITEM_ID, body: "New body" });
@@ -517,7 +517,7 @@ describe("editNotification", () => {
     test("a title-only edit leaves the row alone even with deliveries", async () => {
       await appendFeedItem(makeItem(OWNED));
       decisionRow = { id: "dec-1" };
-      deliveryRows = [makeDelivery({ channel: "vellum", messageId: "msg-9" })];
+      deliveryRows = [makeDelivery({ channel: "mementra", messageId: "msg-9" })];
 
       await editNotification({ id: FEED_ITEM_ID, title: "Renamed" });
 

@@ -41,7 +41,7 @@ import {
 } from "../install-from-github.js";
 import { readValidatedPluginIcon } from "../plugin-icon-file.js";
 
-const CANON_REPO = "vellum-ai/vellum-assistant";
+const CANON_REPO = "mementra-ai/mementra-assistant";
 /** Synthetic host the fixtures use for Contents API `download_url`s. */
 const DOWNLOAD_HOST = "https://files.test/";
 
@@ -226,7 +226,7 @@ function readRealCavemanStub(): Record<string, string> {
 const CAVEMAN_SHA = "63a91ecadbf4c4719a4602a5abb00883f9966034";
 
 const CAVEMAN_MANIFEST = {
-  name: "vellum-assistant",
+  name: "mementra-assistant",
   plugins: [
     {
       name: "caveman",
@@ -245,7 +245,7 @@ describe("installPlugin — install lifecycle", () => {
   let pluginsDir: string;
 
   beforeEach(() => {
-    ws = mkdtempSync(join(tmpdir(), "vellum-plugins-install-"));
+    ws = mkdtempSync(join(tmpdir(), "mementra-plugins-install-"));
     pluginsDir = join(ws, "plugins");
     mkdirSync(pluginsDir, { recursive: true });
   });
@@ -508,7 +508,7 @@ describe("installPlugin - staged-install consent", () => {
   let pluginsDir: string;
 
   beforeEach(() => {
-    ws = mkdtempSync(join(tmpdir(), "vellum-plugins-consent-"));
+    ws = mkdtempSync(join(tmpdir(), "mementra-plugins-consent-"));
     pluginsDir = join(ws, "plugins");
     mkdirSync(pluginsDir, { recursive: true });
   });
@@ -586,7 +586,7 @@ describe("installPlugin — marketplace resolution", () => {
   let pluginsDir: string;
 
   beforeEach(() => {
-    ws = mkdtempSync(join(tmpdir(), "vellum-plugins-mkt-"));
+    ws = mkdtempSync(join(tmpdir(), "mementra-plugins-mkt-"));
     pluginsDir = join(ws, "plugins");
     mkdirSync(pluginsDir, { recursive: true });
   });
@@ -650,7 +650,7 @@ describe("installPlugin — marketplace resolution", () => {
     const meta = JSON.parse(
       readFileSync(join(target, "install-meta.json"), "utf-8"),
     );
-    expect(meta.origin).toBe("vellum");
+    expect(meta.origin).toBe("mementra");
     expect(meta.sourceRepo).toBe("JuliusBrussee/caveman");
     expect(meta.source.kind).toBe("github");
     expect(meta.source.owner).toBe("JuliusBrussee");
@@ -670,7 +670,7 @@ describe("installPlugin — marketplace resolution", () => {
     // (a monorepo that ships several plugins) rather than the repo root.
     const NESTED_SHA = "0f".repeat(20);
     const NESTED_MANIFEST = {
-      name: "vellum-assistant",
+      name: "mementra-assistant",
       plugins: [
         {
           name: "nested-plugin",
@@ -734,7 +734,7 @@ describe("installPlugin — marketplace resolution", () => {
     // GIVEN an entry pinning a directory the cloned ref doesn't contain
     const MISSING_SHA = "1a".repeat(20);
     const MISSING_PATH_MANIFEST = {
-      name: "vellum-assistant",
+      name: "mementra-assistant",
       plugins: [
         {
           name: "nested-plugin",
@@ -885,14 +885,14 @@ describe("installPlugin — marketplace resolution", () => {
       { fetch, runGit, workspacePluginsDir: pluginsDir },
     );
 
-    // THEN the materialized tree is a valid Vellum plugin: package.json `name`
-    // matches the directory and declares the @vellumai/plugin-api peer dep
+    // THEN the materialized tree is a valid Mementra plugin: package.json `name`
+    // matches the directory and declares the @mementra/plugin-api peer dep
     // (fixing both loader warnings), and the upstream installer name is gone
     const target = join(pluginsDir, "caveman");
     expect(result.commit).toBe("63a91ecadbf4c4719a4602a5abb00883f9966034");
     const pkg = JSON.parse(readFileSync(join(target, "package.json"), "utf-8"));
     expect(pkg.name).toBe("caveman");
-    expect(pkg.peerDependencies["@vellumai/plugin-api"]).toBeString();
+    expect(pkg.peerDependencies["@mementra/plugin-api"]).toBeString();
     expect(pkg.scripts?.postinstall).toBeUndefined();
     // AND every other upstream manifest field is preserved verbatim — only
     // `name` and the peer dep are touched, so the installed plugin reports the
@@ -951,7 +951,7 @@ describe("installPlugin — marketplace resolution", () => {
     expect(result.commit).toBe(CAVEMAN_SHA);
     const pkg = JSON.parse(readFileSync(join(target, "package.json"), "utf-8"));
     expect(pkg.name).toBe("caveman");
-    expect(pkg.peerDependencies["@vellumai/plugin-api"]).toBeString();
+    expect(pkg.peerDependencies["@mementra/plugin-api"]).toBeString();
     expect(pkg.scripts?.postinstall).toBeUndefined();
     const hook = readFileSync(
       join(target, "hooks", "pre-model-call.ts"),
@@ -1019,7 +1019,7 @@ describe("installPlugin — marketplace resolution", () => {
       readFileSync(join(pluginsDir, "caveman", "package.json"), "utf-8"),
     );
     expect(pkg.name).toBe("caveman");
-    expect(pkg.peerDependencies["@vellumai/plugin-api"]).toBeString();
+    expect(pkg.peerDependencies["@mementra/plugin-api"]).toBeString();
   });
 
   test("falls back to the stub manifest when the upstream ships no package.json", async () => {
@@ -1052,7 +1052,7 @@ describe("installPlugin — marketplace resolution", () => {
       readFileSync(join(pluginsDir, "caveman", "package.json"), "utf-8"),
     );
     expect(pkg.name).toBe("caveman");
-    expect(pkg.peerDependencies["@vellumai/plugin-api"]).toBeString();
+    expect(pkg.peerDependencies["@mementra/plugin-api"]).toBeString();
     expect(pkg.scripts?.postinstall).toBeUndefined();
   });
 
@@ -1089,7 +1089,7 @@ describe("installPlugin — marketplace resolution", () => {
       { fetch, runGit, workspacePluginsDir: pluginsDir },
     );
 
-    // THEN the adapter still ran and produced a valid Vellum plugin
+    // THEN the adapter still ran and produced a valid Mementra plugin
     const target = join(pluginsDir, "caveman");
     expect(result.commit).toBe("63a91ecadbf4c4719a4602a5abb00883f9966034");
     expect(
@@ -1281,7 +1281,7 @@ describe("installPlugin — direct (untrusted) install", () => {
   let pluginsDir: string;
 
   beforeEach(() => {
-    ws = mkdtempSync(join(tmpdir(), "vellum-plugins-direct-"));
+    ws = mkdtempSync(join(tmpdir(), "mementra-plugins-direct-"));
     pluginsDir = join(ws, "plugins");
     mkdirSync(pluginsDir, { recursive: true });
   });
@@ -1572,14 +1572,14 @@ describe("installPlugin — direct (untrusted) install", () => {
     const pkg = JSON.parse(readFileSync(pkgPath, "utf-8"));
     expect(pkg.name).toBe("bare-plugin");
     expect(pkg.version).toBe("0.0.0");
-    expect(pkg.peerDependencies["@vellumai/plugin-api"]).toBeDefined();
+    expect(pkg.peerDependencies["@mementra/plugin-api"]).toBeDefined();
   });
 
   test("synthesizes a minimal package.json for a marketplace install with no upstream manifest", async () => {
     // GIVEN a marketplace entry whose upstream tree ships no package.json
     const NO_PKG_SHA = "5e".repeat(20);
     const NO_PKG_MANIFEST = {
-      name: "vellum-assistant",
+      name: "mementra-assistant",
       plugins: [
         {
           name: "manifest-less",
@@ -1588,7 +1588,7 @@ describe("installPlugin — direct (untrusted) install", () => {
             repo: "example-org/manifest-less",
             ref: NO_PKG_SHA,
           },
-          description: "A plugin with skills but no Vellum package.json.",
+          description: "A plugin with skills but no Mementra package.json.",
         },
       ],
     };
@@ -1617,7 +1617,7 @@ describe("installPlugin — direct (untrusted) install", () => {
     const pkg = JSON.parse(readFileSync(pkgPath, "utf-8"));
     expect(pkg.name).toBe("manifest-less");
     expect(pkg.version).toBe("0.0.0");
-    expect(pkg.peerDependencies["@vellumai/plugin-api"]).toBeDefined();
+    expect(pkg.peerDependencies["@mementra/plugin-api"]).toBeDefined();
   });
 });
 
@@ -1626,7 +1626,7 @@ describe("installPlugin — dependency installation", () => {
   let pluginsDir: string;
 
   beforeEach(() => {
-    ws = mkdtempSync(join(tmpdir(), "vellum-plugins-deps-"));
+    ws = mkdtempSync(join(tmpdir(), "mementra-plugins-deps-"));
     pluginsDir = join(ws, "plugins");
     mkdirSync(pluginsDir, { recursive: true });
   });
@@ -1728,10 +1728,10 @@ describe("sanitizePluginName", () => {
     "default-memory",
     "default-",
     "default-x",
-    "vellum-db",
-    "vellum-memory",
-    "vellum-",
-    "vellum-x",
+    "mementra-db",
+    "mementra-memory",
+    "mementra-",
+    "mementra-x",
   ])("rejects reserved prefix name %p", (reserved) => {
     expect(() => sanitizePluginName(reserved)).toThrow(InvalidPluginNameError);
   });
@@ -1764,12 +1764,12 @@ describe("resolveTreeRefPath", () => {
     const result = await resolveTreeRefPath(
       "ZeebBoyBlue",
       "virlo-integrations",
-      ["feat", "results-viewer", "integrations", "vellum"],
+      ["feat", "results-viewer", "integrations", "mementra"],
       lsRemoteRunner(["main", "feat/results-viewer"]),
     );
     expect(result).toEqual({
       ref: "feat/results-viewer",
-      path: "integrations/vellum",
+      path: "integrations/mementra",
     });
   });
 

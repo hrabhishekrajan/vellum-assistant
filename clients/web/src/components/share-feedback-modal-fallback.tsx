@@ -1,5 +1,5 @@
-import { Modal } from "@vellumai/design-library/components/modal";
-import { Skeleton } from "@vellumai/design-library/components/skeleton";
+import { Modal } from "@mementra/design-library/components/modal";
+import { Skeleton } from "@mementra/design-library/components/skeleton";
 
 import { useTranslation } from "@/i18n";
 

@@ -1,6 +1,6 @@
 /**
  * Unit tests for the ingress section of the workspace config: the records
- * `vellum tunnel` leaves behind, who owns the public base URL, and when the
+ * `mementra tunnel` leaves behind, who owns the public base URL, and when the
  * records are dropped. The record truth table lives on the shared parser
  * (`packages/service-contracts/src/__tests__/ingress.test.ts`); what is
  * checked here is that the daemon reads the keys the CLI and the gateway
@@ -18,7 +18,7 @@ mock.module("../../../config/loader.js", () => ({
 import {
   dropTunnelRecordsForNewUrl,
   getIngressConfigResult,
-  isVelayManagedIngress,
+  isAriaManagedIngress,
   loadLastTunnelRecord,
   loadPairingTunnelRecord,
   loadRecordedAssistantId,
@@ -134,14 +134,14 @@ describe("workspace tunnel records", () => {
     expect(config.explicitlyDisabled).toBe(false);
   });
 
-  test("reports Velay ownership of the public base URL", () => {
+  test("reports Aria ownership of the public base URL", () => {
     rawConfig = {
-      ingress: { publicBaseUrl: TUNNEL_URL, publicBaseUrlManagedBy: "velay" },
+      ingress: { publicBaseUrl: TUNNEL_URL, publicBaseUrlManagedBy: "aria" },
     };
-    expect(isVelayManagedIngress()).toBe(true);
+    expect(isAriaManagedIngress()).toBe(true);
 
     rawConfig = { ingress: { publicBaseUrl: TUNNEL_URL } };
-    expect(isVelayManagedIngress()).toBe(false);
+    expect(isAriaManagedIngress()).toBe(false);
   });
 });
 

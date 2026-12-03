@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, test, expect, mock } from "bun:test";
-import { setVelayBridgeAuthHeader } from "../velay/bridge-auth.js";
+import { setAriaBridgeAuthHeader } from "../aria/bridge-auth.js";
 import { getLogger } from "../logger.js";
 import {
   GUARDIAN_PRINCIPAL,
-  VELAY_USER_ID,
+  ARIA_USER_ID,
   makeConfig,
   mintEdgeToken,
   mintServiceEdgeToken,
@@ -11,21 +11,21 @@ import {
 
 // Both lookups are mocked BEFORE the module under test is imported, so the
 // pin is testable without gateway DB state.
-let mockFindVellumGuardian = mock(
+let mockFindMementraGuardian = mock(
   async (): Promise<{ principalId: string } | null> => ({
     principalId: GUARDIAN_PRINCIPAL,
   }),
 );
 mock.module("../auth/guardian-bootstrap.js", () => ({
-  findVellumGuardian: () => mockFindVellumGuardian(),
+  findMementraGuardian: () => mockFindMementraGuardian(),
 }));
 
 let mockReadCredential = mock(
-  async (_key: string): Promise<string | undefined> => VELAY_USER_ID,
+  async (_key: string): Promise<string | undefined> => ARIA_USER_ID,
 );
 mock.module("../platform-user-id.js", () => ({
   readStoredPlatformUserId: async () => ({
-    userId: await mockReadCredential("vellum:platform_user_id"),
+    userId: await mockReadCredential("mementra:platform_user_id"),
     unreachable: false,
   }),
 }));
@@ -37,10 +37,10 @@ const log = getLogger("guardian-pin-test");
 const STREAM_URL = "http://localhost:7830/v1/watch/stream";
 
 beforeEach(() => {
-  mockFindVellumGuardian = mock(async () => ({
+  mockFindMementraGuardian = mock(async () => ({
     principalId: GUARDIAN_PRINCIPAL,
   }));
-  mockReadCredential = mock(async (_key: string) => VELAY_USER_ID);
+  mockReadCredential = mock(async (_key: string) => ARIA_USER_ID);
 });
 
 afterEach(() => {
@@ -73,7 +73,7 @@ describe("authorizeGuardianStream: the actor token path", () => {
   });
 
   test("refuses when no guardian binding exists", async () => {
-    mockFindVellumGuardian = mock(async () => null);
+    mockFindMementraGuardian = mock(async () => null);
 
     const res = await authorize(mintEdgeToken(GUARDIAN_PRINCIPAL));
 
@@ -85,7 +85,7 @@ describe("authorizeGuardianStream: the actor token path", () => {
    * "forbidden" would misread a database problem as a permission one.
    */
   test("answers 503 when the binding lookup fails", async () => {
-    mockFindVellumGuardian = mock(async () => {
+    mockFindMementraGuardian = mock(async () => {
       throw new Error("db down");
     });
 
@@ -98,7 +98,7 @@ describe("authorizeGuardianStream: the actor token path", () => {
     const res = await authorize();
 
     expect(res!.status).toBe(401);
-    expect(mockFindVellumGuardian).not.toHaveBeenCalled();
+    expect(mockFindMementraGuardian).not.toHaveBeenCalled();
   });
 
   test("returns 401 for a service token, which has no actor principal", async () => {
@@ -125,28 +125,28 @@ describe("authorizeGuardianStream: the actor token path", () => {
     );
 
     expect(res).toBeNull();
-    expect(mockFindVellumGuardian).not.toHaveBeenCalled();
+    expect(mockFindMementraGuardian).not.toHaveBeenCalled();
   });
 });
 
 /**
- * The managed path, where velay validated the browser's token and injected the
+ * The managed path, where aria validated the browser's token and injected the
  * caller. The attestation proves the caller is *a* platform user who traversed
- * velay, not that they are this assistant's guardian, so it is cross-checked
+ * aria, not that they are this assistant's guardian, so it is cross-checked
  * against the stored `platform_user_id`.
  */
-describe("authorizeGuardianStream: the velay-attested managed path", () => {
-  const VELAY_ORG_ID = "22222222-2222-2222-2222-222222222222";
+describe("authorizeGuardianStream: the aria-attested managed path", () => {
+  const ARIA_ORG_ID = "22222222-2222-2222-2222-222222222222";
 
   const managedAuthorize = ({
-    userId = VELAY_USER_ID,
+    userId = ARIA_USER_ID,
     actor = "user",
-    orgId = VELAY_ORG_ID as string | null,
+    orgId = ARIA_ORG_ID as string | null,
     bridgeProof = true,
     token,
     managed = true,
     upgrade = true,
-    velayBaseUrl,
+    ariaBaseUrl,
   }: {
     userId?: string;
     actor?: string;
@@ -155,7 +155,7 @@ describe("authorizeGuardianStream: the velay-attested managed path", () => {
     token?: string;
     managed?: boolean;
     upgrade?: boolean;
-    velayBaseUrl?: string;
+    ariaBaseUrl?: string;
   }) => {
     if (managed) {
       process.env.IS_PLATFORM = "true";
@@ -163,22 +163,22 @@ describe("authorizeGuardianStream: the velay-attested managed path", () => {
       delete process.env.IS_PLATFORM;
     }
     const headers = new Headers({
-      "x-velay-user-id": userId,
-      "x-velay-actor": actor,
+      "x-aria-user-id": userId,
+      "x-aria-actor": actor,
     });
     if (upgrade) {
       headers.set("upgrade", "websocket");
     }
     if (orgId !== null) {
-      headers.set("x-velay-org-id", orgId);
+      headers.set("x-aria-org-id", orgId);
     }
     if (bridgeProof) {
-      setVelayBridgeAuthHeader(headers);
+      setAriaBridgeAuthHeader(headers);
     }
     const query = token ? `?token=${token}` : "";
     return authorizeGuardianStream(
       new Request(`${STREAM_URL}${query}`, { headers }),
-      makeConfig({ velayBaseUrl }),
+      makeConfig({ ariaBaseUrl }),
       log,
     );
   };
@@ -220,7 +220,7 @@ describe("authorizeGuardianStream: the velay-attested managed path", () => {
    * cannot know the process-local bridge proof, which is what says the request
    * really arrived through this gateway's own loopback bridge.
    */
-  test("ignores spoofed velay headers with no bridge proof", async () => {
+  test("ignores spoofed aria headers with no bridge proof", async () => {
     const res = await managedAuthorize({ bridgeProof: false });
 
     expect(res!.status).toBe(401);
@@ -246,34 +246,34 @@ describe("authorizeGuardianStream: the velay-attested managed path", () => {
     expect(res!.status).toBe(403);
   });
 
-  test("does not trust velay headers on a gateway with no velay tunnel", async () => {
+  test("does not trust aria headers on a gateway with no aria tunnel", async () => {
     const res = await managedAuthorize({ managed: false });
 
     expect(res!.status).toBe(401);
   });
 
-  test("admits the attested guardian through a locally hosted velay tunnel", async () => {
+  test("admits the attested guardian through a locally hosted aria tunnel", async () => {
     expect(
       await managedAuthorize({
         managed: false,
-        velayBaseUrl: "https://velay.example.test",
+        ariaBaseUrl: "https://aria.example.test",
       }),
     ).toBeNull();
   });
 
-  test("refuses a different owner through a locally hosted velay tunnel", async () => {
+  test("refuses a different owner through a locally hosted aria tunnel", async () => {
     const res = await managedAuthorize({
       managed: false,
-      velayBaseUrl: "https://velay.example.test",
+      ariaBaseUrl: "https://aria.example.test",
       userId: "99999999-9999-9999-9999-999999999999",
     });
     expect(res!.status).toBe(403);
   });
 
-  test("requires bridge proof through a locally hosted velay tunnel", async () => {
+  test("requires bridge proof through a locally hosted aria tunnel", async () => {
     const res = await managedAuthorize({
       managed: false,
-      velayBaseUrl: "https://velay.example.test",
+      ariaBaseUrl: "https://aria.example.test",
       bridgeProof: false,
     });
     expect(res!.status).toBe(401);
@@ -283,7 +283,7 @@ describe("authorizeGuardianStream: the velay-attested managed path", () => {
    * The managed path skips the shared gate, so the upgrade header is checked
    * before it: a plain managed request must get 426, not a failed upgrade.
    */
-  test("answers 426 for a plain request even when velay attests the guardian", async () => {
+  test("answers 426 for a plain request even when aria attests the guardian", async () => {
     const res = await managedAuthorize({ upgrade: false });
 
     expect(res!.status).toBe(426);

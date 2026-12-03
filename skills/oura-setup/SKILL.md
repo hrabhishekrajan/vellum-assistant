@@ -1,10 +1,10 @@
 ---
 name: oura-setup
 description: Connect an Oura Ring via OAuth2 — app registration, token exchange, and credential storage
-compatibility: "Designed for Vellum personal assistants"
+compatibility: "Designed for Mementra personal assistants"
 metadata:
   emoji: "💍"
-  vellum:
+  mementra:
     category: "health"
     display-name: "Oura Ring Setup"
 ---

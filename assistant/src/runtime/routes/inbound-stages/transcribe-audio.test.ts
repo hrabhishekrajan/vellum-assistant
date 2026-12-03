@@ -204,9 +204,9 @@ describe("tryTranscribeAudioAttachments", () => {
     const audio = makeAudioAttachment("a1");
     mockAttachments = [audio];
     const managedMessage =
-      "Managed speech needs a working Vellum platform connection — reconnect with 'assistant platform connect'.";
+      "Managed speech needs a working Mementra platform connection — reconnect with 'assistant platform connect'.";
     mockTranscriber = {
-      providerId: "vellum",
+      providerId: "mementra",
       boundaryId: "daemon-batch",
       transcribe: async () => {
         // Managed adapters flag their SttError userFacing so the friendly
@@ -229,9 +229,9 @@ describe("tryTranscribeAudioAttachments", () => {
     const audio = makeAudioAttachment("a1");
     mockAttachments = [audio];
     const creditsMessage =
-      "Vellum credits are exhausted — add funds to your Vellum account to continue using managed transcription.";
+      "Mementra credits are exhausted — add funds to your Mementra account to continue using managed transcription.";
     mockTranscriber = {
-      providerId: "vellum",
+      providerId: "mementra",
       boundaryId: "daemon-batch",
       transcribe: async () => {
         throw new SttError("provider-error", creditsMessage, {

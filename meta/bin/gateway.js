@@ -1,2 +1,2 @@
 #!/usr/bin/env bun
-import("@vellumai/vellum-gateway/cli");
+import("@mementra/gateway/cli");

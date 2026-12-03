@@ -12,7 +12,7 @@ import {
 // Helpers
 // ---------------------------------------------------------------------------
 
-const WORKSPACE_DIR = process.env.VELLUM_WORKSPACE_DIR!;
+const WORKSPACE_DIR = process.env.MEMENTRA_WORKSPACE_DIR!;
 const CONFIG_PATH = join(WORKSPACE_DIR, "config.json");
 
 function ensureTestDir(): void {
@@ -149,11 +149,11 @@ describe("setImageGenModel with provider openrouter", () => {
   });
 });
 
-describe("setImageGenModel with provider vellum", () => {
-  test("a model change leaves provider vellum untouched", () => {
+describe("setImageGenModel with provider mementra", () => {
+  test("a model change leaves provider mementra untouched", () => {
     writeConfig({
       services: {
-        "image-generation": { provider: "vellum", model: "gpt-image-2" },
+        "image-generation": { provider: "mementra", model: "gpt-image-2" },
       },
     });
 
@@ -165,6 +165,6 @@ describe("setImageGenModel with provider vellum", () => {
     expect(raw.services["image-generation"].model).toBe(
       "gemini-3-pro-image-preview",
     );
-    expect(raw.services["image-generation"].provider).toBe("vellum");
+    expect(raw.services["image-generation"].provider).toBe("mementra");
   });
 });

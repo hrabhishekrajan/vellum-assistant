@@ -1,7 +1,7 @@
 import { Settings } from "lucide-react";
 
-import { Button } from "@vellumai/design-library/components/button";
-import { Tag } from "@vellumai/design-library/components/tag";
+import { Button } from "@mementra/design-library/components/button";
+import { Tag } from "@mementra/design-library/components/tag";
 
 import type { OAuthConnection } from "@/generated/api/types.gen";
 import { useTranslation } from "@/i18n";

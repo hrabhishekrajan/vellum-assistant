@@ -152,10 +152,10 @@ describe("createGuardianRequestForQuestion gating", () => {
     expect(createGuardianRequestMock).not.toHaveBeenCalled();
   });
 
-  test("skips channels without question-card delivery (whatsapp, vellum)", async () => {
+  test("skips channels without question-card delivery (whatsapp, mementra)", async () => {
     trustContext = guardianTrustContext({ sourceChannel: "whatsapp" });
     await createGuardianRequestForQuestion(makeEvent(), "conv-1");
-    trustContext = guardianTrustContext({ sourceChannel: "vellum" });
+    trustContext = guardianTrustContext({ sourceChannel: "mementra" });
     await createGuardianRequestForQuestion(makeEvent(), "conv-1");
     expect(createGuardianRequestMock).not.toHaveBeenCalled();
   });

@@ -178,7 +178,7 @@ describe("approve", () => {
   });
 
   it("claims both accepted spellings of every route it approves", async () => {
-    // Velay forwards only paths this assistant has claimed, and matches them
+    // Aria forwards only paths this assistant has claimed, and matches them
     // exactly, so a grant that wrote no row for the trailing-slash spelling
     // leaves a request the gateway would answer rejected at the edge.
     const routes = [ROUTES[0]!, { ...ROUTES[0]!, path: "events/inbound" }];
@@ -337,14 +337,14 @@ describe("revoke", () => {
   });
 
   it("keeps the paths approval never gated", async () => {
-    // A `signer: "vellum"` route is served whether or not a grant stands, so
+    // A `signer: "mementra"` route is served whether or not a grant stands, so
     // an allowlist that dropped it would block a route the gateway answers.
     const mixed: IngressRoute[] = [
       ROUTES[0]!,
       {
         path: "platform",
         kind: "http",
-        signer: "vellum",
+        signer: "mementra",
         handshake: "signed-headers",
         description: "platform callback",
       },
@@ -594,14 +594,14 @@ describe("list", () => {
     expect(body.problems[0]!.reason).toContain("path");
   });
 
-  it("reports a vellum-signed route as served while its source waits", async () => {
-    // Approval is the general gate, and a vellum-signed route is the
+  it("reports a mementra-signed route as served while its source waits", async () => {
+    // Approval is the general gate, and a mementra-signed route is the
     // exception: only a caller holding the platform secret can open it. A
     // listing that read servability off the source's state would call a live
     // route dormant, and say nothing about which half of a mixed declaration
     // is already reachable.
     writePlugin("meeting-bot", [
-      { ...ROUTES[0]!, path: "ours", signer: "vellum" },
+      { ...ROUTES[0]!, path: "ours", signer: "mementra" },
       { ...ROUTES[0]!, path: "theirs" },
     ]);
 

@@ -87,7 +87,7 @@ describe("getLockfileData", () => {
   });
 
   test("surfaces a tunnel-recorded ingressUrl to the renderer", () => {
-    // The exact read the "Pair a device" card relies on: `vellum tunnel` stamps
+    // The exact read the "Pair a device" card relies on: `mementra tunnel` stamps
     // ingressUrl onto the entry, and the host read must carry it through.
     writeOnDisk({
       activeAssistant: "asst_1",
@@ -166,7 +166,7 @@ describe("upsertLockfileAssistant", () => {
       assistants: [
         {
           assistantId: "asst_old",
-          cloud: "vellum",
+          cloud: "mementra",
           runtimeUrl: "http://old",
           futureField: "keep-me",
         },
@@ -195,7 +195,7 @@ describe("upsertLockfileAssistant", () => {
       );
       expect(wireOld).toEqual({
         assistantId: "asst_old",
-        cloud: "vellum",
+        cloud: "mementra",
         runtimeUrl: "http://old",
       });
     }
@@ -551,7 +551,7 @@ describe("lockfile writers under lock contention", () => {
 
     const result = replacePlatformAssistants(
       [lockfilePath],
-      [{ assistantId: "asst_p", cloud: "vellum", runtimeUrl: "http://p" }],
+      [{ assistantId: "asst_p", cloud: "mementra", runtimeUrl: "http://p" }],
     );
 
     expect(result).toMatchObject({ ok: false, status: 423 });
@@ -765,7 +765,7 @@ describe("replacePlatformAssistants", () => {
       assistants: [
         {
           assistantId: "asst_p",
-          cloud: "vellum",
+          cloud: "mementra",
           runtimeUrl: "http://old",
           onboardedAt: "2026-08-01T00:00:00.000Z",
         },
@@ -774,14 +774,14 @@ describe("replacePlatformAssistants", () => {
 
     const result = replacePlatformAssistants(
       [lockfilePath],
-      [{ assistantId: "asst_p", cloud: "vellum", runtimeUrl: "http://new" }],
+      [{ assistantId: "asst_p", cloud: "mementra", runtimeUrl: "http://new" }],
     );
 
     expect(result.ok).toBe(true);
     expect(readOnDisk().assistants).toEqual([
       {
         assistantId: "asst_p",
-        cloud: "vellum",
+        cloud: "mementra",
         runtimeUrl: "http://new",
         onboardedAt: "2026-08-01T00:00:00.000Z",
       },
@@ -794,7 +794,7 @@ describe("replacePlatformAssistants", () => {
       assistants: [
         {
           assistantId: "asst_p",
-          cloud: "vellum",
+          cloud: "mementra",
           onboardedAt: "2026-08-01T00:00:00.000Z",
         },
       ],
@@ -805,7 +805,7 @@ describe("replacePlatformAssistants", () => {
       [
         {
           assistantId: "asst_p",
-          cloud: "vellum",
+          cloud: "mementra",
           onboardedAt: "2026-08-31T00:00:00.000Z",
         },
       ],
@@ -823,7 +823,7 @@ describe("replacePlatformAssistants", () => {
       assistants: [
         {
           assistantId: "asst_a",
-          cloud: "vellum",
+          cloud: "mementra",
           onboardedAt: "2026-08-01T00:00:00.000Z",
         },
       ],
@@ -831,11 +831,11 @@ describe("replacePlatformAssistants", () => {
 
     replacePlatformAssistants(
       [lockfilePath],
-      [{ assistantId: "asst_b", cloud: "vellum" }],
+      [{ assistantId: "asst_b", cloud: "mementra" }],
     );
 
     expect(readOnDisk().assistants).toEqual([
-      { assistantId: "asst_b", cloud: "vellum" },
+      { assistantId: "asst_b", cloud: "mementra" },
     ]);
   });
 
@@ -847,7 +847,7 @@ describe("replacePlatformAssistants", () => {
         { assistantId: "asst_local", cloud: "local", runtimeUrl: "http://l" },
         {
           assistantId: "asst_old_platform",
-          cloud: "vellum",
+          cloud: "mementra",
           runtimeUrl: "http://op",
         },
       ],
@@ -858,7 +858,7 @@ describe("replacePlatformAssistants", () => {
       [
         {
           assistantId: "asst_new_platform",
-          cloud: "vellum",
+          cloud: "mementra",
           runtimeUrl: "http://np",
         },
       ],
@@ -880,13 +880,13 @@ describe("replacePlatformAssistants", () => {
       assistants: [
         {
           assistantId: "asst_org_a",
-          cloud: "vellum",
+          cloud: "mementra",
           organizationId: "org_a",
           runtimeUrl: "http://a",
         },
         {
           assistantId: "asst_org_b_old",
-          cloud: "vellum",
+          cloud: "mementra",
           organizationId: "org_b",
           runtimeUrl: "http://bo",
         },
@@ -898,7 +898,7 @@ describe("replacePlatformAssistants", () => {
       [
         {
           assistantId: "asst_org_b_new",
-          cloud: "vellum",
+          cloud: "mementra",
           organizationId: "org_b",
           runtimeUrl: "http://bn",
         },
@@ -918,7 +918,7 @@ describe("replacePlatformAssistants", () => {
       activeAssistant: null,
       assistants: [
         // Legacy platform entry with no organizationId, same id as the sync.
-        { assistantId: "asst_dup", cloud: "vellum", runtimeUrl: "http://old" },
+        { assistantId: "asst_dup", cloud: "mementra", runtimeUrl: "http://old" },
       ],
     });
 
@@ -927,7 +927,7 @@ describe("replacePlatformAssistants", () => {
       [
         {
           assistantId: "asst_dup",
-          cloud: "vellum",
+          cloud: "mementra",
           organizationId: "org_a",
           runtimeUrl: "http://new",
         },
@@ -952,13 +952,13 @@ describe("replacePlatformAssistants", () => {
       assistants: [
         {
           assistantId: "asst_org_a",
-          cloud: "vellum",
+          cloud: "mementra",
           organizationId: "org_a",
           runtimeUrl: "http://a",
         },
         {
           assistantId: "asst_org_b",
-          cloud: "vellum",
+          cloud: "mementra",
           organizationId: "org_b",
           runtimeUrl: "http://b",
         },
@@ -970,7 +970,7 @@ describe("replacePlatformAssistants", () => {
       [
         {
           assistantId: "asst_new",
-          cloud: "vellum",
+          cloud: "mementra",
           runtimeUrl: "http://np",
         },
       ],
@@ -989,7 +989,7 @@ describe("replacePlatformAssistants", () => {
         { assistantId: "asst_local", cloud: "local", runtimeUrl: "http://l" },
         {
           assistantId: "asst_org_a",
-          cloud: "vellum",
+          cloud: "mementra",
           organizationId: "org_a",
           runtimeUrl: "http://a",
         },
@@ -1001,7 +1001,7 @@ describe("replacePlatformAssistants", () => {
       [
         {
           assistantId: "asst_org_a_new",
-          cloud: "vellum",
+          cloud: "mementra",
           organizationId: "org_a",
           runtimeUrl: "http://an",
         },
@@ -1021,7 +1021,7 @@ describe("replacePlatformAssistants", () => {
       assistants: [
         {
           assistantId: "asst_org_b_old",
-          cloud: "vellum",
+          cloud: "mementra",
           organizationId: "org_b",
           runtimeUrl: "http://bo",
         },
@@ -1033,7 +1033,7 @@ describe("replacePlatformAssistants", () => {
       [
         {
           assistantId: "asst_org_a",
-          cloud: "vellum",
+          cloud: "mementra",
           organizationId: "org_a",
           runtimeUrl: "http://a",
         },
@@ -1051,7 +1051,7 @@ describe("replacePlatformAssistants", () => {
       assistants: [
         {
           assistantId: "asst_old_platform",
-          cloud: "vellum",
+          cloud: "mementra",
           runtimeUrl: "http://op",
         },
       ],
@@ -1062,7 +1062,7 @@ describe("replacePlatformAssistants", () => {
       [
         {
           assistantId: "asst_new_platform",
-          cloud: "vellum",
+          cloud: "mementra",
           runtimeUrl: "http://np",
         },
       ],

@@ -45,7 +45,7 @@ mock.module("../daemon/host-bash-proxy.js", () => ({
   },
 }));
 
-import { buildShellInvocation } from "@vellumai/environments/shell";
+import { buildShellInvocation } from "@mementra/environments/shell";
 
 import { hostShellTool } from "../tools/host-terminal/host-shell.js";
 import type { ToolContext, ToolExecutionResult } from "../tools/types.js";
@@ -440,7 +440,7 @@ describe("host_bash — environment setup", () => {
 
   test("does not leak non-allowlisted env vars", async () => {
     // Set a custom env var that is NOT in the SAFE_ENV_VARS allowlist
-    const varName = "VELLUM_TEST_UNLISTED_VAR";
+    const varName = "MEMENTRA_TEST_UNLISTED_VAR";
     const originalVal = process.env[varName];
     process.env[varName] = "should-not-appear";
 
@@ -685,15 +685,15 @@ describe("host_bash — proxy delegation", () => {
   // Under tmpdir so the live-workspace guard accepts it as a workspace.
   const FAKE_INSTANCE_WS = join(
     tmpdir(),
-    "vellum-instance",
-    ".vellum",
+    "mementra-instance",
+    ".mementra",
     "workspace",
   );
 
   const ROUTING_ENV_KEYS = [
-    "VELLUM_WORKSPACE_DIR",
-    "VELLUM_DATA_DIR",
-    "VELLUM_ENVIRONMENT",
+    "MEMENTRA_WORKSPACE_DIR",
+    "MEMENTRA_DATA_DIR",
+    "MEMENTRA_ENVIRONMENT",
     "INTERNAL_GATEWAY_BASE_URL",
   ] as const;
 
@@ -862,11 +862,11 @@ describe("host_bash — proxy delegation", () => {
     for (const key of ROUTING_ENV_KEYS) {
       delete process.env[key];
     }
-    // With VELLUM_WORKSPACE_DIR unset, loadConfig resolves the real ~/.vellum
+    // With MEMENTRA_WORKSPACE_DIR unset, loadConfig resolves the real ~/.mementra
     // fallback (read-only here), so bypass the live-workspace guard for it.
     const originalAllowRealWorkspace =
-      process.env.VELLUM_ALLOW_REAL_WORKSPACE_IN_TESTS;
-    process.env.VELLUM_ALLOW_REAL_WORKSPACE_IN_TESTS = "1";
+      process.env.MEMENTRA_ALLOW_REAL_WORKSPACE_IN_TESTS;
+    process.env.MEMENTRA_ALLOW_REAL_WORKSPACE_IN_TESTS = "1";
 
     try {
       const proxyResult: ToolExecutionResult = {
@@ -888,9 +888,9 @@ describe("host_bash — proxy delegation", () => {
       });
     } finally {
       if (originalAllowRealWorkspace === undefined) {
-        delete process.env.VELLUM_ALLOW_REAL_WORKSPACE_IN_TESTS;
+        delete process.env.MEMENTRA_ALLOW_REAL_WORKSPACE_IN_TESTS;
       } else {
-        process.env.VELLUM_ALLOW_REAL_WORKSPACE_IN_TESTS =
+        process.env.MEMENTRA_ALLOW_REAL_WORKSPACE_IN_TESTS =
           originalAllowRealWorkspace;
       }
       restoreEnv(envSnapshot);
@@ -899,9 +899,9 @@ describe("host_bash — proxy delegation", () => {
 
   test("propagates daemon routing env vars to proxy for nested assistant CLI calls", async () => {
     const envSnapshot = captureEnv(ROUTING_ENV_KEYS);
-    process.env.VELLUM_WORKSPACE_DIR = FAKE_INSTANCE_WS;
-    process.env.VELLUM_DATA_DIR = join(FAKE_INSTANCE_WS, "data");
-    process.env.VELLUM_ENVIRONMENT = "local";
+    process.env.MEMENTRA_WORKSPACE_DIR = FAKE_INSTANCE_WS;
+    process.env.MEMENTRA_DATA_DIR = join(FAKE_INSTANCE_WS, "data");
+    process.env.MEMENTRA_ENVIRONMENT = "local";
     process.env.INTERNAL_GATEWAY_BASE_URL = "http://127.0.0.1:7830";
 
     try {
@@ -919,9 +919,9 @@ describe("host_bash — proxy delegation", () => {
       expect(result).toBe(proxyResult);
       expect(calls.length).toBe(1);
       expect(calls[0].input.env).toEqual({
-        VELLUM_WORKSPACE_DIR: FAKE_INSTANCE_WS,
-        VELLUM_DATA_DIR: join(FAKE_INSTANCE_WS, "data"),
-        VELLUM_ENVIRONMENT: "local",
+        MEMENTRA_WORKSPACE_DIR: FAKE_INSTANCE_WS,
+        MEMENTRA_DATA_DIR: join(FAKE_INSTANCE_WS, "data"),
+        MEMENTRA_ENVIRONMENT: "local",
         INTERNAL_GATEWAY_BASE_URL: "http://127.0.0.1:7830",
         __CONVERSATION_ID: "test-conversation",
         __REVEAL_NONCE: expect.any(String),

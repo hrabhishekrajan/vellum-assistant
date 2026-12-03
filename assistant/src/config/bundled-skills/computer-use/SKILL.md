@@ -1,10 +1,10 @@
 ---
 name: computer-use
 description: Control a connected desktop
-compatibility: "Designed for Vellum personal assistants"
+compatibility: "Designed for Mementra personal assistants"
 metadata:
   emoji: "🖥️"
-  vellum:
+  mementra:
     display-name: "Computer Use"
     category: "system"
     activation-hints:

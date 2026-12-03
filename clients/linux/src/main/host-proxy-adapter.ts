@@ -5,11 +5,11 @@ import { app } from "electron";
 import {
   createHostProxyClientHeaders,
   type HostProxyRuntime,
-} from "@vellumai/electron-desktop/host-proxy/router";
-import { HostBrowserExecutor } from "@vellumai/electron-desktop/host-proxy/executors/host-browser-executor";
-import { hostFileExecutor } from "@vellumai/electron-desktop/host-proxy/executors/host-file-executor";
-import { hostTransferExecutor } from "@vellumai/electron-desktop/host-proxy/executors/host-transfer-executor";
-import { createHostUiSnapshotExecutor } from "@vellumai/electron-desktop/host-proxy/executors/host-ui-snapshot-executor";
+} from "@mementra/electron-desktop/host-proxy/router";
+import { HostBrowserExecutor } from "@mementra/electron-desktop/host-proxy/executors/host-browser-executor";
+import { hostFileExecutor } from "@mementra/electron-desktop/host-proxy/executors/host-file-executor";
+import { hostTransferExecutor } from "@mementra/electron-desktop/host-proxy/executors/host-transfer-executor";
+import { createHostUiSnapshotExecutor } from "@mementra/electron-desktop/host-proxy/executors/host-ui-snapshot-executor";
 
 import { getRendererBase } from "./app-config";
 import { hostBashExecutor } from "./executors/host-bash-adapter";
@@ -44,7 +44,7 @@ export const createLinuxHostProxyRuntime = (
     ...clientHeaders,
     sseFallbackClientHeaders: () => ({
       ...clientHeaders.sseClientHeaders(),
-      "X-Vellum-Interface-Id": "macos",
+      "X-Mementra-Interface-Id": "macos",
     }),
     executors: {
       host_bash: hostBashExecutor,

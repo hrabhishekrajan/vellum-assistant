@@ -1,7 +1,7 @@
 import {
   SigningKeyContinuityError,
   resolveExistingLocalSigningKey,
-} from "@vellumai/local-mode";
+} from "@mementra/local-mode";
 import { writeFileSync } from "fs";
 import { join } from "path";
 
@@ -44,7 +44,7 @@ import {
 export async function wake(): Promise<void> {
   const args = process.argv.slice(3);
   if (args.includes("--help") || args.includes("-h")) {
-    console.log("Usage: vellum wake [<name>] [options]");
+    console.log("Usage: mementra wake [<name>] [options]");
     console.log("");
     console.log("Start the assistant and gateway processes.");
     console.log("");
@@ -76,7 +76,7 @@ export async function wake(): Promise<void> {
   // Gate it behind an explicit flag so the automatic connect-repair path
   // (`runWake` spawns `wake <id>` with no flags) can never revoke a live session
   // — it only ever restarts + sibling-seeds. A genuine spent-bootstrap brick is
-  // recovered deliberately via `vellum wake <id> --repair-guardian`.
+  // recovered deliberately via `mementra wake <id> --repair-guardian`.
   const repairGuardian = args.includes("--repair-guardian");
   const nameArg = args.find((a) => !a.startsWith("-"));
   const entry = resolveTargetAssistant(nameArg);
@@ -107,14 +107,14 @@ export async function wake(): Promise<void> {
 
   if (entry.cloud === "paired") {
     console.error(
-      `Error: '${entry.assistantId}' is a remote assistant paired from another machine — its lifecycle is managed on its host machine, not here. Use \`vellum client ${entry.assistantId}\` to chat with it.`,
+      `Error: '${entry.assistantId}' is a remote assistant paired from another machine — its lifecycle is managed on its host machine, not here. Use \`mementra client ${entry.assistantId}\` to chat with it.`,
     );
     process.exit(1);
   }
 
   if (entry.cloud && entry.cloud !== "local") {
     console.error(
-      `Error: 'vellum wake' only works with local and docker assistants. '${entry.assistantId}' is a ${entry.cloud} instance.`,
+      `Error: 'mementra wake' only works with local and docker assistants. '${entry.assistantId}' is a ${entry.cloud} instance.`,
     );
     process.exit(1);
   }
@@ -135,7 +135,7 @@ export async function wake(): Promise<void> {
       throw error;
     }
     if (!repairGuardian) {
-      error.message += ` Run vellum wake ${JSON.stringify(entry.assistantId)} --repair-guardian to recover access. Repair may replace the signing key and require all clients to authenticate again.`;
+      error.message += ` Run mementra wake ${JSON.stringify(entry.assistantId)} --repair-guardian to recover access. Repair may replace the signing key and require all clients to authenticate again.`;
       throw error;
     }
     console.warn(
@@ -150,7 +150,7 @@ export async function wake(): Promise<void> {
   if (replacingSigningKey) {
     for (const [file, label, port] of [
       [
-        join(resources.instanceDir, ".vellum", "gateway.pid"),
+        join(resources.instanceDir, ".mementra", "gateway.pid"),
         "gateway",
         resources.gatewayPort,
       ],
@@ -292,8 +292,8 @@ export async function wake(): Promise<void> {
     // means credential operations will fail until the next wake. Relaunch the
     // sibling so the daemon's lazy reconnect (secure-keys.ts) picks it up on
     // the next credential read. startCes always launches the sibling.
-    const vellumDir = join(resources.instanceDir, ".vellum");
-    const cesPidFile = join(vellumDir, "ces.pid");
+    const mementraDir = join(resources.instanceDir, ".mementra");
+    const cesPidFile = join(mementraDir, "ces.pid");
     const cesAlive = isProcessAlive(cesPidFile).alive;
     if (!cesAlive) {
       console.log("CES sibling not running — relaunching...");
@@ -304,8 +304,8 @@ export async function wake(): Promise<void> {
   // Start gateway
   let gatewayStarted = false;
   {
-    const vellumDir = join(resources.instanceDir, ".vellum");
-    const gatewayPidFile = join(vellumDir, "gateway.pid");
+    const mementraDir = join(resources.instanceDir, ".mementra");
+    const gatewayPidFile = join(mementraDir, "gateway.pid");
     const gatewayState = await resolveProcessState(
       gatewayPidFile,
       resources.gatewayPort,
@@ -395,7 +395,7 @@ export async function wake(): Promise<void> {
   // Self-heal the guardian token when the current environment's config dir
   // is missing it. Hatch cross-writes the lockfile across env dirs but the
   // guardian token is only persisted under the hatch-time env, so a desktop
-  // app built under a different VELLUM_ENVIRONMENT can't find a bearer and
+  // app built under a different MEMENTRA_ENVIRONMENT can't find a bearer and
   // cascades into 401 → auth-rate-limit → 429. A sibling env copy is cheap
   // and strictly additive.
   if (seedGuardianTokenFromSiblingEnv(entry.assistantId)) {
@@ -447,14 +447,14 @@ export async function wake(): Promise<void> {
 
   // Restore the nginx edge and point the webhook auto-tunnel at it. Non-fatal:
   // a down edge is a degraded remote-web/webhook path, not a broken assistant.
-  const workspaceDir = join(resources.instanceDir, ".vellum", "workspace");
+  const workspaceDir = join(resources.instanceDir, ".mementra", "workspace");
   const ngrokChild = await restoreTunnelEdgeAndAutoTunnel(
     entry.assistantId,
     resources.gatewayPort,
     workspaceDir,
   );
   if (ngrokChild?.pid) {
-    const ngrokPidFile = join(resources.instanceDir, ".vellum", "ngrok.pid");
+    const ngrokPidFile = join(resources.instanceDir, ".mementra", "ngrok.pid");
     writeFileSync(ngrokPidFile, String(ngrokChild.pid));
   }
 

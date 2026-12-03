@@ -1,7 +1,7 @@
 /**
  * Assistant-side IPC client for communicating with the gateway.
  *
- * Thin wrapper over `@vellumai/gateway-client/ipc-client` that resolves
+ * Thin wrapper over `@mementra/gateway-client/ipc-client` that resolves
  * the gateway socket path and injects the assistant logger. All transport
  * logic lives in the shared package; this module provides the same public
  * API the rest of the assistant codebase expects.
@@ -11,6 +11,8 @@
  */
 
 import {
+  type AriaStatusIpcResponse,
+  AriaStatusIpcResponseSchema,
   type ClassifyRiskIpcParams,
   type ClassifyRiskIpcResponse,
   ClassifyRiskIpcResponseSchema,
@@ -19,15 +21,13 @@ import {
   type RegisterWebhookRouteIpcParams,
   RegisterWebhookRouteIpcResponseSchema,
   UnregisterWebhookRouteIpcResponseSchema,
-  type VelayStatusIpcResponse,
-  VelayStatusIpcResponseSchema,
   type WebhookIngressRoute,
-} from "@vellumai/gateway-client";
+} from "@mementra/gateway-client";
 import {
   ipcCall as packageIpcCall,
   IpcCallError,
   PersistentIpcClient as PackagePersistentIpcClient,
-} from "@vellumai/gateway-client/ipc-client";
+} from "@mementra/gateway-client/ipc-client";
 
 import { getLogger } from "../util/logger.js";
 import { abortableSleep, computeRetryDelay } from "../util/retry.js";
@@ -158,17 +158,17 @@ export async function ipcGetFeatureFlags(
 }
 
 // ---------------------------------------------------------------------------
-// Velay tunnel status
+// Aria tunnel status
 // ---------------------------------------------------------------------------
 
 /**
- * Fetch the current Velay tunnel status from the gateway via IPC.
+ * Fetch the current Aria tunnel status from the gateway via IPC.
  * Returns `null` when the gateway is unreachable or returns an unexpected
  * response — callers should treat `null` as "gateway not running".
  */
-export async function ipcGetVelayStatus(): Promise<VelayStatusIpcResponse | null> {
-  const parsed = VelayStatusIpcResponseSchema.safeParse(
-    await ipcCall("get_velay_status"),
+export async function ipcGetAriaStatus(): Promise<AriaStatusIpcResponse | null> {
+  const parsed = AriaStatusIpcResponseSchema.safeParse(
+    await ipcCall("get_aria_status"),
   );
   return parsed.success ? parsed.data : null;
 }

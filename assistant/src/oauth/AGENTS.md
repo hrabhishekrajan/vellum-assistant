@@ -16,7 +16,7 @@ If the provider will support managed mode, set `managedServiceConfigKey` to a sl
 
 #### Scopes: your-own vs. managed
 
-`defaultScopes` here is requested only by the user's own OAuth client. A managed connection authorizes against Vellum's OAuth app, whose defaults live in the platform's `provider_registry.json`. Google shows users warnings or errors for scopes not approved for the app, so the managed start endpoint rejects anything outside the platform registry's `extra_config.allowed_scopes`. Managed Google, for example, grants Gmail only as `https://mail.google.com/`, never `gmail.readonly` / `gmail.modify` / `gmail.send`.
+`defaultScopes` here is requested only by the user's own OAuth client. A managed connection authorizes against Mementra's OAuth app, whose defaults live in the platform's `provider_registry.json`. Google shows users warnings or errors for scopes not approved for the app, so the managed start endpoint rejects anything outside the platform registry's `extra_config.allowed_scopes`. Managed Google, for example, grants Gmail only as `https://mail.google.com/`, never `gmail.readonly` / `gmail.modify` / `gmail.send`.
 
 So anything that names scopes for a managed connection (a hardcoded constant, a client hook, `requestedScopes` on an `oauth_connect` surface, a `--scopes` example in a skill) must use scopes from that approved list, not the `defaultScopes` names. A required-scope check that runs against managed grants must accept the approved equivalent: `grantedScopeCoversRequiredScope` in `scope-utils.ts` treats `mail.google.com` as covering `gmail.readonly`. Adding a scope to a managed flow means getting it approved in the provider console and adding it to `allowed_scopes` first.
 
@@ -93,7 +93,7 @@ The first segment is `provider` or `provider@account`, the account pinning one c
 
 `oauth/proxy-grant` (`oauth_proxy_grant`, `../runtime/routes/oauth-proxy-grant-routes.ts`) requires `settings.write` and a local principal. It resolves the connection first, then mints a token with the subject `local:self:oauth-proxy.<segment>` and the `oauth_proxy_v1` profile, whose only scope is `oauth.proxy`. TTL is 60 to 3600 seconds, 900 by default.
 
-The proxy re-derives that subject from the segment on the request and compares it against the verified `x-vellum-subject` before anything else runs:
+The proxy re-derives that subject from the segment on the request and compares it against the verified `x-mementra-subject` before anything else runs:
 
 - Unpinned grant, bare provider segment: allowed.
 - Grant pinned to an account, that account's segment: allowed.
@@ -115,7 +115,7 @@ The gateway classifies profiles once, in `isNarrowScopeProfile`. The daemon keep
 
 ### CLI
 
-`assistant oauth proxy-url <provider>` mints a grant and prints it as JSON, or with `--export` as `export` lines for `eval`: `VELLUM_OAUTH_PROXY_BASE_URL`, `VELLUM_OAUTH_PROXY_TOKEN`, `VELLUM_OAUTH_PROXY_EXPIRES_AT`, and `VELLUM_OAUTH_PROXY_ACCOUNT` when the grant pinned one. The names are provider-neutral by design; the calling skill or wrapper maps them onto whatever its CLI reads (the command's help shows the Link example). The command is `medium` risk in the gateway's bash command registry (`gateway/src/risk/command-registry/commands/assistant.ts`).
+`assistant oauth proxy-url <provider>` mints a grant and prints it as JSON, or with `--export` as `export` lines for `eval`: `MEMENTRA_OAUTH_PROXY_BASE_URL`, `MEMENTRA_OAUTH_PROXY_TOKEN`, `MEMENTRA_OAUTH_PROXY_EXPIRES_AT`, and `MEMENTRA_OAUTH_PROXY_ACCOUNT` when the grant pinned one. The names are provider-neutral by design; the calling skill or wrapper maps them onto whatever its CLI reads (the command's help shows the Link example). The command is `medium` risk in the gateway's bash command registry (`gateway/src/risk/command-registry/commands/assistant.ts`).
 
 ### Byte fidelity and managed-mode limits
 
@@ -123,7 +123,7 @@ The route asks each connection for `rawResponseBody: true`, `manualRedirect: tru
 
 A BYO connection honors the first three: the provider's bytes come back untouched, the query reaches the provider as the caller wrote it, and a 3xx is surfaced rather than followed, since following it would replay a POST upstream as a GET the caller never asked for and hide the 3xx from the client whose job it is to handle it. It needs no `singleAttempt`, having made its one attempt already; its only retry follows a provider 401, which rejected the request before it took effect.
 
-The 3xx status survives; its target does not stay in `location`. `materializeProxyResponse` moves it onto `x-vellum-proxy-location` and drops `location`, so nothing auto-follows the redirect back to the provider carrying the grant as its bearer token. A client that keeps `Authorization` across hosts (`curl --location-trusted`, a hand-rolled redirect loop) would otherwise hand a live daemon credential to the third party on the first hop. The target stays readable under a name nothing follows. Non-redirect responses, including `201 Created`, retain `location`.
+The 3xx status survives; its target does not stay in `location`. `materializeProxyResponse` moves it onto `x-mementra-proxy-location` and drops `location`, so nothing auto-follows the redirect back to the provider carrying the grant as its bearer token. A client that keeps `Authorization` across hosts (`curl --location-trusted`, a hand-rolled redirect loop) would otherwise hand a live daemon credential to the third party on the first hop. The target stays readable under a name nothing follows. Non-redirect responses, including `201 Created`, retain `location`.
 
 A managed connection is proxied by the platform, which parses the response and rebuilds the request server-side, so most of that does not survive:
 
@@ -144,8 +144,8 @@ The proxy is byte-exact on BYO connections only, and `stripe_link`, the connecti
 
 ### Security invariants
 
-- The caller's `authorization` never reaches the provider. `sanitizeInboundHeaders` also drops proxy-auth, hop-by-hop framing, `host`, `cookie`, `accept-encoding`, forwarding hints, every `x-forwarded-*`, and every `x-vellum-*`, so an inbound header cannot forge a gateway signal. Content type, accept, user agent, and other custom `x-*` headers pass through on BYO connections; managed passthrough requests also face the header check above.
-- The response is stripped in the same spirit. `set-cookie` and `set-cookie2` go, so a provider cannot plant state on the daemon's own origin; the request side already drops an inbound `cookie`, so one could never round-trip anyway. Every provider-supplied `x-vellum-*` goes, since that namespace is this daemon's on both sides of the hop. `location` is relocated to `x-vellum-proxy-location` only for 3xx responses. Framing headers go because the response is re-framed on the way out.
+- The caller's `authorization` never reaches the provider. `sanitizeInboundHeaders` also drops proxy-auth, hop-by-hop framing, `host`, `cookie`, `accept-encoding`, forwarding hints, every `x-forwarded-*`, and every `x-mementra-*`, so an inbound header cannot forge a gateway signal. Content type, accept, user agent, and other custom `x-*` headers pass through on BYO connections; managed passthrough requests also face the header check above.
+- The response is stripped in the same spirit. `set-cookie` and `set-cookie2` go, so a provider cannot plant state on the daemon's own origin; the request side already drops an inbound `cookie`, so one could never round-trip anyway. Every provider-supplied `x-mementra-*` goes, since that namespace is this daemon's on both sides of the hop. `location` is relocated to `x-mementra-proxy-location` only for 3xx responses. Framing headers go because the response is re-framed on the way out.
 - Nothing logs the grant or the credential. The proxy logs provider, method, path, and status; the mint logs provider, account, and TTL.
 - The route calls `connection.request()` only, so the raw token stays inside the connection.
 

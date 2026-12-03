@@ -16,7 +16,7 @@
  *
  * 1. In-process AsyncLocalStorage from `runInPluginContext` (hooks, plugin
  *    tools, plugin routes).
- * 2. `VELLUM_PLUGIN_NAME` on a bash or skill-sandbox child.
+ * 2. `MEMENTRA_PLUGIN_NAME` on a bash or skill-sandbox child.
  * 3. The process entry path, when it sits under
  *    `plugins/<service>/skills/<skill>/{scripts,tools}/`.
  *
@@ -26,7 +26,7 @@
  * credential catalog so an empty cache is not reported as "not found".
  */
 
-import { credentialKey } from "@vellumai/credential-storage";
+import { credentialKey } from "@mementra/credential-storage";
 
 import { getSecureKeyResultAsync } from "../security/secure-keys.js";
 import {

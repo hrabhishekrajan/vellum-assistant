@@ -3,8 +3,8 @@ import {
   FILE_OPEN_EVENT,
   FILE_OPEN_SUBSCRIBE,
   FILE_OPEN_UNSUBSCRIBE,
-  type VellumBridge,
-} from "@vellumai/ipc-contract";
+  type MementraBridge,
+} from "@mementra/ipc-contract";
 
 export interface FileOpenPreloadDependencies {
   ipcRenderer: Pick<
@@ -17,7 +17,7 @@ export interface FileOpenPreloadDependencies {
 export const createFileOpenPreloadBridge = ({
   ipcRenderer,
   webUtils,
-}: FileOpenPreloadDependencies): Pick<VellumBridge, "fileOpen" | "paths"> => ({
+}: FileOpenPreloadDependencies): Pick<MementraBridge, "fileOpen" | "paths"> => ({
   fileOpen: {
     drain: () => ipcRenderer.invoke(FILE_OPEN_DRAIN) as Promise<string[]>,
     onFile: (callback) => {

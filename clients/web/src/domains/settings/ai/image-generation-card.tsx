@@ -8,9 +8,9 @@ import { useTranslation } from "@/i18n";
 import { captureError } from "@/lib/sentry/capture-error";
 
 import { getLocalSetting, setLocalSetting } from "@/utils/local-settings";
-import { Select } from "@vellumai/design-library/components/select";
-import { Input } from "@vellumai/design-library/components/input";
-import { toast } from "@vellumai/design-library/components/toast";
+import { Select } from "@mementra/design-library/components/select";
+import { Input } from "@mementra/design-library/components/input";
+import { toast } from "@mementra/design-library/components/toast";
 
 import {
   LS_IMAGE_GEN_MODEL,
@@ -43,7 +43,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useDraftOverride } from "@/hooks/use-draft-override";
 import { useIsOrgReady } from "@/hooks/use-is-org-ready";
 import { modelImagegenPut } from "@/generated/daemon/sdk.gen";
-import { supportsImageGenVellumProvider } from "@/lib/backwards-compat/use-supports-image-gen-vellum-provider";
+import { supportsImageGenMementraProvider } from "@/lib/backwards-compat/use-supports-image-gen-mementra-provider";
 import { whenAssistantVersionKnown } from "@/lib/backwards-compat/utils";
 
 const DEFAULT_IMAGE_GEN_MODEL = "gemini-3.1-flash-image-preview";
@@ -89,9 +89,9 @@ export function ImageGenerationCard() {
       return getLocalSetting(LS_IMAGE_GEN_PROVIDER, "gemini");
     }
     // A config written by the legacy mode toggle marks managed via `mode` —
-    // the daemon routes it to Vellum, so the card renders it as Vellum too.
+    // the daemon routes it to Mementra, so the card renders it as Mementra too.
     if (imageGenService?.mode === "managed") {
-      return "vellum";
+      return "mementra";
     }
     return (
       imageGenService?.provider ||
@@ -174,10 +174,10 @@ export function ImageGenerationCard() {
     try {
       // The provider is written as a pair with `mode`: a stale
       // `mode: "managed"` from the legacy toggle would win over a BYOK choice
-      // unless reset. Only the `vellum` value is unrepresentable on assistants
-      // older than its enum entry. For those a Vellum selection writes the
+      // unless reset. Only the `mementra` value is unrepresentable on assistants
+      // older than its enum entry. For those a Mementra selection writes the
       // legacy managed mode alone (the read bridge renders that pair as
-      // Vellum), while BYOK providers keep their explicit provider write.
+      // Mementra), while BYOK providers keep their explicit provider write.
       await whenAssistantVersionKnown();
       if (hasUserKey) {
         await provisionProviderKey(
@@ -185,16 +185,16 @@ export function ImageGenerationCard() {
           trimmed,
         );
       }
-      const vellumUnsupported =
-        provider === "vellum" && !supportsImageGenVellumProvider();
+      const mementraUnsupported =
+        provider === "mementra" && !supportsImageGenMementraProvider();
       const imageGenServiceBody: {
         provider?: string;
         mode: "managed" | "your-own";
-      } = vellumUnsupported
+      } = mementraUnsupported
         ? { mode: "managed" }
         : {
             provider,
-            mode: provider === "vellum" ? "managed" : "your-own",
+            mode: provider === "mementra" ? "managed" : "your-own",
           };
       await configMutation
         .mutateAsync({
@@ -294,9 +294,9 @@ export function ImageGenerationCard() {
           />
         </div>
 
-        {provider === "vellum" && (
+        {provider === "mementra" && (
           <p className="text-body-medium-lighter text-[var(--content-tertiary)]">
-            {t("imageGenerationCard.vellumNote")}
+            {t("imageGenerationCard.mementraNote")}
           </p>
         )}
 

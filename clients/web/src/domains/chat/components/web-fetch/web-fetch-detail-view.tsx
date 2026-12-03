@@ -13,8 +13,8 @@
 
 import { useMemo } from "react";
 
-import type { WebFetchMetadata } from "@vellumai/assistant-api";
-import { CardRoot, Notice, Typography } from "@vellumai/design-library";
+import type { WebFetchMetadata } from "@mementra/assistant-api";
+import { CardRoot, Notice, Typography } from "@mementra/design-library";
 
 import { ExternalAnchor, isWebUrl } from "@/components/external-anchor";
 import { ChatMarkdownMessage } from "@/domains/chat/components/chat-markdown-message";
@@ -298,7 +298,7 @@ export function WebFetchDetailView({
         {parsed.content ? (
           // Deliberately NO `assistantId`: this is text extracted from a
           // remote page, the least-trusted content in the app. Passing one
-          // would let a fetched page's `![](vellum://workspace/…)` reference
+          // would let a fetched page's `![](mementra://workspace/…)` reference
           // pull local workspace bytes into the panel and render them as if
           // the page had supplied them. Local-file references keep degrading
           // to an inert card here; a remote page has no business naming a

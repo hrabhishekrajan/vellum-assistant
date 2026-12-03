@@ -14,7 +14,7 @@ const mockAppVersion = "1.2.3";
 // Baked from .tool-versions by electron.vite.config.ts in a real build; set here
 // (before the module import below reads it) so the packageManager stamp is live.
 const mockBunVersion = "1.3.11";
-(globalThis as Record<string, unknown>).__VELLUM_BUN_VERSION__ = mockBunVersion;
+(globalThis as Record<string, unknown>).__MEMENTRA_BUN_VERSION__ = mockBunVersion;
 
 // `process.resourcesPath` is only defined inside a packaged Electron app.
 // Set a known value so `path.join(process.resourcesPath, "bun")` works.
@@ -43,7 +43,7 @@ let readdirSyncReturn: Array<{ name: string; isDirectory: () => boolean }> = [];
 let readdirSyncError: Error | null = null;
 let writeFileSyncError: Error | null = null;
 // Contents returned by readFileSync (the install package.json stampPackageManager reads).
-let readFileSyncReturn = '{"dependencies":{"vellum":"latest"}}';
+let readFileSyncReturn = '{"dependencies":{"mementra":"latest"}}';
 // Per-path readFileSync overrides (e.g. the .app-version marker). Falls back to
 // readFileSyncReturn.
 const readFileSyncByPath: Record<string, string> = {};
@@ -132,10 +132,10 @@ const seedLockPath = `${mockResourcesPath}/cli-lockfile/bun.lock`;
 const locatorPath = `${userDataPath}/cli/locator.sh`;
 // Default (unpinned) install dir when nothing exists yet.
 const latestInstallDir = `${userDataPath}/cli/latest`;
-const cliBinPath = `${latestInstallDir}/node_modules/.bin/vellum`;
+const cliBinPath = `${latestInstallDir}/node_modules/.bin/mementra`;
 /** Bin path for an install dir under `cli/`. */
 const binPathFor = (name: string) =>
-  `${userDataPath}/cli/${name}/node_modules/.bin/vellum`;
+  `${userDataPath}/cli/${name}/node_modules/.bin/mementra`;
 /** `.app-version` marker path for an install dir under `cli/`. */
 const markerPathFor = (name: string) =>
   `${userDataPath}/cli/${name}/.app-version`;
@@ -146,7 +146,7 @@ afterEach(() => {
   readdirSyncReturn.length = 0;
   readdirSyncError = null;
   writeFileSyncError = null;
-  readFileSyncReturn = '{"dependencies":{"vellum":"latest"}}';
+  readFileSyncReturn = '{"dependencies":{"mementra":"latest"}}';
   for (const key of Object.keys(readFileSyncByPath)) delete readFileSyncByPath[key];
   readFileSyncError = null;
   renameSyncError = null;
@@ -193,7 +193,7 @@ describe("getCliInstallDir", () => {
 });
 
 describe("getCliBinPath", () => {
-  test("returns <installDir>/node_modules/.bin/vellum", () => {
+  test("returns <installDir>/node_modules/.bin/mementra", () => {
     readdirSyncReturn = [];
     expect(getCliBinPath()).toBe(cliBinPath);
   });
@@ -269,8 +269,8 @@ describe("writeCliLocator", () => {
     writeCliLocator();
 
     const content = writeFileSyncCalls[0][1];
-    expect(content).toContain(`VELLUM_BUN='${mockResourcesPath}/bun'\n`);
-    expect(content).toContain(`VELLUM_CLI_BIN='${cliBinPath}'\n`);
+    expect(content).toContain(`MEMENTRA_BUN='${mockResourcesPath}/bun'\n`);
+    expect(content).toContain(`MEMENTRA_CLI_BIN='${cliBinPath}'\n`);
     expect(content.endsWith("\n")).toBe(true);
     expect(content.startsWith("#!")).toBe(false);
   });
@@ -371,7 +371,7 @@ describe("ensureCliInstalled", () => {
     // reinstall, so the post-install stamp is never reached — heal it here so
     // installs predating the field (or on an older bun) don't drift (LUM-2649).
     existsSyncDefault = true;
-    readFileSyncReturn = '{"dependencies":{"vellum":"latest"}}';
+    readFileSyncReturn = '{"dependencies":{"mementra":"latest"}}';
     readFileSyncByPath[markerPathFor("latest")] = mockAppVersion;
 
     await ensureCliInstalled();
@@ -386,7 +386,7 @@ describe("ensureCliInstalled", () => {
 
   test("does not rewrite an already-stamped install on the upgrade path", async () => {
     existsSyncDefault = true;
-    readFileSyncReturn = `{"packageManager":"bun@${mockBunVersion}","dependencies":{"vellum":"latest"}}`;
+    readFileSyncReturn = `{"packageManager":"bun@${mockBunVersion}","dependencies":{"mementra":"latest"}}`;
     readFileSyncByPath[markerPathFor("latest")] = mockAppVersion;
 
     await ensureCliInstalled();
@@ -440,7 +440,7 @@ describe("ensureCliInstalled", () => {
     ]);
     // ...and bun re-floats to the environment's tag.
     expect(spawnCalls).toHaveLength(1);
-    expect(spawnCalls[0][1]).toEqual(["add", "vellum@latest", "--ignore-scripts"]);
+    expect(spawnCalls[0][1]).toEqual(["add", "mementra@latest", "--ignore-scripts"]);
     // The running app version is recorded so it won't refresh again next launch.
     expect(writeFileSyncCalls).toContainEqual([
       `${latestInstallDir}/.app-version.tmp`,
@@ -474,7 +474,7 @@ describe("ensureCliInstalled", () => {
     expect(rmSyncCalls).toHaveLength(0);
   });
 
-  test("fresh unpinned install spawns bun add vellum@latest", async () => {
+  test("fresh unpinned install spawns bun add mementra@latest", async () => {
     existsSyncDefault = false;
 
     const promise = ensureCliInstalled();
@@ -486,7 +486,7 @@ describe("ensureCliInstalled", () => {
     expect(spawnCalls).toHaveLength(1);
     const [cmd, args, opts] = spawnCalls[0];
     expect(cmd).toBe(`${mockResourcesPath}/bun`);
-    expect(args).toEqual(["add", "vellum@latest", "--ignore-scripts"]);
+    expect(args).toEqual(["add", "mementra@latest", "--ignore-scripts"]);
     expect((opts as { cwd: string }).cwd).toBe(latestInstallDir);
     const env = (opts as { env: NodeJS.ProcessEnv }).env;
     expect(env).toBeDefined();
@@ -501,7 +501,7 @@ describe("ensureCliInstalled", () => {
 
     const promise = ensureCliInstalled();
 
-    // `bun add vellum@latest` fails (e.g. registry unreachable).
+    // `bun add mementra@latest` fails (e.g. registry unreachable).
     lastChild.stderr.emit("data", Buffer.from("network error"));
     lastChild.emit("close", 1);
     // The retry spawns against the seeded frozen lockfile.
@@ -515,7 +515,7 @@ describe("ensureCliInstalled", () => {
     expect(copyFileSyncCalls[1][0]).toBe(seedLockPath);
 
     expect(spawnCalls).toHaveLength(2);
-    expect(spawnCalls[0][1]).toEqual(["add", "vellum@latest", "--ignore-scripts"]);
+    expect(spawnCalls[0][1]).toEqual(["add", "mementra@latest", "--ignore-scripts"]);
     expect(spawnCalls[1][1]).toEqual([
       "install",
       "--frozen-lockfile",
@@ -688,7 +688,7 @@ describe("ensureCliInstalled", () => {
     expect(removedPaths).toContain(nodeModulesDir);
     expect(removedPaths).toContain(`${latestInstallDir}/bun.lock`);
     expect(spawnCalls).toHaveLength(1);
-    expect(spawnCalls[0][1]).toEqual(["add", "vellum@latest", "--ignore-scripts"]);
+    expect(spawnCalls[0][1]).toEqual(["add", "mementra@latest", "--ignore-scripts"]);
   });
 
   test("does not wipe when node_modules is absent (fresh install)", async () => {
@@ -706,7 +706,7 @@ describe("ensureCliInstalled", () => {
 
   test("stamps packageManager into the freshly installed package.json", async () => {
     existsSyncDefault = false;
-    readFileSyncReturn = '{"dependencies":{"vellum":"latest"}}';
+    readFileSyncReturn = '{"dependencies":{"mementra":"latest"}}';
 
     const promise = ensureCliInstalled();
     existsSyncByPath[cliBinPath] = true;
@@ -722,7 +722,7 @@ describe("ensureCliInstalled", () => {
     const written = JSON.parse(pkgWrites.at(-1)![1]);
     expect(written.packageManager).toBe(`bun@${mockBunVersion}`);
     // Existing fields are preserved.
-    expect(written.dependencies).toEqual({ vellum: "latest" });
+    expect(written.dependencies).toEqual({ mementra: "latest" });
     expect(renameSyncCalls).toContainEqual([
       `${latestInstallDir}/package.json.tmp`,
       `${latestInstallDir}/package.json`,
@@ -732,7 +732,7 @@ describe("ensureCliInstalled", () => {
   test("does not rewrite package.json when packageManager already matches", async () => {
     existsSyncDefault = false;
     existsSyncByPath[`${latestInstallDir}/package.json`] = true;
-    readFileSyncReturn = `{"packageManager":"bun@${mockBunVersion}","dependencies":{"vellum":"latest"}}`;
+    readFileSyncReturn = `{"packageManager":"bun@${mockBunVersion}","dependencies":{"mementra":"latest"}}`;
 
     const promise = ensureCliInstalled();
     existsSyncByPath[cliBinPath] = true;
@@ -772,7 +772,7 @@ describe("ensureCliInstalled", () => {
     );
     expect(anchorWrite).toBeDefined();
     expect(JSON.parse(anchorWrite![1])).toEqual({
-      name: "vellum-cli-install",
+      name: "mementra-cli-install",
       private: true,
     });
     // The anchor lands before the install spawns.
@@ -782,7 +782,7 @@ describe("ensureCliInstalled", () => {
   test("does not overwrite an existing package.json when anchoring", async () => {
     existsSyncDefault = false;
     existsSyncByPath[`${latestInstallDir}/package.json`] = true;
-    readFileSyncReturn = `{"packageManager":"bun@${mockBunVersion}","dependencies":{"vellum":"latest"}}`;
+    readFileSyncReturn = `{"packageManager":"bun@${mockBunVersion}","dependencies":{"mementra":"latest"}}`;
 
     const promise = ensureCliInstalled();
     existsSyncByPath[cliBinPath] = true;
@@ -799,10 +799,10 @@ describe("ensureCliInstalled", () => {
     existsSyncDefault = false;
 
     const promise = ensureCliInstalled();
-    // bun exits 0 without ever creating node_modules/.bin/vellum.
+    // bun exits 0 without ever creating node_modules/.bin/mementra.
     lastChild.emit("close", 0);
 
-    await expect(promise).rejects.toThrow(/no vellum binary was found/);
+    await expect(promise).rejects.toThrow(/no mementra binary was found/);
 
     // The lock is cleared, so a subsequent attempt reinstalls from scratch.
     const retry = ensureCliInstalled();

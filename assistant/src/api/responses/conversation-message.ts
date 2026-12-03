@@ -19,10 +19,10 @@
  *
  * Canonical wire-contract source. Assistant code imports the types directly
  * from this file via relative paths; external consumers (web client,
- * gateway, evals) import via `@vellumai/assistant-api`.
+ * gateway, evals) import via `@mementra/assistant-api`.
  */
 
-import { ReactionEmojiFieldsSchema } from "@vellumai/service-contracts/reactions";
+import { ReactionEmojiFieldsSchema } from "@mementra/service-contracts/reactions";
 import { z } from "zod";
 
 import {
@@ -426,7 +426,7 @@ export type ConversationToolUseBlock = z.infer<
   typeof ConversationToolUseBlockSchema
 >;
 
-/** A vellum surface projection (no provider analog). */
+/** A mementra surface projection (no provider analog). */
 export const ConversationSurfaceBlockSchema = z.object({
   type: z.literal("surface"),
   surface: ConversationMessageSurfaceSchema,
@@ -436,7 +436,7 @@ export type ConversationSurfaceBlock = z.infer<
 >;
 
 /**
- * A vellum attachment projection (no provider analog).
+ * A mementra attachment projection (no provider analog).
  *
  * The inlined `attachment` is a metadata-only positional reference:
  * `data`/`thumbnailData` are never populated here. The payload ships once,
@@ -467,7 +467,7 @@ export type ConversationAttachmentBlock = z.infer<
  *   - internal/sensitive provider fields are dropped (risk/approval scratch
  *     fields, raw base64 image bytes, provider thought signatures, opaque
  *     server-tool blobs).
- *   - vellum projections with no provider analog (`surface`, `attachment`)
+ *   - mementra projections with no provider analog (`surface`, `attachment`)
  *     reuse the existing history schemas.
  *
  * The daemon builds this array directly from the model-native content while

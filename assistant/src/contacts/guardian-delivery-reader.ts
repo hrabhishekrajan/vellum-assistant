@@ -23,7 +23,7 @@
 import {
   type GuardianDelivery,
   ResolveGuardianDeliveryResponseSchema,
-} from "@vellumai/gateway-client";
+} from "@mementra/gateway-client";
 
 import { ipcCall } from "../ipc/gateway-client.js";
 
@@ -187,9 +187,9 @@ type GuardianDeliveryFetch = (input?: {
 
 /**
  * Warm both guardian-binding cache keys the sync persona resolvers read: the
- * `"vellum"`-channel key for `peekGuardianForChannel("vellum")` and the
+ * `"mementra"`-channel key for `peekGuardianForChannel("mementra")` and the
  * unfiltered key for the `peekAnyGuardian()` fallback. Warming only one key
- * still resolves `users/default.md` when the guardian lives on a non-vellum
+ * still resolves `users/default.md` when the guardian lives on a non-mementra
  * channel (phone / Telegram).
  *
  * Uses the FRESH reader so warmup bypasses a stale/empty cached entry: a
@@ -203,7 +203,7 @@ export async function warmGuardianBindings(
   fetchDelivery: GuardianDeliveryFetch = getGuardianDeliveryFresh,
 ): Promise<void> {
   await Promise.all([
-    fetchDelivery({ channelTypes: ["vellum"] }),
+    fetchDelivery({ channelTypes: ["mementra"] }),
     fetchDelivery(),
   ]);
 }

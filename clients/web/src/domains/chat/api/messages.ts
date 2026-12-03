@@ -2,7 +2,7 @@
  * Message operations: history retrieval, polling, sending, and attachments.
  *
  * The daemon's history-row wire contract is the canonical `ConversationMessage`
- * schema from `@vellumai/assistant-api`, consumed here alongside content
+ * schema from `@mementra/assistant-api`, consumed here alongside content
  * normalization helpers and the `postChatMessage` / `uploadChatAttachment` /
  * `deleteQueuedMessage` writes.
  */
@@ -14,7 +14,7 @@ import type {
   ConversationMessage,
   ConversationMessageToolCall,
   ConversationSubagentNotification,
-} from "@vellumai/assistant-api";
+} from "@mementra/assistant-api";
 import { parseAttachmentSummariesFromContent } from "@/domains/chat/utils/parse-attachment-summaries";
 import type { ChatMessageToolCall } from "@/domains/chat/api/event-types";
 import type { DisplayMessage } from "@/domains/chat/types/types";
@@ -548,7 +548,7 @@ export async function postChatMessage(
   // and need the legacy create-or-lookup path either way.
   const body: MessagesPostData["body"] = {
     content,
-    sourceChannel: "vellum",
+    sourceChannel: "mementra",
     // `interface` is the transport surface, not the OS: the web, mobile, and
     // desktop apps run this renderer, so the transport is always "web". The
     // daemon keys host-proxy/transport capability off this value, so it must
@@ -817,7 +817,7 @@ export async function postChatMessage(
 }
 
 function queuedMessageHeaders(conversationId: string) {
-  return { "X-Vellum-Conversation-Id": conversationId };
+  return { "X-Mementra-Conversation-Id": conversationId };
 }
 
 /**

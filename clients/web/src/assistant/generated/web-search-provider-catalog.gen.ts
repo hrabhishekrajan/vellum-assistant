@@ -3,7 +3,7 @@
 
 /** Ordered list of provider ids — drives the picker option order. */
 export const WEB_SEARCH_PROVIDER_IDS: readonly string[] = [
-  "vellum",
+  "mementra",
   "inference-provider-native",
   "perplexity",
   "brave",
@@ -21,7 +21,7 @@ export const WEB_SEARCH_PROVIDER_IDS: readonly string[] = [
 export const WEB_SEARCH_PROVIDER_DISPLAY_NAMES: Readonly<
   Record<string, string>
 > = {
-  vellum: "Vellum",
+  mementra: "Mementra",
   "inference-provider-native": "Provider Native",
   perplexity: "Perplexity",
   brave: "Brave",
@@ -54,16 +54,16 @@ export const WEB_SEARCH_PROVIDER_KEY_PLACEHOLDERS: Readonly<
 /** localStorage key used to persist each BYOK provider's user-supplied key. */
 export const WEB_SEARCH_PROVIDER_KEY_STORAGE: Readonly<Record<string, string>> =
   {
-    perplexity: "vellum:ai:perplexityKey",
-    brave: "vellum:ai:braveKey",
-    tavily: "vellum:ai:tavilyKey",
-    firecrawl: "vellum:ai:firecrawlKey",
-    keenable: "vellum:ai:keenableKey",
-    fastcrw: "vellum:ai:fastcrwKey",
-    searxng: "vellum:ai:searxngKey",
-    tinyfish: "vellum:ai:tinyfishKey",
-    exa: "vellum:ai:exaKey",
-    serply: "vellum:ai:serplyKey",
+    perplexity: "mementra:ai:perplexityKey",
+    brave: "mementra:ai:braveKey",
+    tavily: "mementra:ai:tavilyKey",
+    firecrawl: "mementra:ai:firecrawlKey",
+    keenable: "mementra:ai:keenableKey",
+    fastcrw: "mementra:ai:fastcrwKey",
+    searxng: "mementra:ai:searxngKey",
+    tinyfish: "mementra:ai:tinyfishKey",
+    exa: "mementra:ai:exaKey",
+    serply: "mementra:ai:serplyKey",
   };
 
 /** Provider ids that require a user-supplied API key. */

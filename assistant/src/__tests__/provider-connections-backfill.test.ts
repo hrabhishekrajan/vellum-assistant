@@ -3,7 +3,7 @@
  * the entry's provider must win over the mode-derived default.
  *
  * On managed (platform-hosted) installs the mode default is the billed
- * `vellum` connection — stamping it onto a connection-less BYOK-intent
+ * `mementra` connection — stamping it onto a connection-less BYOK-intent
  * profile permanently routes the user's own-key setup through managed
  * billing. On your-own installs the mode default creates a parallel
  * `<provider>-personal` row with an empty credential slot even when a
@@ -31,7 +31,7 @@ const originalIsPlatform = process.env.IS_PLATFORM;
 
 function seedConfig(profiles: Record<string, unknown>): void {
   writeFileSync(
-    join(process.env.VELLUM_WORKSPACE_DIR!, "config.json"),
+    join(process.env.MEMENTRA_WORKSPACE_DIR!, "config.json"),
     JSON.stringify({ llm: { profiles } }),
   );
 }
@@ -55,7 +55,7 @@ afterEach(() => {
   }
 });
 
-test("managed mode prefers an existing user connection over the vellum default", () => {
+test("managed mode prefers an existing user connection over the mementra default", () => {
   process.env.IS_PLATFORM = "true";
   const created = createConnection(getDb(), {
     name: "anthropic-personal",
@@ -70,16 +70,16 @@ test("managed mode prefers an existing user connection over the vellum default",
   expect(backfilledConnection("byok")).toBe("anthropic-personal");
 });
 
-test("managed mode still stamps vellum when no user connection exists", () => {
+test("managed mode still stamps mementra when no user connection exists", () => {
   process.env.IS_PLATFORM = "true";
   seedConfig({ byok: { provider: "anthropic", model: "claude-fable-5" } });
 
   runProviderConnectionsBackfill(getDb());
 
-  expect(backfilledConnection("byok")).toBe("vellum");
+  expect(backfilledConnection("byok")).toBe("mementra");
 });
 
-test("managed-owned entries keep the vellum stamp even when a user connection exists", () => {
+test("managed-owned entries keep the mementra stamp even when a user connection exists", () => {
   process.env.IS_PLATFORM = "true";
   const created = createConnection(getDb(), {
     name: "anthropic-personal",
@@ -111,8 +111,8 @@ test("managed-owned entries keep the vellum stamp even when a user connection ex
 
   runProviderConnectionsBackfill(getDb());
 
-  expect(backfilledConnection("balanced")).toBe("vellum");
-  expect(backfilledConnection("quality-optimized")).toBe("vellum");
+  expect(backfilledConnection("balanced")).toBe("mementra");
+  expect(backfilledConnection("quality-optimized")).toBe("mementra");
   expect(backfilledConnection("cost-optimized")).toBe("anthropic-personal");
   expect(backfilledConnection("byok")).toBe("anthropic-personal");
 });
@@ -120,7 +120,7 @@ test("managed-owned entries keep the vellum stamp even when a user connection ex
 test("routing-identity providers are never stamped with a connection", () => {
   process.env.IS_PLATFORM = "true";
   seedConfig({
-    managedRoute: { provider: "vellum", model: "claude-fable-5" },
+    managedRoute: { provider: "mementra", model: "claude-fable-5" },
     subscription: { provider: "chatgpt", model: "gpt-5.5" },
   });
 

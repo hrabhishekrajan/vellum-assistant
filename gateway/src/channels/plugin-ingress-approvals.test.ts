@@ -118,7 +118,7 @@ describe("ingressDeclarationDigest", () => {
     // Switching signer changes whose key opens the route, so an approval for
     // one must not carry over to the other.
     expect(
-      ingressDeclarationDigest([route({ path: "a", signer: "vellum" })]),
+      ingressDeclarationDigest([route({ path: "a", signer: "mementra" })]),
     ).not.toBe(ingressDeclarationDigest([route({ path: "a" })]));
   });
 
@@ -133,8 +133,8 @@ describe("ingressDeclarationDigest", () => {
       ]),
     ).toBe("a32e2511180b489c31e147ebb926e72b");
     expect(
-      ingressDeclarationDigest([route({ path: "hook", signer: "vellum" })]),
-    ).toBe("db809d978434fd3804c8faad82851069");
+      ingressDeclarationDigest([route({ path: "hook", signer: "mementra" })]),
+    ).toBe("54cc384e9d93fd67c4b0f7bc28780581");
   });
 
   it("keeps the digest a route had before verification existed", () => {
@@ -358,7 +358,7 @@ describe("resolvePluginIngress", () => {
 });
 
 describe("findServableRoute", () => {
-  const http = (signer: "plugin" | "vellum") => ({
+  const http = (signer: "plugin" | "mementra") => ({
     path: "hook",
     kind: "http" as const,
     signer,
@@ -398,21 +398,23 @@ describe("findServableRoute", () => {
     expect(findServableRoute(res, "p", "hook", "http")).toBeUndefined();
   });
 
-  it("serves a vellum-signed route without approval", () => {
+  it("serves a mementra-signed route without approval", () => {
     // Only a caller holding the platform secret can open it, and that trust
     // was already given when the account was connected.
     const res = resolution({
       pending: [
-        { plugin: "p", routes: [http("vellum")], digest: "d".repeat(32) },
+        { plugin: "p", routes: [http("mementra")], digest: "d".repeat(32) },
       ],
     });
-    expect(findServableRoute(res, "p", "hook", "http")?.signer).toBe("vellum");
+    expect(findServableRoute(res, "p", "hook", "http")?.signer).toBe(
+      "mementra",
+    );
   });
 
   it("still matches on kind and path exactly", () => {
     const res = resolution({
       pending: [
-        { plugin: "p", routes: [http("vellum")], digest: "d".repeat(32) },
+        { plugin: "p", routes: [http("mementra")], digest: "d".repeat(32) },
       ],
     });
     // The exemption is about approval, not about widening reach.
@@ -446,7 +448,7 @@ describe("findServableRoute", () => {
 
   it("serves nothing for a declaration that failed validation", () => {
     // A malformed manifest lands in `problems`, never in either list, so a
-    // vellum signer cannot smuggle an invalid route through.
+    // mementra signer cannot smuggle an invalid route through.
     const res = resolution({});
     expect(findServableRoute(res, "p", "hook", "http")).toBeUndefined();
   });
@@ -455,7 +457,7 @@ describe("findServableRoute", () => {
 describe("listServablePluginWebhookPaths", () => {
   const MIXED = [
     route({ path: "hook" }),
-    route({ path: "platform", signer: "vellum" }),
+    route({ path: "platform", signer: "mementra" }),
   ];
 
   function servable(workspaceDir: string): string[] {

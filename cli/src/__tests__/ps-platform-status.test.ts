@@ -16,7 +16,7 @@ import { join } from "node:path";
 // ---------------------------------------------------------------------------
 
 const testDir = mkdtempSync(join(tmpdir(), "cli-ps-platform-status-test-"));
-process.env.VELLUM_LOCKFILE_DIR = testDir;
+process.env.MEMENTRA_LOCKFILE_DIR = testDir;
 
 // ---------------------------------------------------------------------------
 // Mocks — set up before importing the command under test. All spies are
@@ -140,7 +140,7 @@ import { listAllAssistants } from "../commands/ps.js";
 // Tests
 // ---------------------------------------------------------------------------
 
-describe("vellum ps — platform status line", () => {
+describe("mementra ps — platform status line", () => {
   test("no local token: prints 'Platform: not logged in' and skips ALL network fetches", async () => {
     readPlatformTokenMock.mockReturnValue(null);
 
@@ -209,8 +209,8 @@ describe("vellum ps — platform status line", () => {
         assistantId: "assistant-123",
         name: "Alice",
         runtimeUrl: "https://platform.example",
-        cloud: "vellum",
-        species: "vellum",
+        cloud: "mementra",
+        species: "mementra",
       },
     ]);
     getActiveAssistantMock.mockReturnValue("assistant-123");
@@ -230,15 +230,15 @@ describe("vellum ps — platform status line", () => {
         assistantId: "assistant-123",
         name: "Alice",
         runtimeUrl: "https://platform.example/a",
-        cloud: "vellum",
-        species: "vellum",
+        cloud: "mementra",
+        species: "mementra",
       },
       {
         assistantId: "assistant-456",
         name: "Bob",
         runtimeUrl: "https://platform.example/b",
-        cloud: "vellum",
-        species: "vellum",
+        cloud: "mementra",
+        species: "mementra",
       },
     ]);
     getActiveAssistantMock.mockReturnValue("assistant-123");

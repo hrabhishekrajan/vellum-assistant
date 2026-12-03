@@ -31,7 +31,7 @@
 
 import type { Database } from "bun:sqlite";
 
-import { ensureVellumGuardianBinding } from "./auth/guardian-bootstrap.js";
+import { ensureMementraGuardianBinding } from "./auth/guardian-bootstrap.js";
 import { getGatewayDb, type GatewayDb } from "./db/connection.js";
 import { runDataMigrations } from "./db/data-migrations/index.js";
 import { IpcTransportError, ipcCallAssistant } from "./ipc/assistant-client.js";
@@ -138,11 +138,11 @@ async function executeDeferredTasks(): Promise<void> {
   // 2. Guardian binding backfill. Opt into actor-token recovery: an install
   //    whose contact reconcile could not run (the assistant DB's ACL columns
   //    were already dropped by migration 305 before the gateway read them) has
-  //    an empty contacts table but surviving actor tokens — rebind the vellum
+  //    an empty contacts table but surviving actor tokens — rebind the mementra
   //    guardian from those instead of leaving it unresolved. This is the single
   //    boot-time self-heal seam; runtime token/pairing callers stay fail-closed.
   try {
-    await ensureVellumGuardianBinding({ recoverFromActorTokens: true });
+    await ensureMementraGuardianBinding({ recoverFromActorTokens: true });
   } catch (err) {
     log.warn({ err }, "Post-ready guardian binding backfill failed");
   }

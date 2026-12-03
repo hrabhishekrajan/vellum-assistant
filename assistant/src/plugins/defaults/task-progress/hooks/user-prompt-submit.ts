@@ -1,7 +1,7 @@
 import {
   type HookFunction,
   type UserPromptSubmitContext,
-} from "@vellumai/plugin-api";
+} from "@mementra/plugin-api";
 
 import { applyTaskProgressContext } from "../src/apply-task-progress-context.js";
 

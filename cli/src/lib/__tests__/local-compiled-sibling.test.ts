@@ -4,7 +4,7 @@ import { describe, expect, test } from "bun:test";
 import { compiledSiblingSpawnOptions } from "../local.js";
 
 describe("compiledSiblingSpawnOptions", () => {
-  const binary = join("runtime", "0.0.0-test", "vellum-gateway");
+  const binary = join("runtime", "0.0.0-test", "mementra-gateway");
 
   test("runs the binary from its own directory so node_modules beside it resolves", () => {
     const options = compiledSiblingSpawnOptions(binary, {});

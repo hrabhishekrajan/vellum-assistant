@@ -17,11 +17,11 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-import { resolveIpcEndpoint } from "@vellumai/ipc-server-utils";
+import { resolveIpcEndpoint } from "@mementra/ipc-server-utils";
 import {
   CES_PROTOCOL_VERSION,
   type HandshakeAck,
-} from "@vellumai/service-contracts/credential-rpc";
+} from "@mementra/service-contracts/credential-rpc";
 
 import type { Subprocess } from "bun";
 
@@ -179,7 +179,7 @@ describe("managed CES reconnection (real entrypoint)", () => {
     const assistantDataMount = join(tmpDir, "assistant-data-ro");
     mkdirSync(dataDir, { recursive: true });
     mkdirSync(socketDir, { recursive: true });
-    mkdirSync(join(assistantDataMount, ".vellum"), { recursive: true });
+    mkdirSync(join(assistantDataMount, ".mementra"), { recursive: true });
 
     const healthPort = await pickFreePort();
     const managedMain = resolve(__dirname, "..", "main.ts");

@@ -50,7 +50,7 @@ const SLACK: ConversationListFilter = {
 };
 const NATIVE_CHATS: ConversationListFilter = {
   groupId: "system:all",
-  originChannel: "vellum",
+  originChannel: "mementra",
 };
 const CUSTOM: ConversationListFilter = { groupId: "group-uuid" };
 
@@ -123,13 +123,13 @@ describe("matchesSectionFilter", () => {
     expect(matchesSectionFilter(conversation(), SLACK)).toBe(false);
   });
 
-  test("vellum admits an unattributed row, every other channel is exact", () => {
+  test("mementra admits an unattributed row, every other channel is exact", () => {
     // `origin_channel` is left unset so an inbound message can still claim
     // the conversation; reading unset as native is the self-correcting error.
     expect(matchesSectionFilter(conversation(), NATIVE_CHATS)).toBe(true);
     expect(
       matchesSectionFilter(
-        conversation({ originChannel: "vellum" }),
+        conversation({ originChannel: "mementra" }),
         NATIVE_CHATS,
       ),
     ).toBe(true);

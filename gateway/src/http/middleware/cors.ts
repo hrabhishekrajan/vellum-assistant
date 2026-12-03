@@ -1,4 +1,4 @@
-import { CLIENT_METADATA_HEADERS } from "@vellumai/service-contracts/client-metadata";
+import { CLIENT_METADATA_HEADERS } from "@mementra/service-contracts/client-metadata";
 
 import { KNOWN_EXTENSION_ORIGINS } from "../../chrome-extension-origins.js";
 import { getLogger } from "../../logger.js";
@@ -8,12 +8,12 @@ const log = getLogger("cors");
 /**
  * Pattern matching origins from the embedded WKWebView.
  *
- * The macOS app loads webview content from `https://{appId}.vellum.local/`,
+ * The macOS app loads webview content from `https://{appId}.mementra.local/`,
  * which is cross-origin relative to the local gateway at
  * `http://127.0.0.1:{port}`. Without CORS headers, the browser blocks
- * `window.vellum.fetch` requests from the webview to the gateway.
+ * `window.mementra.fetch` requests from the webview to the gateway.
  */
-const WEBVIEW_ORIGIN_RE = /^https:\/\/[a-z0-9-]+\.vellum\.local$/;
+const WEBVIEW_ORIGIN_RE = /^https:\/\/[a-z0-9-]+\.mementra\.local$/;
 
 /**
  * Methods the webview bridge may use when calling custom route handlers.
@@ -24,7 +24,7 @@ const ALLOWED_METHODS = "GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS";
  * Headers the webview bridge sends (auth + content type + org id + client
  * identity for ATL-703 self-echo suppression + analytics metadata).
  *
- * `X-Vellum-Client-Id` / `X-Vellum-Interface-Id` mirror the headers the
+ * `X-Mementra-Client-Id` / `X-Mementra-Interface-Id` mirror the headers the
  * Chrome extension already sends (see `extensionCorsHeaders` below) and the
  * raw SSE streams attach via `getClientRegistrationHeaders()`. The web SPA's
  * central HeyAPI interceptor (`clients/web/src/lib/api-interceptors.ts`)
@@ -39,17 +39,17 @@ const ALLOWED_HEADERS = [
   "Authorization",
   "Content-Type",
   "X-Session-Token",
-  "Vellum-Organization-Id",
+  "Mementra-Organization-Id",
   "X-Trace-Id",
-    "X-Vellum-Client-Id",
-  "X-Vellum-Interface-Id",
-  "X-Vellum-Client-Version",
-  "X-Vellum-Sse-Watchdog",
+    "X-Mementra-Client-Id",
+  "X-Mementra-Interface-Id",
+  "X-Mementra-Client-Version",
+  "X-Mementra-Sse-Watchdog",
   ...Object.values(CLIENT_METADATA_HEADERS),
 ].join(", ");
 
 /**
- * Check whether the request `Origin` header matches a known Vellum Chrome
+ * Check whether the request `Origin` header matches a known Mementra Chrome
  * extension. Returns the validated origin string, or null if CORS headers
  * should not be added.
  *
@@ -74,7 +74,7 @@ export function resolveExtensionOrigin(req: Request): string | null {
 }
 
 /**
- * Build CORS response headers for a known Vellum Chrome extension origin,
+ * Build CORS response headers for a known Mementra Chrome extension origin,
  * including the Private Network Access header required for localhost fetches.
  */
 export function extensionCorsHeaders(origin: string): Record<string, string> {
@@ -83,11 +83,11 @@ export function extensionCorsHeaders(origin: string): Record<string, string> {
     // GET for SSE (/v1/events), POST for pair + host-browser callbacks
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     // All headers the extension service worker sends across these routes:
-    //   /v1/pair          → content-type, x-vellum-interface-id
-    //   /v1/events (SSE)  → accept, x-vellum-client-id, x-vellum-interface-id
+    //   /v1/pair          → content-type, x-mementra-interface-id
+    //   /v1/events (SSE)  → accept, x-mementra-client-id, x-mementra-interface-id
     //   /v1/host-browser-* → content-type, authorization
     "Access-Control-Allow-Headers":
-      "Accept, Authorization, Content-Type, X-Vellum-Client-Id, X-Vellum-Interface-Id, X-Vellum-Client-Version, X-Vellum-Sse-Watchdog",
+      "Accept, Authorization, Content-Type, X-Mementra-Client-Id, X-Mementra-Interface-Id, X-Mementra-Client-Version, X-Mementra-Sse-Watchdog",
     "Access-Control-Allow-Private-Network": "true",
     "Access-Control-Max-Age": "86400",
   };

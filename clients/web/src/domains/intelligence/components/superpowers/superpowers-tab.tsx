@@ -82,14 +82,14 @@ import { useSupportsPluginsSurface } from "@/lib/backwards-compat/plugins-surfac
 import { useAssistantIdentityStore } from "@/stores/assistant-identity-store";
 import { getLocalBool, setLocalBool } from "@/utils/local-settings";
 import { routes } from "@/utils/routes";
-import { Button, Card, ConfirmDialog, toast } from "@vellumai/design-library";
+import { Button, Card, ConfirmDialog, toast } from "@mementra/design-library";
 
 interface SuperpowersTabProps {
   assistantId: string;
 }
 
 const SEARCH_DEBOUNCE_MS = 300;
-const TIP_STORAGE_KEY = "vellum:superpowers:tipDismissed";
+const TIP_STORAGE_KEY = "mementra:superpowers:tipDismissed";
 
 /** One merged, sortable row — a skill or a plugin. */
 type SuperpowerRow =
@@ -1001,8 +1001,8 @@ type TranslateEmptyStateCopy = (
     | "superpowersTab.emptyState.skillsSubtitle"
     | "superpowersTab.emptyState.pluginsTitle"
     | "superpowersTab.emptyState.pluginsSubtitle"
-    | "superpowersTab.emptyState.vellumTitle"
-    | "superpowersTab.emptyState.vellumSubtitle"
+    | "superpowersTab.emptyState.mementraTitle"
+    | "superpowersTab.emptyState.mementraSubtitle"
     | "superpowersTab.emptyState.clawhubTitle"
     | "superpowersTab.emptyState.clawhubSubtitle"
     | "superpowersTab.emptyState.skillsshTitle"
@@ -1015,7 +1015,7 @@ type TranslateEmptyStateCopy = (
     | "superpowersTab.emptyState.defaultSubtitle",
 ) => string;
 
-/** `Vellum`, `Clawhub`, and `skills.sh` in the empty-state copy are brand/product names, never translated. */
+/** `Mementra`, `Clawhub`, and `skills.sh` in the empty-state copy are brand/product names, never translated. */
 function getEmptyStateCopy(
   filter: SuperpowerFilter,
   category: string | null,
@@ -1053,10 +1053,10 @@ function getEmptyStateCopy(
         subtitle: t("superpowersTab.emptyState.pluginsSubtitle"),
         Icon: Puzzle,
       };
-    case "vellum":
+    case "mementra":
       return {
-        title: t("superpowersTab.emptyState.vellumTitle"),
-        subtitle: t("superpowersTab.emptyState.vellumSubtitle"),
+        title: t("superpowersTab.emptyState.mementraTitle"),
+        subtitle: t("superpowersTab.emptyState.mementraSubtitle"),
         Icon: Zap,
       };
     case "clawhub":

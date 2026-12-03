@@ -1,5 +1,5 @@
 /**
- * `vellum voice [assistant]`
+ * `mementra voice [assistant]`
  *
  * Type a turn in the terminal, hear the assistant speak the reply.
  *
@@ -26,10 +26,10 @@ import { PcmPlayer } from "../lib/live-voice/pcm-player.js";
 import { MAX_TEXT_TURN_CHARS } from "../lib/live-voice/protocol.js";
 
 function printUsage(): void {
-  console.log(`vellum voice - Talk to an assistant by typing; hear it answer
+  console.log(`mementra voice - Talk to an assistant by typing; hear it answer
 
 USAGE:
-    vellum voice [assistant] [options]
+    mementra voice [assistant] [options]
 
 ARGUMENTS:
     [assistant]    Instance name or ID (default: active assistant)
@@ -53,16 +53,16 @@ DESCRIPTION:
     Ctrl+C interrupts the assistant mid-reply. Ctrl+D, or Ctrl+C when nothing
     is being spoken, ends the session.
 
-    Works with local, self-hosted, and Vellum cloud assistants. A cloud
-    assistant needs a platform login ('vellum login'); the session is
+    Works with local, self-hosted, and Mementra cloud assistants. A cloud
+    assistant needs a platform login ('mementra login'); the session is
     authorized per-connection from it.
 
 EXAMPLES:
-    vellum voice
-    vellum voice my-assistant --say "i just got back to my desk"
-    vellum voice my-assistant
-    vellum voice my-assistant --no-audio
-    vellum voice --conversation conv_01H8XK3
+    mementra voice
+    mementra voice my-assistant --say "i just got back to my desk"
+    mementra voice my-assistant
+    mementra voice my-assistant --no-audio
+    mementra voice --conversation conv_01H8XK3
 `);
 }
 
@@ -133,7 +133,7 @@ export interface SessionDeps {
    * this cannot be approximated by piping a line into the interactive prompt:
    * stdin reaches EOF the instant the line is read, readline closes, and the
    * session is torn down while the turn is still in flight. That race is
-   * winnable on a fast local assistant and reliably lost over velay.
+   * winnable on a fast local assistant and reliably lost over aria.
    */
   sayText?: string;
 }
@@ -229,7 +229,7 @@ export function runSession({
         if (!client.supportsTextInput) {
           finish(
             `${reference} does not accept typed turns. Upgrade it with ` +
-              `'vellum upgrade' and try again.`,
+              `'mementra upgrade' and try again.`,
           );
           client.end();
           return;
@@ -255,7 +255,7 @@ export function runSession({
         // silently swallows everything they type.
         finish(
           `${reference} does not accept typed turns. Upgrade it with ` +
-            `'vellum upgrade' and try again.`,
+            `'mementra upgrade' and try again.`,
         );
         client.end();
         return;

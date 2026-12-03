@@ -81,8 +81,8 @@ mock.module("@/generated/daemon/sdk.gen", () => ({
 }));
 
 const toastWarningSpy = mock((_message: string) => {});
-const dlActual = await import("@vellumai/design-library");
-mock.module("@vellumai/design-library", () => ({
+const dlActual = await import("@mementra/design-library");
+mock.module("@mementra/design-library", () => ({
   ...dlActual,
   toast: Object.assign((_message: string) => {}, {
     ...dlActual.toast,
@@ -103,7 +103,7 @@ function installedDetail(name: string): PluginsByNameGetResponse {
     homepage: null,
     license: "MIT",
     version: "0.1.0",
-    source: { kind: "github", repo: "vellum-ai/level-up", ref: "main" },
+    source: { kind: "github", repo: "mementra-ai/level-up", ref: "main" },
     readme: "# Level Up",
     ref: "main",
     artifact: null,
@@ -130,7 +130,7 @@ function inspectResponse(
       installedAt: "2026-06-01T00:00:00.000Z",
       source: {
         kind: "github",
-        owner: "vellum-ai",
+        owner: "mementra-ai",
         repo: "level-up",
         ref: LOCAL_COMMIT,
       },

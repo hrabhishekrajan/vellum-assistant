@@ -32,12 +32,12 @@
  * `injectMemoryV2Block`; until then nothing in the daemon calls it.
  */
 
-import type { Message } from "@vellumai/plugin-api";
+import type { Message } from "@mementra/plugin-api";
 import {
   getAssistantName,
   getConfiguredProvider,
   resolveUserName,
-} from "@vellumai/plugin-api";
+} from "@mementra/plugin-api";
 import { z } from "zod";
 
 import type { AssistantConfig } from "../../../../config/types.js";
@@ -394,7 +394,7 @@ async function runRouterBatch(
     provider,
   } = params;
 
-  // Warm both guardian-delivery cache keys (vellum + unfiltered) so
+  // Warm both guardian-delivery cache keys (mementra + unfiltered) so
   // resolveUserName's sync guardian-file resolution, including its
   // any-channel fallback, hits fresh keys instead of falling back to
   // users/default.md on a cold/TTL-expired cache. Two local-socket IPC

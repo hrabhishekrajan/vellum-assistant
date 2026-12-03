@@ -1,9 +1,9 @@
 import { Info, Plug } from "lucide-react";
 import { useNavigate } from "react-router";
 
-import { Button } from "@vellumai/design-library/components/button";
-import { Tag } from "@vellumai/design-library/components/tag";
-import { Tooltip } from "@vellumai/design-library/components/tooltip";
+import { Button } from "@mementra/design-library/components/button";
+import { Tag } from "@mementra/design-library/components/tag";
+import { Tooltip } from "@mementra/design-library/components/tooltip";
 
 import { ChannelTrustFloorSection } from "@/domains/channels/components/channel-trust-floor-section";
 import {

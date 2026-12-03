@@ -2,21 +2,21 @@ import { app, powerMonitor } from "electron";
 import fs from "node:fs/promises";
 import os from "node:os";
 
-import { installDiagnosticsIpc as installSharedDiagnosticsIpc } from "@vellumai/electron-desktop/diagnostics";
-import { installFeatureFlagsIpc as installSharedFeatureFlagsIpc } from "@vellumai/electron-desktop/feature-flags";
+import { installDiagnosticsIpc as installSharedDiagnosticsIpc } from "@mementra/electron-desktop/diagnostics";
+import { installFeatureFlagsIpc as installSharedFeatureFlagsIpc } from "@mementra/electron-desktop/feature-flags";
 import {
   configureFeedback,
   installFeedbackIpc,
-} from "@vellumai/electron-desktop/feedback";
+} from "@mementra/electron-desktop/feedback";
 import {
   configureSentryMain,
   initSentryMain,
   setShareDiagnostics,
-} from "@vellumai/electron-desktop/sentry";
+} from "@mementra/electron-desktop/sentry";
 import {
   readSetting,
   writeSetting,
-} from "@vellumai/electron-desktop/settings";
+} from "@mementra/electron-desktop/settings";
 
 import { getVersionInfo } from "./about.client";
 import { getInstallLocation } from "./install-location";
@@ -24,13 +24,13 @@ import { handle, on } from "./ipc";
 import { getLogFilePaths } from "./logger";
 import { getSessionToken } from "./session-token-store.client";
 
-declare const __VELLUM_BUILD_SHA__: string;
-declare const __VELLUM_ENVIRONMENT__: string;
+declare const __MEMENTRA_BUILD_SHA__: string;
+declare const __MEMENTRA_ENVIRONMENT__: string;
 declare const __SENTRY_DSN_MACOS__: string;
 
 const releaseChannel =
-  typeof __VELLUM_ENVIRONMENT__ === "string"
-    ? __VELLUM_ENVIRONMENT__
+  typeof __MEMENTRA_ENVIRONMENT__ === "string"
+    ? __MEMENTRA_ENVIRONMENT__
     : "production";
 
 configureFeedback({
@@ -50,8 +50,8 @@ configureSentryMain({
     typeof __SENTRY_DSN_MACOS__ === "string" ? __SENTRY_DSN_MACOS__ : "",
   environment: releaseChannel,
   release:
-    typeof __VELLUM_BUILD_SHA__ === "string"
-      ? __VELLUM_BUILD_SHA__
+    typeof __MEMENTRA_BUILD_SHA__ === "string"
+      ? __MEMENTRA_BUILD_SHA__
       : undefined,
   tags: () => ({
     install_location: getInstallLocation(),

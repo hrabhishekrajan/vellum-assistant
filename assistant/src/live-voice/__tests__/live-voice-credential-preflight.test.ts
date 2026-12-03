@@ -285,9 +285,9 @@ describe("resolveLiveVoiceCredentialReadiness", () => {
   });
 });
 
-describe("resolveLiveVoiceCredentialReadiness — managed (vellum) TTS", () => {
-  test("vellum TTS with a full platform connection → ready", async () => {
-    ttsProvider = "vellum";
+describe("resolveLiveVoiceCredentialReadiness — managed (mementra) TTS", () => {
+  test("mementra TTS with a full platform connection → ready", async () => {
+    ttsProvider = "mementra";
     ttsProviders = {};
     managedAvailable = true;
 
@@ -295,8 +295,8 @@ describe("resolveLiveVoiceCredentialReadiness — managed (vellum) TTS", () => {
     expect(readiness).toEqual({ status: "ready" });
   });
 
-  test("vellum TTS without a platform connection → connection copy, not API-key copy", async () => {
-    ttsProvider = "vellum";
+  test("mementra TTS without a platform connection → connection copy, not API-key copy", async () => {
+    ttsProvider = "mementra";
     ttsProviders = {};
     managedAvailable = false;
 
@@ -304,9 +304,9 @@ describe("resolveLiveVoiceCredentialReadiness — managed (vellum) TTS", () => {
     expect(readiness.missing).toEqual([
       {
         kind: "tts",
-        providerId: "vellum",
+        providerId: "mementra",
         reason:
-          'TTS provider "vellum" needs a Vellum platform connection for managed speech',
+          'TTS provider "mementra" needs a Mementra platform connection for managed speech',
       },
     ]);
     expect(readiness.userMessage).toContain("assistant platform connect");

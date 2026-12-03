@@ -1,7 +1,7 @@
 /**
- * Regression tests for Vellum notification deep-link metadata.
+ * Regression tests for Mementra notification deep-link metadata.
  *
- * Validates that the VellumAdapter broadcasts notification_intent with
+ * Validates that the MementraAdapter broadcasts notification_intent with
  * deepLinkMetadata, and that the broadcaster correctly passes deepLinkTarget
  * from the decision through to the adapter payload — regardless of whether
  * the conversation was newly created or reused. Also covers the platform
@@ -64,7 +64,7 @@ let nextPairingResult:
   | null = null;
 // Per-channel results take precedence over nextPairingResult, so mixed
 // broadcasts can drive prod-realistic pairings (e.g. platform is push_only
-// and pairs null while vellum creates a conversation).
+// and pairs null while mementra creates a conversation).
 let pairingResultsByChannel: Record<
   string,
   import("../notifications/conversation-pairing.js").PairingResult
@@ -99,7 +99,7 @@ mock.module("../notifications/conversation-pairing.js", () => ({
 }));
 
 import type { AssistantEvent } from "../api/index.js";
-import { VellumAdapter } from "../notifications/adapters/macos.js";
+import { MementraAdapter } from "../notifications/adapters/macos.js";
 import { NotificationBroadcaster } from "../notifications/broadcaster.js";
 import type { NotificationSignal } from "../notifications/signal.js";
 import type {
@@ -138,10 +138,10 @@ function makeDecision(
 ): NotificationDecision {
   return {
     shouldNotify: true,
-    selectedChannels: ["vellum"],
+    selectedChannels: ["mementra"],
     reasoningSummary: "Deep-link test decision",
     renderedCopy: {
-      vellum: { title: "Test Alert", body: "Something happened" },
+      mementra: { title: "Test Alert", body: "Something happened" },
     },
     dedupeKey: "deeplink-test-001",
     confidence: 0.9,
@@ -177,10 +177,10 @@ describe("notification deep-link metadata", () => {
     existingDeliveriesByChannel = {};
   });
 
-  describe("VellumAdapter", () => {
+  describe("MementraAdapter", () => {
     test("broadcasts notification_intent with deepLinkMetadata from payload", async () => {
       const messages: AssistantEvent[] = [];
-      const adapter = new VellumAdapter((msg) => messages.push(msg));
+      const adapter = new MementraAdapter((msg) => messages.push(msg));
 
       await adapter.send(
         {
@@ -192,7 +192,7 @@ describe("notification deep-link metadata", () => {
           },
           urgency: "medium",
         },
-        { channel: "vellum" },
+        { channel: "mementra" },
       );
 
       expect(messages).toHaveLength(1);
@@ -208,7 +208,7 @@ describe("notification deep-link metadata", () => {
 
     test("broadcasts notification_intent without deepLinkMetadata when absent", async () => {
       const messages: AssistantEvent[] = [];
-      const adapter = new VellumAdapter((msg) => messages.push(msg));
+      const adapter = new MementraAdapter((msg) => messages.push(msg));
 
       await adapter.send(
         {
@@ -216,7 +216,7 @@ describe("notification deep-link metadata", () => {
           copy: { title: "Alert", body: "No deep link" },
           urgency: "medium",
         },
-        { channel: "vellum" },
+        { channel: "mementra" },
       );
 
       expect(messages).toHaveLength(1);
@@ -227,7 +227,7 @@ describe("notification deep-link metadata", () => {
 
     test("includes conversationId in deepLinkMetadata for navigation", async () => {
       const messages: AssistantEvent[] = [];
-      const adapter = new VellumAdapter((msg) => messages.push(msg));
+      const adapter = new MementraAdapter((msg) => messages.push(msg));
 
       const conversationId = "conv-deep-link-test";
       await adapter.send(
@@ -237,7 +237,7 @@ describe("notification deep-link metadata", () => {
           deepLinkTarget: { conversationId },
           urgency: "medium",
         },
-        { channel: "vellum" },
+        { channel: "mementra" },
       );
 
       const msg = messages[0] as unknown as Record<string, unknown>;
@@ -246,7 +246,7 @@ describe("notification deep-link metadata", () => {
     });
 
     test("returns success: true on successful broadcast", async () => {
-      const adapter = new VellumAdapter(() => {});
+      const adapter = new MementraAdapter(() => {});
 
       const result = await adapter.send(
         {
@@ -254,14 +254,14 @@ describe("notification deep-link metadata", () => {
           copy: { title: "T", body: "B" },
           urgency: "medium",
         },
-        { channel: "vellum" },
+        { channel: "mementra" },
       );
 
       expect(result.success).toBe(true);
     });
 
     test("returns success: false when broadcast throws", async () => {
-      const adapter = new VellumAdapter(() => {
+      const adapter = new MementraAdapter(() => {
         throw new Error("connection lost");
       });
 
@@ -271,7 +271,7 @@ describe("notification deep-link metadata", () => {
           copy: { title: "T", body: "B" },
           urgency: "medium",
         },
-        { channel: "vellum" },
+        { channel: "mementra" },
       );
 
       expect(result.success).toBe(false);
@@ -280,7 +280,7 @@ describe("notification deep-link metadata", () => {
 
     test("sourceEventName is included in the event payload", async () => {
       const messages: AssistantEvent[] = [];
-      const adapter = new VellumAdapter((msg) => messages.push(msg));
+      const adapter = new MementraAdapter((msg) => messages.push(msg));
 
       await adapter.send(
         {
@@ -288,7 +288,7 @@ describe("notification deep-link metadata", () => {
           copy: { title: "Alert", body: "Body" },
           urgency: "medium",
         },
-        { channel: "vellum" },
+        { channel: "mementra" },
       );
 
       const msg = messages[0] as unknown as Record<string, unknown>;
@@ -297,7 +297,7 @@ describe("notification deep-link metadata", () => {
 
     test("deepLinkMetadata with conversationId enables client-side navigation", async () => {
       const messages: AssistantEvent[] = [];
-      const adapter = new VellumAdapter((msg) => messages.push(msg));
+      const adapter = new MementraAdapter((msg) => messages.push(msg));
 
       // Simulate a notification that should deep-link to a specific conversation
       await adapter.send(
@@ -310,7 +310,7 @@ describe("notification deep-link metadata", () => {
           },
           urgency: "medium",
         },
-        { channel: "vellum" },
+        { channel: "mementra" },
       );
 
       const msg = messages[0] as unknown as Record<string, unknown>;
@@ -321,7 +321,7 @@ describe("notification deep-link metadata", () => {
 
     test("deep-link payload includes messageId when present", async () => {
       const messages: AssistantEvent[] = [];
-      const adapter = new VellumAdapter((msg) => messages.push(msg));
+      const adapter = new MementraAdapter((msg) => messages.push(msg));
 
       await adapter.send(
         {
@@ -330,7 +330,7 @@ describe("notification deep-link metadata", () => {
           deepLinkTarget: { conversationId: "conv-1", messageId: "msg-1" },
           urgency: "medium",
         },
-        { channel: "vellum" },
+        { channel: "mementra" },
       );
 
       const msg = messages[0] as unknown as Record<string, unknown>;
@@ -342,7 +342,7 @@ describe("notification deep-link metadata", () => {
 
     test("deep-link payload includes conversationId for a newly created conversation", async () => {
       const messages: AssistantEvent[] = [];
-      const adapter = new VellumAdapter((msg) => messages.push(msg));
+      const adapter = new MementraAdapter((msg) => messages.push(msg));
 
       // Simulates the broadcaster merging pairing.conversationId into deep-link
       // for a newly created notification conversation (start_new path)
@@ -353,7 +353,7 @@ describe("notification deep-link metadata", () => {
           deepLinkTarget: { conversationId: "conv-new-convo-001" },
           urgency: "medium",
         },
-        { channel: "vellum" },
+        { channel: "mementra" },
       );
 
       const msg = messages[0] as unknown as Record<string, unknown>;
@@ -363,7 +363,7 @@ describe("notification deep-link metadata", () => {
 
     test("deep-link payload includes conversationId for a reused conversation", async () => {
       const messages: AssistantEvent[] = [];
-      const adapter = new VellumAdapter((msg) => messages.push(msg));
+      const adapter = new MementraAdapter((msg) => messages.push(msg));
 
       // Simulates the broadcaster merging pairing.conversationId into deep-link
       // for a reused notification conversation (reuse_existing path)
@@ -377,7 +377,7 @@ describe("notification deep-link metadata", () => {
           deepLinkTarget: { conversationId: "conv-reused-convo-042" },
           urgency: "medium",
         },
-        { channel: "vellum" },
+        { channel: "mementra" },
       );
 
       const msg = messages[0] as unknown as Record<string, unknown>;
@@ -389,7 +389,7 @@ describe("notification deep-link metadata", () => {
 
     test("reused conversation preserves the same conversationId across follow-up notifications", async () => {
       const messages: AssistantEvent[] = [];
-      const adapter = new VellumAdapter((msg) => messages.push(msg));
+      const adapter = new MementraAdapter((msg) => messages.push(msg));
 
       const stableConversationId = "conv-bound-telegram-dest-001";
 
@@ -404,7 +404,7 @@ describe("notification deep-link metadata", () => {
           },
           urgency: "medium",
         },
-        { channel: "vellum" },
+        { channel: "mementra" },
       );
 
       // Follow-up notification reuses the same bound conversation
@@ -418,7 +418,7 @@ describe("notification deep-link metadata", () => {
           },
           urgency: "medium",
         },
-        { channel: "vellum" },
+        { channel: "mementra" },
       );
 
       expect(messages).toHaveLength(2);
@@ -439,7 +439,7 @@ describe("notification deep-link metadata", () => {
 
     test("reused conversation deep-link messageId changes per delivery for scroll targeting", async () => {
       const messages: AssistantEvent[] = [];
-      const adapter = new VellumAdapter((msg) => messages.push(msg));
+      const adapter = new MementraAdapter((msg) => messages.push(msg));
 
       const conversationId = "conv-reused-scroll-test";
 
@@ -450,7 +450,7 @@ describe("notification deep-link metadata", () => {
           deepLinkTarget: { conversationId, messageId: "msg-a" },
           urgency: "medium",
         },
-        { channel: "vellum" },
+        { channel: "mementra" },
       );
 
       await adapter.send(
@@ -460,7 +460,7 @@ describe("notification deep-link metadata", () => {
           deepLinkTarget: { conversationId, messageId: "msg-b" },
           urgency: "medium",
         },
-        { channel: "vellum" },
+        { channel: "mementra" },
       );
 
       const meta1 = (messages[0] as unknown as Record<string, unknown>)
@@ -476,7 +476,7 @@ describe("notification deep-link metadata", () => {
 
     test("deep-link metadata is stable when conversation is reused via binding-key continuation", async () => {
       const messages: AssistantEvent[] = [];
-      const adapter = new VellumAdapter((msg) => messages.push(msg));
+      const adapter = new MementraAdapter((msg) => messages.push(msg));
 
       // Simulates the binding-key continuation path: multiple notifications
       // to the same voice destination reuse the same bound conversation, and
@@ -492,7 +492,7 @@ describe("notification deep-link metadata", () => {
             deepLinkTarget: { conversationId: boundConvId },
             urgency: "medium",
           },
-          { channel: "vellum" },
+          { channel: "mementra" },
         );
       }
 
@@ -516,9 +516,9 @@ describe("notification deep-link metadata", () => {
   // would miss (e.g. broadcaster stops merging pairing results).
 
   describe("NotificationBroadcaster deep-link injection", () => {
-    test("broadcaster merges pairing conversationId into deepLinkTarget for vellum", async () => {
-      const vellumAdapter = new MockAdapter("vellum");
-      const broadcaster = new NotificationBroadcaster([vellumAdapter]);
+    test("broadcaster merges pairing conversationId into deepLinkTarget for mementra", async () => {
+      const mementraAdapter = new MockAdapter("mementra");
+      const broadcaster = new NotificationBroadcaster([mementraAdapter]);
 
       nextPairingResult = {
         conversationId: "conv-paired-abc",
@@ -533,15 +533,15 @@ describe("notification deep-link metadata", () => {
 
       await broadcaster.broadcastDecision(signal, decision);
 
-      expect(vellumAdapter.sent).toHaveLength(1);
-      const deepLink = vellumAdapter.sent[0].deepLinkTarget;
+      expect(mementraAdapter.sent).toHaveLength(1);
+      const deepLink = mementraAdapter.sent[0].deepLinkTarget;
       expect(deepLink).toBeDefined();
       expect(deepLink!.conversationId).toBe("conv-paired-abc");
     });
 
-    test("broadcaster merges pairing messageId into deepLinkTarget for vellum", async () => {
-      const vellumAdapter = new MockAdapter("vellum");
-      const broadcaster = new NotificationBroadcaster([vellumAdapter]);
+    test("broadcaster merges pairing messageId into deepLinkTarget for mementra", async () => {
+      const mementraAdapter = new MockAdapter("mementra");
+      const broadcaster = new NotificationBroadcaster([mementraAdapter]);
 
       nextPairingResult = {
         conversationId: "conv-paired-def",
@@ -556,15 +556,15 @@ describe("notification deep-link metadata", () => {
 
       await broadcaster.broadcastDecision(signal, decision);
 
-      expect(vellumAdapter.sent).toHaveLength(1);
-      const deepLink = vellumAdapter.sent[0].deepLinkTarget;
+      expect(mementraAdapter.sent).toHaveLength(1);
+      const deepLink = mementraAdapter.sent[0].deepLinkTarget;
       expect(deepLink).toBeDefined();
       expect(deepLink!.messageId).toBe("msg-paired-def");
     });
 
     test("reused conversation deep-link points to the reused conversationId", async () => {
-      const vellumAdapter = new MockAdapter("vellum");
-      const broadcaster = new NotificationBroadcaster([vellumAdapter]);
+      const mementraAdapter = new MockAdapter("mementra");
+      const broadcaster = new NotificationBroadcaster([mementraAdapter]);
 
       nextPairingResult = {
         conversationId: "conv-reused-xyz",
@@ -577,7 +577,7 @@ describe("notification deep-link metadata", () => {
       const signal = makeSignal();
       const decision = makeDecision({
         conversationActions: {
-          vellum: {
+          mementra: {
             action: "reuse_existing",
             conversationId: "conv-original-placeholder",
           },
@@ -586,16 +586,16 @@ describe("notification deep-link metadata", () => {
 
       await broadcaster.broadcastDecision(signal, decision);
 
-      expect(vellumAdapter.sent).toHaveLength(1);
-      const deepLink = vellumAdapter.sent[0].deepLinkTarget;
+      expect(mementraAdapter.sent).toHaveLength(1);
+      const deepLink = mementraAdapter.sent[0].deepLinkTarget;
       expect(deepLink).toBeDefined();
       // The deep-link should use the pairing result, not the original placeholder
       expect(deepLink!.conversationId).toBe("conv-reused-xyz");
     });
 
     test("deep-link conversationId is stable across multiple deliveries to the same reused conversation", async () => {
-      const vellumAdapter = new MockAdapter("vellum");
-      const broadcaster = new NotificationBroadcaster([vellumAdapter]);
+      const mementraAdapter = new MockAdapter("mementra");
+      const broadcaster = new NotificationBroadcaster([mementraAdapter]);
 
       const stableConvId = "conv-stable-reuse-001";
 
@@ -621,10 +621,10 @@ describe("notification deep-link metadata", () => {
 
       await broadcaster.broadcastDecision(makeSignal(), makeDecision());
 
-      expect(vellumAdapter.sent).toHaveLength(2);
+      expect(mementraAdapter.sent).toHaveLength(2);
 
-      const deepLink1 = vellumAdapter.sent[0].deepLinkTarget;
-      const deepLink2 = vellumAdapter.sent[1].deepLinkTarget;
+      const deepLink1 = mementraAdapter.sent[0].deepLinkTarget;
+      const deepLink2 = mementraAdapter.sent[1].deepLinkTarget;
 
       // Both deliveries point to the same stable conversation
       expect(deepLink1!.conversationId).toBe(stableConvId);
@@ -638,10 +638,10 @@ describe("notification deep-link metadata", () => {
     // ── Source-context fallback when pairing yields no conversation ──
 
     test("falls back to signal.sourceContextId for deep link when pairing returns no conversation and sourceContextId resolves", async () => {
-      const vellumAdapter = new MockAdapter("vellum");
-      const broadcaster = new NotificationBroadcaster([vellumAdapter]);
+      const mementraAdapter = new MockAdapter("mementra");
+      const broadcaster = new NotificationBroadcaster([mementraAdapter]);
 
-      // Passive vellum signal: pairing skips creation, returns null.
+      // Passive mementra signal: pairing skips creation, returns null.
       nextPairingResult = {
         conversationId: null,
         messageId: null,
@@ -658,15 +658,15 @@ describe("notification deep-link metadata", () => {
 
       await broadcaster.broadcastDecision(signal, decision);
 
-      expect(vellumAdapter.sent).toHaveLength(1);
-      const deepLink = vellumAdapter.sent[0].deepLinkTarget;
+      expect(mementraAdapter.sent).toHaveLength(1);
+      const deepLink = mementraAdapter.sent[0].deepLinkTarget;
       expect(deepLink).toBeDefined();
       expect(deepLink!.conversationId).toBe(originConvId);
     });
 
     test("omits conversationId from deep link when pairing returns no conversation and sourceContextId is a sentinel", async () => {
-      const vellumAdapter = new MockAdapter("vellum");
-      const broadcaster = new NotificationBroadcaster([vellumAdapter]);
+      const mementraAdapter = new MockAdapter("mementra");
+      const broadcaster = new NotificationBroadcaster([mementraAdapter]);
 
       nextPairingResult = {
         conversationId: null,
@@ -682,8 +682,8 @@ describe("notification deep-link metadata", () => {
 
       await broadcaster.broadcastDecision(signal, decision);
 
-      expect(vellumAdapter.sent).toHaveLength(1);
-      const deepLink = vellumAdapter.sent[0].deepLinkTarget;
+      expect(mementraAdapter.sent).toHaveLength(1);
+      const deepLink = mementraAdapter.sent[0].deepLinkTarget;
       // Decision did not carry a deepLinkTarget either — the resulting
       // deep link should be undefined or have no conversationId.
       expect(deepLink?.conversationId).toBeUndefined();
@@ -693,7 +693,7 @@ describe("notification deep-link metadata", () => {
     //
     // The platform adapter forwards deepLinkTarget verbatim as
     // deep_link_metadata, so the broadcaster must enrich it with the
-    // conversationId the same way it does for vellum — otherwise remote-push
+    // conversationId the same way it does for mementra — otherwise remote-push
     // taps have no routing key and cannot navigate.
 
     test("broadcaster merges pairing conversationId and messageId into deepLinkTarget for platform", async () => {
@@ -785,20 +785,20 @@ describe("notification deep-link metadata", () => {
       ).toBeUndefined();
     });
 
-    test("vellum and platform each receive deep-link enrichment in the same broadcast", async () => {
-      const vellumAdapter = new MockAdapter("vellum");
+    test("mementra and platform each receive deep-link enrichment in the same broadcast", async () => {
+      const mementraAdapter = new MockAdapter("mementra");
       const platformAdapter = new MockAdapter("platform");
       const broadcaster = new NotificationBroadcaster([
-        vellumAdapter,
+        mementraAdapter,
         platformAdapter,
       ]);
 
-      // Vellum is ordered first and consumes the queued pairing result;
+      // Mementra is ordered first and consumes the queued pairing result;
       // the platform pairing call then receives the mock's auto-generated
       // conversation, so each channel is enriched from its own pairing.
       nextPairingResult = {
-        conversationId: "conv-vellum-paired",
-        messageId: "msg-vellum-paired",
+        conversationId: "conv-mementra-paired",
+        messageId: "msg-mementra-paired",
         strategy: "start_new_conversation" as const,
         createdNewConversation: true,
         conversationFallbackUsed: false,
@@ -806,19 +806,19 @@ describe("notification deep-link metadata", () => {
 
       const signal = makeSignal();
       const decision = makeDecision({
-        selectedChannels: ["platform", "vellum"],
+        selectedChannels: ["platform", "mementra"],
         renderedCopy: {
-          vellum: { title: "Test Alert", body: "Something happened" },
+          mementra: { title: "Test Alert", body: "Something happened" },
           platform: { title: "Test Alert", body: "Something happened" },
         },
       });
 
       await broadcaster.broadcastDecision(signal, decision);
 
-      // Vellum behavior unchanged: paired conversation wins.
-      expect(vellumAdapter.sent).toHaveLength(1);
-      expect(vellumAdapter.sent[0].deepLinkTarget?.conversationId).toBe(
-        "conv-vellum-paired",
+      // Mementra behavior unchanged: paired conversation wins.
+      expect(mementraAdapter.sent).toHaveLength(1);
+      expect(mementraAdapter.sent[0].deepLinkTarget?.conversationId).toBe(
+        "conv-mementra-paired",
       );
 
       // Platform enriched independently from its own pairing call.
@@ -828,26 +828,26 @@ describe("notification deep-link metadata", () => {
       expect(String(platformConvId)).toStartWith("mock-conv-");
     });
 
-    // ── Vellum pairing carried into the platform deep link ─────────────
+    // ── Mementra pairing carried into the platform deep link ─────────────
     //
     // In production the platform channel is push_only: its own pairing
-    // returns null. When the vellum channel creates (or reuses) a
+    // returns null. When the mementra channel creates (or reuses) a
     // conversation in the same broadcast, the platform deep link must
     // carry that conversation so remote-push taps land in the thread the
     // notification is about (approval requests, guardian questions).
 
-    test("platform deep link carries the vellum-created conversation in a mixed broadcast", async () => {
-      const vellumAdapter = new MockAdapter("vellum");
+    test("platform deep link carries the mementra-created conversation in a mixed broadcast", async () => {
+      const mementraAdapter = new MockAdapter("mementra");
       const platformAdapter = new MockAdapter("platform");
       const broadcaster = new NotificationBroadcaster([
-        vellumAdapter,
+        mementraAdapter,
         platformAdapter,
       ]);
 
       pairingResultsByChannel = {
-        vellum: {
-          conversationId: "conv-vellum-created",
-          messageId: "msg-vellum-seed",
+        mementra: {
+          conversationId: "conv-mementra-created",
+          messageId: "msg-mementra-seed",
           strategy: "start_new_conversation",
           createdNewConversation: true,
           conversationFallbackUsed: false,
@@ -862,49 +862,49 @@ describe("notification deep-link metadata", () => {
       };
 
       // Sentinel source context (access-req-*) that resolves to no
-      // conversation, so the vellum carry is the only viable deep-link source.
+      // conversation, so the mementra carry is the only viable deep-link source.
       const signal = makeSignal({ sourceContextId: "access-req-123" });
-      // Platform listed first to prove the vellum-first ordering makes the
+      // Platform listed first to prove the mementra-first ordering makes the
       // carry available regardless of selectedChannels order.
       const decision = makeDecision({
-        selectedChannels: ["platform", "vellum"],
+        selectedChannels: ["platform", "mementra"],
         renderedCopy: {
-          vellum: { title: "Approval needed", body: "Allow file access?" },
+          mementra: { title: "Approval needed", body: "Allow file access?" },
           platform: { title: "Approval needed", body: "Allow file access?" },
         },
       });
 
       await broadcaster.broadcastDecision(signal, decision);
 
-      // Vellum unchanged: enriched from its own pairing.
-      expect(vellumAdapter.sent).toHaveLength(1);
-      expect(vellumAdapter.sent[0].deepLinkTarget?.conversationId).toBe(
-        "conv-vellum-created",
+      // Mementra unchanged: enriched from its own pairing.
+      expect(mementraAdapter.sent).toHaveLength(1);
+      expect(mementraAdapter.sent[0].deepLinkTarget?.conversationId).toBe(
+        "conv-mementra-created",
       );
-      expect(vellumAdapter.sent[0].deepLinkTarget?.messageId).toBe(
-        "msg-vellum-seed",
+      expect(mementraAdapter.sent[0].deepLinkTarget?.messageId).toBe(
+        "msg-mementra-seed",
       );
 
-      // Platform carries the vellum-created conversation and seed message.
+      // Platform carries the mementra-created conversation and seed message.
       expect(platformAdapter.sent).toHaveLength(1);
       expect(platformAdapter.sent[0].deepLinkTarget?.conversationId).toBe(
-        "conv-vellum-created",
+        "conv-mementra-created",
       );
       expect(platformAdapter.sent[0].deepLinkTarget?.messageId).toBe(
-        "msg-vellum-seed",
+        "msg-mementra-seed",
       );
     });
 
-    test("platform prefers the vellum pairing over the source-context fallback in a mixed broadcast", async () => {
-      const vellumAdapter = new MockAdapter("vellum");
+    test("platform prefers the mementra pairing over the source-context fallback in a mixed broadcast", async () => {
+      const mementraAdapter = new MockAdapter("mementra");
       const platformAdapter = new MockAdapter("platform");
       const broadcaster = new NotificationBroadcaster([
-        vellumAdapter,
+        mementraAdapter,
         platformAdapter,
       ]);
 
       pairingResultsByChannel = {
-        vellum: {
+        mementra: {
           conversationId: "conv-approval-thread",
           messageId: "msg-approval-card",
           strategy: "start_new_conversation",
@@ -927,9 +927,9 @@ describe("notification deep-link metadata", () => {
 
       const signal = makeSignal({ sourceContextId: originConvId });
       const decision = makeDecision({
-        selectedChannels: ["vellum", "platform"],
+        selectedChannels: ["mementra", "platform"],
         renderedCopy: {
-          vellum: { title: "Question", body: "Approve?" },
+          mementra: { title: "Question", body: "Approve?" },
           platform: { title: "Question", body: "Approve?" },
         },
       });
@@ -942,20 +942,20 @@ describe("notification deep-link metadata", () => {
       );
     });
 
-    test("platform deep link carries the conversation from a duplicate vellum delivery on retry", async () => {
-      const vellumAdapter = new MockAdapter("vellum");
+    test("platform deep link carries the conversation from a duplicate mementra delivery on retry", async () => {
+      const mementraAdapter = new MockAdapter("mementra");
       const platformAdapter = new MockAdapter("platform");
       const broadcaster = new NotificationBroadcaster([
-        vellumAdapter,
+        mementraAdapter,
         platformAdapter,
       ]);
 
-      // Persisted-decision retry: the vellum delivery row already exists
-      // (with the paired conversation), so the vellum channel skips as a
+      // Persisted-decision retry: the mementra delivery row already exists
+      // (with the paired conversation), so the mementra channel skips as a
       // duplicate before any fresh pairing runs.
       existingDeliveriesByChannel = {
-        vellum: {
-          id: "delivery-vellum-existing",
+        mementra: {
+          id: "delivery-mementra-existing",
           conversationId: "conv-from-existing-row",
           messageId: "msg-from-existing-row",
           conversationStrategy: "start_new_conversation",
@@ -976,20 +976,20 @@ describe("notification deep-link metadata", () => {
       const signal = makeSignal({ sourceContextId: "access-req-retry-456" });
       const decision = makeDecision({
         persistedDecisionId: "decision-retry-001",
-        selectedChannels: ["platform", "vellum"],
+        selectedChannels: ["platform", "mementra"],
         renderedCopy: {
-          vellum: { title: "Approval needed", body: "Allow file access?" },
+          mementra: { title: "Approval needed", body: "Allow file access?" },
           platform: { title: "Approval needed", body: "Allow file access?" },
         },
       });
 
       const results = await broadcaster.broadcastDecision(signal, decision);
 
-      // Vellum duplicate is skipped without re-sending.
-      expect(vellumAdapter.sent).toHaveLength(0);
-      const vellumResult = results.find((r) => r.channel === "vellum");
-      expect(vellumResult?.status).toBe("skipped");
-      expect(vellumResult?.conversationId).toBe("conv-from-existing-row");
+      // Mementra duplicate is skipped without re-sending.
+      expect(mementraAdapter.sent).toHaveLength(0);
+      const mementraResult = results.find((r) => r.channel === "mementra");
+      expect(mementraResult?.status).toBe("skipped");
+      expect(mementraResult?.conversationId).toBe("conv-from-existing-row");
 
       // Platform still delivers, carrying the existing row's conversation.
       expect(platformAdapter.sent).toHaveLength(1);
@@ -1001,17 +1001,17 @@ describe("notification deep-link metadata", () => {
       );
     });
 
-    test("platform falls back to sourceContextId in a mixed broadcast when vellum pairs no conversation", async () => {
-      const vellumAdapter = new MockAdapter("vellum");
+    test("platform falls back to sourceContextId in a mixed broadcast when mementra pairs no conversation", async () => {
+      const mementraAdapter = new MockAdapter("mementra");
       const platformAdapter = new MockAdapter("platform");
       const broadcaster = new NotificationBroadcaster([
-        vellumAdapter,
+        mementraAdapter,
         platformAdapter,
       ]);
 
-      // Passive vellum signal: pairing skips conversation creation.
+      // Passive mementra signal: pairing skips conversation creation.
       pairingResultsByChannel = {
-        vellum: {
+        mementra: {
           conversationId: null,
           messageId: null,
           strategy: "start_new_conversation",
@@ -1032,9 +1032,9 @@ describe("notification deep-link metadata", () => {
 
       const signal = makeSignal({ sourceContextId: originConvId });
       const decision = makeDecision({
-        selectedChannels: ["vellum", "platform"],
+        selectedChannels: ["mementra", "platform"],
         renderedCopy: {
-          vellum: { title: "Turn done", body: "Task finished" },
+          mementra: { title: "Turn done", body: "Task finished" },
           platform: { title: "Turn done", body: "Task finished" },
         },
       });
@@ -1047,7 +1047,7 @@ describe("notification deep-link metadata", () => {
       );
     });
 
-    test("channels other than vellum and platform do not receive deterministic enrichment", async () => {
+    test("channels other than mementra and platform do not receive deterministic enrichment", async () => {
       const telegramAdapter = new MockAdapter("telegram");
       const broadcaster = new NotificationBroadcaster([telegramAdapter]);
 

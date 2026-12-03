@@ -27,8 +27,8 @@ import { z } from "zod";
 import type { FetchLike } from "./fetch-like.js";
 
 /** Canonical location of the marketplace manifest. */
-const MARKETPLACE_SOURCE_OWNER = "vellum-ai";
-const MARKETPLACE_SOURCE_REPO = "vellum-assistant";
+const MARKETPLACE_SOURCE_OWNER = "mementra-ai";
+const MARKETPLACE_SOURCE_REPO = "mementra-assistant";
 const MARKETPLACE_FILE_PATH = "plugins/marketplace.json";
 
 /**
@@ -296,7 +296,7 @@ export async function fetchMarketplaceEntries(
       // Ask for the raw file body rather than the base64-wrapped Contents
       // envelope, so the response text is the manifest JSON directly.
       Accept: "application/vnd.github.raw",
-      "User-Agent": "vellum-assistant-cli",
+      "User-Agent": "mementra-assistant-cli",
     },
   });
 

@@ -14,7 +14,7 @@
  * member_blocked / member_revoked hard-deny.
  */
 
-import type { TrustClass, TrustVerdict } from "@vellumai/gateway-client";
+import type { TrustClass, TrustVerdict } from "@mementra/gateway-client";
 import { and, desc, eq, sql } from "drizzle-orm";
 
 import { guardianIntegrityState } from "../auth/guardian-integrity.js";
@@ -190,7 +190,7 @@ export async function resolveTrustVerdict(
   // whose principal is NULL (pre-cutover row) is UNRESOLVED — fail safe, not
   // fail-stranger: surface a could-not-vouch verdict so the consumer
   // soft-denies with no stranger-lane side effects. The durable fix is the
-  // principal backfill / vellum re-link, not classification.
+  // principal backfill / mementra re-link, not classification.
   if (guardianIdentityMatch && !guardianIdentityMatch.principalId) {
     return { trustClass: "unknown", canonicalSenderId, resolutionFailed: true };
   }

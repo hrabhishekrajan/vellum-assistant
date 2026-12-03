@@ -1,16 +1,16 @@
 /**
- * Package boundary tests for @vellumai/service-contracts.
+ * Package boundary tests for @mementra/service-contracts.
  *
  * Ensures the package:
  * 1. Does NOT import from assistant, gateway, credential-executor, or other
  *    service runtime modules.
  * 2. Does NOT import from runtime shared packages that sit above it in the
- *    dependency hierarchy (@vellumai/credential-storage, @vellumai/egress-proxy).
- * 3. Does NOT import from x-client packages (@vellumai/assistant-client,
- *    @vellumai/ces-client, @vellumai/gateway-client).
+ *    dependency hierarchy (@mementra/credential-storage, @mementra/egress-proxy).
+ * 3. Does NOT import from x-client packages (@mementra/assistant-client,
+ *    @mementra/ces-client, @mementra/gateway-client).
  * 4. Remains a pure schema/type package — no runtime dependencies beyond zod.
  *
- * @vellumai/service-contracts is the lowest layer of the shared packages
+ * @mementra/service-contracts is the lowest layer of the shared packages
  * hierarchy and must not depend on any higher-layer package.
  */
 
@@ -52,34 +52,34 @@ const FORBIDDEN_IMPORT_PATTERNS = [
   // Assistant runtime
   /from\s+["'](?:\.\.\/)*assistant(?:\/|["'])/,
   /require\s*\(\s*["'](?:\.\.\/)*assistant(?:\/|["'])/,
-  /from\s+["']@vellumai\/assistant(?:\/|["'])/,
-  /require\s*\(\s*["']@vellumai\/assistant(?:\/|["'])/,
+  /from\s+["']@mementra\/assistant(?:\/|["'])/,
+  /require\s*\(\s*["']@mementra\/assistant(?:\/|["'])/,
 
   // Gateway
   /from\s+["'](?:\.\.\/)*gateway(?:\/|["'])/,
   /require\s*\(\s*["'](?:\.\.\/)*gateway(?:\/|["'])/,
-  /from\s+["']@vellumai\/(?:vellum-)?gateway(?:\/|["'])/,
-  /require\s*\(\s*["']@vellumai\/(?:vellum-)?gateway(?:\/|["'])/,
+  /from\s+["']@mementra\/(?:mementra-)?gateway(?:\/|["'])/,
+  /require\s*\(\s*["']@mementra\/(?:mementra-)?gateway(?:\/|["'])/,
 
   // Credential executor
   /from\s+["'](?:\.\.\/)*credential-executor(?:\/|["'])/,
   /require\s*\(\s*["'](?:\.\.\/)*credential-executor(?:\/|["'])/,
-  /from\s+["']@vellumai\/credential-executor(?:\/|["'])/,
-  /require\s*\(\s*["']@vellumai\/credential-executor(?:\/|["'])/,
+  /from\s+["']@mementra\/credential-executor(?:\/|["'])/,
+  /require\s*\(\s*["']@mementra\/credential-executor(?:\/|["'])/,
 
   // Runtime shared packages (higher layer)
-  /from\s+["']@vellumai\/credential-storage(?:\/|["'])/,
-  /require\s*\(\s*["']@vellumai\/credential-storage(?:\/|["'])/,
-  /from\s+["']@vellumai\/egress-proxy(?:\/|["'])/,
-  /require\s*\(\s*["']@vellumai\/egress-proxy(?:\/|["'])/,
+  /from\s+["']@mementra\/credential-storage(?:\/|["'])/,
+  /require\s*\(\s*["']@mementra\/credential-storage(?:\/|["'])/,
+  /from\s+["']@mementra\/egress-proxy(?:\/|["'])/,
+  /require\s*\(\s*["']@mementra\/egress-proxy(?:\/|["'])/,
 
   // x-client packages (higher layer)
-  /from\s+["']@vellumai\/assistant-client(?:\/|["'])/,
-  /require\s*\(\s*["']@vellumai\/assistant-client(?:\/|["'])/,
-  /from\s+["']@vellumai\/ces-client(?:\/|["'])/,
-  /require\s*\(\s*["']@vellumai\/ces-client(?:\/|["'])/,
-  /from\s+["']@vellumai\/gateway-client(?:\/|["'])/,
-  /require\s*\(\s*["']@vellumai\/gateway-client(?:\/|["'])/,
+  /from\s+["']@mementra\/assistant-client(?:\/|["'])/,
+  /require\s*\(\s*["']@mementra\/assistant-client(?:\/|["'])/,
+  /from\s+["']@mementra\/ces-client(?:\/|["'])/,
+  /require\s*\(\s*["']@mementra\/ces-client(?:\/|["'])/,
+  /from\s+["']@mementra\/gateway-client(?:\/|["'])/,
+  /require\s*\(\s*["']@mementra\/gateway-client(?:\/|["'])/,
 ];
 
 describe("package boundary", () => {
@@ -112,7 +112,7 @@ describe("package boundary", () => {
         `Found ${violations.length} forbidden import(s) in service-contracts package:\n` +
           violations.map((v) => `  - ${v}`).join("\n") +
           "\n\n" +
-          "@vellumai/service-contracts is a pure schema/type package and must not\n" +
+          "@mementra/service-contracts is a pure schema/type package and must not\n" +
           "import from runtime services or higher-layer packages.",
       );
     }
@@ -137,12 +137,12 @@ describe("package boundary", () => {
 
     const forbidden = Object.keys(allDeps).filter((dep) =>
       [
-        "@vellumai/assistant",
-        "@vellumai/credential-storage",
-        "@vellumai/egress-proxy",
-        "@vellumai/assistant-client",
-        "@vellumai/ces-client",
-        "@vellumai/gateway-client",
+        "@mementra/assistant",
+        "@mementra/credential-storage",
+        "@mementra/egress-proxy",
+        "@mementra/assistant-client",
+        "@mementra/ces-client",
+        "@mementra/gateway-client",
       ].includes(dep),
     );
 

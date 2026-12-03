@@ -1,10 +1,10 @@
 ---
 name: playbooks
 description: Trigger-action automation rules for handling incoming messages
-compatibility: "Designed for Vellum personal assistants"
+compatibility: "Designed for Mementra personal assistants"
 metadata:
   emoji: "📖"
-  vellum:
+  mementra:
     display-name: "Playbooks"
     category: "productivity"
 ---

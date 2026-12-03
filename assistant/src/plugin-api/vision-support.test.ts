@@ -159,9 +159,9 @@ describe("doesSupportVision", () => {
 
   test("resolves a routing-identity profile through the model's catalog owner", () => {
     setMockConfig({
-      managed: { provider: "vellum", model: "claude-fable-5" },
+      managed: { provider: "mementra", model: "claude-fable-5" },
       "managed-text": {
-        provider: "vellum",
+        provider: "mementra",
         model: "accounts/fireworks/models/glm-5p3",
       },
     });
@@ -237,7 +237,7 @@ describe("doesSupportVision", () => {
 
 describe("doesSupportVision with a BYO default provider", () => {
   test("judges a default profile against the default provider's column model", () => {
-    // Managed/vellum column: cost-optimized → deepseek-v4p1-flash
+    // Managed/mementra column: cost-optimized → deepseek-v4p1-flash
     // (supportsVision: true). OpenRouter column: cost-optimized →
     // deepseek/deepseek-v4-flash (text-only, supportsVision: false).
     // The judged model must be the one the BYO install actually runs.
@@ -247,7 +247,7 @@ describe("doesSupportVision with a BYO default provider", () => {
 
   test("without a default provider, a default profile judges the managed column", () => {
     // Null-reduction: no defaultProvider resolves cost-optimized through the
-    // vellum column (deepseek-v4p1-flash, vision-capable).
+    // mementra column (deepseek-v4p1-flash, vision-capable).
     setMockConfig({});
     expect(doesSupportVision(profile("cost-optimized"))).toBe(true);
   });

@@ -20,10 +20,10 @@ import { YouTubeLogo } from "@/components/icons/youtube-logo";
 import { joinDiscord } from "@/hooks/use-discord-nudge";
 import { GITHUB_REPO_URL, useGitHubNudgeState } from "@/hooks/use-github-nudge";
 import { useTranslation } from "@/i18n";
-import { VELLUM_COMMUNITY_URL } from "@/utils/external-urls";
-import { Button } from "@vellumai/design-library/components/button";
-import { Card } from "@vellumai/design-library/components/card";
-import { Tag } from "@vellumai/design-library/components/tag";
+import { MEMENTRA_COMMUNITY_URL } from "@/utils/external-urls";
+import { Button } from "@mementra/design-library/components/button";
+import { Card } from "@mementra/design-library/components/card";
+import { Tag } from "@mementra/design-library/components/tag";
 
 type SettingsTranslate = ReturnType<typeof useTranslation<"settings">>["t"];
 
@@ -284,7 +284,7 @@ export function CommunityPage() {
 
       <div className="flex flex-col gap-4">
         <h2 className="text-label-medium-default uppercase tracking-wider text-[color:var(--content-tertiary)]">
-          {t("communityPage.moreFromVellum")}
+          {t("communityPage.moreFromMementra")}
         </h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <ResourceCard
@@ -292,7 +292,7 @@ export function CommunityPage() {
             iconBg="#22c55e"
             title={t("communityPage.communityHubTitle")}
             description={t("communityPage.communityHubDescription")}
-            href={VELLUM_COMMUNITY_URL}
+            href={MEMENTRA_COMMUNITY_URL}
           />
           <ResourceCard
             icon={<XLogo size={20} />}
@@ -300,14 +300,14 @@ export function CommunityPage() {
             iconColor="var(--surface-base)"
             title={t("communityPage.followOnXTitle")}
             description={t("communityPage.followOnXDescription")}
-            href="https://x.com/vellum_ai"
+            href="https://x.com/mementra_ai"
           />
           <ResourceCard
             icon={<YouTubeLogo size={20} />}
             iconBg="#ef4444"
             title={t("communityPage.youtubeChannelTitle")}
             description={t("communityPage.youtubeChannelDescription")}
-            href="https://www.youtube.com/@Vellum_AI"
+            href="https://www.youtube.com/@Mementra_AI"
           />
         </div>
       </div>

@@ -111,7 +111,7 @@ export function getRouterBasename(): string | undefined {
 }
 
 // Route tree — no basename in normal app modes; remote-gateway mode adds the
-// public path prefix as the router basename so Velay-style URLs such as
+// public path prefix as the router basename so Aria-style URLs such as
 // `/assistant-123/assistant/pair` match the same `/assistant/*` route tree.
 // To view the full hierarchy at a glance:
 //   grep -n 'path:' clients/web/src/routes.tsx
@@ -317,7 +317,7 @@ export const routeTree = [
   // One-time credential entry — public page opened from a single-use
   // credential-request link. Kept OUTSIDE the auth-protected tree (same
   // sibling pattern as /assistant/pair) because the recipient of the link
-  // may have no Vellum session at all; the single-use token, sent in the
+  // may have no Mementra session at all; the single-use token, sent in the
   // request body, is the only authorization the gateway needs.
   {
     path: "/assistant/credentials/enter",

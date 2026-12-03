@@ -3,12 +3,12 @@ import { ipcRenderer } from "electron";
 import type {
   BridgeCapabilityRegistry,
   CapabilityModule,
-} from "@vellumai/electron-desktop/capability-registry";
-import { createUpdateBridge } from "@vellumai/electron-desktop/preload";
-import type { VellumBridge } from "@vellumai/ipc-contract";
+} from "@mementra/electron-desktop/capability-registry";
+import { createUpdateBridge } from "@mementra/electron-desktop/preload";
+import type { MementraBridge } from "@mementra/ipc-contract";
 
 const autoUpdateFeature: CapabilityModule<
-  BridgeCapabilityRegistry<VellumBridge>
+  BridgeCapabilityRegistry<MementraBridge>
 > = {
   id: "auto-update",
   install: (registry) => {

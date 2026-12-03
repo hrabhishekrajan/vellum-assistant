@@ -49,19 +49,19 @@ jobs:
 
       - name: Install dependencies
         working-directory: clients/web
-        # `@vellumai/assistant` is here for the avatar icon drift check below:
+        # `@mementra/assistant` is here for the avatar icon drift check below:
         # rasterizing the icons needs its native `@resvg/resvg-js` binding.
         run: |
           bun install --frozen-lockfile \
-            --filter=@vellumai/web \
-            --filter=@vellumai/assistant
+            --filter=@mementra/web \
+            --filter=@mementra/assistant
 
       - name: Capacitor sync
         working-directory: clients/web
         env:
           # `capacitor.config.ts` derives `server.url` and the Xcode scheme
           # name from this, so it has to agree with the scheme built below.
-          VELLUM_ENVIRONMENT: dev
+          MEMENTRA_ENVIRONMENT: dev
         run: bunx cap sync ios
 
       - name: Install XcodeGen

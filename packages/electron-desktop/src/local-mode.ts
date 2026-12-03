@@ -30,22 +30,22 @@ import {
   type TokenResult,
   type UpgradeOptions,
   type WakeOptions,
-} from "@vellumai/local-mode";
+} from "@mementra/local-mode";
 import type {
   LocalListDevicesResult,
   LocalPairingPollResult,
   LocalPairingStartResult,
   LocalReadAssistantAvatarResult,
   LocalRevokeDeviceResult,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 import { capabilityToken } from "./capability-registry";
 import type { IpcHandle } from "./ipc";
 
 /**
  * Local-mode host bridge: provisions and retires local assistants and reads
- * and writes the lockfile, exposed to the renderer as `window.vellum.localMode.*`.
+ * and writes the lockfile, exposed to the renderer as `window.mementra.localMode.*`.
  *
- * Lifecycle ops delegate to `@vellumai/local-mode`, the shared host library
+ * Lifecycle ops delegate to `@mementra/local-mode`, the shared host library
  * that also backs the web app's dev-server middleware
  * (`clients/web/vite-plugin-local-mode.ts`). The CLI is driven as a subprocess
  * rather than imported in-process so the CLI's own dependency tree never
@@ -57,7 +57,7 @@ import type { IpcHandle } from "./ipc";
  * subprocess. The Electron app does not supervise any daemon of its own.
  */
 
-const DEFAULT_SPECIES = "vellum";
+const DEFAULT_SPECIES = "mementra";
 
 interface HatchResult {
   ok: boolean;
@@ -295,7 +295,7 @@ async function getHostGuardianAccessToken(
     configDir,
     invocation,
     true,
-    { VELLUM_ENVIRONMENT: requireRuntime().paths.environment },
+    { MEMENTRA_ENVIRONMENT: requireRuntime().paths.environment },
     options,
   );
 }
@@ -321,7 +321,7 @@ export async function getPairedGuardianAccessToken(
     requireRuntime().paths.configDir,
     invocation,
     true,
-    { VELLUM_ENVIRONMENT: requireRuntime().paths.environment },
+    { MEMENTRA_ENVIRONMENT: requireRuntime().paths.environment },
   );
 }
 
@@ -389,7 +389,7 @@ export const installLocalMode = (): void => {
       if (!unavailableError) {
         return fn(args, event);
       }
-      if (channel === "vellum:localMode:readLockfile") {
+      if (channel === "mementra:localMode:readLockfile") {
         throw new Error(unavailableError);
       }
       const hasStatus = channel.endsWith("Token") || channel.endsWith("status");
@@ -405,7 +405,7 @@ export const installLocalMode = (): void => {
   // `species` is optional on the wire so an empty/omitted request
   // falls back to the default rather than being rejected.
   ipc(
-    "vellum:localMode:hatch",
+    "mementra:localMode:hatch",
     z.tuple([z.string().optional(), z.string().optional()]),
     ([species, remote]) =>
       hatch(
@@ -414,7 +414,7 @@ export const installLocalMode = (): void => {
       ),
   );
 
-  ipc("vellum:localMode:readLockfile", z.tuple([]), () => {
+  ipc("mementra:localMode:readLockfile", z.tuple([]), () => {
     const result = getLockfileData(lockfilePaths);
     if (result.ok) {
       return result.data;
@@ -425,7 +425,7 @@ export const installLocalMode = (): void => {
   });
 
   ipc(
-    "vellum:localMode:saveLockfileAssistant",
+    "mementra:localMode:saveLockfileAssistant",
     z.tuple([assistantRecord, z.string().optional()]),
     ([assistant, activeAssistant]): LockfileWriteResult => {
       const result = upsertRendererLockfileAssistant(
@@ -443,7 +443,7 @@ export const installLocalMode = (): void => {
   // of upserting, so a stale renderer cache never re-creates an entry. Both
   // args stay optional on the wire, keeping the never-reject contract.
   ipc(
-    "vellum:localMode:renameLockfileAssistant",
+    "mementra:localMode:renameLockfileAssistant",
     z.tuple([z.string().optional(), z.string().optional()]),
     ([assistantId, name]): LockfileWriteResult => {
       if (!assistantId || !name) {
@@ -467,7 +467,7 @@ export const installLocalMode = (): void => {
   // Update-only, like the rename above: the host decides against the on-disk
   // registry so a completion racing a retire cannot resurrect the entry.
   ipc(
-    "vellum:localMode:stampLockfileAssistantOnboarded",
+    "mementra:localMode:stampLockfileAssistantOnboarded",
     z.tuple([z.string().optional(), z.string().optional()]),
     ([assistantId, onboardedAt]): LockfileWriteResult => {
       if (!assistantId || !onboardedAt) {
@@ -487,7 +487,7 @@ export const installLocalMode = (): void => {
   );
 
   ipc(
-    "vellum:localMode:replacePlatformAssistants",
+    "mementra:localMode:replacePlatformAssistants",
     z.tuple([z.array(assistantRecord), z.string().optional()]),
     ([list, organizationId]): LockfileWriteResult => {
       const result = replacePlatformAssistants(
@@ -501,7 +501,7 @@ export const installLocalMode = (): void => {
     },
   );
 
-  ipc("vellum:localMode:retire", assistantIdArgs, ([assistantId]) => {
+  ipc("mementra:localMode:retire", assistantIdArgs, ([assistantId]) => {
     if (!assistantId) {
       return { ok: false, error: "Missing assistantId" };
     }
@@ -509,7 +509,7 @@ export const installLocalMode = (): void => {
   });
 
   ipc(
-    "vellum:localMode:unpair",
+    "mementra:localMode:unpair",
     assistantIdArgs,
     ([assistantId]): LockfileWriteResult => {
       if (!assistantId) {
@@ -531,7 +531,7 @@ export const installLocalMode = (): void => {
   // on `pairingStart`, the renderer polls the returned handle, and the device
   // code plus the credentials it buys never cross the boundary.
   ipc(
-    "vellum:localMode:pairingStart",
+    "mementra:localMode:pairingStart",
     oneOptionalStringArgs,
     async ([address]): Promise<LocalPairingStartResult> => {
       const result = await pairingStart(address);
@@ -556,7 +556,7 @@ export const installLocalMode = (): void => {
   );
 
   ipc(
-    "vellum:localMode:pairingPoll",
+    "mementra:localMode:pairingPoll",
     twoOptionalStringArgs,
     async ([handle, name]): Promise<LocalPairingPollResult> => {
       const result = await pairingPoll(lockfilePaths, configDir, {
@@ -584,18 +584,18 @@ export const installLocalMode = (): void => {
     },
   );
 
-  ipc("vellum:localMode:pairingCancel", oneOptionalStringArgs, ([handle]) => ({
+  ipc("mementra:localMode:pairingCancel", oneOptionalStringArgs, ([handle]) => ({
     ok: pairingCancel(handle),
   }));
 
-  ipc("vellum:localMode:sleep", assistantIdArgs, ([assistantId]) => {
+  ipc("mementra:localMode:sleep", assistantIdArgs, ([assistantId]) => {
     if (!assistantId) {
       return { ok: false, error: "Missing assistantId" };
     }
     return sleep(assistantId);
   });
 
-  ipc("vellum:localMode:listDevices", assistantIdArgs, ([assistantId]) => {
+  ipc("mementra:localMode:listDevices", assistantIdArgs, ([assistantId]) => {
     if (!assistantId) {
       return { ok: false, error: "Missing assistantId" };
     }
@@ -603,7 +603,7 @@ export const installLocalMode = (): void => {
   });
 
   ipc(
-    "vellum:localMode:revokeDevice",
+    "mementra:localMode:revokeDevice",
     twoOptionalStringArgs,
     ([assistantId, hashedDeviceId]) => {
       if (!assistantId) {
@@ -616,21 +616,21 @@ export const installLocalMode = (): void => {
     },
   );
 
-  ipc("vellum:localMode:wake", wakeArgs, ([assistantId, options]) => {
+  ipc("mementra:localMode:wake", wakeArgs, ([assistantId, options]) => {
     if (!assistantId) {
       return { ok: false, error: "Missing assistantId" };
     }
     return wake(assistantId, options);
   });
 
-  ipc("vellum:localMode:upgrade", upgradeArgs, ([assistantId, options]) => {
+  ipc("mementra:localMode:upgrade", upgradeArgs, ([assistantId, options]) => {
     if (!assistantId) {
       return { ok: false, error: "Missing assistantId" };
     }
     return upgrade(lockfilePaths, assistantId, options);
   });
 
-  ipc("vellum:localMode:status", assistantIdArgs, ([assistantId]) => {
+  ipc("mementra:localMode:status", assistantIdArgs, ([assistantId]) => {
     if (!assistantId) {
       return { ok: false, status: 400, error: "Missing assistantId" };
     }
@@ -641,7 +641,7 @@ export const installLocalMode = (): void => {
   });
 
   ipc(
-    "vellum:localMode:readAssistantAvatar",
+    "mementra:localMode:readAssistantAvatar",
     assistantIdArgs,
     ([assistantId]): LocalReadAssistantAvatarResult => {
       if (!assistantId) {
@@ -656,7 +656,7 @@ export const installLocalMode = (): void => {
   );
 
   ipc(
-    "vellum:localMode:guardianToken",
+    "mementra:localMode:guardianToken",
     assistantIdArgs,
     async ([assistantId]): Promise<TokenResult> => {
       if (!assistantId) {

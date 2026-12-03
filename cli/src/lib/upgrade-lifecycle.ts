@@ -226,7 +226,7 @@ interface ReplayState {
  * Derive the secrets and replay env for replacement containers from
  * already-captured assistant/gateway envs. GUARDIAN_BOOTSTRAP_SECRET is only
  * set on the gateway; CES_SERVICE_TOKEN and ACTOR_TOKEN_SIGNING_KEY fall back
- * to fresh values for instances that predate them. VELLUM_DEVICE_ID is
+ * to fresh values for instances that predate them. MEMENTRA_DEVICE_ID is
  * backfilled on the gateway from the host, and the assistant inherits the
  * gateway's value (captured values win) so the pair always matches.
  */
@@ -235,10 +235,10 @@ export function buildReplayState(
   gatewayEnv: Record<string, string>,
 ): ReplayState {
   const extraGatewayEnv = buildReplayEnv(gatewayEnv, "gateway");
-  extraGatewayEnv.VELLUM_DEVICE_ID ??= getOrCreateHostDeviceId();
+  extraGatewayEnv.MEMENTRA_DEVICE_ID ??= getOrCreateHostDeviceId();
 
   const extraAssistantEnv = buildReplayEnv(capturedEnv, "assistant");
-  extraAssistantEnv.VELLUM_DEVICE_ID ??= extraGatewayEnv.VELLUM_DEVICE_ID;
+  extraAssistantEnv.MEMENTRA_DEVICE_ID ??= extraGatewayEnv.MEMENTRA_DEVICE_ID;
 
   return {
     bootstrapSecret: gatewayEnv["GUARDIAN_BOOTSTRAP_SECRET"],
@@ -677,7 +677,7 @@ export async function performDockerRollback(
     if (cmp !== null) {
       if (cmp > 0) {
         const msg =
-          "Cannot roll back to a newer version. Use `vellum upgrade` instead.";
+          "Cannot roll back to a newer version. Use `mementra upgrade` instead.";
         console.error(msg);
         emitCliError("VERSION_DIRECTION", msg);
         process.exit(1);

@@ -4,8 +4,8 @@ import { z } from "zod";
 import {
   QUICK_INPUT_DISMISS,
   QUICK_INPUT_SUBMIT,
-  type VellumCommand,
-} from "@vellumai/ipc-contract";
+  type MementraCommand,
+} from "@mementra/ipc-contract";
 
 import type { IpcHandle } from "./ipc";
 import { createModuleConfiguration } from "./module-configuration";
@@ -35,7 +35,7 @@ const PANEL_HEIGHT = 72;
 
 export interface QuickInputWindowDependencies {
   createWindow: (options: CreateWindowOptions) => BrowserWindow;
-  dispatchToMain: (command: VellumCommand) => void;
+  dispatchToMain: (command: MementraCommand) => void;
   ensureMainWindowVisible: () => void | Promise<void>;
   handle: IpcHandle;
   platform: "darwin" | "win32" | "linux";
@@ -146,7 +146,7 @@ export const installQuickInput = (): void => {
 
       await ensureMainWindowVisible();
 
-      const command: VellumCommand = { kind: "quickInputSubmit", message };
+      const command: MementraCommand = { kind: "quickInputSubmit", message };
       dispatchToMain(command);
     },
   );

@@ -42,10 +42,10 @@ describe("resolveTypesafeProvider", () => {
     );
   });
 
-  test("a managed Jev profile resolves although it is configured as vellum", async () => {
+  test("a managed Jev profile resolves although it is configured as mementra", async () => {
     configured = {
       provider: stub("typesafe"),
-      configuredProviderName: "vellum",
+      configuredProviderName: "mementra",
       entryRouted: false,
     };
     expect((await resolveTypesafeProvider("voiceEscalationJudge"))?.name).toBe(
@@ -56,7 +56,7 @@ describe("resolveTypesafeProvider", () => {
   test("any other dispatched provider is unavailable", async () => {
     configured = {
       provider: stub("anthropic"),
-      configuredProviderName: "vellum",
+      configuredProviderName: "mementra",
       entryRouted: false,
     };
     expect(await resolveTypesafeProvider("voiceEscalationJudge")).toBeNull();

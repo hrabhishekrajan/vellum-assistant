@@ -1,10 +1,10 @@
 # Completion notifications on desktop and web
 
-Implementation plan for [JARVIS-1578](https://linear.app/vellum/issue/JARVIS-1578/notify-on-desktop-and-web-when-the-assistant-finishes-and-when).
+Implementation plan for [JARVIS-1578](https://linear.app/mementra/issue/JARVIS-1578/notify-on-desktop-and-web-when-the-assistant-finishes-and-when).
 
 Status: implementation and source review complete; automated checks pass. Live device acceptance remains pending. Updated September 22, 2026.
 
-The user confirmed that browser support covers a Vellum tab that remains open. Notifications after the tab is closed are a separate follow-up.
+The user confirmed that browser support covers a Mementra tab that remains open. Notifications after the tab is closed are a separate follow-up.
 
 ## Implementation notes
 
@@ -12,7 +12,7 @@ The four phases share one development workspace and will be published as an orde
 
 Workflow-manager completion wakes are a separate remaining path. They do not carry the run identity and schedule/quiet ownership needed by this producer. Extending those wakes requires explicit provenance before enabling their alerts, so these changes cover delegated tasks and background commands without claiming all workflow completions.
 
-Background provenance reuses existing task/tool IDs and persisted trigger/result rows. If a successful result is deferred while other work remains pending, later terminal continuations can recover that unread result from the bounded machine-continuation history, including when later work fails or is cancelled. The recipient is the assistant's active Vellum guardian, matching existing reply delivery; task records do not carry a separate launch-time recipient. The resolved principal is included in the notification's existing context payload and checked before local or mobile delivery. Declared completion ownership must validate before delivery and is restricted to recipient-matched desktop/browser and mobile destinations. Recipient-owned background completions stay out of the assistant-wide Home feed and notification bell because those surfaces do not filter by recipient. Their results remain in the source conversation, with scoped desktop/browser and mobile alerts. No database or wire-format migration is introduced.
+Background provenance reuses existing task/tool IDs and persisted trigger/result rows. If a successful result is deferred while other work remains pending, later terminal continuations can recover that unread result from the bounded machine-continuation history, including when later work fails or is cancelled. The recipient is the assistant's active Mementra guardian, matching existing reply delivery; task records do not carry a separate launch-time recipient. The resolved principal is included in the notification's existing context payload and checked before local or mobile delivery. Declared completion ownership must validate before delivery and is restricted to recipient-matched desktop/browser and mobile destinations. Recipient-owned background completions stay out of the assistant-wide Home feed and notification bell because those surfaces do not filter by recipient. Their results remain in the source conversation, with scoped desktop/browser and mobile alerts. No database or wire-format migration is introduced.
 
 Completion callbacks use the pipeline's existing permanent deduplication claim. The scheduler waits for active background commands, terminal callbacks for cancelled commands, and queued result continuations before selecting its final result. Failed earlier explicit sends do not count as successful result delivery, but this change does not add a durable retry queue for a completion whose transports all fail. Releasing an already processed event's claim would also duplicate its notification-bell entry, so that delivery-retry redesign is outside this change.
 
@@ -40,11 +40,11 @@ An alert on a phone and an alert on a computer are separate device deliveries. A
 
 ## Existing work to preserve
 
-- [#39777](https://github.com/vellum-ai/vellum-assistant/pull/39777) emits unseen user-reply notifications, currently selecting only the `platform` mobile push channel.
-- [#42035](https://github.com/vellum-ai/vellum-assistant/pull/42035) provides Electron window attention and conversation-scoped presence, including keeping the desktop event stream open while minimized.
-- [#42499](https://github.com/vellum-ai/vellum-assistant/pull/42499) mirrors reply notifications into the notification bell.
-- [#41916](https://github.com/vellum-ai/vellum-assistant/pull/41916) provides scheduled-result notifications. The scheduler waits for delegated work, skips quiet schedules, and avoids a second notification when the run already delivered its result.
-- [#43092](https://github.com/vellum-ai/vellum-assistant/pull/43092) makes the shared web client honor `silent`. Ordinary completion notifications cannot banner merely by adding a delivery channel.
+- [#39777](https://github.com/mementra-ai/mementra-assistant/pull/39777) emits unseen user-reply notifications, currently selecting only the `platform` mobile push channel.
+- [#42035](https://github.com/mementra-ai/mementra-assistant/pull/42035) provides Electron window attention and conversation-scoped presence, including keeping the desktop event stream open while minimized.
+- [#42499](https://github.com/mementra-ai/mementra-assistant/pull/42499) mirrors reply notifications into the notification bell.
+- [#41916](https://github.com/mementra-ai/mementra-assistant/pull/41916) provides scheduled-result notifications. The scheduler waits for delegated work, skips quiet schedules, and avoids a second notification when the run already delivered its result.
+- [#43092](https://github.com/mementra-ai/mementra-assistant/pull/43092) makes the shared web client honor `silent`. Ordinary completion notifications cannot banner merely by adding a delivery channel.
 - `conversation-pairing.ts` already prevents a `chat.assistant_reply` preview from being appended as a duplicate transcript message. Keep that behavior.
 
 Evidence comes from code and PR review. It does not establish end-to-end device behavior or the version installed by any particular user.
@@ -57,7 +57,7 @@ The checked items below record implementation. The final device acceptance check
 
 Primary files: `assistant/src/notifications/decision-engine.ts`, `adapters/macos.ts`, `broadcaster.ts`, `destination-resolver.ts`, `conversation-pairing.ts`, and `clients/web/src/hooks/use-notification-intent-sync.ts`.
 
-- [x] Route eligible `chat.assistant_reply` events to both `vellum` and `platform`, intersected with available channels. A self-hosted installation without mobile push must still deliver locally.
+- [x] Route eligible `chat.assistant_reply` events to both `mementra` and `platform`, intersected with available channels. A self-hosted installation without mobile push must still deliver locally.
 - [x] Define one server-owned local-banner policy for eligible completion events. A selected user-reply or non-quiet scheduled-result notification may banner even at medium urgency. Preserve the current silent behavior of unrelated low/medium notifications and all explicitly quiet work.
 - [x] Keep urgency separate from presentation: do not mark ordinary completions high/critical merely to force a banner. Resolve presentation once and preserve the existing `notification_intent.silent` client contract. The client must continue honoring `silent: true`.
 - [x] Extend that policy to the explicitly user-facing background completions introduced in phase 4. Do not enable every existing `activity.complete` event indiscriminately; skill maintenance also uses that event.
@@ -67,7 +67,7 @@ Primary files: `assistant/src/notifications/decision-engine.ts`, `adapters/macos
 
 Acceptance: qualifying replies and scheduled results can reach desktop/browser banners; unrelated silent events remain silent; local-only installations work; notification clicks open the correct assistant and conversation; no duplicate transcript preview or unauthorized recipient delivery appears.
 
-Tests: notification decision engine, Vellum adapter, broadcaster, conversation pairing, notification-intent hook, and native remote/local deduplication. Include the current tests that explicitly require platform-only reply routing and update their contract with the implementation.
+Tests: notification decision engine, Mementra adapter, broadcaster, conversation pairing, notification-intent hook, and native remote/local deduplication. Include the current tests that explicitly require platform-only reply routing and update their contract with the implementation.
 
 ## Phase 2: Suppress only when the relevant conversation is attended
 
@@ -152,7 +152,7 @@ Final manual acceptance:
 3. Watch the correct conversation and confirm no redundant completion banner; confirm approval/question cards still arrive.
 4. Complete a scheduled run and a user-requested background task, including delegated work. Confirm one result alert and no premature completion.
 5. Check quiet schedules, internal maintenance, explicit sends, cancellation, denied permission, and a disconnected/reconnected client.
-6. Smoke-test iOS and Android to catch duplicate local/remote pushes introduced by adding the `vellum` route.
+6. Smoke-test iOS and Android to catch duplicate local/remote pushes introduced by adding the `mementra` route.
 7. Exercise an unrelated connected principal, account/assistant switches, and pop-out windows to verify targeting and ownership.
 
 Record tested app/server versions and actual devices/browsers. Keep unavailable coverage explicit. Mark the ticket complete only when all four in-scope outcomes pass; a PR merge alone does not prove notification delivery.

@@ -5,7 +5,7 @@ import { join } from "path";
 import {
   type ImportFailure,
   parseImportFailure,
-} from "@vellumai/service-contracts/migration-import";
+} from "@mementra/service-contracts/migration-import";
 
 import type { AssistantEntry } from "./assistant-config.js";
 import { dockerResourceNames } from "./docker.js";
@@ -43,7 +43,7 @@ export function stagingTargetFromEntry(
 }
 
 function localWorkspaceDir(instanceDir: string): string {
-  return join(instanceDir, ".vellum", "workspace");
+  return join(instanceDir, ".mementra", "workspace");
 }
 
 export function formatBundleSizeMb(bytes: number): string {

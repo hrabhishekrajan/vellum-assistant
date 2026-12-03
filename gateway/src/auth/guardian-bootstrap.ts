@@ -94,18 +94,18 @@ export interface GuardianBootstrapResult {
 }
 
 /**
- * Thrown when a vellum guardian mint is refused: the gateway DB has no active
- * vellum guardian binding but carries evidence of prior onboarding, so a mint
+ * Thrown when a mementra guardian mint is refused: the gateway DB has no active
+ * mementra guardian binding but carries evidence of prior onboarding, so a mint
  * would permanently diverge from prior clients' tokens. Recovery is the
  * explicit /v1/guardian/init flow.
  */
-export class VellumGuardianMintRefusedError extends Error {
+export class MementraGuardianMintRefusedError extends Error {
   constructor() {
     super(
-      "refusing to mint a vellum guardian principal: the gateway DB has " +
+      "refusing to mint a mementra guardian principal: the gateway DB has " +
         "evidence of a prior guardian — re-pair via guardian init to recover",
     );
-    this.name = "VellumGuardianMintRefusedError";
+    this.name = "MementraGuardianMintRefusedError";
   }
 }
 
@@ -150,7 +150,7 @@ function uuid(): string {
 
 export function getExternalAssistantId(): string {
   return (
-    process.env.VELLUM_ASSISTANT_NAME?.trim() || DAEMON_INTERNAL_ASSISTANT_ID
+    process.env.MEMENTRA_ASSISTANT_NAME?.trim() || DAEMON_INTERNAL_ASSISTANT_ID
   );
 }
 
@@ -159,10 +159,10 @@ export function getExternalAssistantId(): string {
 // ---------------------------------------------------------------------------
 
 /**
- * Find the existing guardian contact for the "vellum" channel.
- * Mirrors assistant's `findGuardianForChannel("vellum")`.
+ * Find the existing guardian contact for the "mementra" channel.
+ * Mirrors assistant's `findGuardianForChannel("mementra")`.
  */
-export async function findVellumGuardian(): Promise<{
+export async function findMementraGuardian(): Promise<{
   principalId: string;
 } | null> {
   const row = getGatewayDb()
@@ -175,7 +175,7 @@ export async function findVellumGuardian(): Promise<{
     .where(
       and(
         eq(gwContacts.role, "guardian"),
-        eq(gwContactChannels.type, "vellum"),
+        eq(gwContactChannels.type, "mementra"),
         eq(gwContactChannels.status, "active"),
       ),
     )
@@ -226,7 +226,7 @@ export async function findGuardianForChannelActor(
  * Recover the guardian principal id from the gateway's own actor-token records.
  *
  * Only `role = 'guardian'` rows are considered, so a contact token can never
- * be recovered as the guardian. This recovers a lost vellum guardian binding
+ * be recovered as the guardian. This recovers a lost mementra guardian binding
  * on an install whose contact reconcile could not run: the assistant DB's
  * contact ACL columns were already dropped (assistant migration 305) by the
  * time the gateway's data migrations read them, so `contacts` stays empty
@@ -278,7 +278,7 @@ export function recoverGuardianPrincipalFromActorTokens(): string | null {
 // ---------------------------------------------------------------------------
 
 export interface CreateGuardianBindingParams {
-  /** Channel type (e.g. "vellum", "telegram", "slack", "phone", "whatsapp"). */
+  /** Channel type (e.g. "mementra", "telegram", "slack", "phone", "whatsapp"). */
   channel: string;
   /** Canonical external user ID for this channel (pre-canonicalized by caller). */
   externalUserId: string;
@@ -844,7 +844,7 @@ function mintAccessToken(
   const sub = `actor:${externalAssistantId}:${guardianPrincipalId}`;
 
   const token = mintToken({
-    aud: "vellum-gateway",
+    aud: "mementra-gateway",
     sub,
     scope_profile: SCOPE_PROFILE_BY_ROLE[role],
     policy_epoch: CURRENT_POLICY_EPOCH,
@@ -1052,8 +1052,8 @@ async function fetchPlatformOwnerDisplayName(): Promise<string | null> {
   if (!isPlatform) return null;
 
   const [platformBaseUrl, assistantApiKey] = await Promise.all([
-    readCredential(credentialKey("vellum", "platform_base_url")),
-    readCredential(credentialKey("vellum", "assistant_api_key")),
+    readCredential(credentialKey("mementra", "platform_base_url")),
+    readCredential(credentialKey("mementra", "assistant_api_key")),
   ]);
 
   if (!platformBaseUrl || !assistantApiKey) {
@@ -1082,7 +1082,7 @@ async function fetchPlatformOwnerDisplayName(): Promise<string | null> {
 }
 
 /**
- * Boot-time self-heal: rebuild an ABSENT vellum guardian binding from the
+ * Boot-time self-heal: rebuild an ABSENT mementra guardian binding from the
  * gateway's own active actor tokens, returning the recovered principal (or
  * null when nothing is recoverable). Single home for the recovery decision so
  * its safety is co-located rather than re-derived at the call site.
@@ -1103,7 +1103,7 @@ async function fetchPlatformOwnerDisplayName(): Promise<string | null> {
  *  - Only ACTIVE tokens are recovered, so a properly offboarded (revoked)
  *    guardian is never brought back.
  */
-async function recoverAbsentVellumGuardianFromActorTokens(): Promise<
+async function recoverAbsentMementraGuardianFromActorTokens(): Promise<
   string | null
 > {
   if (hasGuardianContactWithPrincipal()) {
@@ -1114,7 +1114,7 @@ async function recoverAbsentVellumGuardianFromActorTokens(): Promise<
     return null;
   }
   await createGuardianBinding({
-    channel: "vellum",
+    channel: "mementra",
     externalUserId: recoveredPrincipalId,
     deliveryChatId: "local",
     guardianPrincipalId: recoveredPrincipalId,
@@ -1126,16 +1126,16 @@ async function recoverAbsentVellumGuardianFromActorTokens(): Promise<
   });
   log.info(
     { guardianPrincipalId: recoveredPrincipalId },
-    "Recovered the vellum guardian binding from gateway actor tokens (empty contacts table on an upgraded install)",
+    "Recovered the mementra guardian binding from gateway actor tokens (empty contacts table on an upgraded install)",
   );
   return recoveredPrincipalId;
 }
 
 /**
- * Resolve the vellum guardian principal: (a) gateway fast path, then
+ * Resolve the mementra guardian principal: (a) gateway fast path, then
  * (b) mint a fresh principal when the gateway has no guardian.
  *
- * Shared by ensureVellumGuardianBinding + bootstrapGuardian. `isNew` is true
+ * Shared by ensureMementraGuardianBinding + bootstrapGuardian. `isNew` is true
  * only on the mint path.
  *
  * A gateway miss with evidence of a prior guardian (guardian-integrity.ts)
@@ -1143,12 +1143,12 @@ async function recoverAbsentVellumGuardianFromActorTokens(): Promise<
  * mint there would permanently diverge from prior clients' tokens. Only the
  * explicit operator-driven guardian init may mint over evidence
  * (`allowMintWithEvidence`); implicit paths throw
- * {@link VellumGuardianMintRefusedError} instead.
+ * {@link MementraGuardianMintRefusedError} instead.
  */
-async function resolveOrCreateVellumGuardian(options: {
+async function resolveOrCreateMementraGuardian(options: {
   allowMintWithEvidence: boolean;
   /**
-   * Boot-time backfill only: when the gateway has no vellum guardian binding
+   * Boot-time backfill only: when the gateway has no mementra guardian binding
    * but active actor tokens survive (an upgraded install whose contact
    * reconcile could not run), rebuild the binding from the token's principal
    * instead of refusing. Runtime callers leave this off so their fail-closed
@@ -1160,11 +1160,11 @@ async function resolveOrCreateVellumGuardian(options: {
   isNew: boolean;
   mintedOverPriorEvidence: boolean;
 }> {
-  const gw = await findVellumGuardian();
+  const gw = await findMementraGuardian();
   if (gw) {
     log.debug(
       { guardianPrincipalId: gw.principalId },
-      "Vellum guardian binding already exists",
+      "Mementra guardian binding already exists",
     );
     return {
       guardianPrincipalId: gw.principalId,
@@ -1175,12 +1175,12 @@ async function resolveOrCreateVellumGuardian(options: {
 
   // Boot-time self-heal: recover an absent guardian from the gateway's own
   // active actor tokens before the evidence-based refusal below. The full
-  // safety contract lives on recoverAbsentVellumGuardianFromActorTokens.
+  // safety contract lives on recoverAbsentMementraGuardianFromActorTokens.
   // Runtime token/pairing callers leave recoverFromActorTokens off and stay
   // fail-closed (repairable 401/503), so the boot backfill is the single
   // self-heal seam.
   if (options.recoverFromActorTokens) {
-    const recovered = await recoverAbsentVellumGuardianFromActorTokens();
+    const recovered = await recoverAbsentMementraGuardianFromActorTokens();
     if (recovered) {
       return {
         guardianPrincipalId: recovered,
@@ -1194,7 +1194,7 @@ async function resolveOrCreateVellumGuardian(options: {
   if (priorEvidence && !options.allowMintWithEvidence) {
     // Fires the missing-guardian reporter (error log + telemetry,
     // rate-limited there) when the DB is truly guardian-less. The state is
-    // `ok` when a guardian contact row survives with a lost/inactive vellum
+    // `ok` when a guardian contact row survives with a lost/inactive mementra
     // binding, so the refusal reports under its own check_name either way —
     // clients see guardian_repair_required 401s and that must never be
     // telemetry-silent. Best-effort: the refusal itself must not depend on
@@ -1207,21 +1207,21 @@ async function resolveOrCreateVellumGuardian(options: {
     }
     reportGuardianMintRefused({ integrity_state: integrityState });
     log.error(
-      "no active vellum guardian binding but the gateway DB carries evidence of prior onboarding — refusing to mint a divergent principal; re-pair via guardian init to recover",
+      "no active mementra guardian binding but the gateway DB carries evidence of prior onboarding — refusing to mint a divergent principal; re-pair via guardian init to recover",
     );
-    throw new VellumGuardianMintRefusedError();
+    throw new MementraGuardianMintRefusedError();
   }
   if (priorEvidence) {
     log.warn(
-      "minting a fresh vellum guardian principal over evidence of a prior guardian — prior clients' tokens will not match",
+      "minting a fresh mementra guardian principal over evidence of a prior guardian — prior clients' tokens will not match",
     );
   }
 
   // No gateway guardian — mint a fresh principal.
   const displayName = await fetchPlatformOwnerDisplayName();
-  const guardianPrincipalId = `vellum-principal-${uuid()}`;
+  const guardianPrincipalId = `mementra-principal-${uuid()}`;
   await createGuardianBinding({
-    channel: "vellum",
+    channel: "mementra",
     externalUserId: guardianPrincipalId,
     deliveryChatId: "local",
     guardianPrincipalId,
@@ -1240,10 +1240,10 @@ async function resolveOrCreateVellumGuardian(options: {
 }
 
 /**
- * Ensure a vellum guardian binding exists, returning its principalId.
+ * Ensure a mementra guardian binding exists, returning its principalId.
  * Resolves from the gateway DB, minting a fresh principal on a miss — unless
  * the DB carries evidence of a prior guardian, in which case it throws
- * {@link VellumGuardianMintRefusedError}. Every caller must handle that
+ * {@link MementraGuardianMintRefusedError}. Every caller must handle that
  * refusal explicitly: the startup backfill degrades boot non-fatally
  * (post-assistant-ready), /auth/token maps it to a repairable 401
  * (`guardian_repair_required`), and the remote-web pairing route to a 503
@@ -1257,10 +1257,10 @@ async function resolveOrCreateVellumGuardian(options: {
  * from its own tokens instead of refusing. Runtime callers leave it off and
  * keep their fail-closed repair path.
  */
-export async function ensureVellumGuardianBinding(
+export async function ensureMementraGuardianBinding(
   opts: { recoverFromActorTokens?: boolean } = {},
 ): Promise<string> {
-  const { guardianPrincipalId } = await resolveOrCreateVellumGuardian({
+  const { guardianPrincipalId } = await resolveOrCreateMementraGuardian({
     allowMintWithEvidence: false,
     recoverFromActorTokens: opts.recoverFromActorTokens ?? false,
   });
@@ -1286,7 +1286,7 @@ function readHostReportedName(): string | undefined {
 
 /**
  * Execute the full guardian bootstrap flow:
- *   1. Ensure a guardian principal exists for the vellum channel
+ *   1. Ensure a guardian principal exists for the mementra channel
  *   2. Revoke existing credentials for this device
  *   3. Mint new JWT access token + opaque refresh token
  *   4. Persist token hashes
@@ -1300,7 +1300,7 @@ export async function bootstrapGuardian(params: {
   //    sanctioned operator-driven recovery path, so it may mint over evidence
   //    of a prior guardian (loud warn inside).
   const { guardianPrincipalId, isNew, mintedOverPriorEvidence } =
-    await resolveOrCreateVellumGuardian({ allowMintWithEvidence: true });
+    await resolveOrCreateMementraGuardian({ allowMintWithEvidence: true });
 
   // 2. Revoke existing credentials for this device and mint a fresh pair.
   const pair = mintAndRecordDeviceBoundTokenPair({

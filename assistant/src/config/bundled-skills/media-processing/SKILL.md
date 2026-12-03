@@ -1,10 +1,10 @@
 ---
 name: media-processing
 description: "Ingest and process media files (video, audio, image)"
-compatibility: "Designed for Vellum personal assistants"
+compatibility: "Designed for Mementra personal assistants"
 metadata:
   emoji: "🎬"
-  vellum:
+  mementra:
     display-name: "Media Processing"
     category: "content"
     activation-hints:

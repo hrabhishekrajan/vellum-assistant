@@ -1,5 +1,5 @@
 /**
- * `vellum devices [name]` and `vellum devices revoke <hashedDeviceId> [name] [--yes]`
+ * `mementra devices [name]` and `mementra devices revoke <hashedDeviceId> [name] [--yes]`
  *
  * Host-side of pairing lifecycle: list and revoke the devices paired to a LOCAL
  * self-hosted assistant. Calls the loopback-only gateway endpoints
@@ -8,14 +8,14 @@
  * only ever stores the HASHED device id, so list returns and revoke accepts the
  * same `hashedDeviceId` (the raw device id is never persisted anywhere).
  *
- * This is the counterpart to `vellum unpair`: `unpair` forgets a connection on
+ * This is the counterpart to `mementra unpair`: `unpair` forgets a connection on
  * the *paired* machine (client side); `devices` revokes a device from the *host*
  * that runs the assistant (server side).
  */
 
 import { createHash } from "node:crypto";
 
-import type { DeviceRecord } from "@vellumai/local-mode";
+import type { DeviceRecord } from "@mementra/local-mode";
 
 import {
   type AssistantEntry,
@@ -36,11 +36,11 @@ import {
 import { loopbackSafeFetch } from "../lib/loopback-fetch.js";
 
 function printUsage(): void {
-  console.log(`vellum devices [beta] - List and revoke devices paired to a local assistant
+  console.log(`mementra devices [beta] - List and revoke devices paired to a local assistant
 
 USAGE:
-    vellum devices [name]
-    vellum devices revoke <hashedDeviceId> [name] [--yes]
+    mementra devices [name]
+    mementra devices revoke <hashedDeviceId> [name] [--yes]
 
 ARGUMENTS:
     [name]              Name or id of the local assistant (defaults to the active/sole one)
@@ -52,13 +52,13 @@ OPTIONS:
 
 Lists the devices paired to a local (host-side) assistant, or revokes one by its
 hashed id. Runs on the machine that hosts the assistant — paired connections
-imported from another machine are managed with 'vellum unpair' instead.
+imported from another machine are managed with 'mementra unpair' instead.
 
 EXAMPLES:
-    vellum devices
-    vellum devices my-desk
-    vellum devices revoke 3f9a1c...
-    vellum devices revoke 3f9a1c... my-desk --yes
+    mementra devices
+    mementra devices my-desk
+    mementra devices revoke 3f9a1c...
+    mementra devices revoke 3f9a1c... my-desk --yes
 `);
 }
 
@@ -75,9 +75,9 @@ function resolveLoopbackBase(entry: AssistantEntry): string {
       `Error: '${displayName}' is a paired connection imported from another machine.`,
     );
     console.error(
-      "Run `vellum devices` on the host that runs the assistant to manage its devices.",
+      "Run `mementra devices` on the host that runs the assistant to manage its devices.",
     );
-    console.error("To forget this connection here, use `vellum unpair`.");
+    console.error("To forget this connection here, use `mementra unpair`.");
     process.exit(1);
   }
 
@@ -88,7 +88,7 @@ function resolveLoopbackBase(entry: AssistantEntry): string {
       : undefined);
   if (!base) {
     console.error(
-      `Error: no local gateway found for '${displayName}'. \`vellum devices\` runs on the machine hosting the assistant.`,
+      `Error: no local gateway found for '${displayName}'. \`mementra devices\` runs on the machine hosting the assistant.`,
     );
     process.exit(1);
   }
@@ -182,7 +182,7 @@ async function listDevices(
     console.log("");
   }
   console.log(
-    `${devices.length} device(s). Revoke one with: vellum devices revoke <hashedDeviceId>`,
+    `${devices.length} device(s). Revoke one with: mementra devices revoke <hashedDeviceId>`,
   );
 }
 

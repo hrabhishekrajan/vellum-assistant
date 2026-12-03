@@ -1,8 +1,8 @@
-import { Stepper } from "@vellumai/design-library";
+import { Stepper } from "@mementra/design-library";
 
 import { useTranslation } from "@/i18n";
 
-import type { FormPage } from "@vellumai/assistant-api";
+import type { FormPage } from "@mementra/assistant-api";
 
 interface PageTabsProps {
   current: number;

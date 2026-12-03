@@ -125,7 +125,7 @@ function createSessionHarness(
   );
   activeConversation.setTrustContext({
     trustClass: "guardian",
-    sourceChannel: "vellum",
+    sourceChannel: "mementra",
   });
   setConversation(conversation.id, activeConversation);
 

@@ -37,9 +37,9 @@ import type { HookFunction, Plugin } from "../plugins/types.js";
 
 // Point the workspace at an empty temp dir so the user-land hook loader finds
 // nothing; only the in-process hooks registered below participate.
-process.env.VELLUM_WORKSPACE_DIR = join(
+process.env.MEMENTRA_WORKSPACE_DIR = join(
   tmpdir(),
-  `vellum-hook-broadcast-${process.pid}-${Date.now()}`,
+  `mementra-hook-broadcast-${process.pid}-${Date.now()}`,
 );
 
 function buildPlugin(

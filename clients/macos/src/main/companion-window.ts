@@ -71,15 +71,15 @@ import {
   type CompanionSize,
   type CompanionSizeAxis,
   type CompanionSurfaceState,
-  type VellumCommand,
+  type MementraCommand,
   type VoiceActivityState,
   type WatchCaptureTarget,
-} from "@vellumai/ipc-contract";
-import { companionSizeSubmenus } from "@vellumai/electron-desktop/companion-menu";
+} from "@mementra/ipc-contract";
+import { companionSizeSubmenus } from "@mementra/electron-desktop/companion-menu";
 import {
   onSettingChange,
   readSetting,
-} from "@vellumai/electron-desktop/settings";
+} from "@mementra/electron-desktop/settings";
 import {
   clearCompanionIntroSeen,
   readCompanionCallDock,
@@ -90,22 +90,22 @@ import {
   writeCompanionIntroSeen,
   writeCompanionSize,
   writeCompanionHidden,
-} from "@vellumai/electron-desktop/window-state";
+} from "@mementra/electron-desktop/window-state";
 
 import {
   getAccentHex,
   getAvatarPng,
   getCharacter,
   onAvatarChange,
-} from "@vellumai/electron-desktop/avatar";
+} from "@mementra/electron-desktop/avatar";
 import {
   getName as getAssistantName,
   onNameChange,
-} from "@vellumai/electron-desktop/identity";
+} from "@mementra/electron-desktop/identity";
 import {
   createFloatingWindow,
   getFloatingWindow,
-} from "@vellumai/electron-desktop/floating-window";
+} from "@mementra/electron-desktop/floating-window";
 import {
   captureSourceThumbnail,
   captureTargetFrame,
@@ -186,7 +186,7 @@ const isWatchEnabled = (): boolean =>
  * for the app's whole run or an active call. The tray's "Show Companion"
  * item controls the idle surface, a choice that persists across launches
  * (`readCompanionHidden` in `window-state.ts`), and it steps off the screen
- * for as long as Vellum itself is the frontmost app with its window showing
+ * for as long as Mementra itself is the frontmost app with its window showing
  * (see `syncFrontmost`).
  *
  * **It is also the desktop's live-voice session surface**, the counterpart to
@@ -207,7 +207,7 @@ const isWatchEnabled = (): boolean =>
  * off the main process entirely.
  *
  * **Non-activating**, through `createFloatingWindow`'s `type: "panel"` and
- * `frame: false` / `transparent: true`. Clicking it must never pull Vellum
+ * `frame: false` / `transparent: true`. Clicking it must never pull Mementra
  * forward: the surface exists precisely for when the user is working somewhere
  * else.
  *
@@ -472,7 +472,7 @@ let introAnnouncement = false;
  * Whether the surface is parked over the app's own window for the
  * introduction, rather than sitting where it lives.
  *
- * The surface steps off the screen while Vellum is frontmost with its window
+ * The surface steps off the screen while Mementra is frontmost with its window
  * showing (see {@link syncFrontmost}), which is exactly the moment a new user
  * is looking at the app: the introduction ran on a window nobody could see,
  * and users reported not knowing the companion existed. So a due run holds the
@@ -694,7 +694,7 @@ const reportIntro = (
     holdIntroReport(report);
     return;
   }
-  win.webContents.send("vellum:companion:introReport", report);
+  win.webContents.send("mementra:companion:introReport", report);
 };
 
 /**
@@ -711,7 +711,7 @@ const setIntroScrim = (on: boolean): void => {
   if (win === null || win.isDestroyed()) {
     return;
   }
-  win.webContents.send("vellum:companion:introStage", on);
+  win.webContents.send("mementra:companion:introStage", on);
 };
 
 /** Tell the app whether it should announce the tour before the run begins. */
@@ -724,7 +724,7 @@ const setIntroAnnouncement = (open: boolean): void => {
   if (win === null || win.isDestroyed()) {
     return;
   }
-  win.webContents.send("vellum:companion:introAnnouncement", open);
+  win.webContents.send("mementra:companion:introAnnouncement", open);
 };
 
 /**
@@ -779,7 +779,7 @@ const setIntroBeat = (next: CompanionIntroBeat | null): void => {
   if (win === null || win.isDestroyed()) {
     return;
   }
-  win.webContents.send("vellum:companion:introChord", control);
+  win.webContents.send("mementra:companion:introChord", control);
 };
 
 /**
@@ -1622,7 +1622,7 @@ const pushState = (): void => {
   ]) {
     const win = getFloatingWindow(kind);
     if (win) {
-      win.webContents.send("vellum:companion:state", state);
+      win.webContents.send("mementra:companion:state", state);
     }
   }
   syncPopover();
@@ -2206,7 +2206,7 @@ const FRAME_DRAW_TIMEOUT_MS = 3000;
  * opened `focusable: false` can never be one, so the pencil the layer hangs
  * on the pointer would never show and the user would have nothing to say the
  * mode took. Lent with `setFocusable` and then `focus`, which on a panel
- * makes it key without bringing Vellum forward, and released with
+ * makes it key without bringing Mementra forward, and released with
  * `setFocusable` alone: `blur` would flash the frame and drop it to the back
  * of its level, and `setFocusable(false)` does not resign key on macOS, so
  * the keyboard returns to the user's app on their next press in it rather
@@ -3381,7 +3381,7 @@ const setInteractive = (interactive: boolean): void => {
 };
 
 /**
- * Whether Vellum is the active application.
+ * Whether Mementra is the active application.
  *
  * The surface stands in for the app while the user is working somewhere else,
  * and it steps off the screen while the app itself is in front: over the app's
@@ -3392,7 +3392,7 @@ const setInteractive = (interactive: boolean): void => {
  * panels this app floats (Quick Input, the dictation overlay, this surface)
  * take key status without activating the app, and the main window loses key
  * status to them, so focus says the wrong thing in both directions: a panel
- * focused over someone else's app would count as Vellum being in front, and
+ * focused over someone else's app would count as Mementra being in front, and
  * the main window losing focus to one would count as the user having left.
  * Activation moves only when the user goes to another app or comes back.
  *
@@ -3473,10 +3473,10 @@ const syncFrontmost = (): void => {
 
 /**
  * Hand a press on the surface to the renderer that can act on it, without
- * bringing Vellum forward.
+ * bringing Mementra forward.
  *
  * **A window that exists is not raised, and one that does not is created.** A
- * user reaching for a floating avatar has chosen not to go back to Vellum, and
+ * user reaching for a floating avatar has chosen not to go back to Mementra, and
  * what they asked for shows itself on this surface, so an existing window is
  * left exactly where it was, hidden or not. The close button only hides the
  * main window, so it is missing only before the first one has been built, and
@@ -3493,7 +3493,7 @@ const syncFrontmost = (): void => {
  * `advanceIntro` handler).
  */
 export const dispatchWithoutRaising = (
-  command: VellumCommand,
+  command: MementraCommand,
 ): Promise<boolean> => {
   if (currentMainWindow() !== null) {
     dispatchToMain(command);
@@ -3520,7 +3520,7 @@ export const dispatchWithoutRaising = (
  * simply coming forward. Shared by the avatar's press on a call and the
  * surface's menu.
  */
-const openVellum = (): void => {
+const openMementra = (): void => {
   void ensureMainWindowVisible().then(() => {
     dispatchToMain({ kind: "currentConversation" });
   });
@@ -3556,10 +3556,10 @@ export const companionContextMenuTemplate = (
   },
 ): MenuItemConstructorOptions[] => [
   {
-    // The way back to Vellum from an idle surface. A press on the creature
+    // The way back to Mementra from an idle surface. A press on the creature
     // starts a call, so going back to the app is here, first, since it is the
     // one item a user reaches for that is not about the surface itself.
-    label: "Open Vellum",
+    label: "Open Mementra",
     click: () => {
       actions.open();
     },
@@ -3634,7 +3634,7 @@ export const installCompanionWindow = (): void => {
   }
   installed = true;
 
-  on("vellum:companion:setInteractive", z.tuple([z.boolean()]), ([next]) => {
+  on("mementra:companion:setInteractive", z.tuple([z.boolean()]), ([next]) => {
     setInteractive(next);
   });
 
@@ -3649,7 +3649,7 @@ export const installCompanionWindow = (): void => {
   // jump, and unclamped that jump puts the surface somewhere the user cannot
   // reach it. See `placeCanvas`.
   on(
-    "vellum:companion:moveBy",
+    "mementra:companion:moveBy",
     z.tuple([z.number(), z.number()]),
     ([dx, dy]) => {
       const win = getFloatingWindow(COMPANION_KIND);
@@ -3687,7 +3687,7 @@ export const installCompanionWindow = (): void => {
   // The hand letting go. Sent after every press, and what it settles is
   // main's to know: a drag during a call docks the bar to the edge it was
   // heading for, and every other release has nothing to do.
-  on("vellum:companion:release", z.tuple([]), () => {
+  on("mementra:companion:release", z.tuple([]), () => {
     dockDragTravel = 0;
     if (docking === null) {
       return;
@@ -3705,7 +3705,7 @@ export const installCompanionWindow = (): void => {
    * window and no other, and the press arrives while the user is working in
    * some other app entirely, so "focused" would name the wrong target.
    */
-  on("vellum:companion:startVoice", z.tuple([]), () => {
+  on("mementra:companion:startVoice", z.tuple([]), () => {
     if (introAnnouncement || intro !== null) {
       return;
     }
@@ -3728,11 +3728,11 @@ export const installCompanionWindow = (): void => {
    *
    * This does not raise the app, for a sharper version of Talk's reason. The
    * user reached for a floating surface because they are working somewhere
-   * else, and here that work is the subject of the session: bringing Vellum
+   * else, and here that work is the subject of the session: bringing Mementra
    * forward would cover the very thing the session exists to watch.
    */
   on(
-    "vellum:companion:toggleWatch",
+    "mementra:companion:toggleWatch",
     // An empty tuple is a press with no pick: the stop edge, or a start from
     // a surface with no picker. Two shapes rather than an optional element,
     // so a press sent with no argument at all parses as exactly that.
@@ -3769,7 +3769,7 @@ export const installCompanionWindow = (): void => {
    * on demand: the desktop changes under every push, and the list is only
    * worth anything at the moment it is drawn.
    */
-  handle("vellum:companion:listCaptureSources", z.tuple([]), async () => {
+  handle("mementra:companion:listCaptureSources", z.tuple([]), async () => {
     // A picker opening again is the user starting over: whatever pick was
     // still resolving belonged to the choice they just left.
     pickGeneration += 1;
@@ -3794,7 +3794,7 @@ export const installCompanionWindow = (): void => {
    * choice the user has left.
    */
   on(
-    "vellum:companion:setScreenShare",
+    "mementra:companion:setScreenShare",
     z.union([z.tuple([]), z.tuple([companionCapturePickSchema])]),
     ([pick]) => {
       if (pick === undefined) {
@@ -3841,7 +3841,7 @@ export const installCompanionWindow = (): void => {
    * remembered ({@link framesTheShare}), so the mode can never be armed
    * ahead of a share and take a display's clicks the moment one starts.
    */
-  on("vellum:companion:setAnnotating", z.tuple([z.boolean()]), ([next]) => {
+  on("mementra:companion:setAnnotating", z.tuple([z.boolean()]), ([next]) => {
     setAnnotating(next);
   });
 
@@ -3858,7 +3858,7 @@ export const installCompanionWindow = (): void => {
    * ({@link canAnnotate}), and refused the same way: nothing changes, and the
    * next push says the mode is off, which is what the desktop is doing.
    */
-  on("vellum:companion:toggleAnnotating", z.tuple([]), () => {
+  on("mementra:companion:toggleAnnotating", z.tuple([]), () => {
     setAnnotating(!annotating);
   });
 
@@ -3867,7 +3867,7 @@ export const installCompanionWindow = (): void => {
    * the share goes on. The frame's drawing layer drops its ink off the count
    * this steps on the pushed state.
    */
-  on("vellum:companion:clearMarks", z.tuple([]), () => {
+  on("mementra:companion:clearMarks", z.tuple([]), () => {
     clearMarks();
   });
 
@@ -3877,7 +3877,7 @@ export const installCompanionWindow = (): void => {
    * that crossed a share ending is still the user's choice for the next one.
    */
   on(
-    "vellum:companion:setAnnotationTool",
+    "mementra:companion:setAnnotationTool",
     z.tuple([companionAnnotationToolSchema]),
     ([tool]) => {
       setAnnotationTool(tool);
@@ -3894,7 +3894,7 @@ export const installCompanionWindow = (): void => {
    * reaches the app underneath, and on the first forwarded move it takes the
    * mouse back. See {@link frameScrolling}.
    */
-  on("vellum:companion:setFrameScrolling", z.tuple([z.boolean()]), ([next]) => {
+  on("mementra:companion:setFrameScrolling", z.tuple([z.boolean()]), ([next]) => {
     setFrameScrolling(next);
   });
 
@@ -3903,7 +3903,7 @@ export const installCompanionWindow = (): void => {
    * only from the window waiting on it, so another page cannot show the frame
    * early.
    */
-  on("vellum:companion:frameDrawn", z.tuple([]), (_args, event) => {
+  on("mementra:companion:frameDrawn", z.tuple([]), (_args, event) => {
     const frame = frameAwaitingDraw;
     if (
       frame !== null &&
@@ -3937,7 +3937,7 @@ export const installCompanionWindow = (): void => {
    * sense of.
    */
   on(
-    "vellum:companion:annotateShare",
+    "mementra:companion:annotateShare",
     z.tuple([
       companionAnnotationPhaseSchema,
       z
@@ -3967,7 +3967,7 @@ export const installCompanionWindow = (): void => {
    * error, since one missed frame is not something the call should notice.
    */
   handle(
-    "vellum:companion:captureScreen",
+    "mementra:companion:captureScreen",
     z.tuple([watchCaptureTargetSchema]),
     ([target]) =>
       // A refusal for want of the grant is the one miss the user must hear
@@ -3987,7 +3987,7 @@ export const installCompanionWindow = (): void => {
    * {@link showCompanionCoachmarks} reports.
    */
   handle(
-    "vellum:companion:shareTargets",
+    "mementra:companion:shareTargets",
     z.tuple([watchCaptureTargetSchema]),
     ([target]) => readShareTargets(target),
   );
@@ -4009,7 +4009,7 @@ export const installCompanionWindow = (): void => {
    * told rather than settled here.
    */
   on(
-    "vellum:companion:sharedFrame",
+    "mementra:companion:sharedFrame",
     z.tuple([watchCaptureTargetSchema]),
     ([target]) => {
       capturedTarget = target;
@@ -4023,7 +4023,7 @@ export const installCompanionWindow = (): void => {
    * reached once per tile and knows nothing of the others.
    */
   handle(
-    "vellum:companion:captureSourceThumbnail",
+    "mementra:companion:captureSourceThumbnail",
     z.tuple([watchCaptureTargetSchema]),
     ([target]) => captureSourceThumbnail(target),
   );
@@ -4039,7 +4039,7 @@ export const installCompanionWindow = (): void => {
    * renderer that ran the retrospective, and the answer has to reach it either
    * way or it will ask again on its next push.
    */
-  on("vellum:companion:answerWatchRetro", z.tuple([z.boolean()]), ([open]) => {
+  on("mementra:companion:answerWatchRetro", z.tuple([z.boolean()]), ([open]) => {
     if (!open) {
       void dispatchWithoutRaising({ kind: "answerWatchRetro", open: false });
       return;
@@ -4085,7 +4085,7 @@ export const installCompanionWindow = (): void => {
    * has the same gap to guard against.
    */
   on(
-    "vellum:companion:answerDictationOffer",
+    "mementra:companion:answerDictationOffer",
     z.tuple([z.enum(["use", "quit", "copy", "dismiss"]), z.string()]),
     ([answer, offerId]) => {
       const offered = context.dictationOffer;
@@ -4110,7 +4110,7 @@ export const installCompanionWindow = (): void => {
    * still travels so the window stops offering a surface the user went to.
    */
   on(
-    "vellum:companion:answerPopover",
+    "mementra:companion:answerPopover",
     z.tuple([companionPopoverAnswerSchema, z.string()]),
     ([answer, popoverId]) => {
       // Against what is shown, so a second press on an answer already on
@@ -4119,7 +4119,7 @@ export const installCompanionWindow = (): void => {
       if (!answersThePopover(shown, popoverId, answer)) {
         return;
       }
-      const command: VellumCommand = {
+      const command: MementraCommand = {
         kind: "answerCompanionPopover",
         popoverId,
         answer,
@@ -4150,7 +4150,7 @@ export const installCompanionWindow = (): void => {
   );
 
   on(
-    "vellum:companion:setPopoverSize",
+    "mementra:companion:setPopoverSize",
     z.tuple([z.string(), z.number().finite(), z.number().finite()]),
     ([popoverId, width, height]) => {
       const popover = currentPopover();
@@ -4169,7 +4169,7 @@ export const installCompanionWindow = (): void => {
    * hold it.
    */
   on(
-    "vellum:companion:setAttachedPopoverHeight",
+    "mementra:companion:setAttachedPopoverHeight",
     z.tuple([z.string(), z.number().finite().nonnegative().max(4000)]),
     ([popoverId, height]) => {
       const popover = currentPopover();
@@ -4192,7 +4192,7 @@ export const installCompanionWindow = (): void => {
    * longer standing is dropped.
    */
   on(
-    "vellum:companion:setPopoverView",
+    "mementra:companion:setPopoverView",
     z.tuple([z.string(), z.enum(["row", "expanded", "deferred"])]),
     ([popoverId, view]) => {
       const popover = currentPopover();
@@ -4210,7 +4210,7 @@ export const installCompanionWindow = (): void => {
    * or a voice is something the user does without leaving their work.
    */
   on(
-    "vellum:companion:togglePicker",
+    "mementra:companion:togglePicker",
     z.tuple([companionPickerSchema]),
     ([picker]) => {
       void dispatchWithoutRaising({ kind: "toggleCompanionPicker", picker });
@@ -4224,7 +4224,7 @@ export const installCompanionWindow = (): void => {
    * any other scheme hands the press to whatever claims it: `file:` opens
    * anything readable on disk.
    */
-  on("vellum:companion:openLink", z.tuple([z.string().max(4096)]), ([url]) => {
+  on("mementra:companion:openLink", z.tuple([z.string().max(4096)]), ([url]) => {
     let parsed: URL;
     try {
       parsed = new URL(url);
@@ -4244,7 +4244,7 @@ export const installCompanionWindow = (): void => {
    * to draw it beside. The app's window asks before bringing itself forward
    * for an approval.
    */
-  handle("vellum:companion:takesPrompts", z.tuple([]), () => {
+  handle("mementra:companion:takesPrompts", z.tuple([]), () => {
     return popoverAnchor() !== null;
   });
 
@@ -4261,7 +4261,7 @@ export const installCompanionWindow = (): void => {
    * facts would produce.
    */
   on(
-    "vellum:companion:setContext",
+    "mementra:companion:setContext",
     z.tuple([companionContextSchema]),
     ([next]) => {
       const wasAsking = askingVoiceStart();
@@ -4296,11 +4296,11 @@ export const installCompanionWindow = (): void => {
    * never the wrong thing to do.
    *
    * This *does* raise the app, unlike Talk. It is the one press on the surface
-   * whose entire purpose is to go back to Vellum.
+   * whose entire purpose is to go back to Mementra.
    */
   // The app answers the announcement before any introduction beat exists.
   on(
-    "vellum:companion:answerIntroAnnouncement",
+    "mementra:companion:answerIntroAnnouncement",
     z.tuple([z.enum(COMPANION_INTRO_ANNOUNCEMENT_ACTIONS)]),
     ([action]) => {
       if (action === "start") {
@@ -4314,7 +4314,7 @@ export const installCompanionWindow = (): void => {
   // Main resolves introduction presses rather than taking a beat from the
   // renderer, so a stale press cannot jump the run backwards.
   on(
-    "vellum:companion:advanceIntro",
+    "mementra:companion:advanceIntro",
     z.tuple([z.enum(COMPANION_INTRO_ACTIONS)]),
     ([action]) => {
       if (intro === null) {
@@ -4389,7 +4389,7 @@ export const installCompanionWindow = (): void => {
     },
   );
 
-  on("vellum:companion:contextMenu", z.tuple([]), () => {
+  on("mementra:companion:contextMenu", z.tuple([]), () => {
     const win = getFloatingWindow(COMPANION_KIND);
     if (!win || win.isDestroyed()) {
       return;
@@ -4401,7 +4401,7 @@ export const installCompanionWindow = (): void => {
           options: readCompanionSize("options"),
         },
         {
-          open: openVellum,
+          open: openMementra,
           setSize: setCompanionSurfaceSize,
           resetPosition: resetCompanionSurfacePosition,
           hide: () => {
@@ -4413,7 +4413,7 @@ export const installCompanionWindow = (): void => {
     menu.popup({ window: win });
   });
 
-  on("vellum:companion:activate", z.tuple([]), openVellum);
+  on("mementra:companion:activate", z.tuple([]), openMementra);
 
   // -------------------------------------------------------------------------
   // The running session
@@ -4425,7 +4425,7 @@ export const installCompanionWindow = (): void => {
   // -------------------------------------------------------------------------
 
   on(
-    "vellum:voiceActivity:start",
+    "mementra:voiceActivity:start",
     z.tuple([voiceActivityStartSchema]),
     ([start], event) => {
       // Taken whole, redundant or not. The mirror re-syncs on mount and the
@@ -4450,7 +4450,7 @@ export const installCompanionWindow = (): void => {
   );
 
   on(
-    "vellum:voiceActivity:update",
+    "mementra:voiceActivity:update",
     z.tuple([voiceActivityContentSchema]),
     ([content]) => {
       const next = callOnUpdate(call, content);
@@ -4462,7 +4462,7 @@ export const installCompanionWindow = (): void => {
     },
   );
 
-  on("vellum:voiceActivity:end", z.tuple([]), () => {
+  on("mementra:voiceActivity:end", z.tuple([]), () => {
     // With no session running this is the window asked for one saying no: a
     // first-run card to answer, an assistant with no voice, a request spent
     // some other way. Each has shown the user something else, so the dial ends
@@ -4486,7 +4486,7 @@ export const installCompanionWindow = (): void => {
    * is excluded because it is the sender.
    */
   on(
-    "vellum:voiceActivity:control",
+    "mementra:voiceActivity:control",
     z.tuple([voiceActivityControlSchema]),
     ([control]) => {
       // The end control on a dial is the user changing their mind. The pill
@@ -4510,7 +4510,7 @@ export const installCompanionWindow = (): void => {
         ) {
           continue;
         }
-        win.webContents.send("vellum:voiceActivity:controlEvent", control);
+        win.webContents.send("mementra:voiceActivity:controlEvent", control);
       }
     },
   );
@@ -4612,7 +4612,7 @@ export const installCompanionWindow = (): void => {
   });
   // The app's window being shown, put away or closed moves the answer without
   // the app's activation changing at all: a window hidden from the tray leaves
-  // Vellum active with nothing of its own on screen.
+  // Mementra active with nothing of its own on screen.
   onMainWindowVisibilityChange(syncFrontmost);
 
   // One avatar feeds every surface, so a change to the Dock icon is a change
@@ -4637,12 +4637,12 @@ export const installCompanionWindow = (): void => {
 
   // The route loads lazily after the window is created, so a state pushed
   // before its subscription registers is dropped. It pulls this once mounted.
-  handle("vellum:companion:getState", z.tuple([]), () => currentState());
+  handle("mementra:companion:getState", z.tuple([]), () => currentState());
 
   // A due run waits in the app until the user accepts or skips its
   // announcement. Pulled on mount because the push may predate the renderer.
   handle(
-    "vellum:companion:getIntroAnnouncement",
+    "mementra:companion:getIntroAnnouncement",
     z.tuple([]),
     () => introAnnouncement,
   );
@@ -4653,13 +4653,13 @@ export const installCompanionWindow = (): void => {
   // pulls this on mount, and what it pulls is the dimming rather than the
   // staging: a window that mounts while the surface is flying home is owed
   // "not dimmed", because it is not.
-  handle("vellum:companion:getIntroStage", z.tuple([]), () => introScrim);
+  handle("mementra:companion:getIntroStage", z.tuple([]), () => introScrim);
 
   // Which chord the run is asking for, pulled by the app's window on mount for
   // the reason the staging is pulled: that window reloads, and a push made
   // while it was away is gone. Read off the beat rather than off what was last
   // pushed, since the beat is the fact and the push is only how it travelled.
-  handle("vellum:companion:getIntroChord", z.tuple([]), () =>
+  handle("mementra:companion:getIntroChord", z.tuple([]), () =>
     introChordFor(intro),
   );
 
@@ -4667,7 +4667,7 @@ export const installCompanionWindow = (): void => {
   // window makes once it is listening. Taken rather than read: a report handed
   // over twice is a funnel row counted twice, and the window that asked is the
   // one that is now subscribed for the rest, which is what arms pushing.
-  handle("vellum:companion:takeIntroReports", z.tuple([]), (_args, event) => {
+  handle("mementra:companion:takeIntroReports", z.tuple([]), (_args, event) => {
     armIntroReports(event.sender);
     return introReports.splice(0, introReports.length);
   });
@@ -4720,7 +4720,7 @@ export const openCompanionWindow = (): void => {
       // introduction's card behind it.
       enableLargerThanScreen: true,
       // **Unfocusable, like the dictation overlay.** `type: "panel"` already
-      // makes the window non-activating, so clicking it never brings Vellum
+      // makes the window non-activating, so clicking it never brings Mementra
       // forward; this goes further and stops it taking key status, because a
       // panel that becomes key on any press would hold the keyboard after a
       // press on Talk and swallow whatever the user typed next into the app

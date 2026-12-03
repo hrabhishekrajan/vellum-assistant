@@ -9,7 +9,7 @@
  *   3. The handler never calls `recordInjectionEvents` — the simulate path
  *      must not touch the EMA event log.
  *
- * Workspace lives in a `mkdtemp` directory per test; `~/.vellum/` is never
+ * Workspace lives in a `mkdtemp` directory per test; `~/.mementra/` is never
  * touched. The provider and DB are stubbed so no network or SQLite I/O
  * fires.
  */
@@ -23,7 +23,7 @@ import type {
   Message,
   Provider,
   SendMessageOptions,
-} from "@vellumai/plugin-api";
+} from "@mementra/plugin-api";
 
 import type { ToolDefinition } from "../../llm-helpers.js";
 
@@ -92,12 +92,12 @@ interface ProviderCall {
 const providerCalls: ProviderCall[] = [];
 // The route imports `getConfiguredProvider` plus the identity reads
 // (`getAssistantName`/`resolveUserName`, via the router) from
-// `@vellumai/plugin-api`. Spread the real contract so the identity reads run
+// `@mementra/plugin-api`. Spread the real contract so the identity reads run
 // (returning null on a missing IDENTITY.md in the temp workspace); override only
 // `getConfiguredProvider`. The pure `extractToolUse` helper runs for real from
 // the plugin's `llm-helpers`.
-const realPluginApi = await import("@vellumai/plugin-api");
-mock.module("@vellumai/plugin-api", () => ({
+const realPluginApi = await import("@mementra/plugin-api");
+mock.module("@mementra/plugin-api", () => ({
   ...realPluginApi,
   getConfiguredProvider: async () => providerStub,
 }));

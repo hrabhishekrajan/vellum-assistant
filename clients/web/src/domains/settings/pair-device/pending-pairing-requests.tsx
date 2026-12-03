@@ -1,6 +1,6 @@
-import { Button } from "@vellumai/design-library/components/button";
-import { Notice } from "@vellumai/design-library/components/notice";
-import { cn } from "@vellumai/design-library/utils/cn";
+import { Button } from "@mementra/design-library/components/button";
+import { Notice } from "@mementra/design-library/components/notice";
+import { cn } from "@mementra/design-library/utils/cn";
 
 import { useTranslation } from "@/i18n";
 

@@ -117,7 +117,7 @@ describe("provider secret helpers", () => {
 
     await expect(
       readGatewayApiKey(
-        "https://platform.vellum.ai",
+        "https://platform.mementra.ai",
         "anthropic",
         undefined,
         fetchImpl,
@@ -297,7 +297,7 @@ describe("provider secret helpers", () => {
       status: "missing",
       provider: "anthropic",
       message:
-        "Missing ANTHROPIC_API_KEY. Set it in the environment or run vellum setup from an interactive terminal.",
+        "Missing ANTHROPIC_API_KEY. Set it in the environment or run mementra setup from an interactive terminal.",
     });
     expect(calls).toHaveLength(1);
   });

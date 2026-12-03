@@ -45,7 +45,7 @@ export function provisionCliForCurrentUser(options: CliPathFlowOptions) {
   const runtime = provisionCliRuntime(
     resolveCliRuntimePaths(userDataDir, resourcesDir, version),
   );
-  const sourcePath = path.join(runtime.installDir, "vellum.exe");
+  const sourcePath = path.join(runtime.installDir, "mementra.exe");
   const paths = resolveCliLauncherPaths(localAppData, releaseChannel);
   const launcherState = installCliLauncher(
     sourcePath,
@@ -76,38 +76,38 @@ const installResultDialog = (
     case "installed":
       return {
         type: "info",
-        message: "Vellum CLI installed",
+        message: "Mementra CLI installed",
         detail:
-          `The vellum command is installed at ${launcherPath}. ` +
-          'Open a new terminal and run "vellum".',
+          `The mementra command is installed at ${launcherPath}. ` +
+          'Open a new terminal and run "mementra".',
       };
     case "shadowed":
       return {
         type: "warning",
-        message: "Vellum CLI installed",
+        message: "Mementra CLI installed",
         detail:
-          `The vellum command is installed at ${launcherPath}, but another ` +
-          '"vellum" earlier in your PATH will take precedence in your terminal.',
+          `The mementra command is installed at ${launcherPath}, but another ` +
+          '"mementra" earlier in your PATH will take precedence in your terminal.',
       };
     case "foreign":
       return {
         type: "warning",
-        message: "Vellum CLI not installed",
+        message: "Mementra CLI not installed",
         detail:
-          `A "vellum" file already exists at ${launcherPath} but wasn't ` +
-          "installed by Vellum, so it was left in place.",
+          `A "mementra" file already exists at ${launcherPath} but wasn't ` +
+          "installed by Mementra, so it was left in place.",
       };
     default:
       return {
         type: "warning",
-        message: "Vellum CLI not installed",
-        detail: `The vellum command at ${launcherPath} could not be set up (${state}). Try again.`,
+        message: "Mementra CLI not installed",
+        detail: `The mementra command at ${launcherPath} could not be set up (${state}). Try again.`,
       };
   }
 };
 
 /**
- * "Install vellum Command..." from the menu. Provisioning is idempotent, so
+ * "Install mementra Command..." from the menu. Provisioning is idempotent, so
  * this doubles as repair. Never throws; failures surface via showErrorBox.
  */
 export async function runInstallCliCommandFlow(): Promise<void> {
@@ -121,7 +121,7 @@ export async function runInstallCliCommandFlow(): Promise<void> {
       installResultDialog(launcherState, launcherPath),
     );
   } catch (err) {
-    dialog.showErrorBox("Failed to install vellum command", errorMessage(err));
+    dialog.showErrorBox("Failed to install mementra command", errorMessage(err));
   } finally {
     flowInFlight = false;
   }

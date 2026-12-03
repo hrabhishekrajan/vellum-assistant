@@ -415,7 +415,7 @@ describe("seedV2SkillEntries", () => {
         id: "gated-remote",
         name: "gated-remote",
         description: "Remote skill behind a disabled flag",
-        metadata: { vellum: { "feature-flag": "off-flag" } },
+        metadata: { mementra: { "feature-flag": "off-flag" } },
       },
       { id: "open-remote", name: "open-remote", description: "Open remote" },
     ];
@@ -618,7 +618,7 @@ describe("seedV2SkillEntries", () => {
 name: "Geo Article Writer"
 description: "Writes local geo articles"
 metadata:
-  vellum:
+  mementra:
     activation-hints:
       - user asks for local article drafts
     avoid-when:

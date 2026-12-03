@@ -55,68 +55,70 @@ mock.module("../../../security/credential-key.js", () => ({
   credentialKey: (...args: string[]) => args.join("/"),
 }));
 
-// -- Vellum managed availability mock --------------------------------------
+// -- Mementra managed availability mock --------------------------------------
 
-let mockVellumAvailable = false;
+let mockMementraAvailable = false;
 
 /**
  * Arguments the managed batch adapter was called with. The managed path has
  * no constructor to spy on (the platform connection is the credential), so
  * the language it forwards is observable only at the transcribe call.
  */
-const vellumManagedTranscribeCalls: Array<{
+const mementraManagedTranscribeCalls: Array<{
   mimeType: string;
   language: string | undefined;
 }> = [];
 
-mock.module("../vellum-managed.js", () => ({
-  vellumManagedSpeechAvailable: async () => mockVellumAvailable,
-  vellumManagedTranscribe: async (
+mock.module("../mementra-managed.js", () => ({
+  mementraManagedSpeechAvailable: async () => mockMementraAvailable,
+  mementraManagedTranscribe: async (
     _audio: Buffer,
     mimeType: string,
     _signal?: AbortSignal,
     language?: string,
   ) => {
-    vellumManagedTranscribeCalls.push({ mimeType, language });
+    mementraManagedTranscribeCalls.push({ mimeType, language });
     return { text: "" };
   },
   sttErrorFromManagedSpeech: (failure: unknown) => new Error(String(failure)),
 }));
 
-const vellumStreamCtorCalls: Array<{ connection: unknown; options: unknown }> =
-  [];
-let mockVelayConnection: {
+const mementraStreamCtorCalls: Array<{
+  connection: unknown;
+  options: unknown;
+}> = [];
+let mockAriaConnection: {
   wsBaseUrl: string;
   httpBaseUrl: string;
   mintServiceToken: () => string;
 } | null = null;
 
-mock.module("../vellum-speech-relay-connection.js", () => ({
-  resolveSpeechRelayConnection: async () => mockVelayConnection,
+mock.module("../mementra-speech-relay-connection.js", () => ({
+  resolveSpeechRelayConnection: async () => mockAriaConnection,
 }));
 
-mock.module("../vellum-managed-realtime.js", () => ({
-  VellumManagedRealtimeTranscriber: class {
-    readonly providerId = "vellum";
+mock.module("../mementra-managed-realtime.js", () => ({
+  MementraManagedRealtimeTranscriber: class {
+    readonly providerId = "mementra";
     readonly boundaryId = "daemon-streaming";
     constructor(connection: unknown, options: unknown) {
-      vellumStreamCtorCalls.push({ connection, options });
+      mementraStreamCtorCalls.push({ connection, options });
     }
   },
 }));
 
-/** Constructor calls for the managed Flux transcriber (`vellum-flux`). */
-const vellumFluxStreamCtorCalls: Array<{
+/** Constructor calls for the managed Flux transcriber (`mementra-flux`). */
+const mementraFluxStreamCtorCalls: Array<{
   connection: unknown;
   options: unknown;
 }> = [];
 
-mock.module("../vellum-managed-flux-realtime.js", () => ({
-  VellumManagedFluxRealtimeTranscriber: class {
-    readonly providerId = "vellum-flux";
+mock.module("../mementra-managed-flux-realtime.js", () => ({
+  MementraManagedFluxRealtimeTranscriber: class {
+    readonly providerId = "mementra-flux";
     readonly boundaryId = "daemon-streaming";
     constructor(connection: unknown, options: unknown) {
-      vellumFluxStreamCtorCalls.push({ connection, options });
+      mementraFluxStreamCtorCalls.push({ connection, options });
     }
   },
 }));
@@ -587,14 +589,14 @@ describe("telephony capability catalog alignment", () => {
   /**
    * Providers that deliberately sit out telephony (`telephonyMode: "none"`).
    * `deepgram-flux` is a streaming-only spike, and telephony is out of its
-   * scope. `vellum-flux` sits out for a concrete reason: the relay maps
+   * scope. `mementra-flux` sits out for a concrete reason: the relay maps
    * `Finalize` onto Flux's `CloseStream`, and utterance-boundary finals are a
    * nova-3 concept. Nothing reroutes a call to another provider, so opting
    * out here means a Flux-configured assistant does not transcribe calls.
    */
   const TELEPHONY_OPT_OUT: ReadonlySet<SttProviderId> = new Set([
     "deepgram-flux",
-    "vellum-flux",
+    "mementra-flux",
   ]);
 
   test("deepgram catalog entry has realtime-ws telephonyMode", () => {
@@ -649,7 +651,7 @@ describe("telephony capability catalog alignment", () => {
   test("telephony opt-out providers resolve as unsupported", async () => {
     for (const id of TELEPHONY_OPT_OUT) {
       const entry = getProviderEntry(id);
-      mockVellumAvailable = false;
+      mockMementraAvailable = false;
       mockProviderKeys = { [entry!.credentialProvider]: `test-key-${id}` };
       applyConfig({ provider: id });
 
@@ -680,8 +682,8 @@ describe("telephony capability catalog alignment", () => {
       deepgram: "deepgram",
       "google-gemini": "gemini",
       xai: "xai",
-      // vellum's credential is the platform connection, mocked below.
-      vellum: "vellum",
+      // mementra's credential is the platform connection, mocked below.
+      mementra: "mementra",
     };
 
     for (const id of listProviderIds()) {
@@ -691,8 +693,9 @@ describe("telephony capability catalog alignment", () => {
       const credKey = credentialMap[id];
       expect(credKey).toBeDefined();
 
-      mockVellumAvailable = id === "vellum";
-      mockProviderKeys = id === "vellum" ? {} : { [credKey]: `test-key-${id}` };
+      mockMementraAvailable = id === "mementra";
+      mockProviderKeys =
+        id === "mementra" ? {} : { [credKey]: `test-key-${id}` };
       applyConfig({ provider: id });
 
       const result = await resolveTelephonySttCapability();
@@ -1125,30 +1128,30 @@ describe("resolveStreamingTranscriber diarize preference", () => {
   });
 });
 
-describe("vellum-flux managed resolution", () => {
+describe("mementra-flux managed resolution", () => {
   beforeEach(() => {
-    mockVellumAvailable = false;
+    mockMementraAvailable = false;
     mockProviderKeys = {};
-    mockVelayConnection = {
+    mockAriaConnection = {
       wsBaseUrl: "ws://gateway.test",
       httpBaseUrl: "http://gateway.test",
       mintServiceToken: () => "vk-test",
     };
-    vellumFluxStreamCtorCalls.length = 0;
+    mementraFluxStreamCtorCalls.length = 0;
   });
 
   test("streaming resolver constructs the managed Flux adapter over the same relay connection", async () => {
-    mockVellumAvailable = true;
-    applyConfig({ provider: "vellum-flux", language: "es" });
+    mockMementraAvailable = true;
+    applyConfig({ provider: "mementra-flux", language: "es" });
 
     const transcriber = await resolveStreamingTranscriber({
       sampleRate: 16000,
     });
 
-    expect(transcriber?.providerId).toBe("vellum-flux");
-    expect(vellumFluxStreamCtorCalls).toEqual([
+    expect(transcriber?.providerId).toBe("mementra-flux");
+    expect(mementraFluxStreamCtorCalls).toEqual([
       {
-        connection: mockVelayConnection,
+        connection: mockAriaConnection,
         // The relay picks flux-general-en vs flux-general-multi from the
         // language, so forwarding it is the only lever over the model.
         options: { sampleRate: 16000, language: "es" },
@@ -1159,29 +1162,29 @@ describe("vellum-flux managed resolution", () => {
   test("an unset language reaches the relay as code-switching, not English", async () => {
     // The relay resolves an absent language to flux-general-en, so unset
     // would be a silent English pin on non-English speech.
-    mockVellumAvailable = true;
-    applyConfig({ provider: "vellum-flux" });
+    mockMementraAvailable = true;
+    applyConfig({ provider: "mementra-flux" });
 
     await resolveStreamingTranscriber({ sampleRate: 16000 });
 
     expect(
-      (vellumFluxStreamCtorCalls[0]?.options as { language?: string })
+      (mementraFluxStreamCtorCalls[0]?.options as { language?: string })
         ?.language,
     ).toBe("multi");
   });
 
   test("resolves null without a platform connection", async () => {
     // The credential is the platform connection, not a stored API key.
-    mockVellumAvailable = false;
-    applyConfig({ provider: "vellum-flux" });
+    mockMementraAvailable = false;
+    applyConfig({ provider: "mementra-flux" });
 
     expect(await resolveStreamingTranscriber({ sampleRate: 16000 })).toBeNull();
-    expect(vellumFluxStreamCtorCalls).toHaveLength(0);
+    expect(mementraFluxStreamCtorCalls).toHaveLength(0);
   });
 
   test("has no batch boundary, like BYOK Flux", async () => {
-    mockVellumAvailable = true;
-    applyConfig({ provider: "vellum-flux" });
+    mockMementraAvailable = true;
+    applyConfig({ provider: "mementra-flux" });
 
     await expect(resolveBatchTranscriber()).rejects.toThrow(SttError);
   });
@@ -1190,77 +1193,77 @@ describe("vellum-flux managed resolution", () => {
     // The relay rejects the dial for a language outside Flux's roster, which
     // reaches the caller as an unexplained param error. Refusing here names
     // the reason where it can be read.
-    mockVellumAvailable = true;
-    applyConfig({ provider: "vellum-flux", language: "ko" });
+    mockMementraAvailable = true;
+    applyConfig({ provider: "mementra-flux", language: "ko" });
 
     expect(await resolveStreamingTranscriber({ sampleRate: 16000 })).toBeNull();
-    expect(vellumFluxStreamCtorCalls).toHaveLength(0);
+    expect(mementraFluxStreamCtorCalls).toHaveLength(0);
   });
 
   test("serves a language that is on the Flux roster", async () => {
-    mockVellumAvailable = true;
-    applyConfig({ provider: "vellum-flux", language: "hi" });
+    mockMementraAvailable = true;
+    applyConfig({ provider: "mementra-flux", language: "hi" });
 
     const transcriber = await resolveStreamingTranscriber({
       sampleRate: 16000,
     });
 
-    expect(transcriber?.providerId).toBe("vellum-flux");
+    expect(transcriber?.providerId).toBe("mementra-flux");
   });
 });
 
-describe("vellum managed resolution", () => {
+describe("mementra managed resolution", () => {
   beforeEach(() => {
-    mockVellumAvailable = false;
+    mockMementraAvailable = false;
     mockProviderKeys = {};
-    mockVelayConnection = null;
-    vellumStreamCtorCalls.length = 0;
+    mockAriaConnection = null;
+    mementraStreamCtorCalls.length = 0;
   });
 
-  test("the vellum provider resolves the batch transcriber when the platform connection exists", async () => {
-    mockVellumAvailable = true;
-    applyConfig({ provider: "vellum" });
+  test("the mementra provider resolves the batch transcriber when the platform connection exists", async () => {
+    mockMementraAvailable = true;
+    applyConfig({ provider: "mementra" });
 
     const transcriber = await resolveBatchTranscriber();
-    expect(transcriber?.providerId).toBe("vellum");
+    expect(transcriber?.providerId).toBe("mementra");
   });
 
-  test("the vellum provider resolves null without a platform connection", async () => {
-    mockVellumAvailable = false;
-    applyConfig({ provider: "vellum" });
+  test("the mementra provider resolves null without a platform connection", async () => {
+    mockMementraAvailable = false;
+    applyConfig({ provider: "mementra" });
 
     expect(await resolveBatchTranscriber()).toBeNull();
   });
 
-  test("the vellum provider wins over a stored BYOK key", async () => {
-    mockVellumAvailable = true;
+  test("the mementra provider wins over a stored BYOK key", async () => {
+    mockMementraAvailable = true;
     mockProviderKeys = { deepgram: "dg-key" };
-    applyConfig({ provider: "vellum" });
+    applyConfig({ provider: "mementra" });
 
     const capability = await resolveConversationStreamingSttCapability();
     expect(capability.status).toBe("supported");
     if (capability.status === "supported") {
-      expect(capability.providerId).toBe("vellum");
+      expect(capability.providerId).toBe("mementra");
       expect(capability.streamingMode).toBe("realtime-ws");
     }
   });
 
-  test("streaming resolver constructs the vellum adapter with the velay connection and sample rate", async () => {
-    mockVellumAvailable = true;
-    mockVelayConnection = {
+  test("streaming resolver constructs the mementra adapter with the aria connection and sample rate", async () => {
+    mockMementraAvailable = true;
+    mockAriaConnection = {
       wsBaseUrl: "ws://gateway.test",
       httpBaseUrl: "http://gateway.test",
       mintServiceToken: () => "vk-test",
     };
-    applyConfig({ provider: "vellum" });
+    applyConfig({ provider: "mementra" });
 
     const transcriber = await resolveStreamingTranscriber({
       sampleRate: 24000,
     });
-    expect(transcriber?.providerId).toBe("vellum");
-    expect(vellumStreamCtorCalls).toEqual([
+    expect(transcriber?.providerId).toBe("mementra");
+    expect(mementraStreamCtorCalls).toEqual([
       {
-        connection: mockVelayConnection,
+        connection: mockAriaConnection,
         // No language is configured here, so the managed default rides along
         // with the connection plumbing this test is about.
         options: { sampleRate: 24000, language: "multi" },
@@ -1269,30 +1272,30 @@ describe("vellum managed resolution", () => {
   });
 
   test("streaming resolver returns null when the platform connection is unavailable", async () => {
-    mockVellumAvailable = false;
-    mockVelayConnection = {
+    mockMementraAvailable = false;
+    mockAriaConnection = {
       wsBaseUrl: "ws://gateway.test",
       httpBaseUrl: "http://gateway.test",
       mintServiceToken: () => "vk-test",
     };
-    applyConfig({ provider: "vellum" });
+    applyConfig({ provider: "mementra" });
 
     expect(await resolveStreamingTranscriber({ sampleRate: 16000 })).toBeNull();
-    expect(vellumStreamCtorCalls).toHaveLength(0);
+    expect(mementraStreamCtorCalls).toHaveLength(0);
   });
 
-  test("streaming resolver returns null when the velay connection is missing", async () => {
-    mockVellumAvailable = true;
-    mockVelayConnection = null;
-    applyConfig({ provider: "vellum" });
+  test("streaming resolver returns null when the aria connection is missing", async () => {
+    mockMementraAvailable = true;
+    mockAriaConnection = null;
+    applyConfig({ provider: "mementra" });
 
     expect(await resolveStreamingTranscriber({ sampleRate: 16000 })).toBeNull();
-    expect(vellumStreamCtorCalls).toHaveLength(0);
+    expect(mementraStreamCtorCalls).toHaveLength(0);
   });
 
   test("conversation streaming capability reports missing credentials without a connection", async () => {
-    mockVellumAvailable = false;
-    applyConfig({ provider: "vellum" });
+    mockMementraAvailable = false;
+    applyConfig({ provider: "mementra" });
 
     const capability = await resolveConversationStreamingSttCapability();
     expect(capability.status).toBe("missing-credentials");
@@ -1307,33 +1310,33 @@ describe("vellum managed resolution", () => {
 
 describe("resolveStreamingTranscriber language plumbing", () => {
   beforeEach(() => {
-    mockVellumAvailable = false;
-    mockVelayConnection = null;
+    mockMementraAvailable = false;
+    mockAriaConnection = null;
     mockProviderKeys = {};
     deepgramCtorCalls.length = 0;
     geminiCtorCalls.length = 0;
     whisperCtorCalls.length = 0;
     xaiCtorCalls.length = 0;
-    vellumStreamCtorCalls.length = 0;
+    mementraStreamCtorCalls.length = 0;
   });
 
   test("managed sessions forward services.stt.language to the relay adapter", async () => {
-    // The managed path is why this plumbing exists: velay allowlists
+    // The managed path is why this plumbing exists: aria allowlists
     // `language` and pins nova-3, so "multi" reaches Deepgram's
     // code-switching mode without any platform-side change.
-    mockVellumAvailable = true;
-    mockVelayConnection = {
+    mockMementraAvailable = true;
+    mockAriaConnection = {
       wsBaseUrl: "ws://gateway.test",
       httpBaseUrl: "http://gateway.test",
       mintServiceToken: () => "vk-test",
     };
-    applyConfig({ provider: "vellum", language: "multi" });
+    applyConfig({ provider: "mementra", language: "multi" });
 
     await resolveStreamingTranscriber({ sampleRate: 24000 });
 
-    expect(vellumStreamCtorCalls).toEqual([
+    expect(mementraStreamCtorCalls).toEqual([
       {
-        connection: mockVelayConnection,
+        connection: mockAriaConnection,
         options: { sampleRate: 24000, language: "multi" },
       },
     ]);
@@ -1417,19 +1420,19 @@ describe("resolveStreamingTranscriber language plumbing", () => {
   test("no configured language falls to multilingual on the managed relay", async () => {
     // The relay dials Deepgram server-side, so it inherits the same English
     // default and needs the same fill-in.
-    mockVellumAvailable = true;
-    mockVelayConnection = {
+    mockMementraAvailable = true;
+    mockAriaConnection = {
       wsBaseUrl: "ws://gateway.test",
       httpBaseUrl: "http://gateway.test",
       mintServiceToken: () => "vk-test",
     };
-    applyConfig({ provider: "vellum" });
+    applyConfig({ provider: "mementra" });
 
     await resolveStreamingTranscriber({ sampleRate: 24000 });
 
-    expect(vellumStreamCtorCalls).toEqual([
+    expect(mementraStreamCtorCalls).toEqual([
       {
-        connection: mockVelayConnection,
+        connection: mockAriaConnection,
         options: { sampleRate: 24000, language: "multi" },
       },
     ]);
@@ -1528,9 +1531,9 @@ describe("resolveStreamingTranscriber language plumbing", () => {
   test("managed batch forwards the configured language to the platform", async () => {
     // The platform proxy passes it to Deepgram server-side, so a managed
     // voice note decodes in the same language the live session does.
-    vellumManagedTranscribeCalls.length = 0;
-    mockVellumAvailable = true;
-    applyConfig({ provider: "vellum", language: "ta" });
+    mementraManagedTranscribeCalls.length = 0;
+    mockMementraAvailable = true;
+    applyConfig({ provider: "mementra", language: "ta" });
 
     const transcriber = await resolveBatchTranscriber();
     await transcriber!.transcribe({
@@ -1538,16 +1541,16 @@ describe("resolveStreamingTranscriber language plumbing", () => {
       mimeType: "audio/ogg",
     });
 
-    expect(vellumManagedTranscribeCalls).toHaveLength(1);
-    expect(vellumManagedTranscribeCalls[0]?.language).toBe("ta");
+    expect(mementraManagedTranscribeCalls).toHaveLength(1);
+    expect(mementraManagedTranscribeCalls[0]?.language).toBe("ta");
   });
 
   test("managed batch falls to multilingual when no language is configured", async () => {
     // The gap this closes: managed voice notes used to decode as English no
     // matter what the user had chosen, because nothing was forwarded.
-    vellumManagedTranscribeCalls.length = 0;
-    mockVellumAvailable = true;
-    applyConfig({ provider: "vellum" });
+    mementraManagedTranscribeCalls.length = 0;
+    mockMementraAvailable = true;
+    applyConfig({ provider: "mementra" });
 
     const transcriber = await resolveBatchTranscriber();
     await transcriber!.transcribe({
@@ -1555,8 +1558,8 @@ describe("resolveStreamingTranscriber language plumbing", () => {
       mimeType: "audio/ogg",
     });
 
-    expect(vellumManagedTranscribeCalls).toHaveLength(1);
-    expect(vellumManagedTranscribeCalls[0]?.language).toBe("multi");
+    expect(mementraManagedTranscribeCalls).toHaveLength(1);
+    expect(mementraManagedTranscribeCalls[0]?.language).toBe("multi");
   });
 
   test("batch resolution falls to multilingual when no language is configured", async () => {
@@ -1613,10 +1616,10 @@ describe("streaming capability matches the streaming factory", () => {
     "google-gemini": "gemini",
     "openai-whisper": "openai",
     xai: "xai",
-    // vellum's credential is the platform connection, mocked below.
-    vellum: "vellum",
+    // mementra's credential is the platform connection, mocked below.
+    mementra: "mementra",
     // Managed Flux rides the same platform connection.
-    "vellum-flux": "vellum",
+    "mementra-flux": "mementra",
   };
 
   /** The exact list both user-facing error strings advertise. */
@@ -1631,9 +1634,9 @@ describe("streaming capability matches the streaming factory", () => {
     expect(credential).toBeDefined();
     // Both managed entries authenticate with the platform connection rather
     // than a stored API key, and both dial through the same relay.
-    const managed = id === "vellum" || id === "vellum-flux";
-    mockVellumAvailable = managed;
-    mockVelayConnection = managed
+    const managed = id === "mementra" || id === "mementra-flux";
+    mockMementraAvailable = managed;
+    mockAriaConnection = managed
       ? {
           wsBaseUrl: "ws://gateway.test",
           httpBaseUrl: "http://gateway.test",
@@ -1645,8 +1648,8 @@ describe("streaming capability matches the streaming factory", () => {
   }
 
   beforeEach(() => {
-    mockVellumAvailable = false;
-    mockVelayConnection = null;
+    mockMementraAvailable = false;
+    mockAriaConnection = null;
     mockProviderKeys = {};
     loggerWarnings.length = 0;
   });
@@ -1672,8 +1675,8 @@ describe("streaming capability matches the streaming factory", () => {
 
   test("every advertised provider reports missing credentials AND builds nothing without them", async () => {
     for (const id of advertisedStreamingProviders()) {
-      mockVellumAvailable = false;
-      mockVelayConnection = null;
+      mockMementraAvailable = false;
+      mockAriaConnection = null;
       mockProviderKeys = {};
       applyConfig({ provider: id });
 
@@ -1690,8 +1693,8 @@ describe("streaming capability matches the streaming factory", () => {
 
 describe("deepgram-flux streaming resolution", () => {
   beforeEach(() => {
-    mockVellumAvailable = false;
-    mockVelayConnection = null;
+    mockMementraAvailable = false;
+    mockAriaConnection = null;
     mockProviderKeys = {};
     loggerWarnings.length = 0;
   });
@@ -1776,8 +1779,8 @@ describe("deepgram-flux streaming resolution", () => {
 
 describe("deepgram-flux batch resolution", () => {
   beforeEach(() => {
-    mockVellumAvailable = false;
-    mockVelayConnection = null;
+    mockMementraAvailable = false;
+    mockAriaConnection = null;
     mockProviderKeys = {};
     loggerWarnings.length = 0;
   });
@@ -1830,9 +1833,9 @@ describe("deepgram-flux batch resolution", () => {
 });
 
 describe("sttCredentialGapReason", () => {
-  test("vellum gets connection copy; API-key providers keep key copy", () => {
-    expect(sttCredentialGapReason("vellum")).toContain("platform connect");
-    expect(sttCredentialGapReason("vellum")).not.toContain("API key");
+  test("mementra gets connection copy; API-key providers keep key copy", () => {
+    expect(sttCredentialGapReason("mementra")).toContain("platform connect");
+    expect(sttCredentialGapReason("mementra")).not.toContain("API key");
     expect(sttCredentialGapReason("deepgram")).toContain("API key");
   });
 });
@@ -1842,7 +1845,7 @@ describe("effectiveSttLanguage", () => {
     // Deepgram and the managed relay decode language-less audio as English,
     // so leaving them unset is a silent pin rather than a neutral state.
     expect(effectiveSttLanguage("deepgram", undefined)).toBe("multi");
-    expect(effectiveSttLanguage("vellum", undefined)).toBe("multi");
+    expect(effectiveSttLanguage("mementra", undefined)).toBe("multi");
     // Everyone else detects natively from the audio; filling in a ten-language
     // roster would narrow what they can already do.
     expect(effectiveSttLanguage("xai", undefined)).toBeUndefined();
@@ -1854,7 +1857,7 @@ describe("effectiveSttLanguage", () => {
     // The default decides what happens when nobody has chosen, nothing more.
     expect(effectiveSttLanguage("deepgram", "ta")).toBe("ta");
     expect(effectiveSttLanguage("deepgram", "en")).toBe("en");
-    expect(effectiveSttLanguage("vellum", "multi")).toBe("multi");
+    expect(effectiveSttLanguage("mementra", "multi")).toBe("multi");
     expect(effectiveSttLanguage("xai", "hi")).toBe("hi");
   });
 });
@@ -1888,8 +1891,8 @@ describe("the multilingual default reaches configs with no stt block", () => {
 
 describe("services.stt.roles selection", () => {
   beforeEach(() => {
-    mockVellumAvailable = false;
-    mockVelayConnection = null;
+    mockMementraAvailable = false;
+    mockAriaConnection = null;
     mockProviderKeys = { deepgram: "dg-key", openai: "oai-key" };
     deepgramCtorCalls.length = 0;
     whisperCtorCalls.length = 0;

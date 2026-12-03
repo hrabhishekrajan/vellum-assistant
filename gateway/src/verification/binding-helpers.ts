@@ -115,7 +115,7 @@ export function getMostRecentChannelGuardianTimestamp(
 
 /**
  * Resolve the canonical principal ID for the guardian.
- * Looks up the vellum channel binding's principal; falls back to the provided ID.
+ * Looks up the mementra channel binding's principal; falls back to the provided ID.
  */
 export function resolveCanonicalPrincipal(fallback: string): string {
   const row = getGatewayDb()
@@ -128,7 +128,7 @@ export function resolveCanonicalPrincipal(fallback: string): string {
     .where(
       and(
         eq(gwContacts.role, "guardian"),
-        eq(gwContactChannels.type, "vellum"),
+        eq(gwContactChannels.type, "mementra"),
         eq(gwContactChannels.status, "active"),
       ),
     )

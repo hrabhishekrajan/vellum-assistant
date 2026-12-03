@@ -21,7 +21,7 @@ import {
 } from "../lib/platform-client";
 import { validateAssistantName } from "../lib/retire-archive";
 
-const DEFAULT_SPECIES: Species = "vellum";
+const DEFAULT_SPECIES: Species = "mementra";
 
 const DEFAULT_REMOTE: RemoteHost = "local";
 
@@ -49,7 +49,7 @@ function parseArgs(): HatchArgs {
   );
   const flagEnvVars = { ...readAmbientFlagEnvVars(), ...cliFlagVars };
   const disablePlatformAmbient =
-    process.env.VELLUM_DISABLE_PLATFORM?.trim().toLowerCase();
+    process.env.MEMENTRA_DISABLE_PLATFORM?.trim().toLowerCase();
   let disablePlatform =
     disablePlatformAmbient === "true" || disablePlatformAmbient === "1";
   let species: Species = DEFAULT_SPECIES;
@@ -69,26 +69,26 @@ function parseArgs(): HatchArgs {
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === "--help" || arg === "-h") {
-      console.log("Usage: vellum hatch [species] [options]");
+      console.log("Usage: mementra hatch [species] [options]");
       console.log("");
       console.log("Create a new assistant instance.");
       console.log("");
       console.log("Species:");
-      console.log("  vellum       Default assistant (default)");
+      console.log("  mementra       Default assistant (default)");
       console.log("  openclaw     OpenClaw adapter");
       console.log("");
       console.log("Options:");
       console.log("  -d                        Run in detached mode");
       console.log("  --name <name>             Custom instance name");
       console.log(
-        "  --remote <host>           Remote host (local, docker, custom, vellum)",
+        "  --remote <host>           Remote host (local, docker, custom, mementra)",
       );
       console.log(
         "  --watch                   Run assistant and gateway in watch mode (hot reload on source changes)",
       );
       console.log(
         "  --source <path>           Build images from a local source tree at <path> (no watcher). Useful for callers (e.g. evals) that want each run to pick up local CLI changes.",
-        "  --preview                 When pulling published images (no local source), resolve from the preview channel (latest preview release) instead of latest-stable. Also settable via VELLUM_HATCH_CHANNEL=preview.",
+        "  --preview                 When pulling published images (no local source), resolve from the preview channel (latest preview release) instead of latest-stable. Also settable via MEMENTRA_HATCH_CHANNEL=preview.",
       );
       console.log(
         "  --keep-alive              Stay alive after hatch, exit when gateway stops",
@@ -97,7 +97,7 @@ function parseArgs(): HatchArgs {
         "  --config <key=value>      Set a workspace config value (repeatable)",
       );
       console.log(
-        "  --flag <key=value>        Set a feature flag override as VELLUM_FLAG_<KEY> env var (repeatable)",
+        "  --flag <key=value>        Set a feature flag override as MEMENTRA_FLAG_<KEY> env var (repeatable)",
       );
       console.log(
         "  --analyze                 Emit a structured hatch-timing log line on stdout",
@@ -242,7 +242,7 @@ function getCliVersion(): string {
 
 export async function hatch(): Promise<void> {
   const cliVersion = getCliVersion();
-  console.log(`@vellumai/cli v${cliVersion}`);
+  console.log(`@mementra/cli v${cliVersion}`);
 
   const {
     species,
@@ -263,8 +263,8 @@ export async function hatch(): Promise<void> {
   } = parseArgs();
 
   if (disablePlatform) {
-    process.env.VELLUM_DISABLE_PLATFORM = "true";
-    flagEnvVars.VELLUM_DISABLE_PLATFORM = "true";
+    process.env.MEMENTRA_DISABLE_PLATFORM = "true";
+    flagEnvVars.MEMENTRA_DISABLE_PLATFORM = "true";
   }
 
   if (watch && remote !== "local" && remote !== "docker") {
@@ -330,8 +330,8 @@ export async function hatch(): Promise<void> {
     return;
   }
 
-  if (remote === "vellum") {
-    await hatchVellumPlatform();
+  if (remote === "mementra") {
+    await hatchMementraPlatform();
     return;
   }
 
@@ -339,20 +339,20 @@ export async function hatch(): Promise<void> {
   process.exit(1);
 }
 
-async function hatchVellumPlatform(): Promise<void> {
+async function hatchMementraPlatform(): Promise<void> {
   const token = readPlatformToken();
   if (!token) {
-    console.error("Not logged in. Run `vellum login --token <token>` first.");
+    console.error("Not logged in. Run `mementra login --token <token>` first.");
     process.exit(1);
   }
 
-  const config = SPECIES_CONFIG.vellum;
+  const config = SPECIES_CONFIG.mementra;
   console.log("");
   for (const line of config.art) {
     console.log(`   ${line}`);
   }
   console.log("");
-  console.log("   Hatching assistant on Vellum platform...");
+  console.log("   Hatching assistant on Mementra platform...");
   console.log("");
 
   const { assistant: result } = await hatchAssistant(token);
@@ -362,8 +362,8 @@ async function hatchVellumPlatform(): Promise<void> {
   saveAssistantEntry({
     assistantId: result.id,
     runtimeUrl: platformUrl,
-    cloud: "vellum",
-    species: "vellum",
+    cloud: "mementra",
+    species: "mementra",
     hatchedAt: new Date().toISOString(),
   });
   setActiveAssistant(result.id);

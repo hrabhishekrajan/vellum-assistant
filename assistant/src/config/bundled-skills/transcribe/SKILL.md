@@ -1,10 +1,10 @@
 ---
 name: transcribe
 description: Transcribe audio and video files using the configured speech-to-text provider
-compatibility: "Designed for Vellum personal assistants"
+compatibility: "Designed for Mementra personal assistants"
 metadata:
   emoji: "🎙️"
-  vellum:
+  mementra:
     display-name: "Transcribe"
     category: "voice"
     activation-hints:

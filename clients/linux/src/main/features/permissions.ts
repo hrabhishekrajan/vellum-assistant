@@ -10,7 +10,7 @@ import { z } from "zod";
 import type {
   CapabilityModule,
   DesktopCapabilityRegistry,
-} from "@vellumai/electron-desktop/capability-registry";
+} from "@mementra/electron-desktop/capability-registry";
 import {
   PERMISSIONS_GET_STATE,
   PERMISSIONS_OPEN_SETTINGS,
@@ -26,7 +26,7 @@ import {
   type SystemPermissionStatus,
   type SystemPermissionsState,
   type TextInsertionResult,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 
 import { handle } from "../ipc.client";
 import log from "../logger";
@@ -239,7 +239,7 @@ class LinuxPermissionsService {
       timeout.unref?.();
 
       const notification = new Notification({
-        title: "Vellum",
+        title: "Mementra",
         body: "Notifications are enabled.",
       });
       notification.once("show", () => settle("granted"));
@@ -268,7 +268,7 @@ const insertIntoFrontApp = async (
   text: string,
 ): Promise<TextInsertionResult> => {
   if (BrowserWindow.getFocusedWindow() !== null) {
-    return { status: "vellum-focused" };
+    return { status: "mementra-focused" };
   }
   if (!nativeProvider) {
     log.warn("[text-insertion] no native insertion provider registered");

@@ -21,12 +21,12 @@ const makeSender = (): {
 };
 
 const subscribeWith = (s: ReturnType<typeof makeSender>) =>
-  ipcOnListeners.get("vellum:fileOpen:subscribe")?.({
+  ipcOnListeners.get("mementra:fileOpen:subscribe")?.({
     sender: s.sender,
     senderFrame: allowedSenderFrame,
   });
 const unsubscribeWith = (s: ReturnType<typeof makeSender>) =>
-  ipcOnListeners.get("vellum:fileOpen:unsubscribe")?.({
+  ipcOnListeners.get("mementra:fileOpen:unsubscribe")?.({
     sender: s.sender,
     senderFrame: allowedSenderFrame,
   });
@@ -64,13 +64,13 @@ const { isAllowedOrigin } = await import("./app-origin");
 const {
   __resetForTesting,
   configureFileOpen,
-  extractVellumFilePathsFromArgv,
+  extractMementraFilePathsFromArgv,
   handleFileOpen,
   installFileOpen,
   onFileOpen,
 } = await import("./file-open");
 
-const resolveAllowedOrigin = () => ({ protocol: "app:", host: "vellum.ai" });
+const resolveAllowedOrigin = () => ({ protocol: "app:", host: "mementra.ai" });
 const { handle, on } = createIpcRegistrar(
   resolveAllowedOrigin,
   isAllowedOrigin,
@@ -113,13 +113,13 @@ afterEach(() => {
   windows = [];
 });
 
-describe("extractVellumFilePathsFromArgv", () => {
+describe("extractMementraFilePathsFromArgv", () => {
   test("canonicalizes Unicode paths and removes duplicate argv entries", () => {
-    const relativePath = "exports/例.vellum";
+    const relativePath = "exports/例.mementra";
 
     expect(
-      extractVellumFilePathsFromArgv([
-        "Vellum.exe",
+      extractMementraFilePathsFromArgv([
+        "Mementra.exe",
         relativePath,
         path.resolve(relativePath),
       ]),
@@ -128,69 +128,69 @@ describe("extractVellumFilePathsFromArgv", () => {
 
   test("ignores missing paths and invalid extensions", () => {
     expect(
-      extractVellumFilePathsFromArgv([
+      extractMementraFilePathsFromArgv([
         "",
         "--open",
         "notes.txt",
-        "archive.vellum.bak",
+        "archive.mementra.bak",
       ]),
     ).toEqual([]);
   });
 
   test("resolves relative paths from the launching working directory", () => {
     expect(
-      extractVellumFilePathsFromArgv(
-        ["Vellum.exe", "exports/example.vellum"],
+      extractMementraFilePathsFromArgv(
+        ["Mementra.exe", "exports/example.mementra"],
         "/launching-directory",
       ),
-    ).toEqual(["/launching-directory/exports/example.vellum"]);
+    ).toEqual(["/launching-directory/exports/example.mementra"]);
   });
 });
 
 describe("handleFileOpen", () => {
-  test(".vellum files are buffered when no subscribers exist", () => {
+  test(".mementra files are buffered when no subscribers exist", () => {
     installFileOpen();
 
-    handleFileOpen("/tmp/example.vellum");
+    handleFileOpen("/tmp/example.mementra");
 
     const drainHandler = ipcHandleMock.mock.calls.find(
-      (c) => c[0] === "vellum:fileOpen:drain",
+      (c) => c[0] === "mementra:fileOpen:drain",
     )![1] as (event: unknown) => unknown[];
-    expect(drainHandler(allowedEvent)).toEqual(["/tmp/example.vellum"]);
+    expect(drainHandler(allowedEvent)).toEqual(["/tmp/example.mementra"]);
   });
 
-  test("non-.vellum files are silently ignored", () => {
+  test("non-.mementra files are silently ignored", () => {
     installFileOpen();
 
     handleFileOpen("/tmp/example.txt");
-    handleFileOpen("/tmp/example.vellum.bak");
+    handleFileOpen("/tmp/example.mementra.bak");
     handleFileOpen("/tmp/readme.md");
 
     const drainHandler = ipcHandleMock.mock.calls.find(
-      (c) => c[0] === "vellum:fileOpen:drain",
+      (c) => c[0] === "mementra:fileOpen:drain",
     )![1] as (event: unknown) => unknown[];
     expect(drainHandler(allowedEvent)).toEqual([]);
   });
 
-  test(".VELLUM extension is accepted (case-insensitive)", () => {
+  test(".MEMENTRA extension is accepted (case-insensitive)", () => {
     installFileOpen();
 
-    handleFileOpen("/tmp/example.VELLUM");
+    handleFileOpen("/tmp/example.MEMENTRA");
 
     const drainHandler = ipcHandleMock.mock.calls.find(
-      (c) => c[0] === "vellum:fileOpen:drain",
+      (c) => c[0] === "mementra:fileOpen:drain",
     )![1] as (event: unknown) => unknown[];
-    expect(drainHandler(allowedEvent)).toEqual(["/tmp/example.VELLUM"]);
+    expect(drainHandler(allowedEvent)).toEqual(["/tmp/example.MEMENTRA"]);
   });
 
   test("calls ensureMainWindowVisible when app is ready", () => {
-    handleFileOpen("/tmp/example.vellum");
+    handleFileOpen("/tmp/example.mementra");
     expect(ensureMainWindowVisibleMock).toHaveBeenCalledTimes(1);
   });
 
   test("defers activation when app is not yet ready", () => {
     appIsReady = false;
-    handleFileOpen("/tmp/example.vellum");
+    handleFileOpen("/tmp/example.mementra");
     expect(ensureMainWindowVisibleMock).not.toHaveBeenCalled();
   });
 });
@@ -199,16 +199,16 @@ describe("drain", () => {
   test("returns buffered paths and clears buffer", () => {
     installFileOpen();
 
-    handleFileOpen("/tmp/a.vellum");
-    handleFileOpen("/tmp/b.vellum");
+    handleFileOpen("/tmp/a.mementra");
+    handleFileOpen("/tmp/b.mementra");
 
     const drainHandler = ipcHandleMock.mock.calls.find(
-      (c) => c[0] === "vellum:fileOpen:drain",
+      (c) => c[0] === "mementra:fileOpen:drain",
     )![1] as (event: unknown) => unknown[];
 
     expect(drainHandler(allowedEvent)).toEqual([
-      "/tmp/a.vellum",
-      "/tmp/b.vellum",
+      "/tmp/a.mementra",
+      "/tmp/b.mementra",
     ]);
     // Second drain returns empty.
     expect(drainHandler(allowedEvent)).toEqual([]);
@@ -217,15 +217,15 @@ describe("drain", () => {
   test("drain adds the sender to subscribers", () => {
     installFileOpen();
 
-    handleFileOpen("/tmp/backlog.vellum");
+    handleFileOpen("/tmp/backlog.mementra");
 
     const drainHandler = ipcHandleMock.mock.calls.find(
-      (c) => c[0] === "vellum:fileOpen:drain",
+      (c) => c[0] === "mementra:fileOpen:drain",
     )![1] as (event: unknown) => unknown[];
     drainHandler(allowedEvent);
 
     // With a subscriber, the next file should NOT enter the buffer.
-    handleFileOpen("/tmp/live.vellum");
+    handleFileOpen("/tmp/live.mementra");
     expect(drainHandler(allowedEvent)).toEqual([]);
   });
 });
@@ -236,15 +236,15 @@ describe("broadcast", () => {
     const w2 = makeWindow();
     windows = [w1, w2];
 
-    handleFileOpen("/tmp/example.vellum");
+    handleFileOpen("/tmp/example.mementra");
 
     expect(w1.webContents.send).toHaveBeenCalledWith(
-      "vellum:fileOpen:event",
-      "/tmp/example.vellum",
+      "mementra:fileOpen:event",
+      "/tmp/example.mementra",
     );
     expect(w2.webContents.send).toHaveBeenCalledWith(
-      "vellum:fileOpen:event",
-      "/tmp/example.vellum",
+      "mementra:fileOpen:event",
+      "/tmp/example.mementra",
     );
   });
 
@@ -253,7 +253,7 @@ describe("broadcast", () => {
     const dead = makeWindow(true);
     windows = [alive, dead];
 
-    handleFileOpen("/tmp/example.vellum");
+    handleFileOpen("/tmp/example.mementra");
 
     expect(alive.webContents.send).toHaveBeenCalled();
     expect(dead.webContents.send).not.toHaveBeenCalled();
@@ -264,16 +264,16 @@ describe("subscriber lifecycle", () => {
   test("with a subscriber present, live files broadcast but do NOT enter the buffer", () => {
     installFileOpen();
     const drainHandler = ipcHandleMock.mock.calls.find(
-      (c) => c[0] === "vellum:fileOpen:drain",
+      (c) => c[0] === "mementra:fileOpen:drain",
     )![1] as (event: unknown) => unknown[];
 
-    handleFileOpen("/tmp/backlog.vellum");
+    handleFileOpen("/tmp/backlog.mementra");
 
     const s1 = makeSender();
     subscribeWith(s1);
-    expect(drainHandler(allowedEvent)).toEqual(["/tmp/backlog.vellum"]);
+    expect(drainHandler(allowedEvent)).toEqual(["/tmp/backlog.mementra"]);
 
-    handleFileOpen("/tmp/live.vellum");
+    handleFileOpen("/tmp/live.mementra");
 
     unsubscribeWith(s1);
     const s2 = makeSender();
@@ -284,7 +284,7 @@ describe("subscriber lifecycle", () => {
   test("file arriving while unsubscribed lands in the buffer for the next subscriber", () => {
     installFileOpen();
     const drainHandler = ipcHandleMock.mock.calls.find(
-      (c) => c[0] === "vellum:fileOpen:drain",
+      (c) => c[0] === "mementra:fileOpen:drain",
     )![1] as (event: unknown) => unknown[];
 
     // Drain with a fresh event (also subscribes the drain sender).
@@ -293,18 +293,18 @@ describe("subscriber lifecycle", () => {
 
     // Simulate the drain sender going away so subscribers empties.
     d1.fireDestroyed();
-    handleFileOpen("/tmp/post-logout.vellum");
+    handleFileOpen("/tmp/post-logout.mementra");
 
     // New drain picks up the buffered path.
     expect(drainHandler(makeAllowedEvent().event)).toEqual([
-      "/tmp/post-logout.vellum",
+      "/tmp/post-logout.mementra",
     ]);
   });
 
   test("destroyed webContents auto-clears its subscription", () => {
     installFileOpen();
     const drainHandler = ipcHandleMock.mock.calls.find(
-      (c) => c[0] === "vellum:fileOpen:drain",
+      (c) => c[0] === "mementra:fileOpen:drain",
     )![1] as (event: unknown) => unknown[];
 
     // Drain subscribes its sender; verify the buffer is empty.
@@ -314,9 +314,9 @@ describe("subscriber lifecycle", () => {
     // Simulate the drain sender being destroyed (auto-clears).
     d.fireDestroyed();
 
-    handleFileOpen("/tmp/after-crash.vellum");
+    handleFileOpen("/tmp/after-crash.mementra");
     expect(drainHandler(makeAllowedEvent().event)).toEqual([
-      "/tmp/after-crash.vellum",
+      "/tmp/after-crash.mementra",
     ]);
   });
 });
@@ -350,7 +350,7 @@ describe("installFileOpen", () => {
     expect(openFile).toBeDefined();
 
     const preventDefault = mock(() => undefined);
-    openFile?.({ preventDefault } as unknown, "/tmp/example.vellum");
+    openFile?.({ preventDefault } as unknown, "/tmp/example.mementra");
 
     expect(preventDefault).toHaveBeenCalled();
   });
@@ -358,25 +358,25 @@ describe("installFileOpen", () => {
 
 describe("onFileOpen", () => {
   test("replays buffered paths to a newly registered callback", () => {
-    handleFileOpen("/tmp/cold-launch.vellum");
-    handleFileOpen("/tmp/cold-launch-2.vellum");
+    handleFileOpen("/tmp/cold-launch.mementra");
+    handleFileOpen("/tmp/cold-launch-2.mementra");
 
     const received: string[] = [];
     onFileOpen((p) => received.push(p));
 
     expect(received).toEqual([
-      "/tmp/cold-launch.vellum",
-      "/tmp/cold-launch-2.vellum",
+      "/tmp/cold-launch.mementra",
+      "/tmp/cold-launch-2.mementra",
     ]);
   });
 
   test("does not replay paths that were already drained", () => {
     installFileOpen();
 
-    handleFileOpen("/tmp/early.vellum");
+    handleFileOpen("/tmp/early.mementra");
 
     const drainHandler = ipcHandleMock.mock.calls.find(
-      (c) => c[0] === "vellum:fileOpen:drain",
+      (c) => c[0] === "mementra:fileOpen:drain",
     )![1] as (event: unknown) => unknown[];
     drainHandler(allowedEvent);
 
@@ -390,9 +390,9 @@ describe("onFileOpen", () => {
     const received: string[] = [];
     onFileOpen((p) => received.push(p));
 
-    handleFileOpen("/tmp/live.vellum");
+    handleFileOpen("/tmp/live.mementra");
 
-    expect(received).toEqual(["/tmp/live.vellum"]);
+    expect(received).toEqual(["/tmp/live.mementra"]);
   });
 
   test("unsubscribe stops receiving events", () => {
@@ -400,7 +400,7 @@ describe("onFileOpen", () => {
     const unsub = onFileOpen((p) => received.push(p));
 
     unsub();
-    handleFileOpen("/tmp/after-unsub.vellum");
+    handleFileOpen("/tmp/after-unsub.mementra");
 
     expect(received).toEqual([]);
   });

@@ -26,12 +26,12 @@ import type {
   ProviderConnection,
   ResolvedAuth,
 } from "../providers/inference/auth.js";
+import { getManagedUpstream } from "../providers/mementra-model-routing.js";
 import type {
   Message,
   Provider,
   ProviderResponse,
 } from "../providers/types.js";
-import { getManagedUpstream } from "../providers/vellum-model-routing.js";
 import { credentialKey } from "../security/credential-key.js";
 import { setSecureKeyAsync } from "../security/secure-keys.js";
 import { setConfig } from "./helpers/set-config.js";
@@ -125,14 +125,14 @@ const MESSAGES: Message[] = [
   { role: "user", content: [{ type: "text", text: "hi" }] },
 ];
 
-const ASSISTANT_API_KEY = credentialKey("vellum", "assistant_api_key");
+const ASSISTANT_API_KEY = credentialKey("mementra", "assistant_api_key");
 const BYOK_CREDENTIAL = credentialKey("anthropic", "api_key");
 
-const vellumConnection = {
-  name: "vellum",
-  provider: "vellum",
+const mementraConnection = {
+  name: "mementra",
+  provider: "mementra",
   auth: { type: "platform" },
-  label: "Vellum",
+  label: "Mementra",
   baseUrl: null,
   models: null,
 } as unknown as ProviderConnection;
@@ -172,7 +172,7 @@ function createManagedAdapter(upstream: string, model: string): Provider {
     throw new Error(`unsupported test upstream: ${upstream}`);
   }
   const provider = createAdapterFromConnection(
-    vellumConnection,
+    mementraConnection,
     managedAuth(proxyPath),
     {
       model,
@@ -197,11 +197,11 @@ function createRoutedManagedProvider(): Provider {
   return new CallSiteRoutingProvider(
     defaultProvider,
     async (connectionName, expectedProvider, model) => {
-      if (connectionName !== "vellum" || model === undefined) {
+      if (connectionName !== "mementra" || model === undefined) {
         return null;
       }
       const upstream =
-        expectedProvider === "vellum"
+        expectedProvider === "mementra"
           ? getManagedUpstream(model)
           : expectedProvider;
       return upstream === undefined || upstream === null
@@ -282,7 +282,7 @@ describe("managed fallback dispatch", () => {
     expect(backup[0].body.model).toBe("claude-opus-5");
     expect(backup[0].body.max_tokens).toBe(32000);
     expect(backup[0].body.thinking).toMatchObject({ type: "adaptive" });
-    expect(backup[0].headers["x-vellum-inference-profile"]).toBe(
+    expect(backup[0].headers["x-mementra-inference-profile"]).toBe(
       "quality-optimized-backup",
     );
     expect(response.actualInferenceProfile).toBe("quality-optimized-backup");
@@ -351,7 +351,7 @@ describe("managed fallback dispatch", () => {
       profiles: {
         custom: {
           source: "user",
-          provider: "vellum",
+          provider: "mementra",
           model: "claude-opus-5",
           maxTokens: 1024,
         },

@@ -121,7 +121,7 @@ mock.module("../skills/catalog-cache.js", () => ({
 
 mock.module("../skills/catalog-files.js", () => ({
   catalogSkillToSlim: () => ({}),
-  createVellumCatalogProvider: () => ({
+  createMementraCatalogProvider: () => ({
     canHandle: () => false,
     listFiles: async () => null,
     toSlimSkill: async () => null,
@@ -340,8 +340,8 @@ describe("getSkill — skillssh audit enrichment", () => {
     // WHEN we fetch its detail
     const result = await getSkill("caveman");
 
-    // THEN it resolves to the vellum origin (plugin skills are mapped to
-    // bundled/vellum for older clients) while preserving plugin attribution
+    // THEN it resolves to the mementra origin (plugin skills are mapped to
+    // bundled/mementra for older clients) while preserving plugin attribution
     // on the owner descriptor
     expect("skill" in result).toBe(true);
     if (!("skill" in result)) {
@@ -349,10 +349,10 @@ describe("getSkill — skillssh audit enrichment", () => {
     }
 
     const detail = result.skill;
-    expect(detail.origin).toBe("vellum");
+    expect(detail.origin).toBe("mementra");
     expect(detail.id).toBe("caveman");
     // AND the owner identifies the plugin so detail consumers can attribute it
-    if (detail.origin === "vellum") {
+    if (detail.origin === "mementra") {
       expect(detail.owner).toEqual({ kind: "plugin", id: "caveman" });
     }
   });

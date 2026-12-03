@@ -54,8 +54,8 @@ describe("chat-completions extraBody", () => {
 
   test("attaches the SDK create params as ProviderError.rawRequest on 4xx", async () => {
     const provider = new ExtraBodyProvider("test-key", "qwen/qwen3-8b", {
-      providerName: "vellum",
-      providerLabel: "Vellum",
+      providerName: "mementra",
+      providerLabel: "Mementra",
     });
     (
       provider as unknown as {
@@ -84,7 +84,7 @@ describe("chat-completions extraBody", () => {
     } catch (error) {
       expect(error).toBeInstanceOf(ProviderError);
       const rejected = error as ProviderError;
-      expect(rejected.provider).toBe("vellum");
+      expect(rejected.provider).toBe("mementra");
       expect(rejected.statusCode).toBe(400);
       expect(rejected.rawRequest).toEqual(
         expect.objectContaining({
@@ -97,8 +97,8 @@ describe("chat-completions extraBody", () => {
 
   test("attaches the SDK create params as ContextOverflowError.rawRequest", async () => {
     const provider = new ExtraBodyProvider("test-key", "qwen/qwen3-8b", {
-      providerName: "vellum",
-      providerLabel: "Vellum",
+      providerName: "mementra",
+      providerLabel: "Mementra",
     });
     (
       provider as unknown as {
@@ -132,7 +132,7 @@ describe("chat-completions extraBody", () => {
     } catch (error) {
       expect(error).toBeInstanceOf(ContextOverflowError);
       const rejected = error as ContextOverflowError;
-      expect(rejected.provider).toBe("vellum");
+      expect(rejected.provider).toBe("mementra");
       expect(rejected.rawRequest).toEqual(
         expect.objectContaining({
           model: "qwen/qwen3-8b",

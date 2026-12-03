@@ -7,7 +7,7 @@
  * native Swift client's `DictationOverlayWindow`).
  *
  * Feature code imports these functions instead of touching
- * `window.vellum.dictationOverlay` directly. Off-Electron (web, Capacitor
+ * `window.mementra.dictationOverlay` directly. Off-Electron (web, Capacitor
  * iOS) and on older shells that predate the channel they are no-ops, so the
  * dictation flow degrades gracefully.
  */
@@ -27,7 +27,7 @@ export function setDictationOverlayState(state: DictationOverlayMessage): void {
   if (!isElectron()) {
     return;
   }
-  window.vellum?.dictationOverlay?.setState(state);
+  window.mementra?.dictationOverlay?.setState(state);
 }
 
 /**
@@ -37,10 +37,10 @@ export function setDictationOverlayState(state: DictationOverlayMessage): void {
 export function subscribeToDictationOverlayState(
   callback: (state: DictationOverlayState) => void,
 ): () => void {
-  if (!isElectron() || !window.vellum?.dictationOverlay) {
+  if (!isElectron() || !window.mementra?.dictationOverlay) {
     return () => undefined;
   }
-  return window.vellum.dictationOverlay.onState(callback);
+  return window.mementra.dictationOverlay.onState(callback);
 }
 
 /**
@@ -50,33 +50,33 @@ export function subscribeToDictationOverlayState(
  * dropped — pull this once subscribed to catch up.
  */
 export async function getDictationOverlayState(): Promise<DictationOverlayState | null> {
-  if (!isElectron() || !window.vellum?.dictationOverlay?.getState) {
+  if (!isElectron() || !window.mementra?.dictationOverlay?.getState) {
     return null;
   }
-  return window.vellum.dictationOverlay.getState();
+  return window.mementra.dictationOverlay.getState();
 }
 
 export function requestDictationOverlayStop(): void {
   if (!isElectron()) {
     return;
   }
-  window.vellum?.dictationOverlay?.requestStop?.();
+  window.mementra?.dictationOverlay?.requestStop?.();
 }
 
 export function subscribeToDictationOverlayStop(
   callback: () => void,
 ): () => void {
-  if (!isElectron() || !window.vellum?.dictationOverlay?.onStopRequested) {
+  if (!isElectron() || !window.mementra?.dictationOverlay?.onStopRequested) {
     return () => undefined;
   }
-  return window.vellum.dictationOverlay.onStopRequested(callback);
+  return window.mementra.dictationOverlay.onStopRequested(callback);
 }
 
 export function setDictationOverlayInteractive(interactive: boolean): void {
   if (!isElectron()) {
     return;
   }
-  window.vellum?.dictationOverlay?.setInteractive?.(interactive);
+  window.mementra?.dictationOverlay?.setInteractive?.(interactive);
 }
 
 /**
@@ -91,5 +91,5 @@ export function setDictationOverlayHitRegion(
   if (!isElectron()) {
     return;
   }
-  window.vellum?.dictationOverlay?.setHitRegion?.(region);
+  window.mementra?.dictationOverlay?.setHitRegion?.(region);
 }

@@ -98,7 +98,7 @@ mock.module("../../../util/platform.js", () => ({
   // mock rebinds the module's live `getWorkspaceDir` binding, which
   // `getWorkspaceConfigPath` would otherwise follow to the mock directory.
   getWorkspaceConfigPath: () =>
-    join(process.env.VELLUM_WORKSPACE_DIR!, "config.json"),
+    join(process.env.MEMENTRA_WORKSPACE_DIR!, "config.json"),
 }));
 
 // -- Memory checkpoint mock ------------------------------------------------
@@ -235,7 +235,7 @@ function writeBackupFile(
 // ---------------------------------------------------------------------------
 
 beforeEach(() => {
-  ROOT = mkdtempSync(join(tmpdir(), "vellum-backup-routes-"));
+  ROOT = mkdtempSync(join(tmpdir(), "mementra-backup-routes-"));
   LOCAL_DIR = join(ROOT, "local");
   setConfig("backup", makeConfig({ localDirectory: LOCAL_DIR }));
   mockWorkspaceDir = join(ROOT, "workspace");

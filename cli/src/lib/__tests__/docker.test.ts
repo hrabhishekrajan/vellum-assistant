@@ -17,9 +17,9 @@ import { buildServiceRunArgs } from "../statefulset.js";
 
 const instanceName = "test-instance";
 const imageTags: Record<ServiceName, string> = {
-  assistant: "vellumai/vellum-assistant:test",
-  "credential-executor": "vellumai/vellum-credential-executor:test",
-  gateway: "vellumai/vellum-gateway:test",
+  assistant: "mementra/mementra-assistant:test",
+  "credential-executor": "mementra/mementra-credential-executor:test",
+  gateway: "mementra/gateway:test",
 };
 
 function buildAssistantArgs(
@@ -82,9 +82,9 @@ describe("buildServiceRunArgs — assistant", () => {
   test("preserves existing required env vars", () => {
     const args = buildAssistantArgs();
     expect(args).toContain("IS_CONTAINERIZED=true");
-    expect(args).toContain("VELLUM_WORKSPACE_DIR=/workspace");
+    expect(args).toContain("MEMENTRA_WORKSPACE_DIR=/workspace");
     expect(args).toContain("CES_BOOTSTRAP_SOCKET_DIR=/run/ces-bootstrap");
-    expect(args).toContain(`VELLUM_ASSISTANT_NAME=${instanceName}`);
+    expect(args).toContain(`MEMENTRA_ASSISTANT_NAME=${instanceName}`);
   });
 
   test("publishes the assistant HTTP port on all host interfaces so sibling bot containers can reach the daemon via host.docker.internal on both Docker Desktop and Linux", () => {
@@ -161,28 +161,28 @@ describe("resolveDockerProviderCredentialSetupAction", () => {
 });
 
 describe("buildServiceRunArgs — gateway", () => {
-  const savedVelayBaseUrl = process.env.VELAY_BASE_URL;
+  const savedAriaBaseUrl = process.env.ARIA_BASE_URL;
 
   beforeEach(() => {
-    delete process.env.VELAY_BASE_URL;
+    delete process.env.ARIA_BASE_URL;
   });
 
   afterEach(() => {
-    if (savedVelayBaseUrl === undefined) delete process.env.VELAY_BASE_URL;
-    else process.env.VELAY_BASE_URL = savedVelayBaseUrl;
+    if (savedAriaBaseUrl === undefined) delete process.env.ARIA_BASE_URL;
+    else process.env.ARIA_BASE_URL = savedAriaBaseUrl;
   });
 
-  test("passes VELAY_BASE_URL into the gateway container when set", () => {
-    process.env.VELAY_BASE_URL = "http://host.docker.internal:8501";
+  test("passes ARIA_BASE_URL into the gateway container when set", () => {
+    process.env.ARIA_BASE_URL = "http://host.docker.internal:8501";
 
     expect(buildGatewayArgs()).toContain(
-      "VELAY_BASE_URL=http://host.docker.internal:8501",
+      "ARIA_BASE_URL=http://host.docker.internal:8501",
     );
   });
 
-  test("omits VELAY_BASE_URL from gateway args when unset", () => {
+  test("omits ARIA_BASE_URL from gateway args when unset", () => {
     expect(
-      buildGatewayArgs().some((arg) => arg.startsWith("VELAY_BASE_URL=")),
+      buildGatewayArgs().some((arg) => arg.startsWith("ARIA_BASE_URL=")),
     ).toBe(false);
   });
 
@@ -198,7 +198,7 @@ describe("buildServiceRunArgs — gateway", () => {
   });
 });
 
-describe("VELLUM_AVATAR_DEVICE passthrough", () => {
+describe("MEMENTRA_AVATAR_DEVICE passthrough", () => {
   const savedValue = process.env[AVATAR_DEVICE_ENV_VAR];
 
   beforeEach(() => {
@@ -292,7 +292,7 @@ describe("collectWatchTargets", () => {
   let repoRoot: string;
 
   beforeEach(() => {
-    repoRoot = mkdtempSync(join(tmpdir(), "vellum-watch-"));
+    repoRoot = mkdtempSync(join(tmpdir(), "mementra-watch-"));
   });
 
   afterEach(() => {

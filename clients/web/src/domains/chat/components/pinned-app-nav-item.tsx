@@ -18,8 +18,8 @@ import {
   DEFAULT_APP_ICON,
   getAppIcon,
 } from "@/utils/app-icon-registry";
-import { cn, ContextMenu, PanelItem, SideMenu } from "@vellumai/design-library";
-import { Button } from "@vellumai/design-library/components/button";
+import { cn, ContextMenu, PanelItem, SideMenu } from "@mementra/design-library";
+import { Button } from "@mementra/design-library/components/button";
 
 export interface PinnedAppNavItemProps {
   app: PinnedAppView;

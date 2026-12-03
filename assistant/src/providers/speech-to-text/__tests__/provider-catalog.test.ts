@@ -177,7 +177,7 @@ describe("STT provider catalog", () => {
 
   const expectedLanguageSelection = [
     ["deepgram", "manual"],
-    ["vellum", "manual"],
+    ["mementra", "manual"],
     ["xai", "manual"],
     // Flux takes no language parameter: its model is monolingual English.
     ["deepgram-flux", "auto"],
@@ -252,8 +252,8 @@ describe("STT provider catalog", () => {
 });
 
 describe("connection-based providers", () => {
-  test("vellum is excluded from the API-key credential provider list", () => {
-    expect(listCredentialProviderNames()).not.toContain("vellum");
+  test("mementra is excluded from the API-key credential provider list", () => {
+    expect(listCredentialProviderNames()).not.toContain("mementra");
   });
 
   test("API-key providers remain listed", () => {
@@ -268,12 +268,12 @@ describe("model families", () => {
   test("flux rows are variants, not separately selectable providers", () => {
     // The whole point of folding these back: a model choice must not cost a
     // provider enum entry and a picker row.
-    for (const id of ["deepgram-flux", "vellum-flux"] as const) {
+    for (const id of ["deepgram-flux", "mementra-flux"] as const) {
       expect(getProviderEntry(id)?.variantOf).toBeDefined();
       expect(listSelectableProviderIds()).not.toContain(id);
     }
     expect(listSelectableProviderIds()).toEqual(
-      expect.arrayContaining(["deepgram", "vellum"]),
+      expect.arrayContaining(["deepgram", "mementra"]),
     );
   });
 
@@ -286,10 +286,10 @@ describe("model families", () => {
     ).toBe("deepgram-flux");
     expect(
       resolveSttCatalogKey({
-        provider: "vellum",
-        providers: { vellum: { model: "flux" } },
+        provider: "mementra",
+        providers: { mementra: { model: "flux" } },
       }),
-    ).toBe("vellum-flux");
+    ).toBe("mementra-flux");
   });
 
   test("no model, or one the provider does not offer, resolves to the base row", () => {
@@ -314,7 +314,7 @@ describe("model families", () => {
     expect(
       resolveSttCatalogKey({
         provider: "deepgram",
-        providers: { vellum: { model: "flux" } },
+        providers: { mementra: { model: "flux" } },
       }),
     ).toBe("deepgram");
   });
@@ -322,18 +322,18 @@ describe("model families", () => {
   test("names the base family so a stale variant model can be overwritten", () => {
     // Substituting away from a variant has to write something: leaving the
     // old model behind resolves straight back to the variant on next load.
-    expect(baseModelFamilyFor("vellum")).toBe("nova-3");
+    expect(baseModelFamilyFor("mementra")).toBe("nova-3");
     expect(baseModelFamilyFor("deepgram")).toBe("nova-3");
     // Nothing to write, and no variant that could have left a stale value.
     expect(baseModelFamilyFor("openai-whisper")).toBeUndefined();
-    expect(baseModelFamilyFor("vellum-flux")).toBeUndefined();
+    expect(baseModelFamilyFor("mementra-flux")).toBeUndefined();
   });
 
   test("round-trips a resolved key back to the config that selects it", () => {
     // Anything persisting a resolved provider needs this: the key itself is
     // not a valid services.stt.provider value.
-    expect(sttConfigForCatalogKey("vellum-flux")).toEqual({
-      provider: "vellum",
+    expect(sttConfigForCatalogKey("mementra-flux")).toEqual({
+      provider: "mementra",
       model: "flux",
     });
     expect(sttConfigForCatalogKey("deepgram")).toEqual({
@@ -348,32 +348,32 @@ describe("model families", () => {
   });
 });
 
-describe("vellum-flux (managed Flux)", () => {
-  test("shares the vellum connection rather than a second credential", () => {
-    expect(getProviderEntry("vellum-flux")?.credentialProvider).toBe("vellum");
-    expect(listCredentialProviderNames()).not.toContain("vellum-flux");
+describe("mementra-flux (managed Flux)", () => {
+  test("shares the mementra connection rather than a second credential", () => {
+    expect(getProviderEntry("mementra-flux")?.credentialProvider).toBe("mementra");
+    expect(listCredentialProviderNames()).not.toContain("mementra-flux");
   });
 
   test("is streaming-only, like the BYOK Flux entry", () => {
-    expect(supportsBoundary("vellum-flux", "daemon-streaming")).toBe(true);
-    expect(supportsBoundary("vellum-flux", "daemon-batch")).toBe(false);
+    expect(supportsBoundary("mementra-flux", "daemon-streaming")).toBe(true);
+    expect(supportsBoundary("mementra-flux", "daemon-batch")).toBe(false);
   });
 
-  test("decides end-of-turn itself, unlike plain vellum", () => {
+  test("decides end-of-turn itself, unlike plain mementra", () => {
     // The relay is dialed with contract=flux, so Flux's turn events survive.
-    expect(supportsProviderTurnDetection("vellum-flux")).toBe(true);
-    expect(supportsProviderTurnDetection("vellum")).toBe(false);
+    expect(supportsProviderTurnDetection("mementra-flux")).toBe(true);
+    expect(supportsProviderTurnDetection("mementra")).toBe(false);
   });
 
   test("stays off telephony", () => {
     // The relay maps Finalize onto CloseStream and utterance-boundary finals
-    // are a nova-3 concept, so calls stay on `vellum`.
-    expect(getProviderEntry("vellum-flux")?.telephonyMode).toBe("none");
+    // are a nova-3 concept, so calls stay on `mementra`.
+    expect(getProviderEntry("mementra-flux")?.telephonyMode).toBe("none");
   });
 
   test("exposes a language picker, unlike BYOK Flux", () => {
     // The relay picks flux-general-en or flux-general-multi from the language
     // it is sent, so the selection is meaningful here.
-    expect(getProviderEntry("vellum-flux")?.languageSelection).toBe("manual");
+    expect(getProviderEntry("mementra-flux")?.languageSelection).toBe("manual");
   });
 });

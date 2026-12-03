@@ -17,7 +17,7 @@ const mockClearBackgroundWakeIntent = mock(
 );
 let computedIntent: BackgroundWakeIntent | null = intentFixture();
 const testWorkspaceDir =
-  process.env.VELLUM_WORKSPACE_DIR ?? "/tmp/vellum-wake-intent-hooks";
+  process.env.MEMENTRA_WORKSPACE_DIR ?? "/tmp/mementra-wake-intent-hooks";
 const workspacePath = (...parts: string[]) => join(testWorkspaceDir, ...parts);
 
 mock.module("./next-wake.js", () => ({
@@ -49,7 +49,7 @@ mock.module("../util/platform.js", () => ({
   getWorkspaceHooksDir: () => workspacePath("hooks"),
   getWorkspacePluginsDir: () => workspacePath("plugins"),
   getWorkspaceRoutesDir: () => workspacePath("routes"),
-  vellumRoot: () => testWorkspaceDir,
+  mementraRoot: () => testWorkspaceDir,
   getDataDir: () => workspacePath("data"),
   getConfigQuarantineNoticePath: () =>
     workspacePath("data", "config-quarantine-notice.json"),
@@ -63,7 +63,7 @@ mock.module("../util/platform.js", () => ({
   getHistoryPath: () => workspacePath("data", "history"),
   getProtectedDir: () => workspacePath("protected"),
   getSignalsDir: () => workspacePath("signals"),
-  getPidPath: () => workspacePath("vellum.pid"),
+  getPidPath: () => workspacePath("mementra.pid"),
   getDaemonStderrLogPath: () => workspacePath("logs", "daemon-stderr.log"),
   getDaemonStartupLockPath: () => workspacePath("daemon-startup.lock"),
   getExternalDir: () => workspacePath("external"),
@@ -83,7 +83,7 @@ mock.module("../util/platform.js", () => ({
   getSoundsDir: () => workspacePath("data", "sounds"),
   getAvatarDir: () => workspacePath("data", "avatar"),
   getAvatarImagePath: () => workspacePath("data", "avatar", "avatar-image.png"),
-  getXdgVellumConfigDirName: () => ".vellum",
+  getXdgMementraConfigDirName: () => ".mementra",
   getProfilerRootDir: () => workspacePath("data", "profiler"),
   getProfilerRunsDir: () => workspacePath("data", "profiler", "runs"),
   getProfilerRunDir: (runId: string) =>

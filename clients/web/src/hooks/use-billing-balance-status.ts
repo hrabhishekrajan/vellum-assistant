@@ -19,7 +19,7 @@ export interface BillingBalanceStatus {
    */
   isLowBalance: boolean;
   /**
-   * Server-computed daily-limit state: today's Vellum credit spend has reached
+   * Server-computed daily-limit state: today's Mementra credit spend has reached
    * the org's configured daily cap. Independent of the balance, so it holds
    * even when credits remain. Drives the composer's daily-limit banner
    * proactively, without waiting for a send to fail.
@@ -108,7 +108,7 @@ const INERT_STATUS: Omit<BillingBalanceStatus, "enabled" | "settled"> = {
 /**
  * Whether the org-scoped billing summary query may fire: the active assistant
  * must be positively resolved as platform-hosted with a live platform session,
- * and the org store must be ready to supply the `Vellum-Organization-Id`
+ * and the org store must be ready to supply the `Mementra-Organization-Id`
  * header. Shared by {@link useBillingBalanceStatus} and the turn-end billing
  * invalidation in `use-conversation-history` so the two gates never drift.
  */

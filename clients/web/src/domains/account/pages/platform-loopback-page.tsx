@@ -10,8 +10,8 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useOrganizationStore } from "@/stores/organization-store";
 import { routes } from "@/utils/routes";
 
-const LOOPBACK_STATE_KEY = "vellum:loopback:state";
-const LOOPBACK_RETURN_TO_KEY = "vellum:loopback:returnTo";
+const LOOPBACK_STATE_KEY = "mementra:loopback:state";
+const LOOPBACK_RETURN_TO_KEY = "mementra:loopback:returnTo";
 
 /**
  * Receive the session token from the platform's CLI callback redirect.
@@ -65,7 +65,7 @@ export function PlatformLoopbackPage() {
       const registered = await registerLocalPlatformSession(sessionToken);
       if (!registered) {
         setError(
-          "Login failed: couldn't reach the local Vellum server to store the " +
+          "Login failed: couldn't reach the local Mementra server to store the " +
             "session. Please try again.",
         );
         return;

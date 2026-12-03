@@ -33,7 +33,7 @@ import {
 const tempDirs: string[] = [];
 
 const makeTempDir = (): string => {
-  const dir = mkdtempSync(path.join(tmpdir(), "Vellum Example User 用户 "));
+  const dir = mkdtempSync(path.join(tmpdir(), "Mementra Example User 用户 "));
   tempDirs.push(dir);
   return dir;
 };
@@ -41,7 +41,7 @@ const makeTempDir = (): string => {
 const writeRuntimeEntries = (dir: string, version: string): void => {
   mkdirSync(dir, { recursive: true });
   for (const name of CLI_RUNTIME_EXECUTABLES) {
-    const contents = name === "vellum.exe" ? `vellum-${version}` : name;
+    const contents = name === "mementra.exe" ? `mementra-${version}` : name;
     writeFileSync(path.join(dir, name), contents, "utf8");
   }
   for (const name of CLI_RUNTIME_ASSETS) {
@@ -68,10 +68,10 @@ const writeRuntime = (
   );
   writeFileSync(
     path.join(dir, CLI_RUNTIME_OWNERSHIP_MARKER),
-    JSON.stringify({ owner: "vellum-assistant", version }),
+    JSON.stringify({ owner: "mementra-assistant", version }),
     "utf8",
   );
-  return path.join(dir, "vellum.exe");
+  return path.join(dir, "mementra.exe");
 };
 
 const runtimePaths = (root: string, version: string): CliRuntimePaths => ({
@@ -120,8 +120,8 @@ test("installs, upgrades, and falls back from paths with spaces", () => {
   const first = runtimePaths(root, "1.0.0");
   writeRuntime(first.sourceDir, first.version);
   const v1 = provisionCliRuntime(first);
-  expect(readFileSync(path.join(v1.installDir, "vellum.exe"), "utf8")).toBe(
-    "vellum-1.0.0",
+  expect(readFileSync(path.join(v1.installDir, "mementra.exe"), "utf8")).toBe(
+    "mementra-1.0.0",
   );
 
   rmSync(first.sourceDir, { recursive: true });
@@ -131,7 +131,7 @@ test("installs, upgrades, and falls back from paths with spaces", () => {
   expect(v2.previousInstallDir).toBe(v1.installDir);
   expect(v2.reused).toBeFalse();
   rmSync(second.sourceDir, { recursive: true });
-  rmSync(path.join(v2.installDir, "vellum.exe"));
+  rmSync(path.join(v2.installDir, "mementra.exe"));
   const fallback = provisionCliRuntime(runtimePaths(root, "3.0.0"));
   expect(fallback.installDir).toBe(v1.installDir);
   expect(fallback.reused).toBeTrue();
@@ -205,7 +205,7 @@ test("preserves the newer runtime when reusing an older version", () => {
   expect(rollback.previousInstallDir).toBe(v2.installDir);
 
   rmSync(second.sourceDir, { recursive: true });
-  rmSync(path.join(v1.installDir, "vellum.exe"));
+  rmSync(path.join(v1.installDir, "mementra.exe"));
   const fallback = provisionCliRuntime(runtimePaths(root, "3.0.0"));
   expect(fallback.installDir).toBe(v2.installDir);
 });
@@ -236,7 +236,7 @@ test("does not replace a foreign launcher", () => {
   const paths = resolveCliLauncherPaths(path.join(root, "Local App Data"));
   mkdirSync(paths.binDir, { recursive: true });
   writeFileSync(paths.executable, "foreign", "utf8");
-  const source = path.join(root, "vellum.exe");
+  const source = path.join(root, "mementra.exe");
   writeFileSync(source, "owned", "utf8");
 
   expect(installCliLauncher(source, "1.0.0", paths, registry().run)).toBe(
@@ -251,8 +251,8 @@ test("isolates non-production launchers from the production PATH entry", () => {
   const staging = resolveCliLauncherPaths(localAppData, "staging");
   const development = resolveCliLauncherPaths(localAppData, "development");
 
-  expect(production.binDir).toBe(path.join(localAppData, "Vellum", "bin"));
-  expect(staging.binDir).toBe(path.join(localAppData, "Vellum-staging", "bin"));
+  expect(production.binDir).toBe(path.join(localAppData, "Mementra", "bin"));
+  expect(staging.binDir).toBe(path.join(localAppData, "Mementra-staging", "bin"));
   expect(development.binDir).not.toBe(staging.binDir);
   expect(development.binDir).not.toBe(production.binDir);
 });
@@ -322,7 +322,7 @@ test("repairs stale ownership and updates the user PATH", () => {
   const source = writeRuntime(path.join(root, "runtime"), "1.0.0");
   const collisionDir = path.join(root, "Existing CLI");
   mkdirSync(collisionDir, { recursive: true });
-  writeFileSync(path.join(collisionDir, "vellum.exe"), "foreign", "utf8");
+  writeFileSync(path.join(collisionDir, "mementra.exe"), "foreign", "utf8");
   const userRegistry = registry(collisionDir);
 
   expect(getCliLauncherState(paths, source)).toBe("stale");
@@ -331,7 +331,7 @@ test("repairs stale ownership and updates the user PATH", () => {
   );
   expect(userRegistry.broadcasts()).toBe(1);
   expect(userRegistry.value().split(";")).toContain(paths.binDir);
-  rmSync(path.join(collisionDir, "vellum.exe"));
+  rmSync(path.join(collisionDir, "mementra.exe"));
   expect(installCliLauncher(source, "1.0.0", paths, userRegistry.run)).toBe(
     "installed",
   );
@@ -364,7 +364,7 @@ test("requires every packaged entry but puts only the launcher on PATH", () => {
   expect(readFileSync(paths.executable, "utf8")).toBe("cli-launcher.exe");
   expect(readLauncherSource(paths.ownership)).toBe(source);
   expect(
-    CLI_RUNTIME_ENTRIES.filter((name) => name !== "vellum.exe").every(
+    CLI_RUNTIME_ENTRIES.filter((name) => name !== "mementra.exe").every(
       (name) => !existsSync(path.join(paths.binDir, name)),
     ),
   ).toBeTrue();
@@ -377,8 +377,8 @@ test("preserves a launcher owned by another installed environment", () => {
   const paths = resolveCliLauncherPaths(path.join(root, "Local App Data"));
   const source = writeRuntime(path.join(root, "runtime"), "1.0.0");
   const userRegistry = registry();
-  const productionResources = path.join(root, "Vellum", "resources");
-  const stagingResources = path.join(root, "Vellum Staging", "resources");
+  const productionResources = path.join(root, "Mementra", "resources");
+  const stagingResources = path.join(root, "Mementra Staging", "resources");
 
   installCliLauncher(source, "1.0.0", paths, userRegistry.run, {
     ownerId: stagingResources,
@@ -401,7 +401,7 @@ test("removes a launcher with legacy ownership metadata", () => {
   const userRegistry = registry(paths.binDir);
   const legacyBun = path.join(paths.binDir, "bun.exe");
   mkdirSync(paths.binDir, { recursive: true });
-  writeFileSync(paths.executable, "legacy vellum", "utf8");
+  writeFileSync(paths.executable, "legacy mementra", "utf8");
   writeFileSync(legacyBun, "legacy bun", "utf8");
   writeFileSync(
     paths.ownership,
@@ -475,7 +475,7 @@ test("reports a launcher shadowed by the machine PATH", () => {
   const source = writeRuntime(path.join(root, "runtime"), "1.0.0");
   const collisionDir = path.join(root, "Machine CLI");
   mkdirSync(collisionDir, { recursive: true });
-  writeFileSync(path.join(collisionDir, "vellum.exe"), "foreign", "utf8");
+  writeFileSync(path.join(collisionDir, "mementra.exe"), "foreign", "utf8");
 
   expect(
     installCliLauncher(source, "1.0.0", paths, registry("", collisionDir).run),
@@ -488,8 +488,8 @@ test("expands and unquotes PATH entries before collision checks", () => {
   const source = writeRuntime(path.join(root, "runtime"), "1.0.0");
   const collisionDir = path.join(root, "Expanded Machine CLI");
   mkdirSync(collisionDir, { recursive: true });
-  writeFileSync(path.join(collisionDir, "vellum.exe"), "foreign", "utf8");
-  process.env.VELLUM_TEST_COLLISION_DIR = collisionDir;
+  writeFileSync(path.join(collisionDir, "mementra.exe"), "foreign", "utf8");
+  process.env.MEMENTRA_TEST_COLLISION_DIR = collisionDir;
 
   try {
     expect(
@@ -497,11 +497,11 @@ test("expands and unquotes PATH entries before collision checks", () => {
         source,
         "1.0.0",
         paths,
-        registry("", '"%VELLUM_TEST_COLLISION_DIR%"').run,
+        registry("", '"%MEMENTRA_TEST_COLLISION_DIR%"').run,
       ),
     ).toBe("shadowed");
   } finally {
-    delete process.env.VELLUM_TEST_COLLISION_DIR;
+    delete process.env.MEMENTRA_TEST_COLLISION_DIR;
   }
 });
 
@@ -542,7 +542,7 @@ test("retries cleanup of a staged launcher", () => {
   const source = writeRuntime(path.join(root, "runtime"), "1.0.0");
   const userRegistry = registry();
   installCliLauncher(source, "1.0.0", paths, userRegistry.run);
-  const stagedLauncher = path.join(paths.binDir, ".vellum.exe.uninstalling");
+  const stagedLauncher = path.join(paths.binDir, ".mementra.exe.uninstalling");
   renameSync(paths.executable, stagedLauncher);
   const retryRegistry = registry();
 
@@ -572,7 +572,7 @@ test("restores the last launcher when PATH registration fails", () => {
   expect(readLauncherSource(paths.ownership)).toBe(first);
   expect(getCliLauncherState(paths, first)).toBe("installed");
   const malformed: RegistryRunner = () => "Path REG_EXPAND_SZ";
-  expect(() => ensureUserPath("C:\\Vellum", malformed)).toThrow(
+  expect(() => ensureUserPath("C:\\Mementra", malformed)).toThrow(
     "Unable to read the Windows user PATH",
   );
 });

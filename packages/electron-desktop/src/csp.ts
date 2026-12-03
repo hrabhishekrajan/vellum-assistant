@@ -1,15 +1,15 @@
 import { session } from "electron";
 
-// Root hostname (leading dot, e.g. ".vellum.ai") injected at build time via
+// Root hostname (leading dot, e.g. ".mementra.ai") injected at build time via
 // electron-vite `define` from VITE_ROOT_HOSTNAME — the same var the web bundle
 // reads. Falls back to the production default when unset (e.g. under `bun
 // test`, which doesn't run the bundler).
-declare const __VELLUM_ROOT_HOSTNAME__: string;
+declare const __MEMENTRA_ROOT_HOSTNAME__: string;
 const ROOT_HOSTNAME =
-  typeof __VELLUM_ROOT_HOSTNAME__ === "string"
-    ? __VELLUM_ROOT_HOSTNAME__
-    : ".vellum.ai";
-// Wildcard host for CSP source lists, e.g. "*.vellum.ai".
+  typeof __MEMENTRA_ROOT_HOSTNAME__ === "string"
+    ? __MEMENTRA_ROOT_HOSTNAME__
+    : ".mementra.ai";
+// Wildcard host for CSP source lists, e.g. "*.mementra.ai".
 const WILDCARD_HOST = `*${ROOT_HOSTNAME}`;
 
 // 'unsafe-inline' in script-src: required because sandboxed srcdoc iframes
@@ -34,7 +34,7 @@ const WILDCARD_HOST = `*${ROOT_HOSTNAME}`;
 // https://storage.googleapis.com (+ wildcard) in connect-src: teleport streams
 // assistant `.vbundle` bytes directly to/from GCS via platform-issued signed
 // URLs (PUT on export-to-cloud, GET on import-to-local). Those requests leave
-// the renderer for Google's storage host, which isn't a Vellum origin, so the
+// the renderer for Google's storage host, which isn't a Mementra origin, so the
 // transfer is CSP-blocked without an explicit allowlist. Both the path-style
 // (`storage.googleapis.com/<bucket>/...`) and virtual-hosted
 // (`<bucket>.storage.googleapis.com/...`) URL shapes are covered.

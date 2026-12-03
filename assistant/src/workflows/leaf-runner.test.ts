@@ -143,7 +143,7 @@ import { runLeaf, WorkflowUnknownProfileError } from "./leaf-runner.js";
 await initializeDb();
 
 const trustContext = {
-  sourceChannel: "vellum" as const,
+  sourceChannel: "mementra" as const,
   trustClass: "guardian" as const,
 };
 

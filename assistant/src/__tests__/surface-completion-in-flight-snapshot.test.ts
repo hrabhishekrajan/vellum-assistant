@@ -103,7 +103,7 @@ const EXPECTED_SUMMARY = 'User chose: "Clean up my inbox"';
 function makeContext(): Conversation {
   return {
     conversationId: CONVERSATION_ID,
-    trustContext: { trustClass: "guardian", sourceChannel: "vellum" },
+    trustContext: { trustClass: "guardian", sourceChannel: "mementra" },
     sendToClient: () => {},
     emit: () => {},
     pendingSurfaceActions: new Map<string, { surfaceType: SurfaceType }>(),
@@ -161,8 +161,8 @@ function makeHandlerDeps(ctx: Conversation): EventHandlerDeps {
       get: () => () => {},
     }) as unknown as EventHandlerDeps["rlog"],
     turnChannelContext: {
-      userMessageChannel: "vellum",
-      assistantMessageChannel: "vellum",
+      userMessageChannel: "mementra",
+      assistantMessageChannel: "mementra",
     } as unknown as EventHandlerDeps["turnChannelContext"],
     turnInterfaceContext: {
       userMessageInterface: "web",

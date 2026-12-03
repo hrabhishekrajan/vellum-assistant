@@ -7,7 +7,7 @@
  * reload: the override lives in the same store the stage reads, so flipping it
  * is a render.
  *
- * Surface (exposed under `window._vellumDebug.flags`):
+ * Surface (exposed under `window._mementraDebug.flags`):
  *
  *   forceSleepStage("sleeping")  - lids down, drifting
  *   forceSleepStage("waking")    - lids further open
@@ -36,13 +36,13 @@ export function forceSleepStage(
   const store = useAssistantSleepStageStore.getState();
 
   if (value === undefined) {
-    console.info("[vellum] forceSleepStage:", store.forcedScene);
+    console.info("[mementra] forceSleepStage:", store.forcedScene);
     return store.forcedScene;
   }
 
   if (value !== null && !isScene(value)) {
     console.warn(
-      `[vellum] forceSleepStage: expected one of ${SCENES.join(", ")} or null`,
+      `[mementra] forceSleepStage: expected one of ${SCENES.join(", ")} or null`,
     );
     return store.forcedScene;
   }

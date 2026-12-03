@@ -24,9 +24,9 @@ import {
 import type {
   KeyboardModifier,
   SystemPermissionStatus,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 
-import { Button } from "@vellumai/design-library/components/button";
+import { Button } from "@mementra/design-library/components/button";
 
 import { DetailCard } from "@/components/detail-card";
 import { ActivationKeyOption } from "@/domains/settings/pages/activation-key-option";

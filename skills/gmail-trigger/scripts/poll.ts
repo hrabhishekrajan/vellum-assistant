@@ -19,11 +19,11 @@ import { Database } from "bun:sqlite";
 import { existsSync, mkdirSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 
-const workspace = process.env.VELLUM_WORKSPACE_DIR;
+const workspace = process.env.MEMENTRA_WORKSPACE_DIR;
 const scheduleId = process.env.__SCHEDULE_ID;
 if (!workspace || !scheduleId) {
   console.error(
-    "VELLUM_WORKSPACE_DIR and __SCHEDULE_ID must be set — run as a script-mode schedule.",
+    "MEMENTRA_WORKSPACE_DIR and __SCHEDULE_ID must be set — run as a script-mode schedule.",
   );
   process.exit(1);
 }
@@ -143,9 +143,10 @@ function openDb(): Database {
 
 function getAccountHistoryId(db: Database, email: string): string | null {
   const row = db
-    .query<{ history_id: string }, [string]>(
-      "SELECT history_id FROM accounts WHERE email = ?",
-    )
+    .query<
+      { history_id: string },
+      [string]
+    >("SELECT history_id FROM accounts WHERE email = ?")
     .get(email);
   return row?.history_id ?? null;
 }

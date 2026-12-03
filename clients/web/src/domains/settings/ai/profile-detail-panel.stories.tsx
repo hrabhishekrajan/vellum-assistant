@@ -30,7 +30,7 @@ const CONFIG: ConfigGetResponse = {
     profiles: {
       balanced: {
         label: "Balanced",
-        provider: "vellum",
+        provider: "mementra",
         model: "glm-5.2",
         source: "managed",
         invariant: true,
@@ -92,7 +92,7 @@ export const EditProfile: Story = {
   args: { profileName: "my-custom" },
 };
 
-/** Managed profiles open read-only with a "Managed by Vellum" tag and "Save As New". */
+/** Managed profiles open read-only with a "Managed by Mementra" tag and "Save As New". */
 export const ManagedProfile: Story = {
   args: { profileName: "balanced" },
 };

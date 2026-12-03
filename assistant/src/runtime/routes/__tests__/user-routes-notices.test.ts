@@ -23,7 +23,7 @@ import {
   test,
 } from "bun:test";
 
-import { PLUGIN_ADMISSION_DENIED_NOTICE_PATH } from "@vellumai/gateway-client";
+import { PLUGIN_ADMISSION_DENIED_NOTICE_PATH } from "@mementra/gateway-client";
 
 // Route policies are only evaluated when HTTP auth is on.
 const actualEnv = await import("../../../config/env.js");
@@ -57,7 +57,7 @@ const ECHO_HANDLER = `
 function echo(request) {
   return Response.json({
     pathname: new URL(request.url).pathname,
-    principalType: request.headers.get("x-vellum-principal-type"),
+    principalType: request.headers.get("x-mementra-principal-type"),
   });
 }
 export const GET = echo;
@@ -237,7 +237,7 @@ describe("plugin notice routes", () => {
         plugin: PLUGIN,
         path: PLUGIN_ADMISSION_DENIED_NOTICE_PATH.slice("notices/".length),
       },
-      headers: { "x-vellum-principal-type": "svc_gateway" },
+      headers: { "x-mementra-principal-type": "svc_gateway" },
       body: {},
     });
     expect(response.status).toBe(200);

@@ -5,7 +5,7 @@ import {
   DiskPressureStatusResponseSchema,
   type ResourcePressureStatusResponse,
   ResourcePressureStatusResponseSchema,
-} from "@vellumai/assistant-api";
+} from "@mementra/assistant-api";
 
 import {
   assistantsActivateCreate,

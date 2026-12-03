@@ -20,7 +20,7 @@ import {
 import { createElement, type ReactNode } from "react";
 import { cleanup, render } from "@testing-library/react";
 
-mock.module("@vellumai/design-library", () => ({
+mock.module("@mementra/design-library", () => ({
   Button: ({
     "aria-label": ariaLabel,
     onClick,

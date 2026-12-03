@@ -65,11 +65,11 @@ describe("parallel-tasks system prompt section", () => {
     expect(
       buildSystemPrompt({ canSpawnSubagents: true, hasNoClient: true }),
     ).toContain(HEADING);
-    // Every first-party client folds onto the `vellum` channel.
+    // Every first-party client folds onto the `mementra` channel.
     expect(
       buildSystemPrompt({
         canSpawnSubagents: true,
-        channelCapabilities: channel("vellum"),
+        channelCapabilities: channel("mementra"),
       }),
     ).toContain(HEADING);
   });

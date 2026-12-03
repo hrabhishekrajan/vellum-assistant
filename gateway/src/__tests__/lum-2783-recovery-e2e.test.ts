@@ -9,9 +9,9 @@
  *
  *   1. the canonical classifier `resolveTrustVerdict` BEFORE recovery, to
  *      confirm the reported symptom (`trust_class: unknown`), then
- *   2. the boot backfill `ensureVellumGuardianBinding({ recoverFromActorTokens })`
+ *   2. the boot backfill `ensureMementraGuardianBinding({ recoverFromActorTokens })`
  *      that runs post-assistant-ready, then
- *   3. `resolveTrustVerdict` AGAIN, to confirm a new vellum turn now classifies
+ *   3. `resolveTrustVerdict` AGAIN, to confirm a new mementra turn now classifies
  *      the guardian and carries a real canonical identity.
  *
  * Nothing here is stubbed for the classifier or the recovery — both read the
@@ -24,8 +24,8 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import "./test-preload.js";
 
 import {
-  ensureVellumGuardianBinding,
-  VellumGuardianMintRefusedError,
+  ensureMementraGuardianBinding,
+  MementraGuardianMintRefusedError,
 } from "../auth/guardian-bootstrap.js";
 import { bustGuardianIntegrityCache } from "../auth/guardian-integrity.js";
 import { initSigningKey } from "../auth/token-service.js";
@@ -43,7 +43,7 @@ import { resolveTrustVerdict } from "../risk/trust-verdict-resolver.js";
 
 initSigningKey(Buffer.from("test-signing-key-at-least-32-bytes-long"));
 
-const PRINCIPAL = "vellum-principal-0aafaf2";
+const PRINCIPAL = "mementra-principal-0aafaf2";
 
 function seedActiveActorToken(guardianPrincipalId: string): void {
   const now = Date.now();
@@ -63,11 +63,11 @@ function seedActiveActorToken(guardianPrincipalId: string): void {
     .run();
 }
 
-async function vellumVerdictFor(principal: string) {
+async function mementraVerdictFor(principal: string) {
   // A fresh classification, as a new thread would trigger.
   bustGuardianIntegrityCache();
   return resolveTrustVerdict({
-    channelType: "vellum",
+    channelType: "mementra",
     actorExternalId: principal,
   });
 }
@@ -94,22 +94,22 @@ afterEach(() => {
 });
 
 describe("LUM-2783 end-to-end: broken state → boot recovery → trust resolves guardian", () => {
-  test("empty contacts + active token: a new vellum turn resolves guardian, not unknown", async () => {
+  test("empty contacts + active token: a new mementra turn resolves guardian, not unknown", async () => {
     // The broken state: no contacts, surviving active actor token.
     seedActiveActorToken(PRINCIPAL);
 
     // The reported symptom, straight from the canonical classifier.
-    const before = await vellumVerdictFor(PRINCIPAL);
+    const before = await mementraVerdictFor(PRINCIPAL);
     expect(before.trustClass).toBe("unknown");
 
     // Boot backfill (post-assistant-ready) self-heals from the token.
-    const recovered = await ensureVellumGuardianBinding({
+    const recovered = await ensureMementraGuardianBinding({
       recoverFromActorTokens: true,
     });
     expect(recovered).toBe(PRINCIPAL);
 
     // A new thread now classifies the guardian with a real canonical identity.
-    const after = await vellumVerdictFor(PRINCIPAL);
+    const after = await mementraVerdictFor(PRINCIPAL);
     expect(after.trustClass).toBe("guardian");
     expect(after.canonicalSenderId).toBe(PRINCIPAL); // no longer `unknown`
   });
@@ -134,7 +134,7 @@ describe("LUM-2783 end-to-end: broken state → boot recovery → trust resolves
       .values({
         id: "stub-channel",
         contactId: "stub-contact",
-        type: "vellum",
+        type: "mementra",
         address: "stub-addr",
         isPrimary: true,
         status: "unverified",
@@ -146,14 +146,14 @@ describe("LUM-2783 end-to-end: broken state → boot recovery → trust resolves
       .run();
     seedActiveActorToken(PRINCIPAL);
 
-    expect((await vellumVerdictFor(PRINCIPAL)).trustClass).toBe("unknown");
+    expect((await mementraVerdictFor(PRINCIPAL)).trustClass).toBe("unknown");
 
-    const recovered = await ensureVellumGuardianBinding({
+    const recovered = await ensureMementraGuardianBinding({
       recoverFromActorTokens: true,
     });
     expect(recovered).toBe(PRINCIPAL);
 
-    const after = await vellumVerdictFor(PRINCIPAL);
+    const after = await mementraVerdictFor(PRINCIPAL);
     expect(after.trustClass).toBe("guardian");
     expect(after.canonicalSenderId).toBe(PRINCIPAL);
   });
@@ -179,10 +179,10 @@ describe("LUM-2783 end-to-end: broken state → boot recovery → trust resolves
       .run();
 
     await expect(
-      ensureVellumGuardianBinding({ recoverFromActorTokens: true }),
-    ).rejects.toBeInstanceOf(VellumGuardianMintRefusedError);
+      ensureMementraGuardianBinding({ recoverFromActorTokens: true }),
+    ).rejects.toBeInstanceOf(MementraGuardianMintRefusedError);
 
-    const after = await vellumVerdictFor(PRINCIPAL);
+    const after = await mementraVerdictFor(PRINCIPAL);
     expect(after.trustClass).toBe("unknown");
     // No guardian was fabricated.
     expect(getGatewayDb().select().from(contacts).all()).toHaveLength(0);

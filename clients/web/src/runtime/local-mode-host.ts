@@ -10,14 +10,14 @@ import type {
   LocalRevokeDeviceResult,
   LocalUpgradeOptions,
   LocalWakeOptions,
-} from "@vellumai/ipc-contract";
-import { parseLockfile } from "@vellumai/local-mode/contract";
+} from "@mementra/ipc-contract";
+import { parseLockfile } from "@mementra/local-mode/contract";
 import type {
   Lockfile,
   LockfileAssistant,
   LocalAssistantResources,
   LockfileWriteResult,
-} from "@vellumai/local-mode/contract";
+} from "@mementra/local-mode/contract";
 
 import { isElectron } from "@/runtime/is-electron";
 
@@ -26,16 +26,16 @@ import { isElectron } from "@/runtime/is-electron";
  * reads/writes, and guardian-token acquisition).
  *
  * Local mode provisions an assistant on the user's own machine by driving the
- * Vellum CLI and reading/writing its lockfile. That work runs in a trusted
+ * Mementra CLI and reading/writing its lockfile. That work runs in a trusted
  * host process, never the renderer: in the Electron desktop shell it runs in
- * the main process behind `window.vellum.localMode.*`; on the web/dev host it
+ * the main process behind `window.mementra.localMode.*`; on the web/dev host it
  * runs in the Vite dev server behind `/assistant/__local/*` middleware. This
  * module is the single place that branch lives — feature code imports these
  * named functions and stays host-agnostic, mirroring the per-capability
  * `runtime/` wrapper rule in `clients/web/docs/ELECTRON.md`.
  *
  * Both branches return the same wire contract, so callers never observe which
- * host they're on. The contract types are owned by `@vellumai/local-mode` —
+ * host they're on. The contract types are owned by `@mementra/local-mode` —
  * the package every host produces them from — and re-exported here so `lib/`
  * can keep importing them from `runtime/` without reaching back into `lib/`.
  *
@@ -148,20 +148,20 @@ function readInjectedConfig(): { mode?: string } | undefined {
   if (typeof window === "undefined") {
     return undefined;
   }
-  return (window as unknown as { __VELLUM_CONFIG__?: { mode?: string } })
-    .__VELLUM_CONFIG__;
+  return (window as unknown as { __MEMENTRA_CONFIG__?: { mode?: string } })
+    .__MEMENTRA_CONFIG__;
 }
 
 /**
  * Whether a local-mode host (the Electron IPC bridge, the Vite dev server, or
- * the `vellum client` CLI server) backs this runtime and can serve
+ * the `mementra client` CLI server) backs this runtime and can serve
  * `/assistant/__local/*`. The managed web build and the remote-web tunnel
  * cannot, yet both still surface local / self-hosted assistants via the platform
  * `is_local` flag — so callers and UI MUST consult this before offering a local
  * action (wake / hatch / retire).
  *
  * Detected from the runtime config the capable hosts inject
- * (`window.__VELLUM_CONFIG__`), excluding remote-gateway mode.
+ * (`window.__MEMENTRA_CONFIG__`), excluding remote-gateway mode.
  */
 export function isLocalModeHostAvailable(): boolean {
   if (isElectron()) {
@@ -179,8 +179,8 @@ export function isLocalModeHostAvailable(): boolean {
 
 /**
  * Whether this host serves `/assistant/__local/avatar/{id}`: the Electron main
- * process and the Vite dev server do; the packaged `vellum client` web host
- * deliberately does not (its `.vellum` boundary), and its SPA fallback would
+ * process and the Vite dev server do; the packaged `mementra client` web host
+ * deliberately does not (its `.mementra` boundary), and its SPA fallback would
  * answer the request with HTML. `import.meta.env.DEV` is what separates the
  * dev server from a served build.
  */
@@ -232,18 +232,18 @@ async function requestLocalCommand<T extends { ok: boolean }>(
 /**
  * Provision a local assistant for the requested species.
  *
- * Both hosts spawn the Vellum CLI in a trusted process and return the same
+ * Both hosts spawn the Mementra CLI in a trusted process and return the same
  * `{ ok, assistantId }` contract: the Electron main process behind
- * `window.vellum.localMode.hatch`, the Vite dev server behind the
+ * `window.mementra.localMode.hatch`, the Vite dev server behind the
  * `/assistant/__local/hatch` middleware. Callers reload the lockfile to
  * discover the new assistant regardless of host.
  */
 export async function hatchLocalAssistant(
-  species: string = "vellum",
+  species: string = "mementra",
   remote?: string,
 ): Promise<LocalHatchResult> {
   if (isElectron()) {
-    return window.vellum!.localMode.hatch(species, remote);
+    return window.mementra!.localMode.hatch(species, remote);
   }
 
   return postLocalCommand<LocalHatchResult>(
@@ -261,7 +261,7 @@ export async function hatchLocalAssistant(
  */
 export async function loadLockfileHost(): Promise<Lockfile> {
   if (isElectron()) {
-    return window.vellum!.localMode.readLockfile();
+    return window.mementra!.localMode.readLockfile();
   }
 
   const res = await fetch("/assistant/__local/lockfile");
@@ -281,7 +281,7 @@ export async function saveLockfileAssistantHost(
   activeAssistant: string | undefined,
 ): Promise<LockfileWriteResult> {
   if (isElectron()) {
-    return window.vellum!.localMode.saveLockfileAssistant(
+    return window.mementra!.localMode.saveLockfileAssistant(
       assistant,
       activeAssistant,
     );
@@ -309,7 +309,7 @@ export async function renameLockfileAssistantHost(
   name: string,
 ): Promise<LockfileWriteResult> {
   if (isElectron()) {
-    const rename = window.vellum!.localMode.renameLockfileAssistant;
+    const rename = window.mementra!.localMode.renameLockfileAssistant;
     if (!rename) {
       return {
         ok: false,
@@ -339,7 +339,7 @@ export async function stampLockfileAssistantOnboardedHost(
   onboardedAt: string,
 ): Promise<LockfileWriteResult> {
   if (isElectron()) {
-    const stamp = window.vellum!.localMode.stampLockfileAssistantOnboarded;
+    const stamp = window.mementra!.localMode.stampLockfileAssistantOnboarded;
     if (!stamp) {
       return {
         ok: false,
@@ -357,7 +357,7 @@ export async function stampLockfileAssistantOnboardedHost(
 }
 
 /**
- * Replace the platform (`cloud === "vellum"`) assistants in the lockfile with
+ * Replace the platform (`cloud === "mementra"`) assistants in the lockfile with
  * the provided set, preserving local assistants. When `organizationId` is
  * given, only that org's platform entries are replaced — other orgs' entries
  * are preserved; omitting it does the legacy full replace. Same never-throw
@@ -368,7 +368,7 @@ export async function replacePlatformAssistantsHost(
   organizationId?: string,
 ): Promise<LockfileWriteResult> {
   if (isElectron()) {
-    return window.vellum!.localMode.replacePlatformAssistants(
+    return window.mementra!.localMode.replacePlatformAssistants(
       platformAssistants,
       organizationId,
     );
@@ -382,14 +382,14 @@ export async function replacePlatformAssistantsHost(
 }
 
 /**
- * Retire a local assistant. Both hosts drive the Vellum CLI's `retire` in a
+ * Retire a local assistant. Both hosts drive the Mementra CLI's `retire` in a
  * trusted process and return the same `{ ok, error }` contract.
  */
 export async function retireLocalAssistantHost(
   assistantId: string,
 ): Promise<LocalRetireResult> {
   if (isElectron()) {
-    return window.vellum!.localMode.retire(assistantId);
+    return window.mementra!.localMode.retire(assistantId);
   }
 
   return postLocalCommand<LocalRetireResult>(
@@ -413,7 +413,7 @@ export async function unpairAssistantHost(
   assistantId: string,
 ): Promise<LockfileWriteResult> {
   if (isElectron()) {
-    const unpair = window.vellum!.localMode.unpair;
+    const unpair = window.mementra!.localMode.unpair;
     if (!unpair) {
       return {
         ok: false,
@@ -447,7 +447,7 @@ export async function pairingStartHost(
   address: string,
 ): Promise<LocalPairingStartResult> {
   if (isElectron()) {
-    const pairingStart = window.vellum!.localMode.pairingStart;
+    const pairingStart = window.mementra!.localMode.pairingStart;
     if (!pairingStart) {
       return { ok: false, error: PAIRING_UNSUPPORTED_ERROR };
     }
@@ -472,7 +472,7 @@ export async function pairingPollHost(
   name?: string,
 ): Promise<LocalPairingPollResult> {
   if (isElectron()) {
-    const pairingPoll = window.vellum!.localMode.pairingPoll;
+    const pairingPoll = window.mementra!.localMode.pairingPoll;
     if (!pairingPoll) {
       return { ok: false, error: PAIRING_UNSUPPORTED_ERROR };
     }
@@ -492,7 +492,7 @@ export async function pairingPollHost(
  */
 export async function pairingCancelHost(handle: string): Promise<void> {
   if (isElectron()) {
-    await window.vellum!.localMode.pairingCancel?.(handle);
+    await window.mementra!.localMode.pairingCancel?.(handle);
     return;
   }
 
@@ -511,7 +511,7 @@ const DEVICE_MANAGEMENT_UNSUPPORTED_ERROR =
  * List the devices holding pairing tokens for a local assistant. Device
  * management is host-side only: the gateway's devices routes reject browser
  * origins by design, so the trusted host (Electron main, the Vite dev
- * middleware, or the `vellum client` server) spawns the CLI's `devices
+ * middleware, or the `mementra client` server) spawns the CLI's `devices
  * --json` and returns its result over this seam. Older Electron hosts that
  * predate the IPC channel degrade to a structured unsupported error, which
  * doubles as the UI's visibility gate on those app shells.
@@ -520,7 +520,7 @@ export async function listPairedDevicesHost(
   assistantId: string,
 ): Promise<LocalListDevicesResult> {
   if (isElectron()) {
-    const listDevices = window.vellum!.localMode.listDevices;
+    const listDevices = window.mementra!.localMode.listDevices;
     if (!listDevices) {
       return { ok: false, error: DEVICE_MANAGEMENT_UNSUPPORTED_ERROR };
     }
@@ -543,7 +543,7 @@ export async function revokePairedDeviceHost(
   hashedDeviceId: string,
 ): Promise<LocalRevokeDeviceResult> {
   if (isElectron()) {
-    const revokeDevice = window.vellum!.localMode.revokeDevice;
+    const revokeDevice = window.mementra!.localMode.revokeDevice;
     if (!revokeDevice) {
       return { ok: false, error: DEVICE_MANAGEMENT_UNSUPPORTED_ERROR };
     }
@@ -558,7 +558,7 @@ export async function revokePairedDeviceHost(
 }
 
 /**
- * Stop a local assistant's daemon and gateway. Both hosts drive the Vellum
+ * Stop a local assistant's daemon and gateway. Both hosts drive the Mementra
  * CLI's `sleep --force` in a trusted process and return the same `{ ok, error }`
  * contract. Used as the first half of a restart (sleep → wake).
  */
@@ -566,7 +566,7 @@ export async function sleepLocalAssistantHost(
   assistantId: string,
 ): Promise<LocalSleepResult> {
   if (isElectron()) {
-    const sleep = window.vellum!.localMode.sleep;
+    const sleep = window.mementra!.localMode.sleep;
     if (!sleep) {
       return { ok: false, error: "Sleep is not supported by this app version" };
     }
@@ -582,7 +582,7 @@ export async function sleepLocalAssistantHost(
 
 /**
  * Wake (start/restart) a local assistant's daemon and gateway. Both hosts
- * drive the Vellum CLI's `wake` in a trusted process and return the same
+ * drive the Mementra CLI's `wake` in a trusted process and return the same
  * `{ ok, error }` contract.
  *
  * This is the non-destructive repair primitive: it revives a stopped or
@@ -606,7 +606,7 @@ export async function wakeLocalAssistantHost(
   options?: LocalWakeOptions,
 ): Promise<LocalWakeResult> {
   if (isElectron()) {
-    const wake = window.vellum!.localMode.wake;
+    const wake = window.mementra!.localMode.wake;
     if (!wake) {
       return { ok: false, error: "Wake is not supported by this app version" };
     }
@@ -616,7 +616,7 @@ export async function wakeLocalAssistantHost(
   return postLocalCommand<LocalWakeResult>(
     "/assistant/__local/wake",
     { assistantId, repairGuardian: options?.repairGuardian },
-    "Wake failed. Try running vellum wake in your terminal.",
+    "Wake failed. Try running mementra wake in your terminal.",
   );
 }
 
@@ -625,7 +625,7 @@ export async function upgradeLocalAssistantHost(
   options?: LocalUpgradeOptions,
 ): Promise<LocalUpgradeResult> {
   if (isElectron()) {
-    const upgrade = window.vellum!.localMode.upgrade;
+    const upgrade = window.mementra!.localMode.upgrade;
     if (!upgrade) {
       return {
         ok: false,
@@ -654,7 +654,7 @@ export async function getLocalAssistantStatusHost(
   assistantId: string,
 ): Promise<LocalAssistantStatusResult> {
   if (isElectron()) {
-    const status = window.vellum!.localMode.status;
+    const status = window.mementra!.localMode.status;
     if (!status) {
       return {
         ok: false,
@@ -691,7 +691,7 @@ export async function getLocalAssistantStatusHost(
 /**
  * Read a local assistant's avatar straight off its workspace on disk, so a
  * sleeping sibling still has an avatar in the chooser. The Electron main
- * process serves it behind `window.vellum.localMode.readAssistantAvatar`, the
+ * process serves it behind `window.mementra.localMode.readAssistantAvatar`, the
  * Vite dev server behind `/assistant/__local/avatar/{id}`; both return the
  * ipc-contract shape. Never throws: an older Electron shell without the
  * channel, a rejected bridge call, and a host that cannot serve the read
@@ -701,7 +701,7 @@ export async function readAssistantAvatarHost(
   assistantId: string,
 ): Promise<LocalReadAssistantAvatarResult> {
   if (isElectron()) {
-    const readAssistantAvatar = window.vellum!.localMode.readAssistantAvatar;
+    const readAssistantAvatar = window.mementra!.localMode.readAssistantAvatar;
     if (!readAssistantAvatar) {
       return {
         ok: false,
@@ -729,7 +729,7 @@ export async function readAssistantAvatarHost(
  * Acquire a fresh guardian access token for a local assistant, used to
  * authorize the gateway token exchange. Reading the token file and refreshing
  * it via the CLI is a trusted disk/CLI operation, so it runs in the host:
- * the Electron main process behind `window.vellum.localMode.guardianToken`,
+ * the Electron main process behind `window.mementra.localMode.guardianToken`,
  * the Vite dev server behind `/assistant/__local/guardian-token/{id}`. Throws
  * a {@link GuardianTokenError} carrying the host's status on failure, so
  * callers surface the same connect error — and can branch on the failure
@@ -739,7 +739,7 @@ export async function fetchGuardianTokenHost(
   assistantId: string,
 ): Promise<string> {
   if (isElectron()) {
-    const result = await window.vellum!.localMode.guardianToken(assistantId);
+    const result = await window.mementra!.localMode.guardianToken(assistantId);
     if (!result.ok) {
       throw new GuardianTokenError(result.status, result.error);
     }

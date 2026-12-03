@@ -1,8 +1,8 @@
 /**
  * Resolve a markdown image/link destination to the workspace file it names.
  *
- * `vellum://workspace/` hrefs are percent-encoded per segment by
- * `toVellumWorkspaceHref`, so they decode back segment by segment. Everything
+ * `mementra://workspace/` hrefs are percent-encoded per segment by
+ * `toMementraWorkspaceHref`, so they decode back segment by segment. Everything
  * else goes through `classifyMarkdownHref`, which recognizes absolute
  * `/workspace/` paths and relative ones. A `workspacePath` of `null` means the
  * reference is still a file reference the daemon has no route to.
@@ -14,7 +14,7 @@ import {
   workspaceBasenameOf,
 } from "@/utils/workspace-path-links";
 
-const VELLUM_WORKSPACE_PREFIX = "vellum://workspace/";
+const MEMENTRA_WORKSPACE_PREFIX = "mementra://workspace/";
 
 export interface LocalFileTarget {
   workspacePath: string | null;
@@ -47,8 +47,8 @@ function decodeSegments(path: string): string {
 export function resolveLocalFileTarget(href: string): LocalFileTarget {
   const text = href.trim();
 
-  if (text.startsWith(VELLUM_WORKSPACE_PREFIX)) {
-    const relative = decodeSegments(text.slice(VELLUM_WORKSPACE_PREFIX.length));
+  if (text.startsWith(MEMENTRA_WORKSPACE_PREFIX)) {
+    const relative = decodeSegments(text.slice(MEMENTRA_WORKSPACE_PREFIX.length));
     return {
       workspacePath: isWorkspaceRelativePath(relative) ? relative : null,
       filename: workspaceBasenameOf(relative),

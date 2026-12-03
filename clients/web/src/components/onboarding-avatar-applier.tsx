@@ -41,7 +41,7 @@ export function shouldDropAvatarHandoff(failedAttempts: number): boolean {
 
 /**
  * Persist the avatar's voice to the assistant's managed-TTS config. Onboarding
- * assistants are managed, so the voice lives on the `vellum` provider block,
+ * assistants are managed, so the voice lives on the `mementra` provider block,
  * the same field every voice picker writes.
  *
  * A null voice is a no-op success: the catalog never loaded, so there is
@@ -56,7 +56,7 @@ async function saveAvatarVoice(
   }
   const { response } = await configPatch({
     path: { assistant_id: assistantId },
-    body: { services: { tts: { providers: { vellum: { model } } } } },
+    body: { services: { tts: { providers: { mementra: { model } } } } },
     throwOnError: false,
   });
   if (!response?.ok) {

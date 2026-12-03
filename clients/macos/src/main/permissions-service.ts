@@ -14,9 +14,9 @@ import {
   showNotificationPayloadSchema,
   type NotificationIdentity,
   type NotificationSender,
-} from "@vellumai/ipc-contract";
-import { resolveNotificationAvatarPath } from "@vellumai/electron-desktop/notification-avatar-path";
-import { isPreparedNotificationSenderCurrent } from "@vellumai/electron-desktop/notifications";
+} from "@mementra/ipc-contract";
+import { resolveNotificationAvatarPath } from "@mementra/electron-desktop/notification-avatar-path";
+import { isPreparedNotificationSenderCurrent } from "@mementra/electron-desktop/notifications";
 
 import { runAppleScript } from "./appleScriptExecutor";
 import {
@@ -176,10 +176,10 @@ const allWindowsWebContents = (): WebContents[] =>
 
 const resolveAppBundleId = (): string => {
   if (!app.isPackaged) return "com.github.Electron";
-  const env = process.env.VELLUM_ENVIRONMENT || "production";
+  const env = process.env.MEMENTRA_ENVIRONMENT || "production";
   return env === "production"
-    ? "com.vellum.vellum-assistant-electron"
-    : `com.vellum.vellum-assistant-electron-${env}`;
+    ? "com.mementra.mementra-assistant-electron"
+    : `com.mementra.mementra-assistant-electron-${env}`;
 };
 
 const settingsPaneUrl = (kind: PermissionKind): string => {
@@ -272,7 +272,7 @@ const postNativeNotificationConfirmation = (
     notifier.show(
       {
         id: randomUUID(),
-        title: resolvedSender?.name ?? "Vellum",
+        title: resolvedSender?.name ?? "Mementra",
         body: resolvedSender
           ? ASSISTANT_NOTIFICATION_CONFIRMATION_BODY
           : NOTIFICATION_CONFIRMATION_BODY,
@@ -523,7 +523,7 @@ export class PermissionsService {
       NOTIFICATION_PROMPT_TIMEOUT_MS,
       (settle) => {
         const notification = new Notification({
-          title: "Vellum",
+          title: "Mementra",
           body: NOTIFICATION_CONFIRMATION_BODY,
           silent: false,
         });
@@ -566,7 +566,7 @@ export class PermissionsService {
     if (stateJson === this.lastStateJson) return;
     this.lastStateJson = stateJson;
     for (const webContents of allWindowsWebContents()) {
-      webContents.send("vellum:permissions:state", state);
+      webContents.send("mementra:permissions:state", state);
     }
   }
 }
@@ -584,11 +584,11 @@ export const installPermissionsService = (): PermissionsService => {
   const service = new PermissionsService();
   installedService = service;
 
-  handle("vellum:permissions:getState", z.tuple([]), (_args, event) =>
+  handle("mementra:permissions:getState", z.tuple([]), (_args, event) =>
     service.refresh(event.sender),
   );
   handle(
-    "vellum:permissions:request",
+    "mementra:permissions:request",
     z.tuple([
       permissionKindSchema,
       permissionNotificationPresentationSchema.optional(),
@@ -597,11 +597,11 @@ export const installPermissionsService = (): PermissionsService => {
       service.request(kind, event.sender, presentation),
   );
   handle(
-    "vellum:permissions:openSettings",
+    "mementra:permissions:openSettings",
     z.tuple([permissionKindSchema]),
     ([kind], event) => service.openSettings(kind, event.sender),
   );
-  handle("vellum:permissions:quitAndReopen", z.tuple([]), () => {
+  handle("mementra:permissions:quitAndReopen", z.tuple([]), () => {
     service.quitAndReopen();
   });
 

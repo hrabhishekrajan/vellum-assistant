@@ -1,12 +1,12 @@
-import { windowAttentionPayloadSchema } from "@vellumai/ipc-contract";
-import type { WindowAttentionPayload } from "@vellumai/ipc-contract";
+import { windowAttentionPayloadSchema } from "@mementra/ipc-contract";
+import type { WindowAttentionPayload } from "@mementra/ipc-contract";
 
 import { isElectron } from "@/runtime/is-electron";
 import { isNativePlatform } from "@/runtime/native-auth";
 
 /**
  * Per-capability wrapper for the Electron host's window attention bridge.
- * Vellum windows set `backgroundThrottling: false`, which also disables the
+ * Mementra windows set `backgroundThrottling: false`, which also disables the
  * Page Visibility API, so `document.visibilityState` is pinned to `"visible"`
  * in the desktop renderer and `visibilitychange` never fires. Only the main
  * process can say whether the window is on screen, and it pushes that state
@@ -62,7 +62,7 @@ export function subscribeToWindowAttention(
     return () => undefined;
   }
   const unsubscribe =
-    window.vellum?.notifications?.onWindowAttention?.((payload) => {
+    window.mementra?.notifications?.onWindowAttention?.((payload) => {
       const parsed = windowAttentionPayloadSchema.safeParse(payload);
       const next = parsed.success ? parsed.data : null;
       attended = isAttendedPayload(next);
@@ -79,7 +79,7 @@ export function subscribeToWindowAttention(
 }
 
 export function supportsWindowAttention(): boolean {
-  return isElectron() && !!window.vellum?.notifications?.onWindowAttention;
+  return isElectron() && !!window.mementra?.notifications?.onWindowAttention;
 }
 
 /**

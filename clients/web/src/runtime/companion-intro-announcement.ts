@@ -1,9 +1,9 @@
-import type { CompanionIntroAnnouncementAction } from "@vellumai/ipc-contract";
+import type { CompanionIntroAnnouncementAction } from "@mementra/ipc-contract";
 
 import { createBooleanBridgeStore } from "@/runtime/boolean-bridge-store";
 import { isElectron } from "@/runtime/is-electron";
 
-const bridge = () => (isElectron() ? window.vellum?.companion : undefined);
+const bridge = () => (isElectron() ? window.mementra?.companion : undefined);
 
 let announcement: ReturnType<typeof createBooleanBridgeStore> | undefined;
 

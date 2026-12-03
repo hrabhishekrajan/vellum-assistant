@@ -10,9 +10,9 @@ import {
   setDeviceBool,
   setDeviceSetting,
 } from "@/utils/device-settings";
-import { Button } from "@vellumai/design-library/components/button";
-import { Input } from "@vellumai/design-library/components/input";
-import { Toggle } from "@vellumai/design-library/components/toggle";
+import { Button } from "@mementra/design-library/components/button";
+import { Input } from "@mementra/design-library/components/input";
+import { Toggle } from "@mementra/design-library/components/toggle";
 
 const DEFAULT_VIDEO_ALLOWLIST: ReadonlyArray<string> = [
   "youtube.com",

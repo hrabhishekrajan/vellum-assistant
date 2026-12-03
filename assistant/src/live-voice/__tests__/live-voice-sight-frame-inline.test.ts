@@ -230,7 +230,7 @@ function liveConversation(title: string) {
   );
   activeConversation.setTrustContext({
     trustClass: "guardian",
-    sourceChannel: "vellum",
+    sourceChannel: "mementra",
   });
   setConversation(conversation.id, activeConversation);
   return {

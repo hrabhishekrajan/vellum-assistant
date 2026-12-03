@@ -2,7 +2,7 @@
  * Resolving the live-voice WebSocket URL and the credential to open it with.
  *
  * Two transports, chosen by how the assistant is deployed. A cloud assistant
- * goes through velay with a minted WS token (see `./velay.ts`, which owns that
+ * goes through aria with a minted WS token (see `./aria.ts`, which owns that
  * path end to end). Everything below is the local and self-hosted one.
  *
  * The endpoint is the **gateway's** `/v1/live-voice`, not the runtime's. That
@@ -18,10 +18,10 @@
  * non-guardian can be stopped.
  *
  * The CLI already holds exactly that credential and has since it first paired:
- * `leaseGuardianToken` POSTs `/v1/guardian/init`, which resolves the *vellum*
+ * `leaseGuardianToken` POSTs `/v1/guardian/init`, which resolves the *mementra*
  * guardian principal and mints an access token subject
  * `actor:<assistantId>:<guardianPrincipalId>`, the same principal
- * `findVellumGuardian()` returns on the other side of the check. So the pin
+ * `findMementraGuardian()` returns on the other side of the check. So the pin
  * passes by construction, and there is nothing new to provision here.
  */
 
@@ -39,24 +39,24 @@ import {
   refreshGuardianToken,
 } from "../guardian-token.js";
 import {
-  buildVelayLiveVoiceUrl,
-  mintVelayWsToken,
-  VelayWsTokenError,
-} from "./velay.js";
+  buildAriaLiveVoiceUrl,
+  mintAriaWsToken,
+  AriaWsTokenError,
+} from "./aria.js";
 
 /**
  * Where the credential goes on the upgrade.
  *
- * A gateway takes a guardian JWT in an `Authorization` header. velay takes a
+ * A gateway takes a guardian JWT in an `Authorization` header. aria takes a
  * minted WS token in the query string and reads no headers, so the two are not
- * interchangeable: sending the header form to velay authenticates nothing.
+ * interchangeable: sending the header form to aria authenticates nothing.
  */
 export type LiveVoiceTokenTransport = "header" | "query";
 
 export interface LiveVoiceConnection {
-  /** `ws(s)://…/v1/live-voice`, on the assistant's gateway or on velay. */
+  /** `ws(s)://…/v1/live-voice`, on the assistant's gateway or on aria. */
   readonly url: string;
-  /** Guardian access token, or a minted velay WS token. */
+  /** Guardian access token, or a minted aria WS token. */
   readonly token: string;
   /** How {@link token} reaches the server. */
   readonly tokenTransport: LiveVoiceTokenTransport;
@@ -88,10 +88,10 @@ export async function resolveLiveVoiceConnection(
     : resolveTargetAssistant();
 
   // Platform-cloud assistants are reached the other way round. Their gateway
-  // is behind velay, which authenticates nobody and forwards an attestation
+  // is behind aria, which authenticates nobody and forwards an attestation
   // the gateway trusts, so the credential is not the guardian JWT below but a
   // WS token minted from the platform session the CLI already holds.
-  if (entry.cloud === "vellum") {
+  if (entry.cloud === "mementra") {
     return await resolveCloudConnection(entry);
   }
 
@@ -110,7 +110,7 @@ export async function resolveLiveVoiceConnection(
   const token = await resolveGuardianAccessToken(entry.assistantId, baseUrl);
   if (!token) {
     throw new LiveVoiceConnectionError(
-      `No credential for '${entry.assistantId}'. Run 'vellum wake ` +
+      `No credential for '${entry.assistantId}'. Run 'mementra wake ` +
         `${entry.assistantId}' to lease one.`,
     );
   }
@@ -128,7 +128,7 @@ export async function resolveLiveVoiceConnection(
  * Resolve a live-voice connection to a platform-hosted assistant.
  *
  * The session token is the CLI's own platform login, not anything specific to
- * this assistant, so a missing one is a `vellum login` problem rather than an
+ * this assistant, so a missing one is a `mementra login` problem rather than an
  * assistant problem and says so.
  *
  * The minted token is deliberately resolved here, at the last moment before
@@ -141,8 +141,8 @@ async function resolveCloudConnection(
   const sessionToken = readPlatformToken();
   if (!sessionToken) {
     throw new LiveVoiceConnectionError(
-      `${formatAssistantReference(entry)} is a Vellum cloud assistant, which ` +
-        "needs a platform login. Run 'vellum login' and try again.",
+      `${formatAssistantReference(entry)} is a Mementra cloud assistant, which ` +
+        "needs a platform login. Run 'mementra login' and try again.",
     );
   }
 
@@ -156,20 +156,20 @@ async function resolveCloudConnection(
 
   let token: string;
   try {
-    token = await mintVelayWsToken({
+    token = await mintAriaWsToken({
       platformUrl,
       assistantId: entry.assistantId,
       sessionToken,
     });
   } catch (err) {
-    if (err instanceof VelayWsTokenError) {
+    if (err instanceof AriaWsTokenError) {
       throw new LiveVoiceConnectionError(err.message);
     }
     throw err;
   }
 
   return {
-    url: buildVelayLiveVoiceUrl({
+    url: buildAriaLiveVoiceUrl({
       platformUrl,
       assistantId: entry.assistantId,
       token,

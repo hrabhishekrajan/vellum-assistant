@@ -15,7 +15,7 @@ import {
  *
  * The underlying skill and flag modules are loaded via dynamic `import()`
  * inside each function so that importing this module — which every
- * `@vellumai/plugin-api` consumer does transitively — does not eagerly pull
+ * `@mementra/plugin-api` consumer does transitively — does not eagerly pull
  * the catalog/flag import graph. An eager pull would force those modules'
  * named exports to resolve at instantiation, which breaks the intentional
  * partial module mocks in tests.
@@ -123,7 +123,7 @@ export async function listCatalogSkills(): Promise<ResolvedSkillEntry[]> {
   const catalog = await getCatalog();
   const config = getConfig();
   return catalog.map((entry) => {
-    const flagKey = entry.metadata?.vellum?.["feature-flag"];
+    const flagKey = entry.metadata?.mementra?.["feature-flag"];
     const gated =
       typeof flagKey === "string" &&
       flagKey.length > 0 &&
@@ -131,10 +131,10 @@ export async function listCatalogSkills(): Promise<ResolvedSkillEntry[]> {
     const incompatible = !isSkillCompatibleWithPlatform(entry);
     return {
       id: entry.id,
-      displayName: entry.metadata?.vellum?.["display-name"] ?? entry.name,
+      displayName: entry.metadata?.mementra?.["display-name"] ?? entry.name,
       description: entry.description,
-      activationHints: entry.metadata?.vellum?.["activation-hints"],
-      avoidWhen: entry.metadata?.vellum?.["avoid-when"],
+      activationHints: entry.metadata?.mementra?.["activation-hints"],
+      avoidWhen: entry.metadata?.mementra?.["avoid-when"],
       platforms: entry.platforms,
       installed: false,
       state: gated || incompatible ? "unavailable" : "available",

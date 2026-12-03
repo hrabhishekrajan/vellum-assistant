@@ -27,19 +27,19 @@ export interface CliRuntimePaths {
 type InstallState = { currentInstallDir: string; previousInstallDir?: string };
 
 type CliRuntimeOwnership = {
-  owner: "vellum-assistant";
+  owner: "mementra-assistant";
   version: string;
 };
 
 const STATE = "install-state.json";
-export const CLI_RUNTIME_OWNERSHIP_MARKER = ".vellum-runtime.json";
+export const CLI_RUNTIME_OWNERSHIP_MARKER = ".mementra-runtime.json";
 export const CLI_RUNTIME_EXECUTABLES = [
-  "vellum.exe",
+  "mementra.exe",
   "bun.exe",
   "assistant.exe",
-  "vellum-daemon.exe",
-  "vellum-gateway.exe",
-  "vellum-worker.exe",
+  "mementra-daemon.exe",
+  "mementra-gateway.exe",
+  "mementra-worker.exe",
   "credential-executor.exe",
   "cli-launcher.exe",
 ] as const;
@@ -139,7 +139,7 @@ function isDirectRuntimeDir(installRoot: string, runtimeDir: string): boolean {
 
 function writeOwnershipMarker(runtimeDir: string, version: string): void {
   const ownership: CliRuntimeOwnership = {
-    owner: "vellum-assistant",
+    owner: "mementra-assistant",
     version,
   };
   writeFileSync(
@@ -169,7 +169,7 @@ function isOwnedCliRuntime(installRoot: string, runtimeDir: string): boolean {
   );
   const manifest = readRuntimeManifest(runtimeDir);
   return (
-    ownership?.owner === "vellum-assistant" &&
+    ownership?.owner === "mementra-assistant" &&
     ownership.version === manifest?.version &&
     isValidCliRuntime(runtimeDir, manifest.version)
   );

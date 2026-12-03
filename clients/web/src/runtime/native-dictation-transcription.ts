@@ -1,8 +1,8 @@
-import type { VellumBridge } from "@vellumai/ipc-contract";
+import type { MementraBridge } from "@mementra/ipc-contract";
 
 type NativeTranscriptionBridge = Required<
   Pick<
-    VellumBridge["helper"]["dictation"],
+    MementraBridge["helper"]["dictation"],
     "transcribe" | "onTranscribed"
   >
 >;

@@ -23,7 +23,7 @@ describe("constants", () => {
     expect(VALID_REMOTE_HOSTS).toContain("local");
     expect(VALID_REMOTE_HOSTS).toContain("docker");
     expect(VALID_REMOTE_HOSTS).toContain("custom");
-    expect(VALID_REMOTE_HOSTS).toContain("vellum");
+    expect(VALID_REMOTE_HOSTS).toContain("mementra");
   });
 
   test("VALID_REMOTE_HOSTS excludes cloud provisioning targets", () => {
@@ -33,7 +33,7 @@ describe("constants", () => {
 
   test("VALID_SPECIES includes expected species", () => {
     expect(VALID_SPECIES).toContain("openclaw");
-    expect(VALID_SPECIES).toContain("vellum");
+    expect(VALID_SPECIES).toContain("mementra");
   });
 
   test("SPECIES_CONFIG has entries for all valid species", () => {

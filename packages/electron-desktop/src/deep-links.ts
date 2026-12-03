@@ -3,16 +3,16 @@ import { resolve } from "node:path";
 import { BrowserWindow, app, type WebContents } from "electron";
 import { z } from "zod";
 
-import type { DeepLink } from "@vellumai/ipc-contract";
-import { resolveEnvironmentName } from "@vellumai/local-mode";
+import type { DeepLink } from "@mementra/ipc-contract";
+import { resolveEnvironmentName } from "@mementra/local-mode";
 
 import { capabilityToken } from "./capability-registry";
 import type { IpcHandle, IpcOn } from "./ipc";
 
 /**
- * Inbound deep links — `vellum://` and `vellum-assistant://` URL
- * schemes. The OS routes any user click on a `vellum://send?message=hi`
- * link (Mail, Slack, browser address bar, `open vellum://...` shell
+ * Inbound deep links — `mementra://` and `mementra-assistant://` URL
+ * schemes. The OS routes any user click on a `mementra://send?message=hi`
+ * link (Mail, Slack, browser address bar, `open mementra://...` shell
  * command) to the running Electron app, where we parse it into a
  * typed `DeepLink` and broadcast to the renderer.
  *
@@ -39,11 +39,11 @@ import type { IpcHandle, IpcOn } from "./ipc";
  *     argv only (`open-url` never fires). We handle both.
  *
  * Buffering: deep links arriving before the renderer is ready (or
- * before the first `vellum:deepLinks:drain` IPC call) are queued in
+ * before the first `mementra:deepLinks:drain` IPC call) are queued in
  * a module-scope `pending[]`. The renderer drains via
- * `window.vellum.deepLinks.drain()` once mounted. Live links arriving
+ * `window.mementra.deepLinks.drain()` once mounted. Live links arriving
  * after drain are pushed to the buffer too AND broadcast to every
- * BrowserWindow's `vellum:deepLinks:event` channel; consumers
+ * BrowserWindow's `mementra:deepLinks:event` channel; consumers
  * subscribe-then-drain to avoid races.
  *
  * Reference:
@@ -75,7 +75,7 @@ export const configureDeepLinks = (next: DeepLinkRuntime): void => {
   runtime = next;
 };
 
-const PRODUCTION_SCHEME = "vellum-assistant";
+const PRODUCTION_SCHEME = "mementra-assistant";
 
 export function resolveAuthCallbackScheme(env: string): string {
   return env === "production"
@@ -84,20 +84,20 @@ export function resolveAuthCallbackScheme(env: string): string {
 }
 
 // Schemes to REGISTER with the OS via `app.setAsDefaultProtocolClient`.
-// Production claims both `vellum` and `vellum-assistant`; non-production
+// Production claims both `mementra` and `mementra-assistant`; non-production
 // claims only the env-specific scheme to avoid hijacking production.
 export function resolveRegisteredSchemes(env: string): string[] {
   if (env === "production") {
-    return ["vellum", PRODUCTION_SCHEME];
+    return ["mementra", PRODUCTION_SCHEME];
   }
   return [resolveAuthCallbackScheme(env)];
 }
 
 // Schemes to ACCEPT when parsing inbound URLs. Superset of registered
-// schemes — always includes `vellum:` and `vellum-assistant:` so URLs
+// schemes — always includes `mementra:` and `mementra-assistant:` so URLs
 // routed to this build still parse correctly.
 export function resolveAcceptedSchemes(env: string): string[] {
-  const accepted = new Set(["vellum:", `${PRODUCTION_SCHEME}:`]);
+  const accepted = new Set(["mementra:", `${PRODUCTION_SCHEME}:`]);
   if (env !== "production") {
     accepted.add(`${resolveAuthCallbackScheme(env)}:`);
   }
@@ -125,20 +125,20 @@ const ACCEPTED_SCHEMES = resolveAcceptedSchemes(currentEnv);
  *
  * Rules:
  *
- *   - Scheme MUST be in the accepted set (`vellum:`, `vellum-assistant:`,
- *     plus the env-specific scheme like `vellum-assistant-dev:`).
+ *   - Scheme MUST be in the accepted set (`mementra:`, `mementra-assistant:`,
+ *     plus the env-specific scheme like `mementra-assistant-dev:`).
  *     Anything else (`javascript:`, `data:`, `file:`, foreign customs)
  *     is rejected as `kind: "unknown"` — the renderer additionally
  *     defensively validates before dispatching.
- *   - `vellum://send?message=…` → `{ kind: "send", message }`. Empty
+ *   - `mementra://send?message=…` → `{ kind: "send", message }`. Empty
  *     `message` is preserved (renderer can decide to open an empty
  *     composer).
- *   - `vellum://thread/<id>` → `{ kind: "openThread", threadId }`.
+ *   - `mementra://thread/<id>` → `{ kind: "openThread", threadId }`.
  *     Trailing slashes / extra path segments are tolerated;
  *     `threadId` is the first non-empty path segment.
- *   - `vellum://connect?url=…&code=…` → `{ kind: "connect", … }`.
- *     The pair page's "Open in the Vellum app" button and
- *     `vellum pair --app` QR codes. `url` must parse as https
+ *   - `mementra://connect?url=…&code=…` → `{ kind: "connect", … }`.
+ *     The pair page's "Open in the Mementra app" button and
+ *     `mementra pair --app` QR codes. `url` must parse as https
  *     (dropped otherwise); `code` (the device code) is opaque, so it
  *     is only bounded in length and refused when it carries
  *     whitespace or control characters, and rides only alongside a
@@ -152,7 +152,7 @@ const ACCEPTED_SCHEMES = resolveAcceptedSchemes(currentEnv);
  *     the renderer routes them to the connect flow with guidance.
  *     `code` is credential material: never logged, and never echoed
  *     on an `unknown` URL (which the renderer breadcrumbs to Sentry).
- *   - `vellum://billing/checkout-complete?status=…&session_id=…` →
+ *   - `mementra://billing/checkout-complete?status=…&session_id=…` →
  *     `{ kind: "billingCheckoutComplete", status, sessionId, flow }`.
  *     The platform bounces a native-initiated Stripe Checkout here
  *     once the user finishes in the system browser. `status=success`
@@ -164,7 +164,7 @@ const ACCEPTED_SCHEMES = resolveAcceptedSchemes(currentEnv);
  *   - Malformed URL (unparseable, percent-encoding throws) →
  *     `kind: "unknown"`.
  */
-export const parseVellumUrl = (input: string): DeepLink => {
+export const parseMementraUrl = (input: string): DeepLink => {
   let url: URL;
   try {
     url = new URL(input);
@@ -269,13 +269,13 @@ export const extractDeepLinkFromArgv = (
 const pending: DeepLink[] = [];
 
 // Active renderer subscribers tracked by their `WebContents` rather
-// than a counter. Renderer calls `vellum:deepLinks:subscribe` when
+// than a counter. Renderer calls `mementra:deepLinks:subscribe` when
 // its `onLink` handler registers; we add the `event.sender` and
 // listen for that webContents's `destroyed` event so cleanup runs
 // even when React effect teardown doesn't fire (window-close kills
 // the JS context before `useEffect` cleanups flush — a leaked
 // counter would flip buffering off and silently drop later links).
-// `vellum:deepLinks:unsubscribe` covers the common mount/unmount
+// `mementra:deepLinks:unsubscribe` covers the common mount/unmount
 // path; the `destroyed` listener is the defense-in-depth.
 //
 // Buffer when the set is empty; broadcast-only when non-empty. This
@@ -295,7 +295,7 @@ const broadcast = (link: DeepLink): void => {
     if (win.isDestroyed()) {
       continue;
     }
-    win.webContents.send("vellum:deepLinks:event", link);
+    win.webContents.send("mementra:deepLinks:event", link);
   }
 };
 
@@ -321,7 +321,7 @@ const broadcast = (link: DeepLink): void => {
  * on an already-visible main window.
  */
 export const handleDeepLink = (input: string): void => {
-  const link = parseVellumUrl(input);
+  const link = parseMementraUrl(input);
 
   if (subscribers.size === 0) {
     pending.push(link);
@@ -354,7 +354,7 @@ export const installDeepLinks = (): void => {
 
   // Dynamic registration — only claim the schemes this build owns.
   // Non-production builds register only their env-specific scheme
-  // (e.g. `vellum-assistant-dev`) to avoid hijacking production
+  // (e.g. `mementra-assistant-dev`) to avoid hijacking production
   // callbacks when both apps coexist.
   for (const scheme of REGISTERED_SCHEMES) {
     if (process.platform === "win32" && !app.isPackaged && process.argv[1]) {
@@ -378,7 +378,7 @@ export const installDeepLinks = (): void => {
   // broadcast-only) is governed by `subscriberCount`, not by
   // whether drain has been called.
   currentRuntime.handle(
-    "vellum:deepLinks:drain",
+    "mementra:deepLinks:drain",
     z.tuple([]),
     (): DeepLink[] => {
       return pending.splice(0, pending.length);
@@ -393,7 +393,7 @@ export const installDeepLinks = (): void => {
   // where the React effect cleanup doesn't run before the
   // webContents is torn down.
   currentRuntime.on(
-    "vellum:deepLinks:subscribe",
+    "mementra:deepLinks:subscribe",
     z.tuple([]),
     (_args, event) => {
       if (subscribers.has(event.sender)) {
@@ -406,7 +406,7 @@ export const installDeepLinks = (): void => {
     },
   );
   currentRuntime.on(
-    "vellum:deepLinks:unsubscribe",
+    "mementra:deepLinks:unsubscribe",
     z.tuple([]),
     (_args, event) => {
       subscribers.delete(event.sender);

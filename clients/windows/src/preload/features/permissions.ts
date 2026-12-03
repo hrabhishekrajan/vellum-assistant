@@ -3,7 +3,7 @@ import { ipcRenderer, type IpcRendererEvent } from "electron";
 import type {
   BridgeCapabilityRegistry,
   CapabilityModule,
-} from "@vellumai/electron-desktop/capability-registry";
+} from "@mementra/electron-desktop/capability-registry";
 import {
   PERMISSIONS_GET_STATE,
   PERMISSIONS_OPEN_SETTINGS,
@@ -16,8 +16,8 @@ import {
   type SystemPermissionStateItem,
   type SystemPermissionsState,
   type TextInsertionResult,
-  type VellumBridge,
-} from "@vellumai/ipc-contract";
+  type MementraBridge,
+} from "@mementra/ipc-contract";
 
 const invokeItem = (
   channel: string,
@@ -26,7 +26,7 @@ const invokeItem = (
   ipcRenderer.invoke(channel, kind) as Promise<SystemPermissionStateItem>;
 
 const permissionsFeature: CapabilityModule<
-  BridgeCapabilityRegistry<VellumBridge>
+  BridgeCapabilityRegistry<MementraBridge>
 > = {
   id: "permissions",
   install: (bridge) => {

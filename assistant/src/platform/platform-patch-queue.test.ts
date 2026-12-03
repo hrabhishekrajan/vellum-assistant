@@ -16,7 +16,7 @@ let mockClient: {
 } | null;
 
 mock.module("./client.js", () => ({
-  VellumPlatformClient: { create: async () => mockClient },
+  MementraPlatformClient: { create: async () => mockClient },
 }));
 
 import { getLogger } from "../util/logger.js";

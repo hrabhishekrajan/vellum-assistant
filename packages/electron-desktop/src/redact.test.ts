@@ -28,13 +28,13 @@ describe("redactText", () => {
   });
 
   test("redacts Windows user paths", () => {
-    const input = "Reading C:\\Users\\Alice\\AppData\\Local\\Vellum";
-    expect(redactText(input)).toBe("Reading ~\\AppData\\Local\\Vellum");
+    const input = "Reading C:\\Users\\Alice\\AppData\\Local\\Mementra";
+    expect(redactText(input)).toBe("Reading ~\\AppData\\Local\\Mementra");
   });
 
   test("redacts Windows user paths containing spaces", () => {
-    const input = "Reading C:\\Users\\Example User\\AppData\\Local\\Vellum";
-    expect(redactText(input)).toBe("Reading ~\\AppData\\Local\\Vellum");
+    const input = "Reading C:\\Users\\Example User\\AppData\\Local\\Mementra";
+    expect(redactText(input)).toBe("Reading ~\\AppData\\Local\\Mementra");
   });
 
   test("redacts assigned session tokens", () => {
@@ -47,14 +47,14 @@ describe("redactText", () => {
   test("redacts combined input with multiple patterns", () => {
     const input = [
       "Bearer sk-proj-AAAAAAAAAAAAAAAAAAAAAAAA",
-      "email: admin@vellum.ai",
+      "email: admin@mementra.ai",
       "path: /Users/dev/src/app",
     ].join("\n");
 
     const result = redactText(input);
     expect(result).not.toContain("sk-proj");
     // generic-examples:ignore-next-line — reason: testing that redactText masks real-looking emails
-    expect(result).not.toContain("admin@vellum.ai");
+    expect(result).not.toContain("admin@mementra.ai");
     expect(result).not.toContain("/Users/dev");
     expect(result).toContain("[REDACTED]");
     expect(result).toContain("[REDACTED_EMAIL]");

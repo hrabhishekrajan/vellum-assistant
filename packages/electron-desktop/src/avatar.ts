@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { CompanionCharacter } from "@vellumai/ipc-contract";
+import type { CompanionCharacter } from "@mementra/ipc-contract";
 
 import { on } from "./presence-runtime";
 
@@ -9,7 +9,7 @@ import { on } from "./presence-runtime";
  *
  * The renderer owns the assistant's identity, so it rasterizes the current
  * avatar (character SVG composited from traits, or a custom uploaded image)
- * to a square PNG and publishes the bytes over `vellum:icon:setAvatar`. Main
+ * to a square PNG and publishes the bytes over `mementra:icon:setAvatar`. Main
  * caches the latest PNG and lets each surface present it: the Dock icon
  * (`app.dock.setIcon`) clips it to a rounded square, and the menu-bar (Tray)
  * clips it to a circle under the status dot. One avatar feeds both surfaces.
@@ -17,7 +17,7 @@ import { on } from "./presence-runtime";
  * Rasterization happens in the renderer because Electron's `nativeImage`
  * decodes only PNG/JPEG, not the trait-composited SVG, and the renderer is
  * the only context with a canvas and the trait compositor. Main owns the
- * per-surface masking and the bundled-Vellum-mark fallback.
+ * per-surface masking and the bundled-Mementra-mark fallback.
  *
  * A `null` publish (no avatar, or a renderer-side rasterization failure) means
  * "fall back to the bundled mark" — the same restore-bundle-icon path the
@@ -122,7 +122,7 @@ const characterPayloadSchema = z.tuple([
 ]);
 
 /**
- * Register the `vellum:icon:setAvatar` renderer→main channel. Fire-and-forget
+ * Register the `mementra:icon:setAvatar` renderer→main channel. Fire-and-forget
  * (`ipcRenderer.send`): publishing an avatar has no return value, and a
  * rejected sender or malformed payload should drop silently rather than
  * surface an error in the renderer. Call once from `whenReady`, before the
@@ -136,12 +136,12 @@ export const installAvatarIpc = (): void => {
   }
   installed = true;
 
-  on("vellum:icon:setAvatar", avatarPayloadSchema, ([png]) => {
+  on("mementra:icon:setAvatar", avatarPayloadSchema, ([png]) => {
     setAvatar(png === null ? null : Buffer.from(png));
   });
 
   on(
-    "vellum:icon:setCharacter",
+    "mementra:icon:setCharacter",
     characterPayloadSchema,
     ([character, accentHex]) => {
       setCharacter(character, accentHex ?? null);

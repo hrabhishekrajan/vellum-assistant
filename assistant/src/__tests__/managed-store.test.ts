@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
 
 import { parse as parseYaml } from "yaml";
 
-const TEST_DIR = process.env.VELLUM_WORKSPACE_DIR!;
+const TEST_DIR = process.env.MEMENTRA_WORKSPACE_DIR!;
 
 import { loadSkillCatalog } from "../config/skills.js";
 import {
@@ -90,7 +90,7 @@ describe("buildSkillMarkdown", () => {
     expect(result.endsWith("\n")).toBe(true);
   });
 
-  test("includes optional emoji in metadata.vellum", () => {
+  test("includes optional emoji in metadata.mementra", () => {
     const result = buildSkillMarkdown({
       name: "Emoji Skill",
       description: "Has an emoji",
@@ -100,7 +100,7 @@ describe("buildSkillMarkdown", () => {
     expect(result).toContain("metadata:");
     const fmMatch = result.match(/^---\n([\s\S]*?)\n---/);
     const parsed = parseYaml(fmMatch![1]);
-    expect(parsed.metadata.vellum.emoji).toBe("🧪");
+    expect(parsed.metadata.mementra.emoji).toBe("🧪");
   });
 
   test("escapes double quotes in name and description", () => {
@@ -165,7 +165,7 @@ describe("buildSkillMarkdown", () => {
     expect(skill!.name).toBe("path\\name");
   });
 
-  test("includes field emits YAML list in metadata.vellum", () => {
+  test("includes field emits YAML list in metadata.mementra", () => {
     const result = buildSkillMarkdown({
       name: "Parent",
       description: "Has children",
@@ -174,10 +174,10 @@ describe("buildSkillMarkdown", () => {
     });
     const fmMatch = result.match(/^---\n([\s\S]*?)\n---/);
     const parsed = parseYaml(fmMatch![1]);
-    expect(parsed.metadata.vellum.includes).toEqual(["child-a", "child-b"]);
+    expect(parsed.metadata.mementra.includes).toEqual(["child-a", "child-b"]);
   });
 
-  test("activation-hints and avoid-when emit kebab-case YAML lists in metadata.vellum", () => {
+  test("activation-hints and avoid-when emit kebab-case YAML lists in metadata.mementra", () => {
     const result = buildSkillMarkdown({
       name: "Hinted Skill",
       description: "Has trigger phrases",
@@ -188,16 +188,16 @@ describe("buildSkillMarkdown", () => {
     const fmMatch = result.match(/^---\n([\s\S]*?)\n---/);
     const parsed = parseYaml(fmMatch![1]);
     // Kebab-case keys are what parseFrontmatter reads back (config/skills.ts).
-    expect(parsed.metadata.vellum["activation-hints"]).toEqual([
+    expect(parsed.metadata.mementra["activation-hints"]).toEqual([
       "user asks to deploy staging",
       "needs a release cut",
     ]);
-    expect(parsed.metadata.vellum["avoid-when"]).toEqual([
+    expect(parsed.metadata.mementra["avoid-when"]).toEqual([
       "local-only changes",
     ]);
   });
 
-  test("omits activation-hints / avoid-when when empty and no other vellum fields", () => {
+  test("omits activation-hints / avoid-when when empty and no other mementra fields", () => {
     const result = buildSkillMarkdown({
       name: "Empty Hints",
       description: "Empty arrays",
@@ -208,7 +208,7 @@ describe("buildSkillMarkdown", () => {
     expect(result).not.toContain("metadata:");
   });
 
-  test("includes optional category in metadata.vellum", () => {
+  test("includes optional category in metadata.mementra", () => {
     const result = buildSkillMarkdown({
       name: "Categorized Skill",
       description: "Has a category",
@@ -217,10 +217,10 @@ describe("buildSkillMarkdown", () => {
     });
     const fmMatch = result.match(/^---\n([\s\S]*?)\n---/);
     const parsed = parseYaml(fmMatch![1]);
-    expect(parsed.metadata.vellum.category).toBe("development");
+    expect(parsed.metadata.mementra.category).toBe("development");
   });
 
-  test("omits metadata when no vellum fields provided", () => {
+  test("omits metadata when no mementra fields provided", () => {
     const result = buildSkillMarkdown({
       name: "Solo",
       description: "No children",
@@ -240,7 +240,7 @@ describe("buildSkillMarkdown", () => {
     ).not.toContain("metadata:");
   });
 
-  test("omits metadata when includes is empty array and no other vellum fields", () => {
+  test("omits metadata when includes is empty array and no other mementra fields", () => {
     const result = buildSkillMarkdown({
       name: "Empty",
       description: "Empty array",
@@ -377,7 +377,7 @@ describe("createManagedSkill", () => {
         'description: "Has fields the tool never writes"',
         "metadata:",
         "  custom: kept",
-        "  vellum:",
+        "  mementra:",
         '    display-name: "Hand Edited Skill"',
         "    platforms:",
         "      - macos",
@@ -404,11 +404,11 @@ describe("createManagedSkill", () => {
       readFileSync(result.path, "utf-8").match(/^---\n([\s\S]*?)\n---/)![1],
     );
     expect(fm.metadata.custom).toBe("kept");
-    expect(fm.metadata.vellum["display-name"]).toBe("Hand Edited Skill");
-    expect(fm.metadata.vellum.platforms).toEqual(["macos"]);
-    expect(fm.metadata.vellum["always-candidate"]).toBe(true);
-    expect(fm.metadata.vellum.emoji).toBe("📊");
-    expect(fm.metadata.vellum.category).toBe("productivity");
+    expect(fm.metadata.mementra["display-name"]).toBe("Hand Edited Skill");
+    expect(fm.metadata.mementra.platforms).toEqual(["macos"]);
+    expect(fm.metadata.mementra["always-candidate"]).toBe(true);
+    expect(fm.metadata.mementra.emoji).toBe("📊");
+    expect(fm.metadata.mementra.category).toBe("productivity");
     const skill = loadSkillCatalog(undefined, [join(TEST_DIR, "skills")]).find(
       (s) => s.id === "hand-edited",
     )!;
@@ -1394,12 +1394,12 @@ describe("validateManagedSkillId edge cases", () => {
 });
 
 describe("YAML metadata round-trip", () => {
-  test("all vellum fields round-trip through write and load", () => {
-    // Create a managed skill with every vellum metadata field populated
+  test("all mementra fields round-trip through write and load", () => {
+    // Create a managed skill with every mementra metadata field populated
     createManagedSkill({
       id: "yaml-roundtrip-all",
       name: "Full Metadata Skill",
-      description: "Tests all vellum fields round-trip correctly",
+      description: "Tests all mementra fields round-trip correctly",
       bodyMarkdown: "Full metadata body.",
       emoji: "🔬",
       includes: ["child-a", "child-b"],
@@ -1413,7 +1413,7 @@ describe("YAML metadata round-trip", () => {
     // Verify all fields are correctly preserved
     expect(skill!.name).toBe("Full Metadata Skill");
     expect(skill!.description).toBe(
-      "Tests all vellum fields round-trip correctly",
+      "Tests all mementra fields round-trip correctly",
     );
     expect(skill!.emoji).toBe("🔬");
     expect(skill!.includes).toEqual(["child-a", "child-b"]);
@@ -1453,10 +1453,10 @@ describe("YAML metadata round-trip", () => {
         "---",
         "name: yaml-nested-skill",
         "description: Hand-authored YAML nested metadata test",
-        'compatibility: "Designed for Vellum personal assistants"',
+        'compatibility: "Designed for Mementra personal assistants"',
         "metadata:",
         '  emoji: "🧪"',
-        "  vellum:",
+        "  mementra:",
         '    display-name: "YAML Nested Skill"',
         "    includes:",
         '      - "child-a"',
@@ -1472,7 +1472,7 @@ describe("YAML metadata round-trip", () => {
     const skill = catalog.find((s) => s.id === "yaml-nested-test");
     expect(skill).toBeDefined();
 
-    // Verify all nested vellum fields are correctly parsed
+    // Verify all nested mementra fields are correctly parsed
     expect(skill!.name).toBe("yaml-nested-skill");
     expect(skill!.description).toBe("Hand-authored YAML nested metadata test");
     expect(skill!.displayName).toBe("YAML Nested Skill");

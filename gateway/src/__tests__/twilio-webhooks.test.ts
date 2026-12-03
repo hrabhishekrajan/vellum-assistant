@@ -769,7 +769,7 @@ describe("Twilio webhook signature with canonical ingress base URL", () => {
     });
   });
 
-  test("validates signature against X-Vellum-Ingress-URL from platform callback proxy", async () => {
+  test("validates signature against X-Mementra-Ingress-URL from platform callback proxy", async () => {
     fetchMock = mock(
       async () =>
         new Response('<?xml version="1.0" encoding="UTF-8"?><Response/>', {
@@ -784,7 +784,7 @@ describe("Twilio webhook signature with canonical ingress base URL", () => {
     // the /v1/gateway/callbacks/{assistantId}/ prefix that the gateway
     // never sees in the request path.
     const platformCallbackUrl =
-      "https://platform.vellum.ai/v1/gateway/callbacks/abc123/webhooks/twilio/voice";
+      "https://platform.mementra.ai/v1/gateway/callbacks/abc123/webhooks/twilio/voice";
     const localUrl =
       "http://localhost:7830/webhooks/twilio/voice?callSessionId=platform-proxy-test";
     const params = { CallSid: "CA-platform-proxy" };
@@ -796,7 +796,7 @@ describe("Twilio webhook signature with canonical ingress base URL", () => {
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
         "X-Twilio-Signature": signature,
-        "X-Vellum-Ingress-URL": platformCallbackUrl,
+        "X-Mementra-Ingress-URL": platformCallbackUrl,
       },
       body: new URLSearchParams(params).toString(),
     });
@@ -822,7 +822,7 @@ describe("Twilio webhook signature with canonical ingress base URL", () => {
       async () =>
         new Response(
           '<?xml version="1.0" encoding="UTF-8"?><Response><Connect>' +
-            '<Stream url="wss://__VELLUM_PUBLIC_BASE_URL__/webhooks/twilio/media-stream/sess-1/__VELLUM_RELAY_TOKEN__"/>' +
+            '<Stream url="wss://__MEMENTRA_PUBLIC_BASE_URL__/webhooks/twilio/media-stream/sess-1/__MEMENTRA_RELAY_TOKEN__"/>' +
             "</Connect></Response>",
           {
             status: 200,
@@ -832,12 +832,12 @@ describe("Twilio webhook signature with canonical ingress base URL", () => {
     );
 
     const handler = createTwilioVoiceWebhookHandler(
-      makeConfig({ velayBaseUrl: "https://velay-staging.vellum.ai" }),
+      makeConfig({ ariaBaseUrl: "https://aria-staging.mementra.ai" }),
       makeCaches(),
     );
 
     const platformCallbackUrl =
-      `https://staging-platform.vellum.ai/v1/gateway/callbacks/${assistantId}` +
+      `https://staging-platform.mementra.ai/v1/gateway/callbacks/${assistantId}` +
       "/webhooks/twilio/voice?callSessionId=platform-wss-test";
     const localUrl =
       "http://localhost:7830/webhooks/twilio/voice?callSessionId=platform-wss-test";
@@ -848,7 +848,7 @@ describe("Twilio webhook signature with canonical ingress base URL", () => {
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
         "X-Twilio-Signature": signature,
-        "X-Vellum-Ingress-URL": platformCallbackUrl,
+        "X-Mementra-Ingress-URL": platformCallbackUrl,
       },
       body: new URLSearchParams(params).toString(),
     });
@@ -857,10 +857,10 @@ describe("Twilio webhook signature with canonical ingress base URL", () => {
     expect(res.status).toBe(200);
     const body = await res.text();
     expect(body).toContain(
-      `url="wss://velay-staging.vellum.ai/${assistantId}/webhooks/twilio/media-stream/sess-1/`,
+      `url="wss://aria-staging.mementra.ai/${assistantId}/webhooks/twilio/media-stream/sess-1/`,
     );
-    expect(body).not.toContain("__VELLUM_PUBLIC_BASE_URL__");
-    expect(body).not.toContain("staging-platform.vellum.ai");
+    expect(body).not.toContain("__MEMENTRA_PUBLIC_BASE_URL__");
+    expect(body).not.toContain("staging-platform.mementra.ai");
   });
 
   test("platform proxy URL takes priority over configured ingress", async () => {
@@ -879,7 +879,7 @@ describe("Twilio webhook signature with canonical ingress base URL", () => {
     );
 
     const platformCallbackUrl =
-      "https://platform.vellum.ai/v1/gateway/callbacks/abc123/webhooks/twilio/voice";
+      "https://platform.mementra.ai/v1/gateway/callbacks/abc123/webhooks/twilio/voice";
     const localUrl =
       "http://localhost:7830/webhooks/twilio/voice?callSessionId=priority-test";
     const params = { CallSid: "CA-priority" };
@@ -891,7 +891,7 @@ describe("Twilio webhook signature with canonical ingress base URL", () => {
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
         "X-Twilio-Signature": signature,
-        "X-Vellum-Ingress-URL": platformCallbackUrl,
+        "X-Mementra-Ingress-URL": platformCallbackUrl,
       },
       body: new URLSearchParams(params).toString(),
     });

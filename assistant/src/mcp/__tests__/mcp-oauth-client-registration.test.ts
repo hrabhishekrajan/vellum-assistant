@@ -15,7 +15,7 @@ import { auth } from "@modelcontextprotocol/sdk/client/auth.js";
 
 const CALLBACK_URL =
   "https://platform.example/v1/gateway/callbacks/abc/webhooks/oauth/callback/";
-const PUBLIC_BASE_URL = "https://velay.example/assistant-123";
+const PUBLIC_BASE_URL = "https://aria.example/assistant-123";
 const DIRECT_CALLBACK_URL = `${PUBLIC_BASE_URL}/webhooks/oauth/callback`;
 const CLIENT_METADATA_URL = `${PUBLIC_BASE_URL}/oauth/client-metadata.json`;
 
@@ -237,7 +237,7 @@ describe("McpOAuthProvider client metadata", () => {
     // the assistant's own avatar, which is served behind authentication.
     const provider = newProvider();
     expect(provider.clientMetadata.logo_uri).toEqual(
-      "https://www.vellum.ai/favicon.svg",
+      "https://www.mementra.ai/favicon.svg",
     );
   });
 

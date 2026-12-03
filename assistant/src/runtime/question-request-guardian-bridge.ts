@@ -23,7 +23,7 @@ import {
   recordApprovalCardDelivery,
   recordGuardianRequestDeliveries,
 } from "../notifications/guardian-delivery-recorder.js";
-import { buildVellumCardAffinity } from "../notifications/vellum-card-affinity.js";
+import { buildMementraCardAffinity } from "../notifications/mementra-card-affinity.js";
 import { canonicalizeInboundIdentity } from "../util/canonicalize-identity.js";
 import { getLogger } from "../util/logger.js";
 import { DAEMON_INTERNAL_ASSISTANT_ID } from "./assistant-scope.js";
@@ -104,18 +104,18 @@ export async function bridgeQuestionRequestToGuardian(
     return { skipped: true, reason: "binding_identity_mismatch" };
   }
 
-  // The vellum delivery row is created up front in onConversationCreated so
+  // The mementra delivery row is created up front in onConversationCreated so
   // the in-app client sees it immediately; the post-resolve recorder reuses it.
-  let vellumDeliveryIdPromise: Promise<string | undefined> | undefined;
+  let mementraDeliveryIdPromise: Promise<string | undefined> | undefined;
 
   const signalPromise = emitNotificationSignal({
     sourceEventName: "guardian.question",
     sourceChannel,
     sourceContextId: conversationId,
     requiresConversation: true,
-    // Pin the in-app (vellum) card to the conversation the question was
+    // Pin the in-app (mementra) card to the conversation the question was
     // asked in, so the guardian answers it in context.
-    ...(buildVellumCardAffinity(conversationId) ?? {}),
+    ...(buildMementraCardAffinity(conversationId) ?? {}),
     attentionHints: {
       requiresAction: true,
       urgency: "high",
@@ -145,12 +145,12 @@ export async function bridgeQuestionRequestToGuardian(
     },
     dedupeKey: `ask-question-request:${guardianRequest.id}`,
     onConversationCreated: (info) => {
-      vellumDeliveryIdPromise ??= recordApprovalCardDelivery({
+      mementraDeliveryIdPromise ??= recordApprovalCardDelivery({
         requestId: guardianRequest.id,
-        channel: "vellum",
+        channel: "mementra",
         conversationId: info.conversationId,
       }).then((delivery) => delivery?.id);
-      return vellumDeliveryIdPromise.then(() => undefined);
+      return mementraDeliveryIdPromise.then(() => undefined);
     },
   });
 
@@ -159,7 +159,7 @@ export async function bridgeQuestionRequestToGuardian(
       await recordGuardianRequestDeliveries({
         requestId: guardianRequest.id,
         deliveryResults: signalResult.deliveryResults,
-        vellumDeliveryId: await vellumDeliveryIdPromise,
+        mementraDeliveryId: await mementraDeliveryIdPromise,
       });
     })
     .catch((err) => {

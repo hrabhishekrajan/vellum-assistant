@@ -40,7 +40,7 @@ mock.module("./ipc", () => ({
     handleRegistrations.push({ channel, schema, fn });
   },
 }));
-mock.module("@vellumai/electron-desktop/avatar", () => ({
+mock.module("@mementra/electron-desktop/avatar", () => ({
   onAvatarChange: () => () => undefined,
 }));
 
@@ -59,12 +59,12 @@ mock.module("./session-token-store.client", () => ({
   },
 }));
 
-// Mock @vellumai/local-mode so the dock's lockfile-based local-assistant
+// Mock @mementra/local-mode so the dock's lockfile-based local-assistant
 // check works without a real filesystem. Controls whether the dock sees
 // active local assistants (gateway-only auth, no platform token).
 let mockLockfileAssistants: Array<Record<string, unknown>> = [];
-mock.module("@vellumai/local-mode", () => ({
-  resolveLockfilePaths: () => ["/fake/.vellum.lock.json"],
+mock.module("@mementra/local-mode", () => ({
+  resolveLockfilePaths: () => ["/fake/.mementra.lock.json"],
   getLockfileData: () => ({
     ok: true as const,
     data: { assistants: mockLockfileAssistants, activeAssistant: null },
@@ -72,7 +72,7 @@ mock.module("@vellumai/local-mode", () => ({
 }));
 
 const avatarBitmapMock = mock((_size: number): Buffer | null => null);
-mock.module("@vellumai/electron-desktop/avatar-image", () => ({
+mock.module("@mementra/electron-desktop/avatar-image", () => ({
   avatarBitmap: avatarBitmapMock,
 }));
 
@@ -180,7 +180,7 @@ describe("formatBadge", () => {
 
   test('anything strictly greater than 99 truncates to "99+" before flooring', () => {
     // 99.0001 fails the `count > 99` check and bypasses `Math.floor`,
-    // landing on `"99+"`. This is intentional — Swift Vellum caps at 99
+    // landing on `"99+"`. This is intentional — Swift Mementra caps at 99
     // and matching its cap avoids visual jitter at the boundary.
     expect(formatBadge(99.0001)).toBe("99+");
     expect(formatBadge(99.9)).toBe("99+");
@@ -301,7 +301,7 @@ describe("installDock IPC registration", () => {
     expect(handleRegistrations).toHaveLength(0);
 
     const channels = onRegistrations.map((r) => r.channel);
-    expect(channels.filter((c) => c === "vellum:dock:setBadge")).toHaveLength(
+    expect(channels.filter((c) => c === "mementra:dock:setBadge")).toHaveLength(
       1,
     );
   });
@@ -309,7 +309,7 @@ describe("installDock IPC registration", () => {
   test("the setBadge schema accepts a single number and rejects anything else", () => {
     // GIVEN the setBadge IPC registration
     const schema = onRegistrations.find(
-      (r) => r.channel === "vellum:dock:setBadge",
+      (r) => r.channel === "mementra:dock:setBadge",
     )!.schema;
 
     // WHEN we parse valid and invalid payloads
@@ -324,7 +324,7 @@ describe("installDock IPC registration", () => {
   test("a published badge count is formatted onto the Dock", () => {
     // GIVEN the setBadge IPC handler
     const fn = onRegistrations.find(
-      (r) => r.channel === "vellum:dock:setBadge",
+      (r) => r.channel === "mementra:dock:setBadge",
     )!.fn;
     setBadgeMock.mockClear();
 
@@ -364,7 +364,7 @@ describe("session-token-driven signed-in state", () => {
 
     // AND there is a badge count
     const badgeFn = onRegistrations.find(
-      (r) => r.channel === "vellum:dock:setBadge",
+      (r) => r.channel === "mementra:dock:setBadge",
     )!.fn;
     badgeFn([5]);
     setBadgeMock.mockClear();
@@ -385,7 +385,7 @@ describe("session-token-driven signed-in state", () => {
 
     // AND there is a badge count
     const badgeFn = onRegistrations.find(
-      (r) => r.channel === "vellum:dock:setBadge",
+      (r) => r.channel === "mementra:dock:setBadge",
     )!.fn;
     badgeFn([3]);
     setBadgeMock.mockClear();

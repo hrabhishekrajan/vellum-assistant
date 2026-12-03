@@ -1,14 +1,14 @@
 import { useCallback } from "react";
 
 import { useTranslation } from "@/i18n";
-import { isVellumStaff } from "@/lib/auth/staff";
+import { isMementraStaff } from "@/lib/auth/staff";
 import {
   getRunningChannel,
   isPreviewRequested,
   setPreviewRequested,
 } from "@/lib/preview-channel";
 import { useAuthStore } from "@/stores/auth-store";
-import { Toggle } from "@vellumai/design-library/components/toggle";
+import { Toggle } from "@mementra/design-library/components/toggle";
 
 /**
  * Staff-only switch between the stable and preview builds of this app. It
@@ -24,7 +24,7 @@ export function PreviewUiChannel() {
     window.location.reload();
   }, []);
 
-  if (!isVellumStaff(user)) {
+  if (!isMementraStaff(user)) {
     return null;
   }
 

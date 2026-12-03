@@ -99,7 +99,7 @@ export { flags as ALL_FLAGS };
 
 // -- Env flag override helpers ------------------------------------------------
 
-const VITE_FLAG_PREFIX = "VITE_VELLUM_FLAG_";
+const VITE_FLAG_PREFIX = "VITE_MEMENTRA_FLAG_";
 
 function upperSnakeToKebab(upper: string): string {
   return upper.toLowerCase().replace(/_/g, "-");
@@ -143,9 +143,9 @@ function parseEnvValue(
 function computeEnvFlagOverrides(): Record<string, boolean | string> {
   if (
     typeof window !== "undefined" &&
-    window.__VELLUM_FLAG_OVERRIDES__ != null
+    window.__MEMENTRA_FLAG_OVERRIDES__ != null
   ) {
-    return { ...window.__VELLUM_FLAG_OVERRIDES__ };
+    return { ...window.__MEMENTRA_FLAG_OVERRIDES__ };
   }
 
   const overrides: Record<string, boolean | string> = {};

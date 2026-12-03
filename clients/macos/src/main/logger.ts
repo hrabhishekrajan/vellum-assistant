@@ -1,4 +1,4 @@
 export {
   default,
   getLogFilePaths,
-} from "@vellumai/electron-desktop/app-logger";
+} from "@mementra/electron-desktop/app-logger";

@@ -246,10 +246,10 @@ function extractMessage(data: unknown): string | undefined {
  * again", `rate-limited` → "wait and retry", etc.) instead of a single
  * opaque failure code.
  *
- * Uses the same session auth (cookies + Vellum-Organization-Id header) as all
+ * Uses the same session auth (cookies + Mementra-Organization-Id header) as all
  * other /v1/ routes — no special JWT required.
  *
- * TODO(atlas): Once the Velay WebSocket service supports browser WS upgrades
+ * TODO(atlas): Once the Aria WebSocket service supports browser WS upgrades
  * through the managed gateway, replace this batch call with a streaming
  * connection to WS /v1/stt/stream for live interim transcript feedback.
  */

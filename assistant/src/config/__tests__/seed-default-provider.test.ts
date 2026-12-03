@@ -16,7 +16,7 @@ import {
   test,
 } from "bun:test";
 
-const WORKSPACE_DIR = process.env.VELLUM_WORKSPACE_DIR!;
+const WORKSPACE_DIR = process.env.MEMENTRA_WORKSPACE_DIR!;
 const CONFIG_PATH = join(WORKSPACE_DIR, "config.json");
 
 function ensureTestDir(): void {
@@ -83,13 +83,13 @@ describe("seedInferenceProfiles / llm.defaultProvider", () => {
     invalidateConfigCache();
   });
 
-  test("platform hatch writes vellum", () => {
+  test("platform hatch writes mementra", () => {
     process.env.IS_PLATFORM = "true";
     const llm = seed(
       { llm: { default: { provider: "anthropic" } } },
       { isHatch: true },
     );
-    expect(llm.defaultProvider).toEqual({ provider: "vellum" });
+    expect(llm.defaultProvider).toEqual({ provider: "mementra" });
   });
 
   test("BYOK hatch with an anthropic key writes anthropic", () => {
@@ -137,7 +137,7 @@ describe("seedInferenceProfiles / llm.defaultProvider", () => {
     expect(llm.defaultProvider).toEqual({ provider: "anthropic" });
   });
 
-  test("BYOK hatch that selected a managed connection writes vellum", () => {
+  test("BYOK hatch that selected a managed connection writes mementra", () => {
     const llm = seed(
       {
         llm: {
@@ -147,7 +147,7 @@ describe("seedInferenceProfiles / llm.defaultProvider", () => {
       },
       { isHatch: true, preserveActiveProfile: true },
     );
-    expect(llm.defaultProvider).toEqual({ provider: "vellum" });
+    expect(llm.defaultProvider).toEqual({ provider: "mementra" });
   });
 
   test("a pre-existing defaultProvider survives a platform hatch untouched", () => {

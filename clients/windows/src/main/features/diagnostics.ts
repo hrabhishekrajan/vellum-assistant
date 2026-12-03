@@ -5,24 +5,24 @@ import os from "node:os";
 import type {
   CapabilityModule,
   DesktopCapabilityRegistry,
-} from "@vellumai/electron-desktop/capability-registry";
-import { installDiagnosticsIpc } from "@vellumai/electron-desktop/diagnostics";
-import { installFeatureFlagsIpc } from "@vellumai/electron-desktop/feature-flags";
+} from "@mementra/electron-desktop/capability-registry";
+import { installDiagnosticsIpc } from "@mementra/electron-desktop/diagnostics";
+import { installFeatureFlagsIpc } from "@mementra/electron-desktop/feature-flags";
 import {
   configureFeedback,
   installFeedbackIpc,
   type FeedbackDependencies,
-} from "@vellumai/electron-desktop/feedback";
+} from "@mementra/electron-desktop/feedback";
 import {
   configureSentryMain,
   initSentryMain,
   setShareDiagnostics,
-} from "@vellumai/electron-desktop/sentry";
-import { getSessionToken } from "@vellumai/electron-desktop/session-token-store";
+} from "@mementra/electron-desktop/sentry";
+import { getSessionToken } from "@mementra/electron-desktop/session-token-store";
 import {
   readSetting,
   writeSetting,
-} from "@vellumai/electron-desktop/settings";
+} from "@mementra/electron-desktop/settings";
 
 import { WINDOWS_RELEASE_INFO } from "../app-config";
 import { handle, on } from "../ipc.client";

@@ -5,7 +5,7 @@ import {
   ADMISSION_POLICY_VALUES as ADMISSION_POLICY_VALUES_CONTRACT,
   type AdmissionPolicy,
   isAdmissionPolicy as isAdmissionPolicyContract,
-} from "@vellumai/gateway-client";
+} from "@mementra/gateway-client";
 import { type GatewayDb, getGatewayDb } from "./connection.js";
 import { channelAdmissionPolicy } from "./schema.js";
 import { type ChannelId, isChannelId } from "../channels/types.js";
@@ -19,11 +19,11 @@ import { type ChannelId, isChannelId } from "../channels/types.js";
  * (`no_one`, hard kill switch) to most-permissive (`strangers`, admits any
  * sender).
  *
- * Vocabulary is centralized in `@vellumai/gateway-client` so the gateway
+ * Vocabulary is centralized in `@mementra/gateway-client` so the gateway
  * (storage + kill switch) and the runtime (admission stage) share one
  * canonical type.
  */
-export type { AdmissionPolicy } from "@vellumai/gateway-client";
+export type { AdmissionPolicy } from "@mementra/gateway-client";
 
 export const ADMISSION_POLICY_VALUES: ReadonlyArray<AdmissionPolicy> =
   ADMISSION_POLICY_VALUES_CONTRACT;
@@ -61,7 +61,7 @@ export interface AdmissionPolicyRow {
  * ADMISSION_POLICY_EXEMPT_CHANNELS in `packages/gateway-client`.
  *
  * `phone` is NOT exempt — voice ingress enforces the admission floor.
- * `vellum` / `vellum-shared` / `whatsapp` are NOT exempt: their floors are
+ * `mementra` / `mementra-shared` / `whatsapp` are NOT exempt: their floors are
  * still enforced at runtime, but they are hidden from the configurable UI (see
  * ADMISSION_POLICY_HIDDEN_CHANNELS), so they are intentionally absent here.
  */

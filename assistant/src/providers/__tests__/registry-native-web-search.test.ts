@@ -83,11 +83,11 @@ const openRouterConnection: ProviderConnection = {
   isManaged: false,
 };
 
-const vellumConnection: ProviderConnection = {
-  name: "vellum",
-  provider: "vellum",
+const mementraConnection: ProviderConnection = {
+  name: "mementra",
+  provider: "mementra",
   auth: { type: "platform" },
-  label: "Vellum",
+  label: "Mementra",
   baseUrl: null,
   models: null,
   createdAt: 1,
@@ -172,37 +172,37 @@ describe("resolveProviderFromConnection connection cache TTL", () => {
   });
 });
 
-describe("resolveProviderFromConnection vellum GPU upstream", () => {
+describe("resolveProviderFromConnection mementra GPU upstream", () => {
   beforeEach(() => {
     adapterCalls.length = 0;
     clearConnectionProviderCache();
   });
 
-  test("a GPU model with providerOverride vellum builds an adapter", async () => {
+  test("a GPU model with providerOverride mementra builds an adapter", async () => {
     const adapter = await resolveProviderFromConnection(
-      vellumConnection,
+      mementraConnection,
       makeConfig(),
-      { model: "qwen/qwen3-8b", providerOverride: "vellum" },
+      { model: "qwen/qwen3-8b", providerOverride: "mementra" },
     );
     expect(adapter).not.toBeNull();
     expect(adapterCalls).toHaveLength(1);
     expect(adapterCalls[0].opts).toMatchObject({
       model: "qwen/qwen3-8b",
-      provider: "vellum",
+      provider: "mementra",
     });
   });
 
-  test("providerOverride vellum is a factory id, not an unresolved identity", async () => {
+  test("providerOverride mementra is a factory id, not an unresolved identity", async () => {
     const adapter = await resolveProviderFromConnection(
-      vellumConnection,
+      mementraConnection,
       makeConfig(),
-      { model: "claude-opus-4-8", providerOverride: "vellum" },
+      { model: "claude-opus-4-8", providerOverride: "mementra" },
     );
     expect(adapter).not.toBeNull();
     expect(adapterCalls).toHaveLength(1);
     expect(adapterCalls[0].opts).toMatchObject({
       model: "claude-opus-4-8",
-      provider: "vellum",
+      provider: "mementra",
     });
   });
 });

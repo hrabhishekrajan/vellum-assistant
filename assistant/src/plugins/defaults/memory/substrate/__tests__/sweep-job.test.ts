@@ -10,7 +10,7 @@
  *   - Tool-call response shape mismatch → returns 0 without writes.
  *   - Empty entries are skipped (the model can't pad the buffer).
  *
- * Tests use temp workspaces (mkdtemp) and never touch `~/.vellum/`. Sample
+ * Tests use temp workspaces (mkdtemp) and never touch `~/.mementra/`. Sample
  * content uses generic placeholders (Alice, Bob, user@example.com).
  */
 import {
@@ -38,7 +38,7 @@ import type {
   Provider,
   ProviderResponse,
   SendMessageOptions,
-} from "@vellumai/plugin-api";
+} from "@mementra/plugin-api";
 
 // Provider stub. Each test sets `providerStub` to control the response;
 // `null` simulates "no configured provider".
@@ -49,11 +49,11 @@ const providerCalls: Array<{
 }> = [];
 
 // The sweep imports `getConfiguredProvider` plus the identity reads
-// (`getAssistantName`/`resolveUserName`) from `@vellumai/plugin-api`. Spread the
+// (`getAssistantName`/`resolveUserName`) from `@mementra/plugin-api`. Spread the
 // real contract so the identity reads run (returning null on a missing
 // IDENTITY.md in the temp workspace); override only `getConfiguredProvider`.
-const realPluginApi = await import("@vellumai/plugin-api");
-mock.module("@vellumai/plugin-api", () => ({
+const realPluginApi = await import("@mementra/plugin-api");
+mock.module("@mementra/plugin-api", () => ({
   ...realPluginApi,
   getConfiguredProvider: async () => providerStub,
 }));
@@ -75,22 +75,22 @@ mock.module("../../../../../notifications/emit-signal.js", () => ({
   },
 }));
 
-// Workspace setup — temp dir per test run, pinned via VELLUM_WORKSPACE_DIR
+// Workspace setup — temp dir per test run, pinned via MEMENTRA_WORKSPACE_DIR
 // so `getWorkspaceDir()` resolves to the tmpdir.
 let tmpWorkspace: string;
 let previousWorkspaceEnv: string | undefined;
 
 beforeAll(() => {
   tmpWorkspace = mkdtempSync(join(tmpdir(), "memory-v2-sweep-test-"));
-  previousWorkspaceEnv = process.env.VELLUM_WORKSPACE_DIR;
-  process.env.VELLUM_WORKSPACE_DIR = tmpWorkspace;
+  previousWorkspaceEnv = process.env.MEMENTRA_WORKSPACE_DIR;
+  process.env.MEMENTRA_WORKSPACE_DIR = tmpWorkspace;
 });
 
 afterAll(() => {
   if (previousWorkspaceEnv === undefined) {
-    delete process.env.VELLUM_WORKSPACE_DIR;
+    delete process.env.MEMENTRA_WORKSPACE_DIR;
   } else {
-    process.env.VELLUM_WORKSPACE_DIR = previousWorkspaceEnv;
+    process.env.MEMENTRA_WORKSPACE_DIR = previousWorkspaceEnv;
   }
   rmSync(tmpWorkspace, { recursive: true, force: true });
 });

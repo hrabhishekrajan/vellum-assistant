@@ -37,11 +37,11 @@ const log = getLogger("stt-resolver");
  */
 const MULTILINGUAL_DEFAULT_PROVIDERS: ReadonlySet<SttProviderId> = new Set([
   "deepgram",
-  "vellum",
+  "mementra",
   // Managed Flux resolves an absent language to `flux-general-en` relay-side,
   // so unset is an English pin here too. With "multi" the relay selects
   // `flux-general-multi` and lets Flux detect and code-switch.
-  "vellum-flux",
+  "mementra-flux",
 ] as SttProviderId[]);
 
 /**
@@ -156,13 +156,13 @@ export async function resolveBatchTranscriber(
     throw new SttError("provider-error", reason, { userFacing: true });
   }
 
-  if (provider === "vellum") {
+  if (provider === "mementra") {
     // Managed batch rides the platform's speech proxy, which forwards the
     // language to Deepgram server-side. A platform build predating that
     // field ignores it rather than failing, so the daemon can send one
     // before the platform side deploys.
-    return (await sttProviderKeyResolves("vellum"))
-      ? createDaemonBatchTranscriber(null, "vellum", language)
+    return (await sttProviderKeyResolves("mementra"))
+      ? createDaemonBatchTranscriber(null, "mementra", language)
       : null;
   }
 
@@ -523,7 +523,7 @@ export async function resolveStreamingTranscriber(
     ? null
     : await getProviderKeyAsync(credentialProviderName);
   if (managed) {
-    if (!(await sttProviderKeyResolves("vellum"))) {
+    if (!(await sttProviderKeyResolves("mementra"))) {
       return null;
     }
   } else if (!apiKey) {
@@ -656,8 +656,8 @@ async function createStreamingTranscriber(
         ...(options.diarize ? { diarize: true } : {}),
       });
     }
-    case "vellum": {
-      // Managed speech dials the GATEWAY's speech relay (velay contact is
+    case "mementra": {
+      // Managed speech dials the GATEWAY's speech relay (aria contact is
       // gateway-only); the apiKey argument is unused. Diarization is
       // unsupported (not in the relay's param allowlist) and silently
       // ignored, matching Gemini/Whisper — as is utteranceEndMs (the relay
@@ -667,25 +667,25 @@ async function createStreamingTranscriber(
       // connection (API key + assistant ID) is checkable locally — gate
       // here so preflight reports "connect your account" instead of
       // resolving a transcriber whose dial is doomed.
-      const { vellumManagedSpeechAvailable } =
-        await import("./vellum-managed.js");
-      if (!(await vellumManagedSpeechAvailable())) {
+      const { mementraManagedSpeechAvailable } =
+        await import("./mementra-managed.js");
+      if (!(await mementraManagedSpeechAvailable())) {
         return null;
       }
       const { resolveSpeechRelayConnection } =
-        await import("./vellum-speech-relay-connection.js");
+        await import("./mementra-speech-relay-connection.js");
       const connection = await resolveSpeechRelayConnection();
       if (!connection) {
         return null;
       }
-      const { VellumManagedRealtimeTranscriber } =
-        await import("./vellum-managed-realtime.js");
-      return new VellumManagedRealtimeTranscriber(connection, {
+      const { MementraManagedRealtimeTranscriber } =
+        await import("./mementra-managed-realtime.js");
+      return new MementraManagedRealtimeTranscriber(connection, {
         sampleRate: options.sampleRate,
         // `language` IS in the relay's param allowlist, and the relay pins
         // the STT model to nova-3 server-side, so "multi" code-switching
         // needs nothing from the platform, only this forward. Source:
-        // vellum-assistant-platform: velay/internal/velay/deepgram.go
+        // mementra-assistant-platform: aria/internal/aria/deepgram.go
         // (deepgramSTTParams allowlist; deepgramSTTModel pin).
         ...(options.language ? { language: options.language } : {}),
         ...(options.utteranceBoundaryFinals
@@ -693,14 +693,14 @@ async function createStreamingTranscriber(
           : {}),
       });
     }
-    case "vellum-flux": {
-      // Managed Flux: same relay as `vellum`, but the STT v2 endpoint with
+    case "mementra-flux": {
+      // Managed Flux: same relay as `mementra`, but the STT v2 endpoint with
       // `contract=flux` so the turn events arrive intact instead of being
       // translated into the released v1 Deepgram dialect. Gated on the local
-      // platform connection for the same reason as `vellum` above.
-      const { vellumManagedSpeechAvailable } =
-        await import("./vellum-managed.js");
-      if (!(await vellumManagedSpeechAvailable())) {
+      // platform connection for the same reason as `mementra` above.
+      const { mementraManagedSpeechAvailable } =
+        await import("./mementra-managed.js");
+      if (!(await mementraManagedSpeechAvailable())) {
         return null;
       }
       // The relay maps the language onto a Flux model and refuses the dial
@@ -718,14 +718,14 @@ async function createStreamingTranscriber(
         return null;
       }
       const { resolveSpeechRelayConnection } =
-        await import("./vellum-speech-relay-connection.js");
+        await import("./mementra-speech-relay-connection.js");
       const connection = await resolveSpeechRelayConnection();
       if (!connection) {
         return null;
       }
-      const { VellumManagedFluxRealtimeTranscriber } =
-        await import("./vellum-managed-flux-realtime.js");
-      return new VellumManagedFluxRealtimeTranscriber(connection, {
+      const { MementraManagedFluxRealtimeTranscriber } =
+        await import("./mementra-managed-flux-realtime.js");
+      return new MementraManagedFluxRealtimeTranscriber(connection, {
         sampleRate: options.sampleRate,
         // The relay picks `flux-general-en` or `flux-general-multi` from
         // this, so it is the only lever over the Flux model from here.
@@ -778,12 +778,12 @@ async function createStreamingTranscriber(
  */
 /**
  * Human-readable reason for a credential gap, aware that connection-based
- * providers (vellum) are fixed by connecting the platform account, not by
+ * providers (mementra) are fixed by connecting the platform account, not by
  * entering an API key.
  */
 export function sttCredentialGapReason(credentialProviderName: string): string {
-  if (credentialProviderName === "vellum") {
-    return "No Vellum platform connection for managed speech — run 'assistant platform connect'";
+  if (credentialProviderName === "mementra") {
+    return "No Mementra platform connection for managed speech — run 'assistant platform connect'";
   }
   return `No API key configured for credential provider "${credentialProviderName}"`;
 }
@@ -791,11 +791,11 @@ export function sttCredentialGapReason(credentialProviderName: string): string {
 export async function sttProviderKeyResolves(
   credentialProviderName: string,
 ): Promise<boolean> {
-  // vellum has no stored API key — the platform connection is the credential.
-  if (credentialProviderName === "vellum") {
-    const { vellumManagedSpeechAvailable } =
-      await import("./vellum-managed.js");
-    return vellumManagedSpeechAvailable();
+  // mementra has no stored API key — the platform connection is the credential.
+  if (credentialProviderName === "mementra") {
+    const { mementraManagedSpeechAvailable } =
+      await import("./mementra-managed.js");
+    return mementraManagedSpeechAvailable();
   }
   return (await getProviderKeyAsync(credentialProviderName)) !== undefined;
 }

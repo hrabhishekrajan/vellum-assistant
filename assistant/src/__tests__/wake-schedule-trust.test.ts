@@ -121,14 +121,14 @@ describe("an owner-authored defer on a guardian-owned conversation", () => {
     expect(gateDecision(options.trustContext, "host")).toBe("proceed");
   });
 
-  test("the internal vellum channel counts as guardian-owned", () => {
-    createConversation({ id: "conv-vellum" });
-    setConversationOriginChannelIfUnset("conv-vellum", "vellum");
+  test("the internal mementra channel counts as guardian-owned", () => {
+    createConversation({ id: "conv-mementra" });
+    setConversationOriginChannelIfUnset("conv-mementra", "mementra");
 
     expect(
       buildWakeScheduleOptions(
-        { ...OWNER_WAKE_JOB, createdFromConversationId: "conv-vellum" },
-        "conv-vellum",
+        { ...OWNER_WAKE_JOB, createdFromConversationId: "conv-mementra" },
+        "conv-mementra",
       ),
     ).toHaveProperty("trustContext", INTERNAL_GUARDIAN_TRUST_CONTEXT);
   });

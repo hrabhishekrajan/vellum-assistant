@@ -1,1 +1,1 @@
-export * from "@vellumai/electron-desktop/windows";
+export * from "@mementra/electron-desktop/windows";

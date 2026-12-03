@@ -3,8 +3,8 @@ import type {
   Provider,
   ProviderResponse,
   ToolUseContent,
-} from "@vellumai/plugin-api";
-import { getConfiguredProvider } from "@vellumai/plugin-api";
+} from "@mementra/plugin-api";
+import { getConfiguredProvider } from "@mementra/plugin-api";
 
 import type {
   RecallMetadata,

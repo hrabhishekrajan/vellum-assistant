@@ -12,7 +12,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 
 // Bun's os.homedir() ignores runtime HOME changes, so mock it (via the shared
-// helper) to keep production-path tests off the real ~/.vellum.
+// helper) to keep production-path tests off the real ~/.mementra.
 let fakeHome: string | undefined;
 await mockOsHomedir((realHomedir) => () => fakeHome ?? realHomedir());
 
@@ -28,8 +28,8 @@ const UUID_RE =
 
 const restoreEnv = snapshotEnv([
   "XDG_CONFIG_HOME",
-  "VELLUM_ENVIRONMENT",
-  "VELLUM_DEVICE_ID",
+  "MEMENTRA_ENVIRONMENT",
+  "MEMENTRA_DEVICE_ID",
 ]);
 
 describe("getOrCreateHostDeviceId", () => {
@@ -37,13 +37,13 @@ describe("getOrCreateHostDeviceId", () => {
   let deviceFile: string;
 
   beforeEach(() => {
-    delete process.env.VELLUM_DEVICE_ID;
+    delete process.env.MEMENTRA_DEVICE_ID;
     tempHome = mkdtempSync(join(tmpdir(), "cli-device-id-test-"));
     process.env.XDG_CONFIG_HOME = tempHome;
-    // Non-prod so the resolver targets $XDG_CONFIG_HOME/vellum-dev/
-    // instead of the real ~/.config/vellum/.
-    process.env.VELLUM_ENVIRONMENT = "dev";
-    deviceFile = join(tempHome, "vellum-dev", "device.json");
+    // Non-prod so the resolver targets $XDG_CONFIG_HOME/mementra-dev/
+    // instead of the real ~/.config/mementra/.
+    process.env.MEMENTRA_ENVIRONMENT = "dev";
+    deviceFile = join(tempHome, "mementra-dev", "device.json");
     resetHostDeviceIdCache();
   });
 
@@ -64,7 +64,7 @@ describe("getOrCreateHostDeviceId", () => {
   });
 
   test("returns the existing deviceId without rewriting the file", () => {
-    mkdirSync(join(tempHome, "vellum-dev"), { recursive: true });
+    mkdirSync(join(tempHome, "mementra-dev"), { recursive: true });
     writeFileSync(deviceFile, JSON.stringify({ deviceId: "existing-id" }));
     const before = statSync(deviceFile).mtimeMs;
 
@@ -88,7 +88,7 @@ describe("getOrCreateHostDeviceId", () => {
   });
 
   test("preserves unrelated fields when adding deviceId", () => {
-    mkdirSync(join(tempHome, "vellum-dev"), { recursive: true });
+    mkdirSync(join(tempHome, "mementra-dev"), { recursive: true });
     writeFileSync(deviceFile, JSON.stringify({ other: "kept", deviceId: "" }));
 
     const id = getOrCreateHostDeviceId();
@@ -99,15 +99,15 @@ describe("getOrCreateHostDeviceId", () => {
     expect(parsed.deviceId).toBe(id);
   });
 
-  test("VELLUM_DEVICE_ID env var wins and skips file access", () => {
-    process.env.VELLUM_DEVICE_ID = "env-device-id";
+  test("MEMENTRA_DEVICE_ID env var wins and skips file access", () => {
+    process.env.MEMENTRA_DEVICE_ID = "env-device-id";
 
     expect(getOrCreateHostDeviceId()).toBe("env-device-id");
     expect(existsSync(deviceFile)).toBe(false);
   });
 
   test("malformed JSON regenerates without throwing", () => {
-    mkdirSync(join(tempHome, "vellum-dev"), { recursive: true });
+    mkdirSync(join(tempHome, "mementra-dev"), { recursive: true });
     writeFileSync(deviceFile, "{not json");
 
     const id = getOrCreateHostDeviceId();
@@ -123,12 +123,12 @@ describe("getOrCreateHostDeviceId (production)", () => {
   let deviceFile: string;
 
   beforeEach(() => {
-    delete process.env.VELLUM_DEVICE_ID;
+    delete process.env.MEMENTRA_DEVICE_ID;
     tempHome = mkdtempSync(join(tmpdir(), "cli-device-id-prod-test-"));
     fakeHome = tempHome;
     process.env.XDG_CONFIG_HOME = join(tempHome, ".config");
-    process.env.VELLUM_ENVIRONMENT = "production";
-    deviceFile = join(tempHome, ".vellum", "device.json");
+    process.env.MEMENTRA_ENVIRONMENT = "production";
+    deviceFile = join(tempHome, ".mementra", "device.json");
     resetHostDeviceIdCache();
   });
 
@@ -139,7 +139,7 @@ describe("getOrCreateHostDeviceId (production)", () => {
     resetHostDeviceIdCache();
   });
 
-  test("creates device.json in the shared ~/.vellum dir", () => {
+  test("creates device.json in the shared ~/.mementra dir", () => {
     const id = getOrCreateHostDeviceId();
 
     expect(id).toMatch(UUID_RE);
@@ -147,8 +147,8 @@ describe("getOrCreateHostDeviceId (production)", () => {
     expect(JSON.parse(readFileSync(deviceFile, "utf-8")).deviceId).toBe(id);
   });
 
-  test("reuses an existing ~/.vellum/device.json", () => {
-    mkdirSync(join(tempHome, ".vellum"), { recursive: true });
+  test("reuses an existing ~/.mementra/device.json", () => {
+    mkdirSync(join(tempHome, ".mementra"), { recursive: true });
     writeFileSync(deviceFile, JSON.stringify({ deviceId: "shared-prod-id" }));
 
     expect(getOrCreateHostDeviceId()).toBe("shared-prod-id");

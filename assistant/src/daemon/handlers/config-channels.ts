@@ -1,8 +1,8 @@
 import { randomBytes } from "node:crypto";
 
-import type { GuardianDelivery } from "@vellumai/gateway-client";
-import { hashVerificationSecret } from "@vellumai/gateway-client";
-import { MarkChannelRevokedIpcResponseSchema } from "@vellumai/gateway-client/gateway-ipc-contracts";
+import type { GuardianDelivery } from "@mementra/gateway-client";
+import { hashVerificationSecret } from "@mementra/gateway-client";
+import { MarkChannelRevokedIpcResponseSchema } from "@mementra/gateway-client/gateway-ipc-contracts";
 import { z } from "zod";
 
 import { startVerificationCall } from "../../calls/call-domain.js";

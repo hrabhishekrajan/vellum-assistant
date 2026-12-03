@@ -129,7 +129,7 @@ function listDeliveries(requestId: string): SimGuardianDelivery[] {
 const TEST_BEARER_TOKEN = "test-token";
 
 /**
- * Reset test state and return the vellum anchor principal ID.
+ * Reset test state and return the mementra anchor principal ID.
  * Guardian bindings created in tests must use this principal so the
  * assistant-anchored resolution check in access-request-helper passes.
  */
@@ -151,17 +151,17 @@ function resetState(): string {
     reason: "mock",
     deliveryResults: [],
   };
-  // Seed the vellum anchor binding in the gateway list (gateway does this at
+  // Seed the mementra anchor binding in the gateway list (gateway does this at
   // startup in production). The DB write mirrors it for any local INFO reads.
-  const principalId = `vellum-principal-${crypto.randomUUID()}`;
+  const principalId = `mementra-principal-${crypto.randomUUID()}`;
   seedGatewayGuardian({
-    channelType: "vellum",
+    channelType: "mementra",
     address: principalId,
     principalId,
     displayName: principalId,
   });
   createGuardianBinding({
-    channel: "vellum",
+    channel: "mementra",
     guardianExternalUserId: principalId,
     guardianDeliveryChatId: "local",
     guardianPrincipalId: principalId,
@@ -407,7 +407,7 @@ describe("non-member access request notification", () => {
   });
 
   test("access request is created with self-healed principal even without same-channel guardian binding", async () => {
-    // No guardian binding on any channel — self-heal creates a vellum binding
+    // No guardian binding on any channel — self-heal creates a mementra binding
     // so the access_request (now decisionable) has a guardianPrincipalId.
     const req = buildInboundRequest();
     const resp = await handleChannelInbound(req, undefined, TEST_BEARER_TOKEN);
@@ -434,15 +434,15 @@ describe("non-member access request notification", () => {
       kind: "access_request",
     });
     expect(pending.length).toBe(1);
-    // Self-heal bootstraps a vellum binding — guardianExternalUserId is now set
+    // Self-heal bootstraps a mementra binding — guardianExternalUserId is now set
     expect(pending[0].guardianExternalUserId).toBeDefined();
     expect(pending[0].guardianPrincipalId).toBeDefined();
   });
 
-  test("non-source-channel binding falls back to vellum anchor for Telegram access request", async () => {
+  test("non-source-channel binding falls back to mementra anchor for Telegram access request", async () => {
     // Only a voice guardian binding exists — no Telegram binding.
     // Since cross-channel fallback was removed, the access request resolves
-    // to the assistant's vellum anchor identity instead.
+    // to the assistant's mementra anchor identity instead.
     seedGatewayGuardian({
       channelType: "phone",
       address: "guardian-voice-user",
@@ -470,10 +470,10 @@ describe("non-member access request notification", () => {
       string,
       unknown
     >;
-    // Falls back to vellum anchor, not the phone binding
-    expect(payload.guardianBindingChannel).toBe("vellum");
+    // Falls back to mementra anchor, not the phone binding
+    expect(payload.guardianBindingChannel).toBe("mementra");
 
-    // Guardian request uses the vellum anchor identity
+    // Guardian request uses the mementra anchor identity
     const pending = listRequests({
       status: "pending",
       requesterExternalUserId: "user-unknown-456",
@@ -550,7 +550,7 @@ describe("access-request-helper unit tests", () => {
       kind: "access_request",
     });
     expect(pending.length).toBe(1);
-    // Self-heal bootstraps a vellum binding
+    // Self-heal bootstraps a mementra binding
     expect(pending[0].guardianExternalUserId).toBeDefined();
     expect(pending[0].guardianPrincipalId).toBeDefined();
 
@@ -558,7 +558,7 @@ describe("access-request-helper unit tests", () => {
     expect(emitSignalCalls.length).toBe(1);
   });
 
-  test("notifyGuardianOfAccessRequest falls back to assistant-anchored vellum identity when source-channel binding is missing", async () => {
+  test("notifyGuardianOfAccessRequest falls back to assistant-anchored mementra identity when source-channel binding is missing", async () => {
     // Only voice binding exists
     seedGatewayGuardian({
       channelType: "phone",
@@ -595,7 +595,7 @@ describe("access-request-helper unit tests", () => {
       string,
       unknown
     >;
-    expect(payload.guardianBindingChannel).toBe("vellum");
+    expect(payload.guardianBindingChannel).toBe("mementra");
   });
 
   test("an email access request routes to every channel the guardian is connected on", async () => {
@@ -646,7 +646,7 @@ describe("access-request-helper unit tests", () => {
     expect(emitSignalCalls[0].routingIntent).toBe("single_channel");
   });
 
-  test("notifyGuardianOfAccessRequest prefers source-channel binding over vellum anchor", async () => {
+  test("notifyGuardianOfAccessRequest prefers source-channel binding over mementra anchor", async () => {
     // Both Telegram and voice bindings exist with the anchor principal
     seedGatewayGuardian({
       channelType: "telegram",
@@ -689,7 +689,7 @@ describe("access-request-helper unit tests", () => {
       kind: "access_request",
     });
     expect(pending.length).toBe(1);
-    // Should use the Telegram binding, not the vellum anchor
+    // Should use the Telegram binding, not the mementra anchor
     expect(pending[0].guardianExternalUserId).toBe("guardian-tg");
 
     const payload = emitSignalCalls[0].contextPayload as Record<
@@ -700,7 +700,7 @@ describe("access-request-helper unit tests", () => {
   });
 
   test("notifyGuardianOfAccessRequest resolves the source-channel guardian from the gateway delivery", async () => {
-    // Gateway delivery serves a telegram guardian matching the vellum anchor.
+    // Gateway delivery serves a telegram guardian matching the mementra anchor.
     seedGatewayGuardian({
       channelType: "telegram",
       address: "guardian-tg",
@@ -740,8 +740,8 @@ describe("access-request-helper unit tests", () => {
     expect(payload.guardianBindingChannel).toBe("telegram");
   });
 
-  test("notifyGuardianOfAccessRequest resolves the vellum anchor from the gateway delivery", async () => {
-    // Only the vellum anchor (seeded in resetState) is served by the gateway.
+  test("notifyGuardianOfAccessRequest resolves the mementra anchor from the gateway delivery", async () => {
+    // Only the mementra anchor (seeded in resetState) is served by the gateway.
     const result = await notifyGuardianOfAccessRequest({
       sourceChannel: "telegram",
       conversationExternalId: "chat-123",
@@ -756,14 +756,14 @@ describe("access-request-helper unit tests", () => {
       kind: "access_request",
     });
     expect(pending.length).toBe(1);
-    // Decidable via the gateway-served vellum anchor principal.
+    // Decidable via the gateway-served mementra anchor principal.
     expect(pending[0].guardianPrincipalId).toBe(anchorPrincipalId);
 
     const payload = emitSignalCalls[0].contextPayload as Record<
       string,
       unknown
     >;
-    expect(payload.guardianBindingChannel).toBe("vellum");
+    expect(payload.guardianBindingChannel).toBe("mementra");
   });
 
   test("notifyGuardianOfAccessRequest does not create a decisionable request when the gateway delivery is empty", async () => {
@@ -870,8 +870,8 @@ describe("access-request-helper unit tests", () => {
       reason: "ok",
       deliveryResults: [
         {
-          channel: "vellum",
-          destination: "vellum",
+          channel: "mementra",
+          destination: "mementra",
           status: "sent",
           conversationId: "conv-guardian-access-request",
         },
@@ -898,22 +898,22 @@ describe("access-request-helper unit tests", () => {
     await flushAsyncAccessRequestBookkeeping();
 
     const deliveries = listDeliveries(result.requestId);
-    const vellum = deliveries.find((d) => d.destinationChannel === "vellum");
+    const mementra = deliveries.find((d) => d.destinationChannel === "mementra");
     const telegram = deliveries.find(
       (d) => d.destinationChannel === "telegram",
     );
 
-    expect(vellum).toBeDefined();
-    expect(vellum!.destinationConversationId).toBe(
+    expect(mementra).toBeDefined();
+    expect(mementra!.destinationConversationId).toBe(
       "conv-guardian-access-request",
     );
-    expect(vellum!.status).toBe("sent");
+    expect(mementra!.status).toBe("sent");
     expect(telegram).toBeDefined();
     expect(telegram!.destinationChatId).toBe("guardian-chat-123");
     expect(telegram!.status).toBe("sent");
   });
 
-  test("notifyGuardianOfAccessRequest skips vellum fallback for same-channel-only routing (telegram)", async () => {
+  test("notifyGuardianOfAccessRequest skips mementra fallback for same-channel-only routing (telegram)", async () => {
     // Set up a telegram guardian binding with the anchor principal so
     // guardianResolutionSource resolves to "source-channel-contact" and
     // sameChannelOnly is true.
@@ -932,7 +932,7 @@ describe("access-request-helper unit tests", () => {
     });
 
     mockEmitResult = {
-      signalId: "sig-no-vellum",
+      signalId: "sig-no-mementra",
       deduplicated: false,
       dispatched: true,
       reason: "telegram-only",
@@ -960,13 +960,13 @@ describe("access-request-helper unit tests", () => {
     await flushAsyncAccessRequestBookkeeping();
 
     const deliveries = listDeliveries(result.requestId);
-    const vellum = deliveries.find((d) => d.destinationChannel === "vellum");
+    const mementra = deliveries.find((d) => d.destinationChannel === "mementra");
     const telegram = deliveries.find(
       (d) => d.destinationChannel === "telegram",
     );
 
-    // Guardian IS verified on telegram → sameChannelOnly, no vellum fallback
-    expect(vellum).toBeUndefined();
+    // Guardian IS verified on telegram → sameChannelOnly, no mementra fallback
+    expect(mementra).toBeUndefined();
     expect(telegram).toBeDefined();
     expect(telegram!.destinationChatId).toBe("guardian-chat-456");
     expect(telegram!.status).toBe("sent");

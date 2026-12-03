@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The `cli/` package (`@vellumai/cli`) manages the **lifecycle of Vellum assistant instances** — creating, starting, stopping, connecting to, and deleting them. Commands here operate on or across instances and typically require specifying which assistant to target.
+The `cli/` package (`@mementra/cli`) manages the **lifecycle of Mementra assistant instances** — creating, starting, stopping, connecting to, and deleting them. Commands here operate on or across instances and typically require specifying which assistant to target.
 
 This contrasts with `assistant/src/cli/`, where commands are scoped to a **single running assistant** and operate on its local state (config, memory, contacts, etc.).
 
@@ -12,7 +12,7 @@ Commands here operate on or across **assistant instances** — creating, startin
 
 For commands scoped to a **single running assistant's** local state (config, memory, contacts), see `assistant/src/cli/AGENTS.md`.
 
-Examples: `hatch`, `wake`, `sleep`, `retire`, `ps`, `ssh` belong here. `config`, `memory` belong in `assistant/src/cli/`. Contact ACL writes belong on `gateway contacts` (via `vellum exec --service gateway`), not on `assistant contacts` or `vellum gateway`.
+Examples: `hatch`, `wake`, `sleep`, `retire`, `ps`, `ssh` belong here. `config`, `memory` belong in `assistant/src/cli/`. Contact ACL writes belong on `gateway contacts` (via `mementra exec --service gateway`), not on `assistant contacts` or `mementra gateway`.
 
 ## Assistant targeting convention
 
@@ -26,7 +26,7 @@ Use the shared helpers from `lib/assistant-config` instead of hand-rolled lookup
 
 Use `parseAssistantTargetArg()` from `lib/assistant-target-args` when parsing command arguments that may contain an unquoted multi-word display name. Do not store raw display names in `activeAssistant`; persist the resolved `assistantId`.
 
-New or modified destructive lifecycle commands must be explicit and safe. A command that deletes, retires, archives, or removes assistant state must print the resolved assistant identity before acting and require an interactive confirmation, with a documented `--yes` bypass only for automation or higher-level clients that already own confirmation. Do not expose destructive lifecycle actions as `vellum client` slash commands.
+New or modified destructive lifecycle commands must be explicit and safe. A command that deletes, retires, archives, or removes assistant state must print the resolved assistant identity before acting and require an interactive confirmation, with a documented `--yes` bypass only for automation or higher-level clients that already own confirmation. Do not expose destructive lifecycle actions as `mementra client` slash commands.
 
 ## Conventions
 
@@ -53,25 +53,25 @@ Every command must have high-quality `--help` output. Follow the same standards 
 
 ## Boundary: No integration-specific references
 
-The CLI is a generic lifecycle manager. It must **never** contain references to specific skills, integrations, or features (e.g. "Meet", "Slack", "Telegram"). Environment variables, volume mounts, and device passthroughs defined here must use generic names (e.g. `VELLUM_AVATAR_DEVICE`, not `VELLUM_MEET_AVATAR_DEVICE`). The skill that uses a resource decides how to interpret it — the CLI just passes it through.
+The CLI is a generic lifecycle manager. It must **never** contain references to specific skills, integrations, or features (e.g. "Meet", "Slack", "Telegram"). Environment variables, volume mounts, and device passthroughs defined here must use generic names (e.g. `MEMENTRA_AVATAR_DEVICE`, not `MEMENTRA_MEET_AVATAR_DEVICE`). The skill that uses a resource decides how to interpret it — the CLI just passes it through.
 
 Cross-package imports into `skills/` are forbidden. The CLI is distributed as an npm package; anything outside `cli/` is not included in the tarball and will fail to resolve at runtime.
 
-Workspace packages that `cli/src` never imports may still be listed in `package.json` `dependencies` and `bundledDependencies` when a bundled dependency depends on them (for example `@vellumai/avatar-manifest`, pulled in by `@vellumai/local-mode`); `bundledDependencies` only nests a `file:` dep when it is a direct dependency of the CLI.
+Workspace packages that `cli/src` never imports may still be listed in `package.json` `dependencies` and `bundledDependencies` when a bundled dependency depends on them (for example `@mementra/avatar-manifest`, pulled in by `@mementra/local-mode`); `bundledDependencies` only nests a `file:` dep when it is a direct dependency of the CLI.
 
-## Boundary: No `.vellum/` directory access
+## Boundary: No `.mementra/` directory access
 
-The CLI must **never** read from or write to the `.vellum/` directory (e.g. `~/.vellum/protected/`, `<instanceDir>/.vellum/`). That directory structure is an **assistant daemon / gateway implementation detail**. The CLI's job is to spawn those processes and pass configuration via environment variables — not to reach into their internal storage.
+The CLI must **never** read from or write to the `.mementra/` directory (e.g. `~/.mementra/protected/`, `<instanceDir>/.mementra/`). That directory structure is an **assistant daemon / gateway implementation detail**. The CLI's job is to spawn those processes and pass configuration via environment variables — not to reach into their internal storage.
 
 The local signing key is host-owned state in `resources.signingKey`. The CLI injects it into both services as `ACTOR_TOKEN_SIGNING_KEY`. Wake, local upgrade and recovery must use `resolveExistingLocalSigningKey()`; ordinary lifecycle operations never generate replacement signing keys. Explicit `wake --repair-guardian` may replace an unresolvable key after warning that clients must authenticate again; stop both services and persist the host key before restarting. Renderer updates cannot write resources or secrets.
 
-**Read-only compatibility exception:** the shared resolver checks the existing instance-scoped `.vellum/protected/actor-token-signing-key` and `.vellum/workspace/deprecated/actor-token-signing-key` as migration sources. When no host key exists, matching legacy copies can backfill the host entry before startup. A valid host key is authoritative over legacy files. Missing, unreadable, malformed or conflicting migration material stops ordinary operations without rotation. Do not add new writes to those legacy locations or duplicate resolution logic in lifecycle commands.
+**Read-only compatibility exception:** the shared resolver checks the existing instance-scoped `.mementra/protected/actor-token-signing-key` and `.mementra/workspace/deprecated/actor-token-signing-key` as migration sources. When no host key exists, matching legacy copies can backfill the host entry before startup. A valid host key is authoritative over legacy files. Missing, unreadable, malformed or conflicting migration material stops ordinary operations without rotation. Do not add new writes to those legacy locations or duplicate resolution logic in lifecycle commands.
 
-**Exception: `~/.vellum/device.json`.** That file is the machine-wide shared device-identity file, co-owned by the Electron main process, the host-mode assistant, and the CLI (see `packages/electron-desktop/src/device-id.ts`). The boundary rule covers daemon/gateway-internal state (e.g. `~/.vellum/protected/`, instance dirs), not this file.
+**Exception: `~/.mementra/device.json`.** That file is the machine-wide shared device-identity file, co-owned by the Electron main process, the host-mode assistant, and the CLI (see `packages/electron-desktop/src/device-id.ts`). The boundary rule covers daemon/gateway-internal state (e.g. `~/.mementra/protected/`, instance dirs), not this file.
 
 ## Process liveness
 
-Use `resolveProcessState()` from `lib/process.ts` when checking whether a daemon or gateway should be (re)started. It combines PID existence with an HTTP `/healthz` probe, a readiness grace period, and a [`isVellumProcess()`](https://man7.org/linux/man-pages/man1/ps.1.html) guard against PID reuse — see the function's JSDoc for the full flow.
+Use `resolveProcessState()` from `lib/process.ts` when checking whether a daemon or gateway should be (re)started. It combines PID existence with an HTTP `/healthz` probe, a readiness grace period, and a [`isMementraProcess()`](https://man7.org/linux/man-pages/man1/ps.1.html) guard against PID reuse — see the function's JSDoc for the full flow.
 
 Reserve `isProcessAlive()` for teardown paths (`sleep`, `retire`) where you need to kill a process regardless of its health.
 
@@ -99,4 +99,4 @@ The assistant container's root (`/`) holds per-container ephemeral and persisten
 
 **Container security posture**: the assistant container runs as a non-root user (UID 1001) with no elevated capabilities — `--privileged`, `--cap-add`, and `--security-opt` overrides are not used; the host Docker socket is not bind-mounted; default Docker seccomp and AppArmor profiles remain active. Do not add elevated capabilities without a concrete runtime requirement.
 
-**Backup paths in Docker mode**: backups land on the workspace volume (`VELLUM_BACKUP_DIR` defaults to `/workspace/.backups/`, key at `VELLUM_BACKUP_KEY_PATH` defaults to `/workspace/.backup.key`), so workspace-volume destruction loses both data and backups.
+**Backup paths in Docker mode**: backups land on the workspace volume (`MEMENTRA_BACKUP_DIR` defaults to `/workspace/.backups/`, key at `MEMENTRA_BACKUP_KEY_PATH` defaults to `/workspace/.backup.key`), so workspace-volume destruction loses both data and backups.

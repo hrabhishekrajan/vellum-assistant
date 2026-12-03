@@ -14,24 +14,24 @@ interface ImportMetaEnv {
    * Sentry DSN for browser error reporting. Injected by CI/CD pipeline.
    *
    * DSN-selection contract: the shared clients/web bundle resolves its Sentry
-   * DSN per host — web → `VITE_SENTRY_DSN` (vellum-assistant-web), macOS
-   * Electron → `VITE_SENTRY_DSN_MACOS` (vellum-assistant-macos), Windows
-   * Electron → `VITE_SENTRY_DSN_WINDOWS` (vellum-assistant-windows), Linux
-   * Electron → `VITE_SENTRY_DSN_LINUX` (vellum-assistant-linux), iOS →
-   * `VITE_SENTRY_DSN_IOS` (vellum-assistant-ios), Android →
-   * `VITE_SENTRY_DSN_ANDROID` (vellum-assistant-android). The runtime selector
+   * DSN per host — web → `VITE_SENTRY_DSN` (mementra-assistant-web), macOS
+   * Electron → `VITE_SENTRY_DSN_MACOS` (mementra-assistant-macos), Windows
+   * Electron → `VITE_SENTRY_DSN_WINDOWS` (mementra-assistant-windows), Linux
+   * Electron → `VITE_SENTRY_DSN_LINUX` (mementra-assistant-linux), iOS →
+   * `VITE_SENTRY_DSN_IOS` (mementra-assistant-ios), Android →
+   * `VITE_SENTRY_DSN_ANDROID` (mementra-assistant-android). The runtime selector
    * (`resolveDsn` in `sentry-init.ts`) reads these per host.
    */
   readonly VITE_SENTRY_DSN?: string;
-  /** Sentry DSN for the macOS Electron renderer (vellum-assistant-macos). See DSN-selection contract above. */
+  /** Sentry DSN for the macOS Electron renderer (mementra-assistant-macos). See DSN-selection contract above. */
   readonly VITE_SENTRY_DSN_MACOS?: string;
-  /** Sentry DSN for the Windows Electron renderer (vellum-assistant-windows). See DSN-selection contract above. */
+  /** Sentry DSN for the Windows Electron renderer (mementra-assistant-windows). See DSN-selection contract above. */
   readonly VITE_SENTRY_DSN_WINDOWS?: string;
-  /** Sentry DSN for the Linux Electron renderer (vellum-assistant-linux). See DSN-selection contract above. */
+  /** Sentry DSN for the Linux Electron renderer (mementra-assistant-linux). See DSN-selection contract above. */
   readonly VITE_SENTRY_DSN_LINUX?: string;
-  /** Sentry DSN for the iOS webview (vellum-assistant-ios). See DSN-selection contract above. */
+  /** Sentry DSN for the iOS webview (mementra-assistant-ios). See DSN-selection contract above. */
   readonly VITE_SENTRY_DSN_IOS?: string;
-  /** Sentry DSN for the Android webview (vellum-assistant-android). See DSN-selection contract above. */
+  /** Sentry DSN for the Android webview (mementra-assistant-android). See DSN-selection contract above. */
   readonly VITE_SENTRY_DSN_ANDROID?: string;
   /** Sentry environment tag (e.g. "production", "staging"). */
   readonly VITE_SENTRY_ENVIRONMENT?: string;
@@ -42,9 +42,9 @@ interface ImportMetaEnv {
    */
   readonly VITE_SESSION_REPLAY_APP_ID?: string;
   /**
-   * Root hostname shared across Vellum subdomains, with a leading dot (e.g.
-   * `.vellum.ai`). Used as the session-replay cookie scope (`rootHostname`).
-   * Defaults to `.vellum.ai` when unset. The Electron main process reads the
+   * Root hostname shared across Mementra subdomains, with a leading dot (e.g.
+   * `.mementra.ai`). Used as the session-replay cookie scope (`rootHostname`).
+   * Defaults to `.mementra.ai` when unset. The Electron main process reads the
    * same var via `process.env` at build time (see `electron.vite.config.ts`).
    */
   readonly VITE_ROOT_HOSTNAME?: string;
@@ -57,22 +57,22 @@ interface ImportMetaEnv {
   /** When set, the app runs in platform (cloud-hosted) mode. Unset = local mode. */
   readonly VITE_PLATFORM_MODE?: string;
   /** When truthy ("1", "true", "yes"), disables platform connectivity in local mode. */
-  readonly VITE_VELLUM_DISABLE_PLATFORM?: string;
+  readonly VITE_MEMENTRA_DISABLE_PLATFORM?: string;
   /**
-   * Live Google Play listing for ai.vellum.assistant. Android install
+   * Live Google Play listing for ai.mementra.assistant. Android install
    * promotion remains hidden when this is unset or invalid.
    */
   readonly VITE_ANDROID_PLAY_STORE_URL?: string;
   /**
-   * Override for the live-voice velay host (no scheme), e.g. `localhost:8501`
-   * for a local `vel up` velay. When unset the host is derived at runtime from
-   * the platform host (`velay.vellum.ai`, `velay-{env}.vellum.ai`). See
+   * Override for the live-voice aria host (no scheme), e.g. `localhost:8501`
+   * for a local `vel up` aria. When unset the host is derived at runtime from
+   * the platform host (`aria.mementra.ai`, `aria-{env}.mementra.ai`). See
    * `domains/chat/voice/live-voice/connection.ts`.
    */
-  readonly VITE_VELAY_HOST?: string;
+  readonly VITE_ARIA_HOST?: string;
 
-  /** Feature flag overrides via env vars: `VITE_VELLUM_FLAG_<UPPER_SNAKE_KEY>=true|false|string`. */
-  readonly [key: `VITE_VELLUM_FLAG_${string}`]: string | undefined;
+  /** Feature flag overrides via env vars: `VITE_MEMENTRA_FLAG_<UPPER_SNAKE_KEY>=true|false|string`. */
+  readonly [key: `VITE_MEMENTRA_FLAG_${string}`]: string | undefined;
 }
 
 interface ImportMeta {
@@ -81,9 +81,9 @@ interface ImportMeta {
 
 interface Window {
   /** Feature flag overrides injected by Electron preload or CLI script. */
-  __VELLUM_FLAG_OVERRIDES__?: Record<string, boolean | string>;
+  __MEMENTRA_FLAG_OVERRIDES__?: Record<string, boolean | string>;
   /** Runtime config injected by the shell (Electron preload, CLI, etc.). */
-  __VELLUM_CONFIG__?: {
+  __MEMENTRA_CONFIG__?: {
     disablePlatform?: boolean;
     mode?: string;
     platformUrl?: string;

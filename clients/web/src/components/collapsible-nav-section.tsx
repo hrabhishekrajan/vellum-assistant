@@ -6,13 +6,13 @@ import {
   ContextMenu,
   CrossfadeStack,
   SideMenu,
-} from "@vellumai/design-library";
+} from "@mementra/design-library";
 import {
   Collapsible,
   type CollapsibleItemProps,
   type CollapsibleRootProps,
-} from "@vellumai/design-library/components/collapsible";
-import { cn } from "@vellumai/design-library/utils/cn";
+} from "@mementra/design-library/components/collapsible";
+import { cn } from "@mementra/design-library/utils/cn";
 
 import {
   SIDEBAR_CHIP_GAP_CLASSES,

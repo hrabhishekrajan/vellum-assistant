@@ -1,5 +1,5 @@
 /**
- * Tests for resolveFreshBearerToken: the `vellum client` TUI proactively
+ * Tests for resolveFreshBearerToken: the `mementra client` TUI proactively
  * refreshes a stale STORED guardian token at startup, while leaving platform
  * session auth, ephemeral --token overrides, and still-fresh tokens untouched.
  */
@@ -9,8 +9,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const ORIGINAL_XDG = process.env.XDG_CONFIG_HOME;
-const ORIGINAL_ENV = process.env.VELLUM_ENVIRONMENT;
-const ORIGINAL_LOCKFILE_DIR = process.env.VELLUM_LOCKFILE_DIR;
+const ORIGINAL_ENV = process.env.MEMENTRA_ENVIRONMENT;
+const ORIGINAL_LOCKFILE_DIR = process.env.MEMENTRA_LOCKFILE_DIR;
 const ORIGINAL_FETCH = globalThis.fetch;
 
 import { resolveFreshBearerToken } from "../commands/client.js";
@@ -30,7 +30,7 @@ function seedEntry(cloud: string): void {
     runtimeUrl: RUNTIME,
     cloud,
     paired: cloud === "paired",
-    species: "vellum",
+    species: "mementra",
   });
 }
 
@@ -81,9 +81,9 @@ describe("resolveFreshBearerToken", () => {
     tempHome = mkdtempSync(join(tmpdir(), "client-tui-refresh-test-"));
     process.env.XDG_CONFIG_HOME = tempHome;
     // Isolate the lockfile too — saveAssistantEntry writes the prod lockfile
-    // (~/.vellum.lock.json) unless VELLUM_LOCKFILE_DIR is set.
-    process.env.VELLUM_LOCKFILE_DIR = tempHome;
-    delete process.env.VELLUM_ENVIRONMENT; // prod config dir
+    // (~/.mementra.lock.json) unless MEMENTRA_LOCKFILE_DIR is set.
+    process.env.MEMENTRA_LOCKFILE_DIR = tempHome;
+    delete process.env.MEMENTRA_ENVIRONMENT; // prod config dir
   });
 
   afterEach(() => {
@@ -91,10 +91,10 @@ describe("resolveFreshBearerToken", () => {
     if (ORIGINAL_XDG === undefined) delete process.env.XDG_CONFIG_HOME;
     else process.env.XDG_CONFIG_HOME = ORIGINAL_XDG;
     if (ORIGINAL_LOCKFILE_DIR === undefined)
-      delete process.env.VELLUM_LOCKFILE_DIR;
-    else process.env.VELLUM_LOCKFILE_DIR = ORIGINAL_LOCKFILE_DIR;
-    if (ORIGINAL_ENV === undefined) delete process.env.VELLUM_ENVIRONMENT;
-    else process.env.VELLUM_ENVIRONMENT = ORIGINAL_ENV;
+      delete process.env.MEMENTRA_LOCKFILE_DIR;
+    else process.env.MEMENTRA_LOCKFILE_DIR = ORIGINAL_LOCKFILE_DIR;
+    if (ORIGINAL_ENV === undefined) delete process.env.MEMENTRA_ENVIRONMENT;
+    else process.env.MEMENTRA_ENVIRONMENT = ORIGINAL_ENV;
     rmSync(tempHome, { recursive: true, force: true });
   });
 
@@ -175,7 +175,7 @@ describe("resolveFreshBearerToken", () => {
       RUNTIME,
       "px",
       "old-acc",
-      "vellum",
+      "mementra",
     );
 
     expect(token).toBe("old-acc");

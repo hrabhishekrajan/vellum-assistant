@@ -1,6 +1,6 @@
-import { Button } from "@vellumai/design-library/components/button";
-import { ConfirmDialog } from "@vellumai/design-library/components/confirm-dialog";
-import { Notice } from "@vellumai/design-library/components/notice";
+import { Button } from "@mementra/design-library/components/button";
+import { ConfirmDialog } from "@mementra/design-library/components/confirm-dialog";
+import { Notice } from "@mementra/design-library/components/notice";
 
 import { useTranslation } from "@/i18n";
 

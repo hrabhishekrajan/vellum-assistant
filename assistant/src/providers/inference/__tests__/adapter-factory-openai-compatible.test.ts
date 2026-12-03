@@ -256,10 +256,10 @@ describe("adapter factory", () => {
 
   test("wires managed connections to reload rotated assistant credentials", () => {
     const connection: ProviderConnection = {
-      name: "vellum",
-      provider: "vellum",
+      name: "mementra",
+      provider: "mementra",
       auth: { type: "platform" },
-      label: "Vellum",
+      label: "Mementra",
       baseUrl: null,
       models: null,
       createdAt: Date.now(),
@@ -280,18 +280,18 @@ describe("adapter factory", () => {
     expect(adapter).not.toBeNull();
     const options = retryOptions(adapter);
     expect(options).toMatchObject({
-      credentialSource: "vellum-managed",
-      connectionName: "vellum",
+      credentialSource: "mementra-managed",
+      connectionName: "mementra",
     });
     expect(typeof options.refreshCredentialProvider).toBe("function");
   });
 
   test("credential refresh declines when it cannot re-read a changed key", async () => {
     const connection: ProviderConnection = {
-      name: "vellum",
-      provider: "vellum",
+      name: "mementra",
+      provider: "mementra",
       auth: { type: "platform" },
-      label: "Vellum",
+      label: "Mementra",
       baseUrl: null,
       models: null,
       createdAt: Date.now(),

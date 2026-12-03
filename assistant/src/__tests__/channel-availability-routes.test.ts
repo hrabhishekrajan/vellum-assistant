@@ -37,7 +37,7 @@ mock.module("../security/secure-keys.js", () => ({
 }));
 
 mock.module("../platform/client.js", () => ({
-  VellumPlatformClient: {
+  MementraPlatformClient: {
     create: async () => ({
       platformAssistantId: mockPlatformAssistantId,
       fetch: async (_path: string) => {

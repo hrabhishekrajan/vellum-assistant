@@ -1,10 +1,10 @@
 ---
 name: cli-discover
 description: Discover which CLI tools are installed, their versions, and authentication status
-compatibility: "Designed for Vellum personal assistants"
+compatibility: "Designed for Mementra personal assistants"
 metadata:
   emoji: "🔍"
-  vellum:
+  mementra:
     category: "development"
     display-name: "CLI Discovery"
 ---

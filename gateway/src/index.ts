@@ -1,4 +1,4 @@
-process.title = "vellum-gateway";
+process.title = "mementra-gateway";
 
 import { eventRefersToAnotherMessage } from "./channels/inbound-event.js";
 import { buildSlackSourceMetadata } from "./slack/source-metadata.js";
@@ -8,7 +8,7 @@ import {
   TWILIO_MEDIA_STREAM_WEBHOOK_PATH,
   TWILIO_STATUS_WEBHOOK_PATH,
   TWILIO_VOICE_WEBHOOK_PATH,
-} from "@vellumai/service-contracts/twilio-ingress";
+} from "@mementra/service-contracts/twilio-ingress";
 
 import { AuthRateLimiter } from "./auth-rate-limiter.js";
 import {
@@ -125,7 +125,7 @@ import { createOAuthProvidersProxyHandler } from "./http/routes/oauth-providers-
 import { createChannelReadinessProxyHandler } from "./http/routes/channel-readiness-proxy.js";
 import { createPlatformPushProxyHandler } from "./http/routes/platform-push-proxy.js";
 import { createPsHandler } from "./http/routes/ps.js";
-import { createVelayStatusHandler } from "./http/routes/velay-status.js";
+import { createAriaStatusHandler } from "./http/routes/aria-status.js";
 import { createRuntimeHealthProxyHandler } from "./http/routes/runtime-health-proxy.js";
 import { createUpgradeBroadcastProxyHandler } from "./http/routes/upgrade-broadcast-proxy.js";
 import {
@@ -242,7 +242,7 @@ import { registerEmailCallbackRoute } from "./email/register-callback.js";
 import { hasTwilioSetupStarted } from "./twilio/setup-state.js";
 import { syncConfiguredTwilioPhoneNumberWebhooks } from "./twilio/webhook-sync.js";
 import {
-  isOnlyVelayPublicBaseUrlChange,
+  isOnlyAriaPublicBaseUrlChange,
   shouldSyncTwilioPhoneWebhooksAfterConfigChange,
 } from "./twilio/webhook-sync-trigger.js";
 import { GatewayIpcServer } from "./ipc/server.js";
@@ -264,7 +264,7 @@ import { thresholdRoutes } from "./ipc/threshold-handlers.js";
 import { trustRulesRoutes } from "./ipc/trust-rules-handlers.js";
 
 import { riskClassificationRoutes } from "./ipc/risk-classification-handlers.js";
-import { createVelayRoutes } from "./ipc/velay-handlers.js";
+import { createAriaRoutes } from "./ipc/aria-handlers.js";
 import { createWebhookRouteRoutes } from "./ipc/webhook-route-handlers.js";
 import { refreshRouteSchema } from "./ipc/route-schema-cache.js";
 import { initGatewayDb } from "./db/connection.js";
@@ -273,9 +273,9 @@ import { onWebhookIngressRoutesChanged } from "./db/webhook-ingress-route-store.
 import { runPostAssistantReady } from "./post-assistant-ready.js";
 import {
   clearManagedPublicBaseUrl,
-  createVelayTunnelClient,
+  createAriaTunnelClient,
   enablePublicIngress,
-} from "./velay/client.js";
+} from "./aria/client.js";
 import { VERSION_HEADER_NAME, VERSION_HEADER_VALUE } from "./version.js";
 
 const log = getLogger("main");
@@ -419,7 +419,7 @@ async function main() {
   const config = loadConfig();
   initLogger(config.logFile);
 
-  log.info("Starting Vellum Gateway...");
+  log.info("Starting Mementra Gateway...");
 
   // Initialize the JWT signing key shared with the daemon.
   // This must happen before any request handling.
@@ -447,18 +447,18 @@ async function main() {
   bindPlatformIdentityCredentialCache(credentialCache);
   void ensurePlatformIdentityIds();
   const configFileCache = new ConfigFileCache();
-  const velayTunnelClient = createVelayTunnelClient(config, {
+  const ariaTunnelClient = createAriaTunnelClient(config, {
     credentials: credentialCache,
     configFile: configFileCache,
   });
-  // Velay only sees a webhook route on the next tunnel connect, so a registry
+  // Aria only sees a webhook route on the next tunnel connect, so a registry
   // write asks for one. With the flag off the advertised rules are a constant,
   // so a write changes nothing worth reconnecting for; registry maintenance
   // must never touch the tunnel in that state. A flag flip re-advertises via
   // the flag-change handler, which picks up any rows written while off.
   onWebhookIngressRoutesChanged(() => {
-    if (isFeatureFlagEnabled("velay-webhooks")) {
-      velayTunnelClient?.requestRulesRefresh("webhook-routes-changed");
+    if (isFeatureFlagEnabled("aria-webhooks")) {
+      ariaTunnelClient?.requestRulesRefresh("webhook-routes-changed");
     }
   });
 
@@ -468,71 +468,71 @@ async function main() {
   // credential watcher callback whenever credentials change.
   let telegramReady = false;
   let whatsappReady = false;
-  let vellumReady = false;
-  let velayStartRequested = false;
+  let mementraReady = false;
+  let ariaStartRequested = false;
 
-  function maybeStartVelayTunnelForTwilio(
+  function maybeStartAriaTunnelForTwilio(
     reason: string,
     twilioCredentials?: Record<string, string> | null,
   ): boolean {
-    if (velayStartRequested || !velayTunnelClient) {
-      return velayStartRequested;
+    if (ariaStartRequested || !ariaTunnelClient) {
+      return ariaStartRequested;
     }
     if (!hasTwilioSetupStarted(configFileCache, twilioCredentials)) {
       return false;
     }
 
-    velayStartRequested = true;
-    log.info({ reason }, "Starting Velay tunnel after Twilio setup detected");
-    velayTunnelClient.start();
+    ariaStartRequested = true;
+    log.info({ reason }, "Starting Aria tunnel after Twilio setup detected");
+    ariaTunnelClient.start();
     return true;
   }
 
   /**
-   * Start the Velay tunnel for web live voice.
+   * Start the Aria tunnel for web live voice.
    *
-   * Velay is the browser's ingress for the live-voice WebSocket, but the tunnel
+   * Aria is the browser's ingress for the live-voice WebSocket, but the tunnel
    * was historically only started for Twilio (see
-   * {@link maybeStartVelayTunnelForTwilio}). Without this, an assistant with no
-   * Twilio setup never registers a Velay tunnel, so the browser's
+   * {@link maybeStartAriaTunnelForTwilio}). Without this, an assistant with no
+   * Twilio setup never registers a Aria tunnel, so the browser's
    * `/v1/live-voice` upgrade fails with "assistant tunnel is not connected".
    * Live voice is available to every assistant, so this runs unconditionally at
-   * startup. Shares the `velayStartRequested` latch with the Twilio path — one
-   * tunnel serves both — and `velayTunnelClient.start()` is idempotent.
+   * startup. Shares the `ariaStartRequested` latch with the Twilio path — one
+   * tunnel serves both — and `ariaTunnelClient.start()` is idempotent.
    */
-  function startVelayTunnelForLiveVoice(reason: string): boolean {
-    if (velayStartRequested || !velayTunnelClient) {
-      return velayStartRequested;
+  function startAriaTunnelForLiveVoice(reason: string): boolean {
+    if (ariaStartRequested || !ariaTunnelClient) {
+      return ariaStartRequested;
     }
 
-    velayStartRequested = true;
-    log.info({ reason }, "Starting Velay tunnel for live voice");
-    velayTunnelClient.start();
+    ariaStartRequested = true;
+    log.info({ reason }, "Starting Aria tunnel for live voice");
+    ariaTunnelClient.start();
     return true;
   }
 
   /**
-   * Start the Velay tunnel when a credential link is minted. Unlike the Twilio
+   * Start the Aria tunnel when a credential link is minted. Unlike the Twilio
    * and live-voice paths this has no precondition: creating a one-time
    * credential link is itself the request to expose public ingress, and the
    * tunnel is the browser's route to the credential-entry page. Shares the
-   * `velayStartRequested` latch — one tunnel serves every ingress consumer —
-   * and `velayTunnelClient.start()` is idempotent.
+   * `ariaStartRequested` latch — one tunnel serves every ingress consumer —
+   * and `ariaTunnelClient.start()` is idempotent.
    */
-  function maybeStartVelayTunnelForCredentialLink(reason: string): boolean {
-    if (velayStartRequested || !velayTunnelClient) {
-      return velayStartRequested;
+  function maybeStartAriaTunnelForCredentialLink(reason: string): boolean {
+    if (ariaStartRequested || !ariaTunnelClient) {
+      return ariaStartRequested;
     }
-    velayStartRequested = true;
-    log.info({ reason }, "Starting Velay tunnel after credential link minted");
-    velayTunnelClient.start();
+    ariaStartRequested = true;
+    log.info({ reason }, "Starting Aria tunnel after credential link minted");
+    ariaTunnelClient.start();
     return true;
   }
 
   /**
    * Make public ingress live for a freshly minted credential link: enable it
    * when explicitly disabled (only an explicit `false` — a default `undefined`
-   * already means enabled on platform) and start the Velay tunnel so the link
+   * already means enabled on platform) and start the Aria tunnel so the link
    * is actually reachable.
    */
   async function ensurePublicIngressLiveForCredentialLink(): Promise<void> {
@@ -543,10 +543,10 @@ async function main() {
       await enablePublicIngress(configFileCache);
       log.info("Auto-enabled public ingress for credential link creation");
     }
-    maybeStartVelayTunnelForCredentialLink("credential link minted");
+    maybeStartAriaTunnelForCredentialLink("credential link minted");
   }
 
-  async function readTwilioCredentialsForVelayStartup(): Promise<Record<
+  async function readTwilioCredentialsForAriaStartup(): Promise<Record<
     string,
     string
   > | null> {
@@ -562,7 +562,7 @@ async function main() {
     } catch (err) {
       log.warn(
         { err },
-        "Failed to read Twilio credentials before Velay startup gate",
+        "Failed to read Twilio credentials before Aria startup gate",
       );
       return null;
     }
@@ -670,7 +670,7 @@ async function main() {
   const channelReadinessProxy = createChannelReadinessProxyHandler(config);
   const platformPushProxy = createPlatformPushProxyHandler(credentialCache);
   const psHandler = createPsHandler(config);
-  const velayStatusHandler = createVelayStatusHandler(velayTunnelClient);
+  const ariaStatusHandler = createAriaStatusHandler(ariaTunnelClient);
   const runtimeHealthProxy = createRuntimeHealthProxyHandler(config);
   const upgradeBroadcastProxy = createUpgradeBroadcastProxyHandler(config);
   const migrationExportProxy = createMigrationExportProxyHandler(config);
@@ -888,21 +888,21 @@ async function main() {
       handler: () => psHandler.handlePs(),
     },
 
-    // ── Velay tunnel status ──
+    // ── Aria tunnel status ──
     {
-      path: "/v1/velay/status",
+      path: "/v1/aria/status",
       method: "GET",
       auth: "edge",
-      handler: () => velayStatusHandler.handleVelayStatus(),
+      handler: () => ariaStatusHandler.handleAriaStatus(),
     },
-    // Assistant-scoped mirror: self-hosted clients emit /v1/assistants/<id>/velay/status
+    // Assistant-scoped mirror: self-hosted clients emit /v1/assistants/<id>/aria/status
     // and rewriteForSelfHostedIngress preserves that path, so a flat-only route
     // would fall through to the runtime proxy and 404. The assistant id is discarded.
     {
-      path: /^\/v1\/assistants\/[^/]+\/velay\/status\/?$/,
+      path: /^\/v1\/assistants\/[^/]+\/aria\/status\/?$/,
       method: "GET",
       auth: "edge-scoped",
-      handler: () => velayStatusHandler.handleVelayStatus(),
+      handler: () => ariaStatusHandler.handleAriaStatus(),
     },
 
     // ── Brain graph ──
@@ -1051,7 +1051,7 @@ async function main() {
     // Unauthenticated by design: the single-use token in the request BODY is
     // the credential to act. Invalid tokens count as auth failures.
     // The entry page is a static self-contained HTML shell (no token
-    // server-side — it rides the URL fragment); Velay-tunneled deployments
+    // server-side — it rides the URL fragment); Aria-tunneled deployments
     // have no SPA server behind the tunnel, so the gateway serves it.
     {
       path: "/assistant/credentials/enter",
@@ -1914,7 +1914,7 @@ async function main() {
     // ── Trust rules v3 — assistant-scoped variants ──
     // Mirror the flat /v1/trust-rules routes for clients that use
     // GatewayHTTPClient's auto-prefix (Swift TrustRuleClient and
-    // vellum-assistant-platform's web/src/lib/trust-rules/api.ts), which build
+    // mementra-assistant-platform's web/src/lib/trust-rules/api.ts), which build
     // URLs like /v1/assistants/<id>/trust-rules/. Without these, the request
     // falls through to the runtime-proxy catch-all and the daemon serves 404
     // on mutations (the daemon HTTP handlers were stripped by #28784).
@@ -2248,9 +2248,9 @@ async function main() {
     }
 
     // ── CORS: webview preflight & origin tracking ──
-    // The macOS WKWebView loads pages from https://{appId}.vellum.local/
+    // The macOS WKWebView loads pages from https://{appId}.mementra.local/
     // which is cross-origin to the gateway at http://127.0.0.1:{port}.
-    // Reflect the origin back on matched requests so window.vellum.fetch
+    // Reflect the origin back on matched requests so window.mementra.fetch
     // calls succeed.
     const extensionOrigin = resolveExtensionOrigin(req);
     if (extensionOrigin && req.method === "OPTIONS") {
@@ -2320,8 +2320,8 @@ async function main() {
     }
 
     // Reachable both ways: directly on a self-hosted ingress with an actor
-    // edge JWT, and through the velay tunnel on a managed assistant, which is
-    // why it is in `VELAY_ALLOWED_PATHS`. The handler authorizes each shape on
+    // edge JWT, and through the aria tunnel on a managed assistant, which is
+    // why it is in `ARIA_ALLOWED_PATHS`. The handler authorizes each shape on
     // its own terms and admits only the guardian either way. A paired
     // assistant has no transport at all and never reaches here.
     if (url.pathname === "/v1/watch/stream") {
@@ -2347,8 +2347,8 @@ async function main() {
       return undefined as unknown as Response;
     }
 
-    // Managed-speech relay: daemon-only egress to velay. NOT in
-    // VELAY_ALLOWED_PATHS — velay's inbound tunnel must never reach it.
+    // Managed-speech relay: daemon-only egress to aria. NOT in
+    // ARIA_ALLOWED_PATHS — aria's inbound tunnel must never reach it.
     if (url.pathname === "/v1/speech/stt/stream") {
       const upgradeResult = await handleSpeechRelaySttWs(req, server);
       if (upgradeResult !== undefined) return upgradeResult;
@@ -2512,7 +2512,7 @@ async function main() {
       const [platformBaseUrl, assistantApiKey, assistantId] = await Promise.all(
         [
           getPlatformBaseUrl(credentialCache),
-          credentialCache.get(credentialKey("vellum", "assistant_api_key")),
+          credentialCache.get(credentialKey("mementra", "assistant_api_key")),
           resolvePlatformAssistantIdOrUndefined(),
         ],
       );
@@ -2844,7 +2844,7 @@ async function main() {
 
   // Lazily bound below, once `remoteFeatureFlagSync` is constructed, so the
   // credential-change callback can trigger an immediate per-assistant flag
-  // re-sync. On a warm-pool claim the `vellum` credentials change to the
+  // re-sync. On a warm-pool claim the `mementra` credentials change to the
   // newly-assigned identity; without forcing a re-sync, flag values would not
   // refresh until the next scheduled poll (up to 5 min), so the onboarding
   // first message evaluates flags against stale values (see JARVIS-1018).
@@ -2876,11 +2876,11 @@ async function main() {
       whatsappCreds?.phone_number_id && whatsappCreds?.access_token
     );
 
-    const vellumCreds = event.credentials.get("vellum");
-    vellumReady = !!(
-      vellumCreds?.platform_base_url && vellumCreds?.assistant_api_key
+    const mementraCreds = event.credentials.get("mementra");
+    mementraReady = !!(
+      mementraCreds?.platform_base_url && mementraCreds?.assistant_api_key
     );
-    if (vellumReady) {
+    if (mementraReady) {
       // Re-run validate when the API key / base URL change so a warm-pool
       // claim does not keep the previous assistant's bound owner ids.
       void ensurePlatformIdentityIds();
@@ -2935,7 +2935,7 @@ async function main() {
     }
 
     if (changed.has("twilio")) {
-      maybeStartVelayTunnelForTwilio("twilio credentials changed", twilioCreds);
+      maybeStartAriaTunnelForTwilio("twilio credentials changed", twilioCreds);
       syncConfiguredTwilioPhoneNumberWebhooks({
         credentials: credentialCache,
         configFile: configFileCache,
@@ -2946,10 +2946,10 @@ async function main() {
 
     // Register email callback route with the platform so inbound email
     // webhooks are forwarded to this gateway (same pattern as Telegram).
-    // Fires on initial credential load and whenever vellum credentials change
+    // Fires on initial credential load and whenever mementra credentials change
     // (key rotation, late provisioning).
-    if (changed.has("vellum")) {
-      velayTunnelClient?.refreshCredentials("vellum credentials changed");
+    if (changed.has("mementra")) {
+      ariaTunnelClient?.refreshCredentials("mementra credentials changed");
       registerEmailCallbackRoute({
         credentials: credentialCache,
         configFile: configFileCache,
@@ -2960,7 +2960,7 @@ async function main() {
         );
       });
 
-      // Vellum credentials are load-bearing for the Telegram webhook URL when
+      // Mementra credentials are load-bearing for the Telegram webhook URL when
       // the managed callback fallback applies: a platform connection arriving
       // or rotating after Telegram setup must repoint Telegram at the managed
       // callback route without waiting for an unrelated Telegram or ingress
@@ -2970,12 +2970,12 @@ async function main() {
         reconcileTelegramWebhook(telegramCaches).catch((err) => {
           log.error(
             { err },
-            "Failed to reconcile Telegram webhook after vellum credential change",
+            "Failed to reconcile Telegram webhook after mementra credential change",
           );
         });
       }
 
-      // Force an immediate per-assistant feature-flag re-sync. A `vellum`
+      // Force an immediate per-assistant feature-flag re-sync. A `mementra`
       // credential change means a warm-pool claim / key rotation / late
       // provisioning — the assistant identity the platform evaluates flags
       // for just changed. Without this, flags stay at their previous (often
@@ -2986,25 +2986,25 @@ async function main() {
       remoteFeatureFlagSyncRef?.syncNow().catch((err) => {
         log.error(
           { err },
-          "Failed to sync remote feature flags after vellum credential change",
+          "Failed to sync remote feature flags after mementra credential change",
         );
       });
     }
   });
 
-  const twilioStartupCredentials = await readTwilioCredentialsForVelayStartup();
-  if (velayTunnelClient) {
+  const twilioStartupCredentials = await readTwilioCredentialsForAriaStartup();
+  if (ariaTunnelClient) {
     await clearManagedPublicBaseUrl(configFileCache).catch((err) => {
-      log.error({ err }, "Failed to clear stale Velay public URL");
+      log.error({ err }, "Failed to clear stale Aria public URL");
     });
   }
-  maybeStartVelayTunnelForTwilio("startup", twilioStartupCredentials);
-  // Velay is also the browser's ingress for web live voice, so bring the tunnel
+  maybeStartAriaTunnelForTwilio("startup", twilioStartupCredentials);
+  // Aria is also the browser's ingress for web live voice, so bring the tunnel
   // up at startup for every assistant (not just for Twilio).
-  startVelayTunnelForLiveVoice("startup");
+  startAriaTunnelForLiveVoice("startup");
 
   // The credential watcher callback handles credential-backed startup side
-  // effects during the initial poll. Stale Velay-owned ingress is already
+  // effects during the initial poll. Stale Aria-owned ingress is already
   // cleared before those side effects can register external callbacks.
   await credentialWatcher.start();
 
@@ -3013,13 +3013,13 @@ async function main() {
     configFileCache.invalidate();
 
     // Side effect: reconcile Telegram webhook when ingress URL changes
-    const onlyVelayPublicBaseUrlChanged = isOnlyVelayPublicBaseUrlChange(event);
-    // A Velay-only publicBaseUrl change is the tunnel registering. While
-    // `velay-webhooks` is on that URL is what Telegram must be pointed at, so
+    const onlyAriaPublicBaseUrlChanged = isOnlyAriaPublicBaseUrlChange(event);
+    // A Aria-only publicBaseUrl change is the tunnel registering. While
+    // `aria-webhooks` is on that URL is what Telegram must be pointed at, so
     // the suppression that keeps a tunnel address out of provider config is
     // exactly what has to lift.
     const telegramSuppressed =
-      onlyVelayPublicBaseUrlChanged && !isFeatureFlagEnabled("velay-webhooks");
+      onlyAriaPublicBaseUrlChanged && !isFeatureFlagEnabled("aria-webhooks");
 
     if (
       event.changedKeys.has("ingress") &&
@@ -3044,7 +3044,7 @@ async function main() {
     }
 
     if (event.changedKeys.has("twilio")) {
-      maybeStartVelayTunnelForTwilio("twilio config changed");
+      maybeStartAriaTunnelForTwilio("twilio config changed");
     }
 
     if (event.changedKeys.has("slack")) {
@@ -3060,8 +3060,8 @@ async function main() {
     // the platform callback route points at the new self-hosted URL.
     if (
       event.changedKeys.has("ingress") &&
-      !onlyVelayPublicBaseUrlChanged &&
-      vellumReady
+      !onlyAriaPublicBaseUrlChanged &&
+      mementraReady
     ) {
       registerEmailCallbackRoute({
         credentials: credentialCache,
@@ -3098,7 +3098,7 @@ async function main() {
       discord: () => discordGatewayClient,
     }),
     ...trustRulesRoutes,
-    ...createVelayRoutes(velayTunnelClient),
+    ...createAriaRoutes(ariaTunnelClient),
     ...createWebhookRouteRoutes(),
     ...createCredentialRequestIpcRoutes(
       config,
@@ -3115,15 +3115,15 @@ async function main() {
     assistantRuntimeBaseUrl: config.assistantRuntimeBaseUrl,
   });
 
-  let velayWebhooksEnabled = isFeatureFlagEnabled("velay-webhooks");
+  let ariaWebhooksEnabled = isFeatureFlagEnabled("aria-webhooks");
   emitFlagChanged = () => {
     ipcServer.emit("feature_flags_changed");
     // The flag decides the shape of the advertised rules, so flipping it has
     // to re-advertise rather than wait out the periodic tunnel refresh.
-    const enabled = isFeatureFlagEnabled("velay-webhooks");
-    if (enabled !== velayWebhooksEnabled) {
-      velayWebhooksEnabled = enabled;
-      velayTunnelClient?.requestRulesRefresh("velay-webhooks-flag-changed");
+    const enabled = isFeatureFlagEnabled("aria-webhooks");
+    if (enabled !== ariaWebhooksEnabled) {
+      ariaWebhooksEnabled = enabled;
+      ariaTunnelClient?.requestRulesRefresh("aria-webhooks-flag-changed");
       // The flag also decides which address a pod hands Telegram, and nothing
       // else re-runs the reconcile when it moves. One call covers a flip in
       // either direction because the resolver reads the new value.
@@ -3131,7 +3131,7 @@ async function main() {
         reconcileTelegramWebhook(telegramCaches).catch((err) => {
           log.error(
             { err },
-            "Failed to reconcile Telegram webhook after velay-webhooks flag change",
+            "Failed to reconcile Telegram webhook after aria-webhooks flag change",
           );
         });
       }
@@ -3148,7 +3148,7 @@ async function main() {
     onChanged: emitFlagChanged,
   });
   // Bind the ref so the credential-change callback above can force an
-  // immediate re-sync when the assistant's `vellum` identity changes
+  // immediate re-sync when the assistant's `mementra` identity changes
   // (warm-pool claim / key rotation) instead of waiting for the next poll.
   remoteFeatureFlagSyncRef = remoteFeatureFlagSync;
   // Intentionally fire-and-forget: remote flag fetch is best-effort;
@@ -3205,8 +3205,8 @@ async function main() {
     remoteFeatureFlagSync.stop();
     // Stop the timer and flush any buffered auth-fallback counts before exit.
     shutdownTasks.push(authFallbackReporter.stop());
-    const velayStop = velayTunnelClient?.stop();
-    if (velayStop) shutdownTasks.push(velayStop);
+    const ariaStop = ariaTunnelClient?.stop();
+    if (ariaStop) shutdownTasks.push(ariaStop);
     ipcServer.stop();
     telegramDedupCache.stopCleanup();
     whatsappDedupCache.stopCleanup();

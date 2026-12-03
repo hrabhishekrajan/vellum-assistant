@@ -64,18 +64,18 @@ import { UNPARSEABLE_TOOL_ARGS_SDK_MESSAGE } from "./unparseable-tool-args.js";
 const log = getLogger("retry");
 
 const USAGE_ATTRIBUTION_HEADER_NAMES = {
-  callSite: "X-Vellum-LLM-Call-Site",
-  inferenceProfile: "X-Vellum-Inference-Profile",
-  inferenceProfileSource: "X-Vellum-Inference-Profile-Source",
-  resolvedProvider: "X-Vellum-Resolved-Provider",
-  resolvedModel: "X-Vellum-Resolved-Model",
-  resolvedMixArm: "X-Vellum-Resolved-Mix-Arm",
+  callSite: "X-Mementra-LLM-Call-Site",
+  inferenceProfile: "X-Mementra-Inference-Profile",
+  inferenceProfileSource: "X-Mementra-Inference-Profile-Source",
+  resolvedProvider: "X-Mementra-Resolved-Provider",
+  resolvedModel: "X-Mementra-Resolved-Model",
+  resolvedMixArm: "X-Mementra-Resolved-Mix-Arm",
   // Delegated-work attribution. Every subagent variety shares
   // `llm_call_site = "subagentSpawn"`, so on the authoritative billing path
   // these two orthogonal dimensions are the only way to tell an advisor
   // consult from a fork from a regular spawn.
-  subagentRole: "X-Vellum-Subagent-Role",
-  subagentSpawnMode: "X-Vellum-Subagent-Spawn-Mode",
+  subagentRole: "X-Mementra-Subagent-Role",
+  subagentSpawnMode: "X-Mementra-Subagent-Spawn-Mode",
 } as const;
 
 /** Providers whose transports consume `promptCacheKey` (OpenAI Responses /
@@ -449,7 +449,7 @@ function retryErrorType(error: unknown): string {
  * though 400s are otherwise final.
  */
 const MANAGED_PROXY_UNSUPPORTED_MODEL_PATTERN =
-  /is not yet supported on the Vellum hosted service/;
+  /is not yet supported on the Mementra hosted service/;
 
 /**
  * Whether the failure indicts one model rather than the upstream serving it: a
@@ -509,7 +509,7 @@ function isFallbackEligibleError(
     return false;
   }
   // (b) Invalid managed credential (the invalid-key incident). Applies only
-  // to `vellum-managed` routes, where the platform owns the credential and a
+  // to `mementra-managed` routes, where the platform owns the credential and a
   // broken key is a platform incident. A BYOK or OAuth-subscription route
   // with a broken personal credential must surface the auth error so the
   // user can fix it, not silently reroute to a differently billed backup.
@@ -517,7 +517,7 @@ function isFallbackEligibleError(
   // been attempted for managed routes: same status/reason gate as
   // `shouldRefreshManagedCredential`.
   if (
-    opts.credentialSource === "vellum-managed" &&
+    opts.credentialSource === "mementra-managed" &&
     (error.statusCode === 401 || error.statusCode === 403) &&
     (error.reason === undefined ||
       error.reason === "unknown" ||
@@ -689,7 +689,7 @@ function normalizeSendMessageOptions(
   }
 
   if (providerName === "fireworks") {
-    // Covers BYOK Fireworks and the Vellum-managed Fireworks upstream, which
+    // Covers BYOK Fireworks and the Mementra-managed Fireworks upstream, which
     // both dispatch through `FireworksProvider`. Keyless calls send no header.
     const sessionKey = [config.selectionSeed, config.conversationId].find(
       (value): value is string =>
@@ -887,7 +887,7 @@ function normalizeSendMessageOptions(
   }
 
   // Pre-adaptive Claude models (Haiku 4.5, Opus 4.5, Sonnet 4.5) reject
-  // `thinking: { type: "adaptive" }` (Anthropic 400s the request), and Vellum
+  // `thinking: { type: "adaptive" }` (Anthropic 400s the request), and Mementra
   // never sends the legacy budget_tokens form. Drop an adaptive thinking
   // config for these models so the request goes out without thinking instead
   // of failing. A pass-through `{ type: "enabled", budget_tokens }` config is
@@ -1247,7 +1247,7 @@ export class RetryProvider implements Provider {
        * `forwardUsageAttributionHeaders` must describe the BACKUP route, not
        * the primary: managed-proxy routes pass true, BYOK and other
        * third-party routes pass false. The fallback send normalizes with the
-       * returned policy so `X-Vellum-*` billing metadata never leaks to a
+       * returned policy so `X-Mementra-*` billing metadata never leaks to a
        * third party and is never omitted from the managed proxy. One hop max:
        * the returned adapter must be RAW, so the backup can never escalate
        * again whatever happens to it. Whether the backup send gets a retry
@@ -1283,7 +1283,7 @@ export class RetryProvider implements Provider {
 
   private shouldRefreshManagedCredential(error: unknown): boolean {
     return (
-      this.options.credentialSource === "vellum-managed" &&
+      this.options.credentialSource === "mementra-managed" &&
       this.options.refreshCredentialProvider !== undefined &&
       error instanceof ProviderError &&
       (error.statusCode === 401 || error.statusCode === 403) &&

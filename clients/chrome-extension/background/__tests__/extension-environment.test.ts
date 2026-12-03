@@ -75,38 +75,38 @@ describe('parseExtensionEnvironment', () => {
 // ── resolveBuildDefaultEnvironment ──────────────────────────────────
 
 describe('resolveBuildDefaultEnvironment', () => {
-  const savedEnv = process.env.VELLUM_ENVIRONMENT;
+  const savedEnv = process.env.MEMENTRA_ENVIRONMENT;
 
   afterEach(() => {
     if (savedEnv === undefined) {
-      delete process.env.VELLUM_ENVIRONMENT;
+      delete process.env.MEMENTRA_ENVIRONMENT;
     } else {
-      process.env.VELLUM_ENVIRONMENT = savedEnv;
+      process.env.MEMENTRA_ENVIRONMENT = savedEnv;
     }
   });
 
-  test('returns the environment when VELLUM_ENVIRONMENT is a valid value', () => {
-    process.env.VELLUM_ENVIRONMENT = 'staging';
+  test('returns the environment when MEMENTRA_ENVIRONMENT is a valid value', () => {
+    process.env.MEMENTRA_ENVIRONMENT = 'staging';
     expect(resolveBuildDefaultEnvironment()).toBe('staging');
   });
 
   test('resolves "prod" alias via build env', () => {
-    process.env.VELLUM_ENVIRONMENT = 'prod';
+    process.env.MEMENTRA_ENVIRONMENT = 'prod';
     expect(resolveBuildDefaultEnvironment()).toBe('production');
   });
 
-  test('falls back to "production" when VELLUM_ENVIRONMENT is unset', () => {
-    delete process.env.VELLUM_ENVIRONMENT;
+  test('falls back to "production" when MEMENTRA_ENVIRONMENT is unset', () => {
+    delete process.env.MEMENTRA_ENVIRONMENT;
     expect(resolveBuildDefaultEnvironment()).toBe('production');
   });
 
-  test('falls back to "production" when VELLUM_ENVIRONMENT is empty', () => {
-    process.env.VELLUM_ENVIRONMENT = '';
+  test('falls back to "production" when MEMENTRA_ENVIRONMENT is empty', () => {
+    process.env.MEMENTRA_ENVIRONMENT = '';
     expect(resolveBuildDefaultEnvironment()).toBe('production');
   });
 
-  test('falls back to "production" when VELLUM_ENVIRONMENT is invalid', () => {
-    process.env.VELLUM_ENVIRONMENT = 'bogus';
+  test('falls back to "production" when MEMENTRA_ENVIRONMENT is invalid', () => {
+    process.env.MEMENTRA_ENVIRONMENT = 'bogus';
     expect(resolveBuildDefaultEnvironment()).toBe('production');
   });
 });
@@ -121,18 +121,18 @@ describe('cloudUrlsForEnvironment', () => {
   }> = [
     {
       env: 'production',
-      expectedApiBaseUrl: 'https://platform.vellum.ai',
-      expectedWebBaseUrl: 'https://www.vellum.ai',
+      expectedApiBaseUrl: 'https://platform.mementra.ai',
+      expectedWebBaseUrl: 'https://www.mementra.ai',
     },
     {
       env: 'staging',
-      expectedApiBaseUrl: 'https://staging-platform.vellum.ai',
-      expectedWebBaseUrl: 'https://staging-assistant.vellum.ai',
+      expectedApiBaseUrl: 'https://staging-platform.mementra.ai',
+      expectedWebBaseUrl: 'https://staging-assistant.mementra.ai',
     },
     {
       env: 'dev',
-      expectedApiBaseUrl: 'https://dev-platform.vellum.ai',
-      expectedWebBaseUrl: 'https://dev-assistant.vellum.ai',
+      expectedApiBaseUrl: 'https://dev-platform.mementra.ai',
+      expectedWebBaseUrl: 'https://dev-assistant.mementra.ai',
     },
     {
       env: 'local',
@@ -155,16 +155,16 @@ describe('cloudUrlsForEnvironment', () => {
 
   test('production parity: "prod" alias and "production" resolve to same URLs', () => {
     const fromProd = cloudUrlsForEnvironment('production');
-    expect(fromProd.apiBaseUrl).toBe('https://platform.vellum.ai');
-    expect(fromProd.webBaseUrl).toBe('https://www.vellum.ai');
+    expect(fromProd.apiBaseUrl).toBe('https://platform.mementra.ai');
+    expect(fromProd.webBaseUrl).toBe('https://www.mementra.ai');
   });
 });
 
 describe('createFirstAssistantUrl', () => {
   const cases: Array<{ env: ExtensionEnvironment; webBaseUrl: string }> = [
-    { env: 'production', webBaseUrl: 'https://www.vellum.ai' },
-    { env: 'staging', webBaseUrl: 'https://staging-assistant.vellum.ai' },
-    { env: 'dev', webBaseUrl: 'https://dev-assistant.vellum.ai' },
+    { env: 'production', webBaseUrl: 'https://www.mementra.ai' },
+    { env: 'staging', webBaseUrl: 'https://staging-assistant.mementra.ai' },
+    { env: 'dev', webBaseUrl: 'https://dev-assistant.mementra.ai' },
     { env: 'local', webBaseUrl: 'http://localhost:3000' },
   ];
 
