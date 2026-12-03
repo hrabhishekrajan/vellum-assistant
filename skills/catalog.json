@@ -60,7 +60,7 @@
         }
       },
       "compatibility": "Designed for Mementra personal assistants",
-      "updatedAt": "2026-12-03T18:02:19.000Z"
+      "updatedAt": "2026-12-03T19:25:02.000Z"
     },
     {
       "id": "chat-complex-documents",
@@ -169,7 +169,7 @@
         }
       },
       "compatibility": "Designed for Mementra personal assistants",
-      "updatedAt": "2026-12-03T18:02:19.000Z"
+      "updatedAt": "2026-12-03T19:25:02.000Z"
     },
     {
       "id": "discord-app-setup",
@@ -199,7 +199,7 @@
         }
       },
       "compatibility": "Designed for Mementra personal assistants",
-      "updatedAt": "2026-12-03T18:02:19.000Z"
+      "updatedAt": "2026-12-03T19:25:02.000Z"
     },
     {
       "id": "elevenlabs-voice",
@@ -349,7 +349,7 @@
         }
       },
       "compatibility": "Designed for Mementra personal assistants",
-      "updatedAt": "2026-12-03T18:02:19.000Z"
+      "updatedAt": "2026-12-03T19:25:02.000Z"
     },
     {
       "id": "google-calendar",
@@ -796,7 +796,7 @@
         }
       },
       "compatibility": "Designed for Mementra personal assistants",
-      "updatedAt": "2026-12-03T18:02:19.000Z"
+      "updatedAt": "2026-12-03T19:25:02.000Z"
     },
     {
       "id": "mementra-skills-catalog",
@@ -866,7 +866,7 @@
         }
       },
       "compatibility": "Sandbox mode works without any host dependencies. Host mode requires tmux installed on the user's machine. Works on macOS and Linux.",
-      "updatedAt": "2026-12-03T18:02:19.000Z"
+      "updatedAt": "2026-12-03T19:25:02.000Z"
     },
     {
       "id": "mementra-workspace-theme",
@@ -919,7 +919,7 @@
         }
       },
       "compatibility": "Designed for Mementra personal assistants",
-      "updatedAt": "2026-12-03T18:02:19.000Z"
+      "updatedAt": "2026-12-03T19:25:02.000Z"
     },
     {
       "id": "notion",
@@ -1040,7 +1040,7 @@
         }
       },
       "compatibility": "Designed for Mementra personal assistants",
-      "updatedAt": "2026-12-03T18:02:19.000Z"
+      "updatedAt": "2026-12-03T19:25:02.000Z"
     },
     {
       "id": "public-ingress",
@@ -1155,7 +1155,7 @@
         }
       },
       "compatibility": "Designed for Mementra personal assistants",
-      "updatedAt": "2026-12-03T18:02:19.000Z"
+      "updatedAt": "2026-12-03T19:25:02.000Z"
     },
     {
       "id": "slack-app-setup",
@@ -1267,7 +1267,7 @@
         }
       },
       "compatibility": "Designed for Mementra personal assistants",
-      "updatedAt": "2026-12-03T18:02:19.000Z"
+      "updatedAt": "2026-12-03T19:25:02.000Z"
     },
     {
       "id": "telegram-setup",
@@ -1308,7 +1308,7 @@
         }
       },
       "compatibility": "Designed for Mementra personal assistants",
-      "updatedAt": "2026-12-03T18:02:19.000Z"
+      "updatedAt": "2026-12-03T19:25:02.000Z"
     },
     {
       "id": "typescript-eval",
@@ -1432,7 +1432,7 @@
         }
       },
       "compatibility": "Designed for Mementra personal assistants",
-      "updatedAt": "2026-12-03T18:02:19.000Z"
+      "updatedAt": "2026-12-03T19:25:02.000Z"
     },
     {
       "id": "windows-automation",
