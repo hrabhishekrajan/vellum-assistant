@@ -4,7 +4,7 @@ import type { CliCommandHelp } from "../lib/cli-command-help.js";
 
 // Shared config surfaced in the help text; `changelog.ts` imports these for
 // the fetch/cache behavior so the prose can never drift from the code.
-export const REPO = "vellum-ai/vellum-assistant";
+export const REPO = "mementra-ai/mementra-assistant";
 export const LIST_TTL_MS = 60 * 60 * 1000;
 export const DEFAULT_LIST_LIMIT = 30;
 /**
@@ -17,7 +17,7 @@ export const CACHE_STABLE_LIMIT = 5;
 export const changelogHelp: CliCommandHelp = {
   name: "changelog",
   description:
-    "Show release notes of the Vellum Assistant to see what new capabilities you have!",
+    "Show release notes of the Mementra Assistant to see what new capabilities you have!",
   options: [
     {
       flags: "--since <version>",

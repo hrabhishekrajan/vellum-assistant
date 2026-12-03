@@ -7,7 +7,7 @@ import type {
   CredentialInjectionTemplate,
   PolicyDecision,
   RequestTargetContext,
-} from "@vellumai/egress-proxy";
+} from "@mementra/egress-proxy";
 
 import {
   compareMatchSpecificity,

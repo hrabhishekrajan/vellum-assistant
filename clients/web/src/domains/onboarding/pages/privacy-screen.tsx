@@ -44,7 +44,7 @@ import { useResolvedAssistantsStore } from "@/stores/resolved-assistants-store";
 import { saveConsent } from "@/lib/consent/consent-persistence";
 import { useTranslation } from "@/i18n";
 import { PACKAGE_PARAM, routes } from "@/utils/routes";
-import { Button } from "@vellumai/design-library/components/button";
+import { Button } from "@mementra/design-library/components/button";
 
 export function PrivacyScreen() {
   const { t } = useTranslation("onboarding");
@@ -123,12 +123,12 @@ export function PrivacyScreen() {
     const qs = params.toString();
     // A local-hosting onboarding (hosting=local/docker in a local-mode build)
     // must run the foreground local hatch first, so it goes to `hatching`, which
-    // then redirects into the research flow. Vellum-Cloud goes straight to
+    // then redirects into the research flow. Mementra-Cloud goes straight to
     // research (managed background hatch). Skip-to-chat also uses hatching:
     // there is no research form, so the hatch screen provisions then hands off
     // to chat.
     const isLocalHatch =
-      isLocalClient() && hostingParam !== null && hostingParam !== "vellum-cloud";
+      isLocalClient() && hostingParam !== null && hostingParam !== "mementra-cloud";
     const selectedAssistantOnboarded = isSelectedAssistantOnboarded(
       useResolvedAssistantsStore.getState().assistants,
       readSelectedAssistantId(),
@@ -275,7 +275,7 @@ export function PrivacyScreen() {
            * which trips a non-onboarding hatch) — so Back lands on the onboarding
            * `start` welcome screen instead. It must NOT leave the SPA for the
            * marketing host (`/`): on a Capacitor staging/dev shell that host's CTA
-           * points at production `www.vellum.ai/assistant`, so a full-document nav
+           * points at production `www.mementra.ai/assistant`, so a full-document nav
            * would switch the native app off its own environment. `start` keeps the
            * running environment intact on web and native alike.
            */}

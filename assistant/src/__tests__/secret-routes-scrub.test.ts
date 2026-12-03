@@ -226,25 +226,25 @@ describe("secrets_add credential transcript scrub", () => {
     const result = await addRoute.handler({
       body: {
         type: "credential",
-        name: "vellum:platform_base_url",
+        name: "mementra:platform_base_url",
         value: "0198f4c2-1111-2222-3333-444455556666",
       },
     });
     expect(result).toEqual(expect.objectContaining({ success: true }));
 
     expect(secureStore.size).toBe(1);
-    expect(secureStore.get(credentialKey("vellum", "platform_base_url"))).toBe(
+    expect(secureStore.get(credentialKey("mementra", "platform_base_url"))).toBe(
       "0198f4c2-1111-2222-3333-444455556666",
     );
     expect(scrubbedValues).toEqual([]);
   });
 
-  test("an unknown vellum credential is rejected and never triggers a scrub", async () => {
+  test("an unknown mementra credential is rejected and never triggers a scrub", async () => {
     await expect(
       addRoute.handler({
         body: {
           type: "credential",
-          name: "vellum:platform_assistant_id",
+          name: "mementra:platform_assistant_id",
           value: "   ",
         },
       }),

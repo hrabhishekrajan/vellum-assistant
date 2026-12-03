@@ -29,7 +29,7 @@ mock.module("../security/secure-keys.js", () => ({
   getSecureKeyAsync: async () => null,
 }));
 
-const { VellumPlatformClient } = await import("../platform/client.js");
+const { MementraPlatformClient } = await import("../platform/client.js");
 
 const originalFetch = globalThis.fetch;
 
@@ -49,14 +49,14 @@ afterEach(() => {
 });
 
 async function createClient() {
-  const client = await VellumPlatformClient.create();
+  const client = await MementraPlatformClient.create();
   if (!client) {
     throw new Error("client prerequisites were not satisfied");
   }
   return client;
 }
 
-describe("VellumPlatformClient.verifyCredential", () => {
+describe("MementraPlatformClient.verifyCredential", () => {
   test("an accepted request is a valid credential, asked on the owner-consent carrier with the stored key", async () => {
     const client = await createClient();
 

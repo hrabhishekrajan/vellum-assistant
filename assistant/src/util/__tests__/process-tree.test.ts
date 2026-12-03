@@ -71,14 +71,14 @@ describe("deriveOrigin", () => {
   test("tags a user plugin with its name", () => {
     expect(
       deriveOrigin(
-        "bun --smol run /home/u/.vellum/workspace/plugins/cognee/server.ts",
+        "bun --smol run /home/u/.mementra/workspace/plugins/cognee/server.ts",
       ),
     ).toBe("plugin:cognee");
   });
 
   test("tags a plugin from a Windows command path", () => {
     expect(
-      deriveOrigin("bun run C:\\Vellum\\workspace\\plugins\\cognee\\server.ts"),
+      deriveOrigin("bun run C:\\Mementra\\workspace\\plugins\\cognee\\server.ts"),
     ).toBe("plugin:cognee");
   });
 
@@ -101,7 +101,7 @@ describe("deriveOrigin", () => {
   test("does not match the plugins-data state directory", () => {
     expect(
       deriveOrigin(
-        "bun run /home/u/.vellum/workspace/plugins-data/foo/index.ts",
+        "bun run /home/u/.mementra/workspace/plugins-data/foo/index.ts",
       ),
     ).toBe("workspace");
   });

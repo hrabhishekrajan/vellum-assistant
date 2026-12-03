@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-import { PanelItem } from "@vellumai/design-library";
+import { PanelItem } from "@mementra/design-library";
 
 import type { EmojiEntry } from "@/domains/chat/components/chat-composer/emoji-catalog";
 

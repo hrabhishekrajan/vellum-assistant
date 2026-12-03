@@ -1,7 +1,7 @@
 
-import { Disclosure } from "@vellumai/design-library/components/disclosure";
-import { Toggle } from "@vellumai/design-library/components/toggle";
-import { Typography } from "@vellumai/design-library/components/typography";
+import { Disclosure } from "@mementra/design-library/components/disclosure";
+import { Toggle } from "@mementra/design-library/components/toggle";
+import { Typography } from "@mementra/design-library/components/typography";
 
 import {
   INPUT_MODALITIES,

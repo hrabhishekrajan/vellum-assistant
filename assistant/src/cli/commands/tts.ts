@@ -158,7 +158,7 @@ export function registerTtsCommand(program: Command): void {
             opts.output ??
             join(
               tmpdir(),
-              `vellum-tts-${randomUUID()}.${extensionForMime(contentType)}`,
+              `mementra-tts-${randomUUID()}.${extensionForMime(contentType)}`,
             );
 
           // Write audio to disk.
@@ -223,7 +223,7 @@ export function registerTtsCommand(program: Command): void {
 
           // Read the active TTS provider so the voice lands on the field that
           // provider actually reads. Writing the ElevenLabs field while the
-          // active provider is `vellum` is a silent no-op.
+          // active provider is `mementra` is a silent no-op.
           const cfg = await cliIpcCall<{
             services?: { tts?: { provider?: string } };
           }>("config_get");

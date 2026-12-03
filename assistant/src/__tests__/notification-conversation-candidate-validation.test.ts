@@ -28,7 +28,7 @@ function makeCandidate(
     title: "Test Thread",
     updatedAt: Date.now(),
     latestSourceEventName: "test.event",
-    channel: "vellum" as NotificationChannel,
+    channel: "mementra" as NotificationChannel,
     ...overrides,
   };
 }
@@ -118,43 +118,43 @@ describe("conversation candidate validation", () => {
 
     test("reuse_existing with valid candidate is accepted via validateConversationActions", () => {
       const candidateSet: ConversationCandidateSet = {
-        vellum: [makeCandidate({ conversationId: "conv-valid" })],
+        mementra: [makeCandidate({ conversationId: "conv-valid" })],
       };
 
       const result = validateConversationActions(
-        { vellum: { action: "reuse_existing", conversationId: "conv-valid" } },
-        ["vellum"] as NotificationChannel[],
+        { mementra: { action: "reuse_existing", conversationId: "conv-valid" } },
+        ["mementra"] as NotificationChannel[],
         candidateSet,
       );
 
-      expect(result.vellum?.action).toBe("reuse_existing");
-      if (result.vellum?.action === "reuse_existing") {
-        expect(result.vellum.conversationId).toBe("conv-valid");
+      expect(result.mementra?.action).toBe("reuse_existing");
+      if (result.mementra?.action === "reuse_existing") {
+        expect(result.mementra.conversationId).toBe("conv-valid");
       }
     });
 
     test("reuse_existing with invalid candidate is downgraded to start_new", () => {
       const candidateSet: ConversationCandidateSet = {
-        vellum: [makeCandidate({ conversationId: "conv-valid" })],
+        mementra: [makeCandidate({ conversationId: "conv-valid" })],
       };
 
       const result = validateConversationActions(
-        { vellum: { action: "reuse_existing", conversationId: "conv-hacked" } },
-        ["vellum"] as NotificationChannel[],
+        { mementra: { action: "reuse_existing", conversationId: "conv-hacked" } },
+        ["mementra"] as NotificationChannel[],
         candidateSet,
       );
 
-      expect(result.vellum?.action).toBe("start_new");
+      expect(result.mementra?.action).toBe("start_new");
     });
 
     test("reuse_existing with empty candidate set is downgraded to start_new", () => {
       const result = validateConversationActions(
-        { vellum: { action: "reuse_existing", conversationId: "conv-any" } },
-        ["vellum"] as NotificationChannel[],
+        { mementra: { action: "reuse_existing", conversationId: "conv-any" } },
+        ["mementra"] as NotificationChannel[],
         undefined,
       );
 
-      expect(result.vellum?.action).toBe("start_new");
+      expect(result.mementra?.action).toBe("start_new");
     });
   });
 
@@ -162,15 +162,15 @@ describe("conversation candidate validation", () => {
     test("channels without candidates result in empty map entries", () => {
       const candidateMap: ConversationCandidateSet = {};
 
-      // When no candidates exist for vellum, the map has no entry
-      expect(candidateMap.vellum).toBeUndefined();
+      // When no candidates exist for mementra, the map has no entry
+      expect(candidateMap.mementra).toBeUndefined();
     });
 
     test("candidate set preserves channel association via validateConversationActions", () => {
-      const vellumCandidates = [
+      const mementraCandidates = [
         makeCandidate({
           conversationId: "conv-v1",
-          channel: "vellum" as NotificationChannel,
+          channel: "mementra" as NotificationChannel,
         }),
       ];
       const telegramCandidates = [
@@ -181,26 +181,26 @@ describe("conversation candidate validation", () => {
       ];
 
       const candidateSet: ConversationCandidateSet = {
-        vellum: vellumCandidates,
+        mementra: mementraCandidates,
         telegram: telegramCandidates,
       };
 
-      // Vellum candidate should not be valid for telegram and vice versa
-      const validChannels: NotificationChannel[] = ["vellum", "telegram"];
+      // Mementra candidate should not be valid for telegram and vice versa
+      const validChannels: NotificationChannel[] = ["mementra", "telegram"];
 
       const result1 = validateConversationActions(
-        { vellum: { action: "reuse_existing", conversationId: "conv-v1" } },
+        { mementra: { action: "reuse_existing", conversationId: "conv-v1" } },
         validChannels,
         candidateSet,
       );
-      expect(result1.vellum?.action).toBe("reuse_existing");
+      expect(result1.mementra?.action).toBe("reuse_existing");
 
       const result2 = validateConversationActions(
-        { vellum: { action: "reuse_existing", conversationId: "conv-t1" } },
+        { mementra: { action: "reuse_existing", conversationId: "conv-t1" } },
         validChannels,
         candidateSet,
       );
-      expect(result2.vellum?.action).toBe("start_new");
+      expect(result2.mementra?.action).toBe("start_new");
 
       const result3 = validateConversationActions(
         { telegram: { action: "reuse_existing", conversationId: "conv-t1" } },

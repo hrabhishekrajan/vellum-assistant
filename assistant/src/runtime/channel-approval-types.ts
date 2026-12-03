@@ -3,16 +3,16 @@
  *
  * Wire-format types (`ApprovalUIMetadata`, `PermissionRequestDetails`,
  * `ApprovalActionOption`) are defined as Zod schemas in
- * `@vellumai/gateway-client/outbound-contract` and re-exported here for
+ * `@mementra/gateway-client/outbound-contract` and re-exported here for
  * convenience. Daemon-internal types that do not cross a wire boundary
  * are defined locally.
  */
 
-import type { ApprovalActionOption } from "@vellumai/gateway-client";
+import type { ApprovalActionOption } from "@mementra/gateway-client";
 import {
   GUARDIAN_DECISION_ACTION_IDS,
   isParkGuardianAction,
-} from "@vellumai/service-contracts/guardian-requests";
+} from "@mementra/service-contracts/guardian-requests";
 
 import type { GuardianDecisionAction } from "./guardian-decision-types.js";
 
@@ -20,12 +20,12 @@ export type {
   ApprovalActionOption,
   ApprovalUIMetadata,
   PermissionRequestDetails,
-} from "@vellumai/gateway-client";
+} from "@mementra/gateway-client";
 // Re-export shared wire types + schemas so existing daemon imports keep working.
 export {
   ApprovalUIMetadataSchema,
   PermissionRequestDetailsSchema,
-} from "@vellumai/gateway-client";
+} from "@mementra/gateway-client";
 
 // ---------------------------------------------------------------------------
 // Approval actions (daemon-internal)
@@ -134,7 +134,7 @@ export interface ChannelApprovalPrompt {
  * joins (every channel's buttons ride the same `apr:` callback), and no
  * consumer reads a channel off this field.
  */
-export type ApprovalDecisionSource = "button" | "vellum_surface" | "plain_text";
+export type ApprovalDecisionSource = "button" | "mementra_surface" | "plain_text";
 
 /** The structured result of a user's approval decision. */
 export interface ApprovalDecisionResult {

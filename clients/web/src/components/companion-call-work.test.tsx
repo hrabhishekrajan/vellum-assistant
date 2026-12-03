@@ -4,7 +4,7 @@ import { afterEach, describe, expect, mock, test } from "bun:test";
 import type {
   VoiceActivityState,
   VoiceActivityWork,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 
 import { CompanionSurface } from "@/components/companion-surface";
 

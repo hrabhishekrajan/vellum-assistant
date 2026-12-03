@@ -2,9 +2,9 @@ import { afterEach, describe, expect, test } from "bun:test";
 
 const MOCK_DEVICE_ID = "test-device-00000000-0000-0000-0000-000000000000";
 const clientHeaders = () => ({
-  "X-Vellum-Client-Id": MOCK_DEVICE_ID,
-  "X-Vellum-Interface-Id": "macos",
-  "X-Vellum-Machine-Name": "Example Mac",
+  "X-Mementra-Client-Id": MOCK_DEVICE_ID,
+  "X-Mementra-Interface-Id": "macos",
+  "X-Mementra-Machine-Name": "Example Mac",
 });
 
 const { HostProxySseClient } = await import("./sse");
@@ -452,9 +452,9 @@ describe("HostProxySseClient", () => {
     expect(capturedHeaders["Accept"]).toBe(
       "text/event-stream, application/json",
     );
-    expect(capturedHeaders["X-Vellum-Client-Id"]).toBe(MOCK_DEVICE_ID);
-    expect(capturedHeaders["X-Vellum-Interface-Id"]).toBe("macos");
-    expect(capturedHeaders["X-Vellum-Machine-Name"]).toBeTruthy();
+    expect(capturedHeaders["X-Mementra-Client-Id"]).toBe(MOCK_DEVICE_ID);
+    expect(capturedHeaders["X-Mementra-Interface-Id"]).toBe("macos");
+    expect(capturedHeaders["X-Mementra-Machine-Name"]).toBeTruthy();
   });
 
   test("sends correct headers for cloud connection", async () => {
@@ -475,7 +475,7 @@ describe("HostProxySseClient", () => {
     }) as unknown as typeof globalThis.fetch;
 
     client = new HostProxySseClient({
-      eventsUrl: "https://platform.vellum.ai/v1/assistants/asst-123/events",
+      eventsUrl: "https://platform.mementra.ai/v1/assistants/asst-123/events",
       authHeaders: () => ({ "X-Session-Token": "session-tok-abc" }),
       clientHeaders,
       fetch: fakeFetch,
@@ -483,11 +483,11 @@ describe("HostProxySseClient", () => {
     client.connect();
     await flush(50);
 
-    expect(capturedUrl).toBe("https://platform.vellum.ai/v1/assistants/asst-123/events");
+    expect(capturedUrl).toBe("https://platform.mementra.ai/v1/assistants/asst-123/events");
     expect(capturedHeaders["X-Session-Token"]).toBe("session-tok-abc");
     expect(capturedHeaders["Authorization"]).toBeUndefined();
-    expect(capturedHeaders["X-Vellum-Client-Id"]).toBe(MOCK_DEVICE_ID);
-    expect(capturedHeaders["X-Vellum-Interface-Id"]).toBe("macos");
+    expect(capturedHeaders["X-Mementra-Client-Id"]).toBe(MOCK_DEVICE_ID);
+    expect(capturedHeaders["X-Mementra-Interface-Id"]).toBe("macos");
   });
 
   test("retries with compatibility headers when the interface is rejected", async () => {
@@ -498,7 +498,7 @@ describe("HostProxySseClient", () => {
       init?: RequestInit,
     ) => {
       const headers = init?.headers as Record<string, string>;
-      capturedInterfaces.push(headers["X-Vellum-Interface-Id"]!);
+      capturedInterfaces.push(headers["X-Mementra-Interface-Id"]!);
       if (capturedInterfaces.length === 1) {
         return new Response(null, { status: 400 });
       }
@@ -509,11 +509,11 @@ describe("HostProxySseClient", () => {
     }) as unknown as typeof globalThis.fetch;
 
     client = new HostProxySseClient({
-      eventsUrl: "https://platform.vellum.ai/v1/assistants/asst-123/events",
+      eventsUrl: "https://platform.mementra.ai/v1/assistants/asst-123/events",
       authHeaders: () => ({ "X-Session-Token": "session-token" }),
-      clientHeaders: () => ({ "X-Vellum-Interface-Id": "windows" }),
+      clientHeaders: () => ({ "X-Mementra-Interface-Id": "windows" }),
       fallbackClientHeaders: () => ({
-        "X-Vellum-Interface-Id": "macos",
+        "X-Mementra-Interface-Id": "macos",
       }),
       fetch: fakeFetch,
     });
@@ -531,16 +531,16 @@ describe("HostProxySseClient", () => {
       init?: RequestInit,
     ) => {
       const headers = init?.headers as Record<string, string>;
-      capturedInterfaces.push(headers["X-Vellum-Interface-Id"]!);
+      capturedInterfaces.push(headers["X-Mementra-Interface-Id"]!);
       return new Response(null, { status: 401 });
     }) as unknown as typeof globalThis.fetch;
 
     client = new HostProxySseClient({
-      eventsUrl: "https://platform.vellum.ai/v1/assistants/asst-123/events",
+      eventsUrl: "https://platform.mementra.ai/v1/assistants/asst-123/events",
       authHeaders: () => ({ "X-Session-Token": "session-token" }),
-      clientHeaders: () => ({ "X-Vellum-Interface-Id": "windows" }),
+      clientHeaders: () => ({ "X-Mementra-Interface-Id": "windows" }),
       fallbackClientHeaders: () => ({
-        "X-Vellum-Interface-Id": "macos",
+        "X-Mementra-Interface-Id": "macos",
       }),
       fetch: fakeFetch,
     });

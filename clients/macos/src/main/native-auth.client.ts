@@ -3,8 +3,8 @@ import { app, session, shell } from "electron";
 import {
   configureNativeAuth,
   installNativeAuth,
-} from "@vellumai/electron-desktop/native-auth";
-import { resolveLocalConfigFromEnv } from "@vellumai/local-mode";
+} from "@mementra/electron-desktop/native-auth";
+import { resolveLocalConfigFromEnv } from "@mementra/local-mode";
 
 import { handle, handleSync } from "./ipc";
 import { ensureVisible } from "./main-window";

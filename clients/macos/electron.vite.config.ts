@@ -18,7 +18,7 @@ import { SHARED_DESKTOP_INLINE_DEPS } from "../../packages/electron-desktop/src/
 const DEPS_TO_INLINE = [
   ...SHARED_DESKTOP_INLINE_DEPS,
   "electron-updater",
-  "@vellumai/native-sidecar",
+  "@mementra/native-sidecar",
 ];
 
 // Resolved at config-evaluation time and inlined into the main bundle via
@@ -54,26 +54,26 @@ const resolveBunVersion = (): string => {
 // published package; release builds bake an empty path and keep the pinned
 // npm install (see getLocalCliEntry in src/main/cli-installer.ts).
 const LOCAL_CLI_ENTRY =
-  (process.env.VELLUM_ENVIRONMENT || "local") === "local"
+  (process.env.MEMENTRA_ENVIRONMENT || "local") === "local"
     ? path.resolve(__dirname, "../../cli/src/index.ts")
     : "";
 
 const BUILD_DEFINES = {
-  __VELLUM_BUILD_SHA__: JSON.stringify(resolveBuildSha()),
-  __VELLUM_ENVIRONMENT__: JSON.stringify(
-    process.env.VELLUM_ENVIRONMENT || "local",
+  __MEMENTRA_BUILD_SHA__: JSON.stringify(resolveBuildSha()),
+  __MEMENTRA_ENVIRONMENT__: JSON.stringify(
+    process.env.MEMENTRA_ENVIRONMENT || "local",
   ),
-  __VELLUM_LOCAL_CLI_ENTRY__: JSON.stringify(LOCAL_CLI_ENTRY),
-  __VELLUM_BUN_VERSION__: JSON.stringify(resolveBunVersion()),
-  __VELLUM_ENABLE_CHROME_DEVTOOLS__: JSON.stringify(
-    process.env.VELLUM_ENABLE_CHROME_DEVTOOLS === "true" ||
-      process.env.VELLUM_ENABLE_CHROME_DEVTOOLS === "1",
+  __MEMENTRA_LOCAL_CLI_ENTRY__: JSON.stringify(LOCAL_CLI_ENTRY),
+  __MEMENTRA_BUN_VERSION__: JSON.stringify(resolveBunVersion()),
+  __MEMENTRA_ENABLE_CHROME_DEVTOOLS__: JSON.stringify(
+    process.env.MEMENTRA_ENABLE_CHROME_DEVTOOLS === "true" ||
+      process.env.MEMENTRA_ENABLE_CHROME_DEVTOOLS === "1",
   ),
   __SENTRY_DSN_MACOS__: JSON.stringify(process.env.SENTRY_DSN_MACOS || ""),
   // Root hostname (leading dot) shared with the web bundle's
   // VITE_ROOT_HOSTNAME; baked into the CSP source lists (see src/main/csp.ts).
-  __VELLUM_ROOT_HOSTNAME__: JSON.stringify(
-    process.env.VITE_ROOT_HOSTNAME || ".vellum.ai",
+  __MEMENTRA_ROOT_HOSTNAME__: JSON.stringify(
+    process.env.VITE_ROOT_HOSTNAME || ".mementra.ai",
   ),
 };
 

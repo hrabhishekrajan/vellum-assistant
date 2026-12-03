@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { Select } from "@vellumai/design-library/components/select";
-import { Toggle } from "@vellumai/design-library/components/toggle";
+import { Select } from "@mementra/design-library/components/select";
+import { Toggle } from "@mementra/design-library/components/toggle";
 
 import { useTranslation } from "@/i18n";
 
@@ -84,7 +84,7 @@ export function CallSiteOverrideRow({
 }: CallSiteOverrideRowProps) {
   const { t } = useTranslation("settings");
   const catalogFlags = catalogEnabledFlags({
-    hostedInference: useAssistantFeatureFlagStore.use.vellumHostedInference(),
+    hostedInference: useAssistantFeatureFlagStore.use.mementraHostedInference(),
   });
   const overrideOn = isDraftActive(draft);
 
@@ -124,7 +124,7 @@ export function CallSiteOverrideRow({
   // already the value, so the change never fires.
   //
   // `LlmProvider` is wider than the picker's domain (it also carries the
-  // `openai-compatible` and `vellum` routing sentinels), so a pin outside
+  // `openai-compatible` and `mementra` routing sentinels), so a pin outside
   // the pickable set still falls back rather than being offered as a row
   // the picker cannot represent. The `chatgpt` identity is pickable and
   // renders as itself.

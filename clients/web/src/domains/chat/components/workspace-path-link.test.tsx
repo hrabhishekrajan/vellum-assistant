@@ -64,10 +64,10 @@ function renderMessage(
   queryClient: QueryClient,
   {
     workspacePathLinks = true,
-    onVellumLinkClick = mock(() => {}),
+    onMementraLinkClick = mock(() => {}),
   }: {
     workspacePathLinks?: boolean;
-    onVellumLinkClick?: (href: string, linkText: string) => void;
+    onMementraLinkClick?: (href: string, linkText: string) => void;
   } = {},
 ) {
   const wrapper = ({ children }: { children: ReactNode }) =>
@@ -77,11 +77,11 @@ function renderMessage(
       content,
       assistantId: ASSISTANT_ID,
       workspacePathLinks,
-      onVellumLinkClick,
+      onMementraLinkClick,
     }),
     { wrapper },
   );
-  return { onVellumLinkClick };
+  return { onMementraLinkClick };
 }
 
 afterEach(() => {
@@ -110,7 +110,7 @@ describe("workspace path spans", () => {
 
   test("clicking opens the file in the drawer, like an explicit link", () => {
     const queryClient = clientWithListing("drafts", [entry("drafts/deck.pdf")]);
-    const { onVellumLinkClick } = renderMessage(
+    const { onMementraLinkClick } = renderMessage(
       "See `/workspace/drafts/deck.pdf`.",
       queryClient,
     );
@@ -123,7 +123,7 @@ describe("workspace path spans", () => {
       documentName: "deck.pdf",
       previewKind: "pdf",
     });
-    expect(onVellumLinkClick).not.toHaveBeenCalled();
+    expect(onMementraLinkClick).not.toHaveBeenCalled();
   });
 
   test("a path whose file does not exist stays plain code", () => {

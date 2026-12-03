@@ -22,20 +22,20 @@ import {
 } from "./shell-path";
 
 /** Ownership/migration marker embedded in every wrapper we write. */
-export const WRAPPER_MARKER = "# vellum-cli-wrapper v1";
+export const WRAPPER_MARKER = "# mementra-cli-wrapper v1";
 
 /** Directory the wrapper is installed into. */
 export function getWrapperDir(): string {
   return path.join(homedir(), ".local", "bin");
 }
 
-/** Absolute path of the `vellum` PATH wrapper. */
+/** Absolute path of the `mementra` PATH wrapper. */
 export function getWrapperPath(): string {
-  return path.join(getWrapperDir(), "vellum");
+  return path.join(getWrapperDir(), "mementra");
 }
 
 /**
- * Build the POSIX sh wrapper installed at `~/.local/bin/vellum`. The script
+ * Build the POSIX sh wrapper installed at `~/.local/bin/mementra`. The script
  * is machine-stable: all machine-specific paths flow through the locator
  * file, which the app rewrites on every launch — except the locator path
  * itself, which is embedded here.
@@ -44,18 +44,18 @@ export function buildWrapperScript(): string {
   return [
     "#!/bin/sh",
     WRAPPER_MARKER,
-    '# Installed by Vellum.app ("Install vellum Command"). Safe to delete.',
+    '# Installed by Mementra.app ("Install mementra Command"). Safe to delete.',
     `LOCATOR=${shQuote(getCliLocatorPath())}`,
     'if [ ! -f "$LOCATOR" ]; then',
-    '  echo "vellum: CLI not set up yet. Launch Vellum.app once to finish setup." >&2',
+    '  echo "mementra: CLI not set up yet. Launch Mementra.app once to finish setup." >&2',
     "  exit 1",
     "fi",
     '. "$LOCATOR"',
-    'if [ ! -x "$VELLUM_BUN" ] || [ ! -e "$VELLUM_CLI_BIN" ]; then',
-    '  echo "vellum: installation is incomplete. Launch Vellum.app once to repair it." >&2',
+    'if [ ! -x "$MEMENTRA_BUN" ] || [ ! -e "$MEMENTRA_CLI_BIN" ]; then',
+    '  echo "mementra: installation is incomplete. Launch Mementra.app once to repair it." >&2',
     "  exit 1",
     "fi",
-    'exec "$VELLUM_BUN" "$VELLUM_CLI_BIN" "$@"',
+    'exec "$MEMENTRA_BUN" "$MEMENTRA_CLI_BIN" "$@"',
     "",
   ].join("\n");
 }
@@ -137,7 +137,7 @@ function realpathOr(p: string): string {
 }
 
 /**
- * Determine how the `vellum` command resolves on the user's login-shell
+ * Determine how the `mementra` command resolves on the user's login-shell
  * PATH. `shadowed` means another executable wins over our wrapper (e.g. an
  * npm-global install earlier in PATH); symlink/case variants that resolve
  * to the wrapper itself don't count. Never throws — when login-shell PATH
@@ -159,7 +159,7 @@ export async function getCliPathInstallState(): Promise<CliPathInstallState> {
   }
 
   const wrapperPath = getWrapperPath();
-  const [firstHit] = findExecutablesInPath("vellum", shellPath);
+  const [firstHit] = findExecutablesInPath("mementra", shellPath);
   const firstHitIsWrapper =
     firstHit !== undefined &&
     (firstHit === wrapperPath || realpathOr(firstHit) === realpathOr(wrapperPath));

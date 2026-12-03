@@ -16,8 +16,8 @@ import {
 } from "react-router";
 import { Loader2, Plus } from "lucide-react";
 
-import { Button } from "@vellumai/design-library/components/button";
-import { toast } from "@vellumai/design-library/components/toast";
+import { Button } from "@mementra/design-library/components/button";
+import { toast } from "@mementra/design-library/components/toast";
 
 import { useIntelligenceLayoutSlotsStore } from "@/components/layout/intelligence-layout-slots-store";
 import { SideListDrawer, SideListTrigger } from "@/components/side-list-drawer";
@@ -765,7 +765,7 @@ export function ContactsPage({
     guardian: guardian
       ? {
           id: guardian.id,
-          displayName: guardian.displayName.startsWith("vellum-principal-")
+          displayName: guardian.displayName.startsWith("mementra-principal-")
             ? ""
             : guardian.displayName,
           role: guardian.role,

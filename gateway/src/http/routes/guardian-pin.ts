@@ -36,7 +36,7 @@
 import type { Logger } from "pino";
 
 import { authorizeRuntimeAudioStream } from "./runtime-audio-stream.js";
-import { findVellumGuardian } from "../../auth/guardian-bootstrap.js";
+import { findMementraGuardian } from "../../auth/guardian-bootstrap.js";
 import type { GatewayConfig } from "../../config.js";
 import { requestHasVelayBridgeAuth } from "../../velay/bridge-auth.js";
 import { readStoredPlatformUserId } from "../../platform-user-id.js";
@@ -149,9 +149,9 @@ export async function requireBoundGuardian(
 ): Promise<Response | null> {
   let guardian: { principalId: string } | null;
   try {
-    guardian = await findVellumGuardian();
+    guardian = await findMementraGuardian();
   } catch (err) {
-    log.error({ err }, "guardian pin: findVellumGuardian failed");
+    log.error({ err }, "guardian pin: findMementraGuardian failed");
     return new Response("Service Unavailable", { status: 503 });
   }
   if (!guardian || guardian.principalId !== actorPrincipalId) {

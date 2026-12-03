@@ -3,7 +3,7 @@ import {
   IDLE_THRESHOLD_MS,
   POLL_INTERVAL_MS,
   type PresenceState,
-} from "@vellumai/electron-desktop/desktop-presence-monitor";
+} from "@mementra/electron-desktop/desktop-presence-monitor";
 
 import log from "./logger";
 

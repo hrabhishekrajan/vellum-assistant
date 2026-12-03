@@ -5,7 +5,7 @@
  * authenticated fetch for all platform API calls.
  */
 
-import type { PlatformCredentialVerificationStatus } from "@vellumai/service-contracts/platform-credential";
+import type { PlatformCredentialVerificationStatus } from "@mementra/service-contracts/platform-credential";
 
 import { resolvePlatformAssistantId } from "../config/platform-identity.js";
 import { resolveManagedProxyContext } from "../providers/platform-proxy/context.js";
@@ -68,12 +68,12 @@ async function resolvePlatformClientConfig(): Promise<PlatformClientConfig | nul
   // Fall back to credential store for values not yet rehydrated (standalone CLI).
   if (!baseUrl) {
     baseUrl =
-      (await getSecureKeyAsync(credentialKey("vellum", "platform_base_url"))) ??
+      (await getSecureKeyAsync(credentialKey("mementra", "platform_base_url"))) ??
       "";
   }
   if (!apiKey) {
     apiKey =
-      (await getSecureKeyAsync(credentialKey("vellum", "assistant_api_key"))) ??
+      (await getSecureKeyAsync(credentialKey("mementra", "assistant_api_key"))) ??
       "";
   }
 
@@ -199,7 +199,7 @@ export async function isPlatformClientConfigured(): Promise<boolean> {
   return raced;
 }
 
-export class VellumPlatformClient {
+export class MementraPlatformClient {
   private readonly platformBaseUrl: string;
   private readonly apiKey: string;
   private readonly assistantId: string;
@@ -221,12 +221,12 @@ export class VellumPlatformClient {
    * key). The assistant ID is resolved but not required -- callers that need
    * it should check `platformAssistantId` themselves.
    */
-  static async create(): Promise<VellumPlatformClient | null> {
+  static async create(): Promise<MementraPlatformClient | null> {
     const config = await resolvePlatformClientConfig();
     if (!config) {
       return null;
     }
-    return new VellumPlatformClient(
+    return new MementraPlatformClient(
       config.baseUrl,
       config.apiKey,
       config.assistantId,

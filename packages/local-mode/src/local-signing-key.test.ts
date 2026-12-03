@@ -16,10 +16,10 @@ let instanceDir: string;
 const key = "ab".repeat(32);
 const other = "cd".repeat(32);
 const paths = () => [
-  join(instanceDir, ".vellum", "protected", "actor-token-signing-key"),
+  join(instanceDir, ".mementra", "protected", "actor-token-signing-key"),
   join(
     instanceDir,
-    ".vellum",
+    ".mementra",
     "workspace",
     "deprecated",
     "actor-token-signing-key",

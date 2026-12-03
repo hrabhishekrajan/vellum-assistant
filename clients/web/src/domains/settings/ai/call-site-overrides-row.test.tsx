@@ -175,9 +175,9 @@ const SUBSCRIPTION_CONNECTION_366 = {
   auth: { type: "oauth_subscription", credential: "credential/chatgpt" },
 };
 
-const VELLUM_CONNECTION = {
-  name: "vellum",
-  provider: "vellum",
+const MEMENTRA_CONNECTION = {
+  name: "mementra",
+  provider: "mementra",
   auth: { type: "platform" },
 };
 
@@ -262,10 +262,10 @@ describe("CallSiteOverrideRow model picker under a ChatGPT subscription", () => 
     ).toBe(true);
   });
 
-  test("a vellum-managed connection lifts the restriction (openai routes through the managed proxy)", () => {
+  test("a mementra-managed connection lifts the restriction (openai routes through the managed proxy)", () => {
     renderRow({ provider: "openai", model: "gpt-5.6-luna" }, [
       SUBSCRIPTION_CONNECTION_366,
-      VELLUM_CONNECTION,
+      MEMENTRA_CONNECTION,
     ]);
 
     fireEvent.click(modelTrigger());

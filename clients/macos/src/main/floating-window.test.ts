@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 
-import type { FloatingWindowDependencies } from "@vellumai/electron-desktop/floating-window";
+import type { FloatingWindowDependencies } from "@mementra/electron-desktop/floating-window";
 
 import { RENDERER_BASE_PROD, getDevRendererBase } from "./app-config";
 
@@ -122,7 +122,7 @@ const {
   createFloatingWindow,
   createWindowRouteResolver,
   getFloatingWindow,
-} = await import("@vellumai/electron-desktop/floating-window");
+} = await import("@mementra/electron-desktop/floating-window");
 
 configureFloatingWindows({
   createWindow: createWindowMock as unknown as FloatingWindowDependencies["createWindow"],
@@ -139,7 +139,7 @@ beforeEach(() => {
   created.length = 0;
   createWindowMock.mockClear();
   appState.isPackaged = false;
-  delete process.env.VELLUM_DEV_URL;
+  delete process.env.MEMENTRA_DEV_URL;
 });
 
 afterEach(() => {
@@ -150,7 +150,7 @@ afterEach(() => {
 
 describe("createFloatingWindow", () => {
   test("creates floating panels with the shared defaults and deny-all navigation", () => {
-    process.env.VELLUM_DEV_URL = "http://localhost:4242/assistant/";
+    process.env.MEMENTRA_DEV_URL = "http://localhost:4242/assistant/";
 
     const win = createFloatingWindow({
       kind: kind("defaults"),
@@ -198,7 +198,7 @@ describe("createFloatingWindow", () => {
     }) as unknown as StubWindow;
 
     expect(win.loadURL.mock.calls[0]?.[0]).toBe(
-      "app://vellum.ai/assistant/command-palette",
+      "app://mementra.ai/assistant/command-palette",
     );
   });
 

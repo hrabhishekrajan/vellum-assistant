@@ -5,7 +5,7 @@
  * Load-bearing behavior:
  *   - lists the fetched voices, sorted by character traits, labelled
  *     traits-first with the accent as a quiet suffix (no proper name, no source),
- *   - selecting a voice PATCHes `services.tts.providers.vellum.model`,
+ *   - selecting a voice PATCHes `services.tts.providers.mementra.model`,
  *   - each row previews its own voice via the hosted sample,
  *   - renders nothing for a non-managed assistant.
  *
@@ -37,18 +37,18 @@ mock.module("@/hooks/use-is-org-ready", () => ({
   useIsOrgReady: () => orgReady,
   useOrgHeaderReadiness: () => (orgReady ? "ready" : "resolving"),
 }));
-mock.module("@vellumai/design-library/components/toast", () => ({
+mock.module("@mementra/design-library/components/toast", () => ({
   toast: { success: () => {}, error: () => {} },
   Toaster: () => null,
   ToastContent: () => null,
 }));
 
 let daemonConfigData: { services: Record<string, unknown> } = {
-  services: { tts: { provider: "vellum" } },
+  services: { tts: { provider: "mementra" } },
 };
 let providersData: { providers: unknown[] } = {
   providers: [
-    { id: "vellum", displayName: "Vellum", supportsVoiceSelection: true },
+    { id: "mementra", displayName: "Mementra", supportsVoiceSelection: true },
   ],
 };
 let managedVoicesData: { voices: unknown[]; defaultModel: string | null } = {
@@ -131,10 +131,10 @@ beforeEach(() => {
   orgReady = true;
   configPatchCalls.length = 0;
   patchGate = null;
-  daemonConfigData = { services: { tts: { provider: "vellum" } } };
+  daemonConfigData = { services: { tts: { provider: "mementra" } } };
   providersData = {
     providers: [
-      { id: "vellum", displayName: "Vellum", supportsVoiceSelection: true },
+      { id: "mementra", displayName: "Mementra", supportsVoiceSelection: true },
     ],
   };
   managedVoicesData = {
@@ -182,7 +182,7 @@ describe("VoiceList", () => {
     expect(all).not.toContain("Deepgram");
   });
 
-  test("selecting a voice PATCHes services.tts.providers.vellum.model", async () => {
+  test("selecting a voice PATCHes services.tts.providers.mementra.model", async () => {
     renderList();
     // Default (Sarah) is current; pick Zeus.
     const zeus = screen
@@ -196,7 +196,7 @@ describe("VoiceList", () => {
     await waitFor(() => expect(configPatchCalls.length).toBe(1));
     expect(configPatchCalls[0]!.path).toEqual({ assistant_id: ASSISTANT_ID });
     expect(configPatchCalls[0]!.body).toEqual({
-      services: { tts: { providers: { vellum: { model: "aura-2-zeus-en" } } } },
+      services: { tts: { providers: { mementra: { model: "aura-2-zeus-en" } } } },
     });
   });
 
@@ -245,12 +245,12 @@ describe("VoiceList", () => {
     expect(configPatchCalls.map((c) => c.body)).toEqual([
       {
         services: {
-          tts: { providers: { vellum: { model: "aura-2-zeus-en" } } },
+          tts: { providers: { mementra: { model: "aura-2-zeus-en" } } },
         },
       },
       {
         services: {
-          tts: { providers: { vellum: { model: "EXAVITQu4vr4xnSDxMaL" } } },
+          tts: { providers: { mementra: { model: "EXAVITQu4vr4xnSDxMaL" } } },
         },
       },
     ]);

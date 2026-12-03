@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { useLocation, useNavigate, useNavigationType } from "react-router";
-import { SIDE_MENU_TILE_SIZE } from "@vellumai/design-library";
+import { SIDE_MENU_TILE_SIZE } from "@mementra/design-library";
 
 import { assistantStateCanServeChat } from "@/assistant/lifecycle";
 import { useAssistantLifecycleStore } from "@/assistant/lifecycle-store";
@@ -77,7 +77,7 @@ import { openCommandPaletteWindow } from "@/runtime/command-palette-window";
 import { isElectron } from "@/runtime/is-electron";
 import { useIsNativePlatform } from "@/runtime/native-auth";
 import { isPopoutWindow, openPopoutWindow } from "@/runtime/popout-window";
-import { useVellumCommands } from "@/runtime/vellum-commands";
+import { useMementraCommands } from "@/runtime/mementra-commands";
 import { useConversationStore } from "@/stores/conversation-store";
 import { useOnboardingFocusStore } from "@/stores/onboarding-focus-store";
 import { useViewerStore } from "@/stores/viewer-store";
@@ -126,8 +126,8 @@ const CommandPalette = lazy(() =>
   })),
 );
 
-const SIDEBAR_COLLAPSED_STORAGE_KEY = "vellum:sidebar:collapsed";
-const SIDEBAR_WIDTH_STORAGE_KEY = "vellum:sidebar:width";
+const SIDEBAR_COLLAPSED_STORAGE_KEY = "mementra:sidebar:collapsed";
+const SIDEBAR_WIDTH_STORAGE_KEY = "mementra:sidebar:width";
 const DEFAULT_SIDEBAR_WIDTH = 230;
 const MIN_SIDEBAR_WIDTH = 220;
 const MAX_SIDEBAR_WIDTH = 400;
@@ -860,7 +860,7 @@ export function ChatLayout({
   // works whether ChatPage is already mounted (event listener) or the
   // command comes from another `/assistant/*` route (pending flag drained
   // on the next ChatPage mount).
-  useVellumCommands({
+  useMementraCommands({
     newConversation: () => {
       startNewConversation();
     },

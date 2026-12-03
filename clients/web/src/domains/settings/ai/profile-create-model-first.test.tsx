@@ -29,7 +29,7 @@ import { createElement, type ReactNode } from "react";
 import {
   SEARCHABLE_SELECT_MENU_MIN_REACH,
   SEARCHABLE_SELECT_MENU_REACH,
-} from "@vellumai/design-library/components/searchable-select";
+} from "@mementra/design-library/components/searchable-select";
 
 import { useAssistantLifecycleStore } from "@/assistant/lifecycle-store";
 import type { ProviderConnection } from "@/generated/daemon/types.gen";
@@ -43,7 +43,7 @@ import { useClientFeatureFlagStore } from "@/stores/client-feature-flag-store";
 
 let createdConnection: ProviderConnection;
 
-mock.module("@vellumai/design-library/components/toast", () => ({
+mock.module("@mementra/design-library/components/toast", () => ({
   toast: { success: () => {}, error: () => {}, warning: () => {} },
   Toaster: () => null,
   ToastContent: () => null,
@@ -960,7 +960,7 @@ function providerFirstTrigger(): HTMLButtonElement {
 describe("the managed route's annotation", () => {
   test("reads Recommended here, and stays Managed in the provider-first picker", () => {
     renderCreate([
-      makeConnection("vellum-managed", "vellum"),
+      makeConnection("mementra-managed", "mementra"),
       makeConnection("anthropic-personal"),
     ]);
 
@@ -971,20 +971,20 @@ describe("the managed route's annotation", () => {
       target: { value: "someone/new-model" },
     });
 
-    const vellum = candidateCard("vellum");
-    expect(vellum.textContent).toContain("Recommended");
-    expect(vellum.textContent).not.toContain("Managed");
+    const mementra = candidateCard("mementra");
+    expect(mementra.textContent).toContain("Recommended");
+    expect(mementra.textContent).not.toContain("Managed");
 
     // The shared encoding keeps its own word wherever the provider is the
     // question, so the two flows cannot be quietly unified.
     cleanup();
     setModelFirstFlag(false);
-    renderCreate([makeConnection("vellum-managed", "vellum")]);
+    renderCreate([makeConnection("mementra-managed", "mementra")]);
     fireEvent.click(providerFirstTrigger());
 
     const managed = Array.from(
       document.querySelectorAll<HTMLElement>('[role="option"]'),
-    ).find((option) => optionLabel(option) === "Vellum");
+    ).find((option) => optionLabel(option) === "Mementra");
     expect(managed?.textContent).toContain("Managed");
   });
 });

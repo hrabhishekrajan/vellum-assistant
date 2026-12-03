@@ -372,8 +372,8 @@ describe("RetryProvider managed credential refresh", () => {
     );
     let refreshCalls = 0;
     const provider = new RetryProvider(initial, {
-      credentialSource: "vellum-managed",
-      connectionName: "vellum",
+      credentialSource: "mementra-managed",
+      connectionName: "mementra",
       refreshCredentialProvider: async () => {
         refreshCalls++;
         return refreshed;
@@ -404,8 +404,8 @@ describe("RetryProvider managed credential refresh", () => {
     );
     let refreshCalls = 0;
     const provider = new RetryProvider(initial, {
-      credentialSource: "vellum-managed",
-      connectionName: "vellum",
+      credentialSource: "mementra-managed",
+      connectionName: "mementra",
       refreshCredentialProvider: async () => {
         refreshCalls++;
         return refreshed;
@@ -420,8 +420,8 @@ describe("RetryProvider managed credential refresh", () => {
       const providerError = error as ProviderError;
       expect(providerError.message).toBe("new key rejected");
       expect(providerError.routeAttribution).toMatchObject({
-        credentialSource: "vellum-managed",
-        connectionName: "vellum",
+        credentialSource: "mementra-managed",
+        connectionName: "mementra",
       });
     }
     expect(initial.calls).toBe(1);
@@ -459,7 +459,7 @@ describe("RetryProvider managed credential refresh", () => {
     );
     let refreshCalls = 0;
     const provider = new RetryProvider(initial, {
-      credentialSource: "vellum-managed",
+      credentialSource: "mementra-managed",
       refreshCredentialProvider: async () => {
         refreshCalls++;
         return null;

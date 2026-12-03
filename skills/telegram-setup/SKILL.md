@@ -1,11 +1,11 @@
 ---
 name: telegram-setup
-description: Connect a Telegram bot to the Vellum Assistant gateway with automated webhook registration and credential storage
-compatibility: "Designed for Vellum personal assistants"
+description: Connect a Telegram bot to the Mementra Assistant gateway with automated webhook registration and credential storage
+compatibility: "Designed for Mementra personal assistants"
 metadata:
   icon: assets/icon.svg
   emoji: "🤖"
-  vellum:
+  mementra:
     category: "messaging"
     display-name: "Telegram Setup"
     activation-hints:

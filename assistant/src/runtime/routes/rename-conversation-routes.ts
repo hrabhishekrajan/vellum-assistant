@@ -59,7 +59,7 @@ export const ROUTES: RouteDefinition[] = [
       publishConversationTitleChanged(
         conversationId,
         title,
-        headers?.["x-vellum-client-id"]?.trim() || undefined,
+        headers?.["x-mementra-client-id"]?.trim() || undefined,
       );
 
       return { ok: true };

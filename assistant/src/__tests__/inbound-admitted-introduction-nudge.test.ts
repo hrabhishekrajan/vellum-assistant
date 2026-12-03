@@ -35,7 +35,7 @@ mock.module("../notifications/emit-signal.js", () => ({
   },
 }));
 
-// Guardian resolution: serve a vellum anchor so guardian access requests can
+// Guardian resolution: serve a mementra anchor so guardian access requests can
 // bind a principal (creation requires one for decisionable kinds).
 interface GatewayGuardian {
   contactId: string;
@@ -54,7 +54,7 @@ mock.module("../contacts/guardian-delivery-reader.js", () => ({
     list.find((g) => g.channelType === channelType && g.status === "active"),
 }));
 
-import type { TrustVerdict } from "@vellumai/gateway-client";
+import type { TrustVerdict } from "@mementra/gateway-client";
 
 import { getDb } from "../persistence/db-connection.js";
 import { initializeDb } from "../persistence/db-init.js";
@@ -82,17 +82,17 @@ function resetState(): void {
   emitSignalCalls.length = 0;
   gatewayGuardians = [];
 
-  const principalId = `vellum-principal-${crypto.randomUUID()}`;
+  const principalId = `mementra-principal-${crypto.randomUUID()}`;
   gatewayGuardians.push({
-    contactId: "c-vellum",
-    channelType: "vellum",
+    contactId: "c-mementra",
+    channelType: "mementra",
     address: principalId,
     principalId,
     displayName: principalId,
     status: "active",
   });
   createGuardianBinding({
-    channel: "vellum",
+    channel: "mementra",
     guardianExternalUserId: principalId,
     guardianDeliveryChatId: "local",
     guardianPrincipalId: principalId,

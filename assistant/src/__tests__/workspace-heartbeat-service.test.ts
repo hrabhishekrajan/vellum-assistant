@@ -43,7 +43,7 @@ describe("WorkspaceHeartbeatService", () => {
   beforeEach(async () => {
     testDir = join(
       tmpdir(),
-      `vellum-heartbeat-test-${Date.now()}-${Math.random()
+      `mementra-heartbeat-test-${Date.now()}-${Math.random()
         .toString(36)
         .slice(2)}`,
     );
@@ -313,7 +313,7 @@ describe("WorkspaceHeartbeatService", () => {
     test("shutdown commits multiple workspaces", async () => {
       const testDir2 = join(
         tmpdir(),
-        `vellum-heartbeat-test2-${Date.now()}-${Math.random()
+        `mementra-heartbeat-test2-${Date.now()}-${Math.random()
           .toString(36)
           .slice(2)}`,
       );
@@ -343,7 +343,7 @@ describe("WorkspaceHeartbeatService", () => {
     test("skips uninitialized workspaces", async () => {
       const uninitDir = join(
         tmpdir(),
-        `vellum-uninit-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        `mementra-uninit-${Date.now()}-${Math.random().toString(36).slice(2)}`,
       );
       mkdirSync(uninitDir, { recursive: true });
 

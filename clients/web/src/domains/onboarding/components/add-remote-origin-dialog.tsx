@@ -1,15 +1,15 @@
 import { Globe } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { Button } from "@vellumai/design-library/components/button";
-import { Input } from "@vellumai/design-library/components/input";
-import { Modal } from "@vellumai/design-library/components/modal";
+import { Button } from "@mementra/design-library/components/button";
+import { Input } from "@mementra/design-library/components/input";
+import { Modal } from "@mementra/design-library/components/modal";
 import {
   isTunnelProviderWebsiteUrl,
   normalizePairingBaseUrl,
   parseRemoteWebPairingParams,
   type PublicBaseUrlRejection,
-} from "@vellumai/service-contracts/remote-web-pairing";
+} from "@mementra/service-contracts/remote-web-pairing";
 
 import {
   normalizeOriginUrl,

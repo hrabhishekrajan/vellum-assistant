@@ -43,13 +43,13 @@ describe("141-stt-english-default-to-multilingual", () => {
   });
 
   test("moves it on the managed relay", () => {
-    write({ provider: "vellum", language: "en" });
+    write({ provider: "mementra", language: "en" });
     MIG.run(workspaceDir);
     expect(language()).toBe("multi");
   });
 
   test("treats legacy managed mode as the relay, not as its restore provider", () => {
-    // `mode: "managed"` routes to Vellum while `provider` holds the value a
+    // `mode: "managed"` routes to Mementra while `provider` holds the value a
     // switch back to bring-your-own would restore, so mode has to win.
     write({ mode: "managed", provider: "deepgram", language: "en" });
     MIG.run(workspaceDir);

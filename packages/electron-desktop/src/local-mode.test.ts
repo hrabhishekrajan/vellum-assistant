@@ -48,7 +48,7 @@ mock.module("node:child_process", () => ({ spawn: spawnMock }));
 const cliInstallerState = {
   isInstalled: false,
   installError: null as Error | null,
-  cliBinPath: "/fake/userData/cli/0.8.6/node_modules/.bin/vellum",
+  cliBinPath: "/fake/userData/cli/0.8.6/node_modules/.bin/mementra",
   bundledBunPath: "/fake/resources/bun",
 };
 const ensureCliInstalledMock = mock(async () => {
@@ -65,7 +65,7 @@ const realExistsSync = fs.existsSync.bind(fs);
 const existsSyncOverrides: Record<string, boolean> = {};
 
 const resolveInvocation = async () => {
-  const envPath = process.env.VELLUM_CLI_PATH;
+  const envPath = process.env.MEMENTRA_CLI_PATH;
   if (envPath) {
     return { command: "bun", baseArgs: ["run", envPath] };
   }
@@ -91,19 +91,19 @@ const resolveInvocation = async () => {
 // exercise the real shared read/write logic without touching a real config
 // dir. Set before importing the module under test because `installLocalMode`
 // captures the resolved paths once at registration time.
-const previousEnvironment = process.env.VELLUM_ENVIRONMENT;
-const previousLockfileDir = process.env.VELLUM_LOCKFILE_DIR;
+const previousEnvironment = process.env.MEMENTRA_ENVIRONMENT;
+const previousLockfileDir = process.env.MEMENTRA_LOCKFILE_DIR;
 const previousConfigHome = process.env.XDG_CONFIG_HOME;
-const lockfileDir = fs.mkdtempSync(path.join(os.tmpdir(), "vellum-lockfile-"));
-const configHomeDir = fs.mkdtempSync(path.join(os.tmpdir(), "vellum-config-"));
-process.env.VELLUM_ENVIRONMENT = "production";
-process.env.VELLUM_LOCKFILE_DIR = lockfileDir;
+const lockfileDir = fs.mkdtempSync(path.join(os.tmpdir(), "mementra-lockfile-"));
+const configHomeDir = fs.mkdtempSync(path.join(os.tmpdir(), "mementra-config-"));
+process.env.MEMENTRA_ENVIRONMENT = "production";
+process.env.MEMENTRA_LOCKFILE_DIR = lockfileDir;
 process.env.XDG_CONFIG_HOME = configHomeDir;
-const lockfilePath = path.join(lockfileDir, ".vellum.lock.json");
+const lockfilePath = path.join(lockfileDir, ".mementra.lock.json");
 
 // Matches the module's `resolveConfigDir(process.env)` under the
 // production + XDG_CONFIG_HOME environment pinned above.
-const configDir = path.join(configHomeDir, "vellum");
+const configDir = path.join(configHomeDir, "mementra");
 
 let mockSessionToken: string | null = null;
 
@@ -111,7 +111,7 @@ const refreshLockfileNowMock = mock(() => {});
 
 const { configureLocalMode, getPairedGuardianAccessToken, installLocalMode } =
   await import("./local-mode");
-const { guardianTokenPath } = await import("@vellumai/local-mode");
+const { guardianTokenPath } = await import("@mementra/local-mode");
 
 const allowedEvent = {};
 
@@ -132,15 +132,15 @@ beforeAll(() => {
 
 afterAll(() => {
   if (previousEnvironment === undefined) {
-    delete process.env.VELLUM_ENVIRONMENT;
+    delete process.env.MEMENTRA_ENVIRONMENT;
   } else {
-    process.env.VELLUM_ENVIRONMENT = previousEnvironment;
+    process.env.MEMENTRA_ENVIRONMENT = previousEnvironment;
   }
 
   if (previousLockfileDir === undefined) {
-    delete process.env.VELLUM_LOCKFILE_DIR;
+    delete process.env.MEMENTRA_LOCKFILE_DIR;
   } else {
-    process.env.VELLUM_LOCKFILE_DIR = previousLockfileDir;
+    process.env.MEMENTRA_LOCKFILE_DIR = previousLockfileDir;
   }
 
   if (previousConfigHome === undefined) {
@@ -173,7 +173,7 @@ afterEach(() => {
   cliInstallerState.installError = null;
   mockSessionToken = null;
   refreshLockfileNowMock.mockClear();
-  delete process.env.VELLUM_CLI_PATH;
+  delete process.env.MEMENTRA_CLI_PATH;
   for (const key of Object.keys(existsSyncOverrides)) {
     delete existsSyncOverrides[key];
   }
@@ -186,11 +186,11 @@ afterEach(() => {
 const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 
 const hatch = (species?: unknown): Promise<unknown> =>
-  handlers["vellum:localMode:hatch"](allowedEvent, species) as Promise<unknown>;
+  handlers["mementra:localMode:hatch"](allowedEvent, species) as Promise<unknown>;
 
-describe("vellum:localMode:hatch handler", () => {
+describe("mementra:localMode:hatch handler", () => {
   test("dev: spawns `bun run <repo>/cli/src/index.ts hatch <species>` and parses the id from stdout", async () => {
-    const pending = hatch("vellum");
+    const pending = hatch("mementra");
     await tick();
     lastChild.stdout.emit(
       "data",
@@ -201,7 +201,7 @@ describe("vellum:localMode:hatch handler", () => {
     expect(await pending).toEqual({ ok: true, assistantId: "asst-42" });
     expect(spawnArgs[0]).toEqual([
       "bun",
-      ["run", path.join("/repo", "cli", "src", "index.ts"), "hatch", "vellum"],
+      ["run", path.join("/repo", "cli", "src", "index.ts"), "hatch", "mementra"],
     ]);
   });
 
@@ -257,10 +257,10 @@ describe("vellum:localMode:hatch handler", () => {
     expect(spawnArgs).toHaveLength(0);
   });
 
-  test("VELLUM_CLI_PATH env override takes precedence", async () => {
-    process.env.VELLUM_CLI_PATH = "/custom/cli/index.ts";
+  test("MEMENTRA_CLI_PATH env override takes precedence", async () => {
+    process.env.MEMENTRA_CLI_PATH = "/custom/cli/index.ts";
 
-    const pending = hatch("vellum");
+    const pending = hatch("mementra");
     await tick();
     lastChild.stdout.emit(
       "data",
@@ -271,7 +271,7 @@ describe("vellum:localMode:hatch handler", () => {
     expect(await pending).toEqual({ ok: true, assistantId: "asst-env" });
     expect(spawnArgs[0]).toEqual([
       "bun",
-      ["run", "/custom/cli/index.ts", "hatch", "vellum"],
+      ["run", "/custom/cli/index.ts", "hatch", "mementra"],
     ]);
   });
 
@@ -280,17 +280,17 @@ describe("vellum:localMode:hatch handler", () => {
     await tick();
     lastChild.emit("close", 0);
     await pending;
-    expect(spawnArgs[0][1]).toContain("vellum");
+    expect(spawnArgs[0][1]).toContain("mementra");
 
     const pending2 = hatch(undefined);
     await tick();
     lastChild.emit("close", 0);
     await pending2;
-    expect(spawnArgs[1][1]).toContain("vellum");
+    expect(spawnArgs[1][1]).toContain("mementra");
   });
 
   test("a non-zero exit resolves to a failure carrying the CLI's stderr", async () => {
-    const pending = hatch("vellum");
+    const pending = hatch("mementra");
     await tick();
     lastChild.stderr.emit("data", Buffer.from("daemon already running"));
     lastChild.emit("close", 1);
@@ -302,7 +302,7 @@ describe("vellum:localMode:hatch handler", () => {
   });
 
   test("a non-zero exit with no output carries a descriptive fallback error", async () => {
-    const pending = hatch("vellum");
+    const pending = hatch("mementra");
     await tick();
     lastChild.emit("close", 1);
 
@@ -312,7 +312,7 @@ describe("vellum:localMode:hatch handler", () => {
   });
 
   test("a spawn failure resolves to a failure rather than rejecting", async () => {
-    const pending = hatch("vellum");
+    const pending = hatch("mementra");
     await tick();
     lastChild.emit("error", new Error("ENOENT"));
 
@@ -322,7 +322,7 @@ describe("vellum:localMode:hatch handler", () => {
   });
 
   test("parses the assistant id from a Docker hatch banner", async () => {
-    const pending = hatch("vellum");
+    const pending = hatch("mementra");
     await tick();
     lastChild.stdout.emit(
       "data",
@@ -334,7 +334,7 @@ describe("vellum:localMode:hatch handler", () => {
   });
 
   test("a zero exit whose stdout has no parseable id fails instead of returning a blank id", async () => {
-    const pending = hatch("vellum");
+    const pending = hatch("mementra");
     await tick();
     lastChild.stdout.emit("data", Buffer.from("done, but no id line\n"));
     lastChild.emit("close", 0);
@@ -355,7 +355,7 @@ type WriteResult =
   | { ok: false; error: string };
 
 const readLockfile = (): Record<string, unknown> =>
-  handlers["vellum:localMode:readLockfile"](allowedEvent) as Record<
+  handlers["mementra:localMode:readLockfile"](allowedEvent) as Record<
     string,
     unknown
   >;
@@ -363,7 +363,7 @@ const saveLockfileAssistant = (
   assistant: unknown,
   activeAssistant?: unknown,
 ): WriteResult =>
-  handlers["vellum:localMode:saveLockfileAssistant"](
+  handlers["mementra:localMode:saveLockfileAssistant"](
     allowedEvent,
     assistant,
     activeAssistant,
@@ -372,7 +372,7 @@ const renameLockfileAssistant = (
   assistantId?: unknown,
   name?: unknown,
 ): WriteResult =>
-  handlers["vellum:localMode:renameLockfileAssistant"](
+  handlers["mementra:localMode:renameLockfileAssistant"](
     allowedEvent,
     assistantId,
     name,
@@ -381,7 +381,7 @@ const stampLockfileAssistantOnboarded = (
   assistantId?: unknown,
   onboardedAt?: unknown,
 ): WriteResult =>
-  handlers["vellum:localMode:stampLockfileAssistantOnboarded"](
+  handlers["mementra:localMode:stampLockfileAssistantOnboarded"](
     allowedEvent,
     assistantId,
     onboardedAt,
@@ -403,36 +403,36 @@ const writePairedLockfileAssistant = (assistantId: string): void => {
   );
 };
 const replacePlatformAssistants = (platformAssistants: unknown): WriteResult =>
-  handlers["vellum:localMode:replacePlatformAssistants"](
+  handlers["mementra:localMode:replacePlatformAssistants"](
     allowedEvent,
     platformAssistants,
   ) as WriteResult;
 const retire = (assistantId?: unknown): Promise<unknown> =>
-  handlers["vellum:localMode:retire"](
+  handlers["mementra:localMode:retire"](
     allowedEvent,
     assistantId,
   ) as Promise<unknown>;
 const unpair = (assistantId?: unknown): WriteResult =>
-  handlers["vellum:localMode:unpair"](allowedEvent, assistantId) as WriteResult;
+  handlers["mementra:localMode:unpair"](allowedEvent, assistantId) as WriteResult;
 const wake = (assistantId?: unknown, options?: unknown): Promise<unknown> =>
-  handlers["vellum:localMode:wake"](
+  handlers["mementra:localMode:wake"](
     allowedEvent,
     assistantId,
     options,
   ) as Promise<unknown>;
 const upgrade = (assistantId?: unknown, options?: unknown): Promise<unknown> =>
-  handlers["vellum:localMode:upgrade"](
+  handlers["mementra:localMode:upgrade"](
     allowedEvent,
     assistantId,
     options,
   ) as Promise<unknown>;
 const guardianToken = (assistantId?: unknown): Promise<unknown> =>
-  handlers["vellum:localMode:guardianToken"](
+  handlers["mementra:localMode:guardianToken"](
     allowedEvent,
     assistantId,
   ) as Promise<unknown>;
 const listDevices = (assistantId?: unknown): Promise<unknown> =>
-  handlers["vellum:localMode:listDevices"](
+  handlers["mementra:localMode:listDevices"](
     allowedEvent,
     assistantId,
   ) as Promise<unknown>;
@@ -440,7 +440,7 @@ const revokeDevice = (
   assistantId?: unknown,
   hashedDeviceId?: unknown,
 ): Promise<unknown> =>
-  handlers["vellum:localMode:revokeDevice"](
+  handlers["mementra:localMode:revokeDevice"](
     allowedEvent,
     assistantId,
     hashedDeviceId,
@@ -730,12 +730,12 @@ describe("lockfile IPC handlers", () => {
       "local-1",
     );
     saveLockfileAssistant(
-      { assistantId: "old-platform", cloud: "vellum", runtimeUrl: "http://x" },
+      { assistantId: "old-platform", cloud: "mementra", runtimeUrl: "http://x" },
       "local-1",
     );
 
     const result = replacePlatformAssistants([
-      { assistantId: "new-platform", cloud: "vellum", runtimeUrl: "http://y" },
+      { assistantId: "new-platform", cloud: "mementra", runtimeUrl: "http://y" },
     ]);
 
     expect(result.ok).toBe(true);
@@ -785,7 +785,7 @@ describe("lockfile IPC handlers", () => {
   });
 });
 
-describe("vellum:localMode:retire handler", () => {
+describe("mementra:localMode:retire handler", () => {
   test("dev: spawns `... retire <id> --yes` and reports success on a zero exit", async () => {
     const pending = retire("asst-1");
     await tick();
@@ -813,8 +813,8 @@ describe("vellum:localMode:retire handler", () => {
 
   test("passes the current session token through the shared retire invocation", async () => {
     mockSessionToken = "tok-electron";
-    const previousPlatformToken = process.env.VELLUM_PLATFORM_TOKEN;
-    process.env.VELLUM_PLATFORM_TOKEN = "parent-token";
+    const previousPlatformToken = process.env.MEMENTRA_PLATFORM_TOKEN;
+    process.env.MEMENTRA_PLATFORM_TOKEN = "parent-token";
     try {
       const pending = retire("asst-1");
       await tick();
@@ -823,14 +823,14 @@ describe("vellum:localMode:retire handler", () => {
       expect(await pending).toEqual({ ok: true });
       expect(
         (spawnOptions[0] as { env?: NodeJS.ProcessEnv }).env
-          ?.VELLUM_PLATFORM_TOKEN,
+          ?.MEMENTRA_PLATFORM_TOKEN,
       ).toBe("tok-electron");
-      expect(process.env.VELLUM_PLATFORM_TOKEN).toBe("parent-token");
+      expect(process.env.MEMENTRA_PLATFORM_TOKEN).toBe("parent-token");
     } finally {
       if (previousPlatformToken === undefined) {
-        delete process.env.VELLUM_PLATFORM_TOKEN;
+        delete process.env.MEMENTRA_PLATFORM_TOKEN;
       } else {
-        process.env.VELLUM_PLATFORM_TOKEN = previousPlatformToken;
+        process.env.MEMENTRA_PLATFORM_TOKEN = previousPlatformToken;
       }
     }
   });
@@ -873,7 +873,7 @@ describe("vellum:localMode:retire handler", () => {
   });
 });
 
-describe("vellum:localMode:listDevices handler", () => {
+describe("mementra:localMode:listDevices handler", () => {
   test("dev: spawns `... devices <id> --json` and returns the parsed devices without a status field", async () => {
     const pending = listDevices("asst-1");
     await tick();
@@ -922,7 +922,7 @@ describe("vellum:localMode:listDevices handler", () => {
   });
 });
 
-describe("vellum:localMode:revokeDevice handler", () => {
+describe("mementra:localMode:revokeDevice handler", () => {
   test("dev: spawns `... devices revoke <hash> <id> --yes --json` and reports success on a zero exit", async () => {
     const pending = revokeDevice("asst-1", "hash-1");
     await tick();
@@ -964,7 +964,7 @@ describe("vellum:localMode:revokeDevice handler", () => {
   });
 });
 
-describe("vellum:localMode:unpair handler", () => {
+describe("mementra:localMode:unpair handler", () => {
   beforeEach(() => {
     fs.rmSync(lockfilePath, { force: true });
     fs.rmSync(path.join(configDir, "assistants"), {
@@ -1039,7 +1039,7 @@ describe("vellum:localMode:unpair handler", () => {
   });
 });
 
-describe("vellum:localMode:pairing handlers", () => {
+describe("mementra:localMode:pairing handlers", () => {
   type StartResult = {
     ok: boolean;
     handle?: string;
@@ -1060,25 +1060,25 @@ describe("vellum:localMode:pairing handlers", () => {
   };
 
   const pairingStart = (address?: unknown): Promise<StartResult> =>
-    handlers["vellum:localMode:pairingStart"](
+    handlers["mementra:localMode:pairingStart"](
       allowedEvent,
       address,
     ) as Promise<StartResult>;
   const pairingPoll = (handle?: unknown, name?: unknown): Promise<PollResult> =>
-    handlers["vellum:localMode:pairingPoll"](
+    handlers["mementra:localMode:pairingPoll"](
       allowedEvent,
       handle,
       name,
     ) as Promise<PollResult>;
   const pairingCancel = (handle?: unknown): { ok: boolean } =>
-    handlers["vellum:localMode:pairingCancel"](allowedEvent, handle) as {
+    handlers["mementra:localMode:pairingCancel"](allowedEvent, handle) as {
       ok: boolean;
     };
 
   const PAIRING_LINK =
     "https://gw.example.com/assistant/pair#device_code=device-code-abc";
 
-  // The exchange itself belongs to `@vellumai/local-mode`; here the gateway is
+  // The exchange itself belongs to `@mementra/local-mode`; here the gateway is
   // a stub so these cases cover the IPC wiring and nothing else.
   const realFetch = globalThis.fetch;
   let respond: () => Response;
@@ -1233,7 +1233,7 @@ describe("vellum:localMode:pairing handlers", () => {
   });
 });
 
-describe("vellum:localMode:wake handler", () => {
+describe("mementra:localMode:wake handler", () => {
   test("forwards repairGuardian to runWake, appending --repair-guardian", async () => {
     const pending = wake("asst-1", { repairGuardian: true });
     await tick();
@@ -1252,7 +1252,7 @@ describe("vellum:localMode:wake handler", () => {
   });
 
   test("a single-argument invoke still resolves ok with no options forwarded", async () => {
-    const pending = handlers["vellum:localMode:wake"](
+    const pending = handlers["mementra:localMode:wake"](
       allowedEvent,
       "asst-1",
     ) as Promise<unknown>;
@@ -1279,7 +1279,7 @@ describe("vellum:localMode:wake handler", () => {
   });
 });
 
-describe("vellum:localMode:upgrade handler", () => {
+describe("mementra:localMode:upgrade handler", () => {
   beforeEach(() => {
     fs.rmSync(lockfilePath, { force: true });
     saveLockfileAssistant(
@@ -1330,7 +1330,7 @@ describe("vellum:localMode:upgrade handler", () => {
   });
 });
 
-describe("vellum:localMode:guardianToken handler", () => {
+describe("mementra:localMode:guardianToken handler", () => {
   const FUTURE = new Date(Date.now() + 60 * 60 * 1000).toISOString();
   const PAST = new Date(Date.now() - 60_000).toISOString();
 
@@ -1393,7 +1393,7 @@ describe("vellum:localMode:guardianToken handler", () => {
       ],
     ]);
     expect(
-      (spawnOptions[0] as { env?: NodeJS.ProcessEnv }).env?.VELLUM_ENVIRONMENT,
+      (spawnOptions[0] as { env?: NodeJS.ProcessEnv }).env?.MEMENTRA_ENVIRONMENT,
     ).toBe("production");
 
     lastChild.stdout.emit("data", Buffer.from("refreshed-token\n"));
@@ -1409,7 +1409,7 @@ describe("vellum:localMode:guardianToken handler", () => {
     lastChild.stderr.emit(
       "data",
       Buffer.from(
-        `VELLUM_REFRESH_ERROR=${JSON.stringify({ status: 503, error: "Assistant gateway is unreachable" })}\n`,
+        `MEMENTRA_REFRESH_ERROR=${JSON.stringify({ status: 503, error: "Assistant gateway is unreachable" })}\n`,
       ),
     );
     lastChild.emit("close", 1);
@@ -1474,8 +1474,8 @@ describe("vellum:localMode:guardianToken handler", () => {
 
     expect(result.ok).toBe(false);
     expect(result.status).toBe(401);
-    expect(result.error).toContain("vellum hatch");
-    expect(result.error).not.toContain("vellum pair");
+    expect(result.error).toContain("mementra hatch");
+    expect(result.error).not.toContain("mementra pair");
     expect(spawnArgs).toHaveLength(0);
   });
 
@@ -1530,15 +1530,15 @@ describe("vellum:localMode:guardianToken handler", () => {
   });
 });
 
-describe("vellum:localMode:readAssistantAvatar handler", () => {
+describe("mementra:localMode:readAssistantAvatar handler", () => {
   // Disk-read semantics (manifest precedence, legacy fallbacks, size cap)
-  // live with `readLockfileAssistantAvatar` in @vellumai/local-mode; this
+  // live with `readLockfileAssistantAvatar` in @mementra/local-mode; this
   // covers only the IPC wiring around it.
   type AvatarResult =
     | { ok: true; avatar: Record<string, unknown> | null }
     | { ok: false; error: string };
   const readAssistantAvatar = (assistantId?: unknown): AvatarResult =>
-    handlers["vellum:localMode:readAssistantAvatar"](
+    handlers["mementra:localMode:readAssistantAvatar"](
       allowedEvent,
       assistantId,
     ) as AvatarResult;
@@ -1547,7 +1547,7 @@ describe("vellum:localMode:readAssistantAvatar handler", () => {
   let instanceDir: string;
 
   beforeEach(() => {
-    instanceDir = fs.mkdtempSync(path.join(os.tmpdir(), "vellum-instance-"));
+    instanceDir = fs.mkdtempSync(path.join(os.tmpdir(), "mementra-instance-"));
     fs.writeFileSync(
       lockfilePath,
       JSON.stringify({
@@ -1572,7 +1572,7 @@ describe("vellum:localMode:readAssistantAvatar handler", () => {
   test("reads the avatar off the lockfile entry's instance dir", () => {
     const avatarDir = path.join(
       instanceDir,
-      ".vellum",
+      ".mementra",
       "workspace",
       "data",
       "avatar",
@@ -1607,7 +1607,7 @@ describe("vellum:localMode:readAssistantAvatar handler", () => {
 
   test("entry without an instanceDir reads the default dir from process.env", () => {
     const previousDataHome = process.env.XDG_DATA_HOME;
-    const dataHome = fs.mkdtempSync(path.join(os.tmpdir(), "vellum-data-"));
+    const dataHome = fs.mkdtempSync(path.join(os.tmpdir(), "mementra-data-"));
     process.env.XDG_DATA_HOME = dataHome;
     try {
       fs.writeFileSync(
@@ -1619,10 +1619,10 @@ describe("vellum:localMode:readAssistantAvatar handler", () => {
       );
       const avatarDir = path.join(
         dataHome,
-        "vellum",
+        "mementra",
         "assistants",
         "asst-1",
-        ".vellum",
+        ".mementra",
         "workspace",
         "data",
         "avatar",
@@ -1650,7 +1650,7 @@ describe("vellum:localMode:readAssistantAvatar handler", () => {
   test("an unreadable manifest image surfaces as a failure over IPC", () => {
     const avatarDir = path.join(
       instanceDir,
-      ".vellum",
+      ".mementra",
       "workspace",
       "data",
       "avatar",

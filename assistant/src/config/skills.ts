@@ -51,7 +51,7 @@ const log = getLogger("skills");
 
 // ─── Zod schemas for frontmatter metadata validation ─────────────────────────
 
-const VellumMetadataSchema = z
+const MementraMetadataSchema = z
   .object({
     emoji: z.string().optional(),
     "display-name": z.string().optional(),
@@ -69,7 +69,7 @@ const SkillMetadataSchema = z
   .object({
     icon: z.string().optional(),
     emoji: z.string().optional(),
-    vellum: VellumMetadataSchema.optional(),
+    mementra: MementraMetadataSchema.optional(),
   })
   .passthrough();
 
@@ -77,7 +77,7 @@ const SkillMetadataSchema = z
  * Origin of a skill in the merged catalog.
  *
  * - `bundled`: ships inside the assistant binary under `bundled-skills/`.
- * - `managed`: installed into `$VELLUM_WORKSPACE_DIR/skills/` from our catalog.
+ * - `managed`: installed into `$MEMENTRA_WORKSPACE_DIR/skills/` from our catalog.
  * - `workspace`: user-authored skill living in a conversation's working dir.
  * - `extra`: third-party directory roots passed via `loadSkillCatalog`'s
  *   `extraDirs` argument (primarily for tests).
@@ -131,7 +131,7 @@ export interface SkillSummary {
   activationHints?: string[];
   /** Conditions under which this skill should NOT be loaded. */
   avoidWhen?: string[];
-  /** Category slug declared in frontmatter, used as a fallback when the skill is not in the Vellum catalog. */
+  /** Category slug declared in frontmatter, used as a fallback when the skill is not in the Mementra catalog. */
   category?: string;
   /**
    * When true, this skill is pinned into the memory-v3 selector's stable-prefix
@@ -307,7 +307,7 @@ export function parseFrontmatter(
   let icon: string | undefined;
   let emoji: string | undefined;
   let parsedMeta: z.infer<typeof SkillMetadataSchema> | undefined;
-  let vellum: z.infer<typeof VellumMetadataSchema> | undefined;
+  let mementra: z.infer<typeof MementraMetadataSchema> | undefined;
 
   const metadataRaw = fields.metadata;
   if (metadataRaw != null) {
@@ -322,9 +322,9 @@ export function parseFrontmatter(
       const zodResult = SkillMetadataSchema.safeParse(metadataRaw);
       if (zodResult.success) {
         parsedMeta = zodResult.data;
-        vellum = parsedMeta.vellum;
+        mementra = parsedMeta.mementra;
         icon = parsedMeta.icon;
-        emoji = vellum?.emoji ?? parsedMeta.emoji;
+        emoji = mementra?.emoji ?? parsedMeta.emoji;
       } else {
         // Zod validation failed — fall back to raw parsed object so we don't
         // lose all metadata because of a single bad field value.  We coerce
@@ -336,12 +336,12 @@ export function parseFrontmatter(
         );
         const raw = metadataRaw as Record<string, unknown>;
         parsedMeta = raw as z.infer<typeof SkillMetadataSchema>;
-        vellum = raw?.vellum as z.infer<typeof VellumMetadataSchema>;
+        mementra = raw?.mementra as z.infer<typeof MementraMetadataSchema>;
         if (typeof parsedMeta?.icon === "string") {
           icon = parsedMeta.icon;
         }
-        if (vellum && typeof vellum === "object") {
-          emoji = typeof vellum.emoji === "string" ? vellum.emoji : undefined;
+        if (mementra && typeof mementra === "object") {
+          emoji = typeof mementra.emoji === "string" ? mementra.emoji : undefined;
         }
         if (!emoji && typeof parsedMeta?.emoji === "string") {
           emoji = parsedMeta.emoji;
@@ -351,10 +351,10 @@ export function parseFrontmatter(
   }
 
   let includes: string[] | undefined;
-  if (Array.isArray(vellum?.includes)) {
+  if (Array.isArray(mementra?.includes)) {
     const normalized = [
       ...new Set(
-        vellum.includes
+        mementra.includes
           .filter((item: unknown): item is string => typeof item === "string")
           .map((s: string) => s.trim())
           .filter((s: string) => s.length > 0),
@@ -364,29 +364,29 @@ export function parseFrontmatter(
   }
 
   const featureFlag =
-    typeof vellum?.["feature-flag"] === "string"
-      ? vellum["feature-flag"]
+    typeof mementra?.["feature-flag"] === "string"
+      ? mementra["feature-flag"]
       : undefined;
 
   const displayName =
-    (typeof vellum?.["display-name"] === "string"
-      ? vellum["display-name"]
+    (typeof mementra?.["display-name"] === "string"
+      ? mementra["display-name"]
       : undefined) ?? name;
 
-  const activationHints = normalizeStringArray(vellum?.["activation-hints"]);
-  const avoidWhen = normalizeStringArray(vellum?.["avoid-when"]);
+  const activationHints = normalizeStringArray(mementra?.["activation-hints"]);
+  const avoidWhen = normalizeStringArray(mementra?.["avoid-when"]);
 
   const category =
-    typeof vellum?.category === "string" && vellum.category.trim().length > 0
-      ? vellum.category.trim()
+    typeof mementra?.category === "string" && mementra.category.trim().length > 0
+      ? mementra.category.trim()
       : undefined;
 
   const alwaysCandidate =
-    typeof vellum?.["always-candidate"] === "boolean"
-      ? vellum["always-candidate"]
+    typeof mementra?.["always-candidate"] === "boolean"
+      ? mementra["always-candidate"]
       : undefined;
 
-  const platforms = normalizeSkillPlatforms(vellum?.platforms);
+  const platforms = normalizeSkillPlatforms(mementra?.platforms);
 
   const strippedBody = stripCommentLines(body);
 
@@ -527,7 +527,7 @@ function readSkillFromDirectory(
     if (isOutsideSkillsRoot(skillsDir, directoryPath)) {
       log.warn(
         { directoryPath },
-        "Skipping skill directory that resolves outside $VELLUM_WORKSPACE_DIR/skills",
+        "Skipping skill directory that resolves outside $MEMENTRA_WORKSPACE_DIR/skills",
       );
       return null;
     }
@@ -544,7 +544,7 @@ function readSkillFromDirectory(
     if (isOutsideSkillsRoot(skillsDir, skillFilePath)) {
       log.warn(
         { skillFilePath },
-        "Skipping SKILL.md that resolves outside $VELLUM_WORKSPACE_DIR/skills",
+        "Skipping SKILL.md that resolves outside $MEMENTRA_WORKSPACE_DIR/skills",
       );
       return null;
     }
@@ -1081,7 +1081,7 @@ export function loadSkillCatalog(
   // installed plugins alike. They sit above bundled/extra but below managed and
   // workspace so a user-authored filesystem skill can override a
   // plugin-provided skill by declaring the same id under
-  // `$VELLUM_WORKSPACE_DIR/skills/`. Precedence *within* the plugin source
+  // `$MEMENTRA_WORKSPACE_DIR/skills/`. Precedence *within* the plugin source
   // (installed over default) is resolved by the discovery pass.
   const pluginSkills = discoverPluginResidentSkills();
   for (const skill of pluginSkills) {
@@ -1340,7 +1340,7 @@ function loadSkillDefinition(skill: SkillSummary): SkillLookupResult {
     loaded = readBundledSkillFromDirectory(skill.directoryPath);
   } else if (skill.source === "workspace" || skill.source === "plugin") {
     // Workspace and plugin-resident skills live outside
-    // $VELLUM_WORKSPACE_DIR/skills, so use the skill's parent directory as the
+    // $MEMENTRA_WORKSPACE_DIR/skills, so use the skill's parent directory as the
     // root to avoid the isOutsideSkillsRoot rejection.
     loaded = readSkillFromDirectory(
       skill.directoryPath,

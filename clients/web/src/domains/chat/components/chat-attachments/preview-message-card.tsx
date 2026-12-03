@@ -1,7 +1,7 @@
 import { Download } from "lucide-react";
 import { useTranslation } from "@/i18n";
 
-import { Button } from "@vellumai/design-library";
+import { Button } from "@mementra/design-library";
 
 interface PreviewMessageCardProps {
   message: string;

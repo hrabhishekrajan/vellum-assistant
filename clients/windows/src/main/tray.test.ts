@@ -1,5 +1,5 @@
 import { beforeEach, expect, mock, test } from "bun:test";
-import type { Lockfile } from "@vellumai/local-mode/contract";
+import type { Lockfile } from "@mementra/local-mode/contract";
 
 const trayIcon = { isEmpty: () => false };
 mock.module("electron", () => ({
@@ -13,11 +13,11 @@ mock.module("electron", () => ({
 }));
 
 let currentLockfile: Lockfile = {
-  assistants: [{ assistantId: "assistant-1", cloud: "vellum" }],
+  assistants: [{ assistantId: "assistant-1", cloud: "mementra" }],
   activeAssistant: "assistant-1",
 };
 const getWatchedLockfile = mock(() => currentLockfile);
-mock.module("@vellumai/electron-desktop/lockfile-watcher", () => ({
+mock.module("@mementra/electron-desktop/lockfile-watcher", () => ({
   getWatchedLockfile,
 }));
 
@@ -35,16 +35,16 @@ type TrayRuntime = {
   icon: (icon: string) => unknown;
 };
 let trayRuntime: TrayRuntime | null = null;
-mock.module("@vellumai/electron-desktop/status-icon", () => ({
+mock.module("@mementra/electron-desktop/status-icon", () => ({
   configureStatusIconFallback: () => undefined,
 }));
-mock.module("@vellumai/electron-desktop/window-state", () => ({
+mock.module("@mementra/electron-desktop/window-state", () => ({
   readOnboardingActive: () => false,
 }));
-mock.module("@vellumai/electron-desktop/about", () => ({
+mock.module("@mementra/electron-desktop/about", () => ({
   openAboutWindow: () => undefined,
 }));
-mock.module("@vellumai/electron-desktop/commands", () => ({
+mock.module("@mementra/electron-desktop/commands", () => ({
   acceleratorOption: (kind: string) =>
     kind === "newConversation" ? { accelerator: "CmdOrCtrl+N" } : {},
 }));
@@ -52,7 +52,7 @@ const themedIcon = { dark: false };
 mock.module("./menu-icon", () => ({
   menuIcon: () => () => themedIcon,
 }));
-mock.module("@vellumai/electron-desktop/tray-model", () => ({
+mock.module("@mementra/electron-desktop/tray-model", () => ({
   configureTrayModel: (runtime: TrayRuntime) => {
     trayRuntime = runtime;
   },
@@ -71,7 +71,7 @@ const { installFeatureFlagsIpc, isFeatureEnabled } =
 beforeEach(() => {
   trayRuntime = null;
   currentLockfile = {
-    assistants: [{ assistantId: "assistant-1", cloud: "vellum" }],
+    assistants: [{ assistantId: "assistant-1", cloud: "mementra" }],
     activeAssistant: "assistant-1",
   };
   getWatchedLockfile.mockClear();

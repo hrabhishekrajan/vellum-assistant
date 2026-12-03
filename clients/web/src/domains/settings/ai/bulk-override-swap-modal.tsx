@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 
-import { Button } from "@vellumai/design-library/components/button";
-import { Checkbox } from "@vellumai/design-library/components/checkbox";
-import { Select } from "@vellumai/design-library/components/select";
-import { Modal } from "@vellumai/design-library/components/modal";
-import { Notice } from "@vellumai/design-library/components/notice";
-import { Typography } from "@vellumai/design-library/components/typography";
-import { toast } from "@vellumai/design-library/components/toast";
+import { Button } from "@mementra/design-library/components/button";
+import { Checkbox } from "@mementra/design-library/components/checkbox";
+import { Select } from "@mementra/design-library/components/select";
+import { Modal } from "@mementra/design-library/components/modal";
+import { Notice } from "@mementra/design-library/components/notice";
+import { Typography } from "@mementra/design-library/components/typography";
+import { toast } from "@mementra/design-library/components/toast";
 
 import {
   profilePickerLabel,

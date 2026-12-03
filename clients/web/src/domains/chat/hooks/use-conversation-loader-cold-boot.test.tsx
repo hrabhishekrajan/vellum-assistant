@@ -97,8 +97,8 @@ mock.module("react-router", () => ({
   useNavigate: () => navigateMock,
 }));
 
-const realDesignLibrary = await import("@vellumai/design-library");
-mock.module("@vellumai/design-library", () => ({
+const realDesignLibrary = await import("@mementra/design-library");
+mock.module("@mementra/design-library", () => ({
   ...realDesignLibrary,
   toast: { error: () => {} },
 }));

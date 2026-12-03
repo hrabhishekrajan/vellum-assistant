@@ -4,21 +4,21 @@
             "type": "swift",
             "request": "launch",
             "args": [],
-            "cwd": "${workspaceFolder:vellum-assistant}/clients",
-            "name": "Debug vellum-assistant (clients)",
-            "target": "vellum-assistant",
+            "cwd": "${workspaceFolder:mementra-assistant}/clients",
+            "name": "Debug mementra-assistant (clients)",
+            "target": "mementra-assistant",
             "configuration": "debug",
-            "preLaunchTask": "swift: Build Debug vellum-assistant (clients)"
+            "preLaunchTask": "swift: Build Debug mementra-assistant (clients)"
         },
         {
             "type": "swift",
             "request": "launch",
             "args": [],
-            "cwd": "${workspaceFolder:vellum-assistant}/clients",
-            "name": "Release vellum-assistant (clients)",
-            "target": "vellum-assistant",
+            "cwd": "${workspaceFolder:mementra-assistant}/clients",
+            "name": "Release mementra-assistant (clients)",
+            "target": "mementra-assistant",
             "configuration": "release",
-            "preLaunchTask": "swift: Build Release vellum-assistant (clients)"
+            "preLaunchTask": "swift: Build Release mementra-assistant (clients)"
         }
     ]
 }

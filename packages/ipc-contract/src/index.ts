@@ -1,6 +1,6 @@
 /**
- * @vellumai/ipc-contract — Single source of truth for the Electron bridge
- * IPC surface: payload types, Zod validation schemas, the VellumBridge
+ * @mementra/ipc-contract — Single source of truth for the Electron bridge
+ * IPC surface: payload types, Zod validation schemas, the MementraBridge
  * interface, and channel name constants.
  *
  * This is a package entry point, not an app-code barrel file. The
@@ -25,8 +25,8 @@ export {
   type LocalRevokeDeviceResult,
   type LocalUpgradeOptions,
   type LocalWakeOptions,
-  type VellumBridge,
-  VELLUM_BRIDGE_KEYS,
+  type MementraBridge,
+  MEMENTRA_BRIDGE_KEYS,
 } from "./bridge";
 export * from "./channels";
 export * from "./fn-claimants";

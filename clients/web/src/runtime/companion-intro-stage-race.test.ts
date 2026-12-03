@@ -28,7 +28,7 @@ const ask = new Promise<boolean>((resolve) => {
   answerAsk = resolve;
 });
 
-window.vellum = {
+window.mementra = {
   companion: {
     getState: async () => null,
     onState: () => () => undefined,
@@ -40,7 +40,7 @@ window.vellum = {
       };
     },
   },
-} as unknown as Window["vellum"];
+} as unknown as Window["mementra"];
 
 const { companionIntroStaged } =
   await import("@/runtime/companion-intro-stage");

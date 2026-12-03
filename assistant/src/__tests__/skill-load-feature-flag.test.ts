@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 
 import { setOverridesForTesting } from "./feature-flag-test-helpers.js";
 
-const TEST_DIR = process.env.VELLUM_WORKSPACE_DIR!;
+const TEST_DIR = process.env.MEMENTRA_WORKSPACE_DIR!;
 
 const DECLARED_SKILL_ID = "a2a-channel";
 const DECLARED_FLAG_KEY = "a2a-channel";
@@ -40,7 +40,7 @@ function writeSkill(
   mkdirSync(skillDir, { recursive: true });
   writeFileSync(
     join(skillDir, "SKILL.md"),
-    `---\nname: "${name}"\ndescription: "${description}"\nmetadata: {"vellum":{"feature-flag":"${skillId}"}}\n---\n\n${body}\n`,
+    `---\nname: "${name}"\ndescription: "${description}"\nmetadata: {"mementra":{"feature-flag":"${skillId}"}}\n---\n\n${body}\n`,
   );
 }
 

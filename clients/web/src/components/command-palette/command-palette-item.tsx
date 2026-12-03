@@ -5,7 +5,7 @@ import {
   PanelItem,
   ShortcutKeys,
   acceleratorToAriaKeyShortcuts,
-} from "@vellumai/design-library";
+} from "@mementra/design-library";
 
 export interface CommandPaletteItemProps {
   icon?: LucideIcon;

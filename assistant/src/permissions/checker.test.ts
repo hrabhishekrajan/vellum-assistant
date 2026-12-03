@@ -104,7 +104,7 @@ mock.module("../util/platform.js", () => ({
   getWorkspaceHooksDir: () => "/mock/workspace/hooks",
   getDeprecatedDir: () => "/mock/workspace/deprecated",
   getWorkspaceConfigPath: () =>
-    join(process.env.VELLUM_WORKSPACE_DIR!, "config.json"),
+    join(process.env.MEMENTRA_WORKSPACE_DIR!, "config.json"),
   ensureDataDir: () => {},
 }));
 
@@ -174,7 +174,7 @@ mock.module("../tools/network/url-safety.js", () => ({
 // ── ipcClassifyRisk mock ─────────────────────────────────────────────────────
 // This is the core mock — all classification goes through this.
 
-import type { ClassifyRiskIpcResponse } from "@vellumai/gateway-client";
+import type { ClassifyRiskIpcResponse } from "@mementra/gateway-client";
 
 let mockIpcClassifyRiskResult: ClassifyRiskIpcResponse | undefined;
 let lastClassifyRiskParams: Record<string, unknown> | undefined;
@@ -901,7 +901,7 @@ describe("Permission Checker (gateway IPC)", () => {
     });
 
     // ── Memory-retrospective skill-authoring auto-grant ─────────────────────
-    // The background retrospective guardian session (sourceChannel "vellum",
+    // The background retrospective guardian session (sourceChannel "mementra",
     // trustClass "guardian", origin "memory_retrospective") cannot answer
     // interactive prompts, so `scaffold_managed_skill`, `find_similar_skills`,
     // and `skill_load skill-management` resolve to allow without prompting. The
@@ -911,7 +911,7 @@ describe("Permission Checker (gateway IPC)", () => {
     const retrospectiveContext = {
       requestOrigin: "memory_retrospective",
       trustClass: "guardian",
-      sourceChannel: "vellum",
+      sourceChannel: "mementra",
       executionContext: "background" as const,
       procToSkillsActive: true,
     };
@@ -1010,7 +1010,7 @@ describe("Permission Checker (gateway IPC)", () => {
         matchType: "registry",
         scopeOptions: [],
       };
-      // Same guardian/vellum background trust and active feature: the
+      // Same guardian/mementra background trust and active feature: the
       // consolidation origin does not authorize skill authoring; only the
       // retrospective origin holds this grant.
       const result = await check(
@@ -1020,7 +1020,7 @@ describe("Permission Checker (gateway IPC)", () => {
         {
           requestOrigin: "memory_consolidation",
           trustClass: "guardian",
-          sourceChannel: "vellum",
+          sourceChannel: "mementra",
           executionContext: "background",
           procToSkillsActive: true,
         },
@@ -1035,7 +1035,7 @@ describe("Permission Checker (gateway IPC)", () => {
         matchType: "registry",
         scopeOptions: [],
       };
-      // Same guardian/vellum background trust, but a different origin (e.g.
+      // Same guardian/mementra background trust, but a different origin (e.g.
       // the memory sweep job) must not inherit the retrospective grant.
       const result = await check(
         "scaffold_managed_skill",
@@ -1044,7 +1044,7 @@ describe("Permission Checker (gateway IPC)", () => {
         {
           requestOrigin: "schedule",
           trustClass: "guardian",
-          sourceChannel: "vellum",
+          sourceChannel: "mementra",
           executionContext: "background",
           procToSkillsActive: true,
         },
@@ -1066,7 +1066,7 @@ describe("Permission Checker (gateway IPC)", () => {
         {
           requestOrigin: "memory_retrospective",
           trustClass: "unknown",
-          sourceChannel: "vellum",
+          sourceChannel: "mementra",
           executionContext: "background",
           procToSkillsActive: true,
         },
@@ -1111,7 +1111,7 @@ describe("Permission Checker (gateway IPC)", () => {
       conversationId: "conv-retro",
       workingDir: "/home/user/project",
       trustClass: "guardian",
-      executionChannel: "vellum",
+      executionChannel: "mementra",
       requestOrigin: "memory_retrospective",
       isInteractive: false,
     };
@@ -1132,7 +1132,7 @@ describe("Permission Checker (gateway IPC)", () => {
       // and stamped the active proc-to-skills gate.
       expect(policyContext.requestOrigin).toBe("memory_retrospective");
       expect(policyContext.trustClass).toBe("guardian");
-      expect(policyContext.sourceChannel).toBe("vellum");
+      expect(policyContext.sourceChannel).toBe("mementra");
       expect(policyContext.procToSkillsActive).toBe(true);
 
       const result = await check(
@@ -1158,7 +1158,7 @@ describe("Permission Checker (gateway IPC)", () => {
         conversationId: "conv-chat",
         workingDir: "/home/user/project",
         trustClass: "guardian",
-        executionChannel: "vellum",
+        executionChannel: "mementra",
         isInteractive: true,
       };
       const policyContext = buildPolicyContext(

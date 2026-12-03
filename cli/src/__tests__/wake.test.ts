@@ -8,7 +8,7 @@ import {
   spyOn,
   test,
 } from "bun:test";
-import { resolveExistingLocalSigningKey } from "@vellumai/local-mode";
+import { resolveExistingLocalSigningKey } from "@mementra/local-mode";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -45,7 +45,7 @@ const saveAssistantEntryMock = mock<typeof assistantConfig.saveAssistantEntry>(
   () => {},
 );
 const getDaemonPidPathMock = mock<typeof assistantConfig.getDaemonPidPath>(
-  (resources) => join(resources!.instanceDir, ".vellum", "daemon.pid"),
+  (resources) => join(resources!.instanceDir, ".mementra", "daemon.pid"),
 );
 
 mock.module("../lib/assistant-config.js", () => ({
@@ -217,8 +217,8 @@ let errorSpy: ReturnType<typeof spyOn>;
 let localEntry: AssistantEntry;
 
 function makeLocalEntry(): AssistantEntry {
-  tempDir = mkdtempSync(join(tmpdir(), "vellum-wake-test-"));
-  mkdirSync(join(tempDir, ".vellum"), { recursive: true });
+  tempDir = mkdtempSync(join(tmpdir(), "mementra-wake-test-"));
+  mkdirSync(join(tempDir, ".mementra"), { recursive: true });
   return {
     assistantId: "local-assistant",
     runtimeUrl: "http://127.0.0.1:7830",
@@ -237,7 +237,7 @@ function makeLocalEntry(): AssistantEntry {
 beforeEach(() => {
   originalArgv = [...process.argv];
   tempDir = "";
-  process.argv = ["bun", "vellum", "wake", "--watch", "local-assistant"];
+  process.argv = ["bun", "mementra", "wake", "--watch", "local-assistant"];
   logSpy = spyOn(console, "log").mockImplementation(() => {});
   warnSpy = spyOn(console, "warn").mockImplementation(() => {});
   errorSpy = spyOn(console, "error").mockImplementation(() => {});
@@ -252,7 +252,7 @@ beforeEach(() => {
   saveAssistantEntryMock.mockReset();
   getDaemonPidPathMock.mockReset();
   getDaemonPidPathMock.mockImplementation((resources) =>
-    join(resources!.instanceDir, ".vellum", "daemon.pid"),
+    join(resources!.instanceDir, ".mementra", "daemon.pid"),
   );
   resolveProcessStateMock.mockReset();
   resolveProcessStateMock.mockImplementation(
@@ -337,11 +337,11 @@ afterAll(() => {
   mock.module("../lib/http-client.js", () => realHttpClient);
 });
 
-describe("vellum wake", () => {
+describe("mementra wake", () => {
   test("missing identity refuses before probing, stopping, starting, or repairing", async () => {
     delete localEntry.resources!.signingKey;
     await expect(wake()).rejects.toThrow(
-      /signing key missing.*vellum wake.*--repair-guardian/,
+      /signing key missing.*mementra wake.*--repair-guardian/,
     );
     expect(resolveProcessStateMock).not.toHaveBeenCalled();
     expect(stopProcessByPidFileMock).not.toHaveBeenCalled();
@@ -355,13 +355,13 @@ describe("vellum wake", () => {
   test("recovers the existing deprecated key before process startup", async () => {
     delete localEntry.resources!.signingKey;
     localEntry.guardianBootstrapSecret = "existing-bootstrap";
-    const dir = join(tempDir, ".vellum", "workspace", "deprecated");
+    const dir = join(tempDir, ".mementra", "workspace", "deprecated");
     mkdirSync(dir, { recursive: true });
     writeFileSync(
       join(dir, "actor-token-signing-key"),
       Buffer.from("cd".repeat(32), "hex"),
     );
-    process.argv = ["bun", "vellum", "wake", "local-assistant"];
+    process.argv = ["bun", "mementra", "wake", "local-assistant"];
     resolveProcessStateMock.mockImplementation(async () => {
       expect(localEntry.resources!.signingKey).toBe("cd".repeat(32));
       expect(saveAssistantEntryMock).toHaveBeenCalled();
@@ -385,13 +385,13 @@ describe("vellum wake", () => {
 
   test("a conflicting key refuses before any process is stopped", async () => {
     delete localEntry.resources!.signingKey;
-    const legacy = join(tempDir, ".vellum", "workspace", "deprecated");
+    const legacy = join(tempDir, ".mementra", "workspace", "deprecated");
     mkdirSync(legacy, { recursive: true });
     writeFileSync(
       join(legacy, "actor-token-signing-key"),
       Buffer.from("ab".repeat(32), "hex"),
     );
-    const dir = join(tempDir, ".vellum", "protected");
+    const dir = join(tempDir, ".mementra", "protected");
     mkdirSync(dir, { recursive: true });
     writeFileSync(
       join(dir, "actor-token-signing-key"),
@@ -412,8 +412,8 @@ describe("vellum wake", () => {
     test(`explicit repair recovers ${failure} identity and the next ordinary wake reuses it`, async () => {
       delete localEntry.resources!.signingKey;
       localEntry.guardianBootstrapSecret = "existing-bootstrap";
-      const protectedDir = join(tempDir, ".vellum", "protected");
-      const legacyDir = join(tempDir, ".vellum", "workspace", "deprecated");
+      const protectedDir = join(tempDir, ".mementra", "protected");
+      const legacyDir = join(tempDir, ".mementra", "workspace", "deprecated");
       if (failure === "invalid") localEntry.resources!.signingKey = "bad-key";
       if (failure === "unreadable")
         mkdirSync(join(protectedDir, "actor-token-signing-key"), {
@@ -433,7 +433,7 @@ describe("vellum wake", () => {
       }
       process.argv = [
         "bun",
-        "vellum",
+        "mementra",
         "wake",
         "local-assistant",
         "--repair-guardian",
@@ -465,7 +465,7 @@ describe("vellum wake", () => {
       expect(resolveExistingLocalSigningKey(localEntry.resources)).toBe(
         replacement,
       );
-      process.argv = ["bun", "vellum", "wake", "local-assistant"];
+      process.argv = ["bun", "mementra", "wake", "local-assistant"];
       generateLocalSigningKeyMock.mockClear();
       resetGuardianBootstrapMock.mockClear();
       leaseGuardianTokenMock.mockClear();
@@ -480,7 +480,7 @@ describe("vellum wake", () => {
     localEntry.guardianBootstrapSecret = "existing-bootstrap";
     process.argv = [
       "bun",
-      "vellum",
+      "mementra",
       "wake",
       "local-assistant",
       "--repair-guardian",
@@ -500,7 +500,7 @@ describe("vellum wake", () => {
     delete localEntry.resources!.signingKey;
     process.argv = [
       "bun",
-      "vellum",
+      "mementra",
       "wake",
       "local-assistant",
       "--repair-guardian",
@@ -523,7 +523,7 @@ describe("vellum wake", () => {
       localEntry.guardianBootstrapSecret = "existing-bootstrap";
       process.argv = [
         "bun",
-        "vellum",
+        "mementra",
         "wake",
         "local-assistant",
         "--repair-guardian",
@@ -586,7 +586,7 @@ describe("vellum wake", () => {
     delete localEntry.resources!.signingKey;
     process.argv = [
       "bun",
-      "vellum",
+      "mementra",
       "wake",
       "local-assistant",
       "--repair-guardian",
@@ -604,7 +604,7 @@ describe("vellum wake", () => {
     delete localEntry.resources!.signingKey;
     process.argv = [
       "bun",
-      "vellum",
+      "mementra",
       "wake",
       "local-assistant",
       "--repair-guardian",
@@ -627,7 +627,7 @@ describe("vellum wake", () => {
       }),
     );
     expect(stopProcessByPidFileMock).toHaveBeenCalledWith(
-      join(tempDir, ".vellum", "gateway.pid"),
+      join(tempDir, ".mementra", "gateway.pid"),
       "gateway",
     );
     expect(startGatewayMock).toHaveBeenCalledWith(
@@ -643,7 +643,7 @@ describe("vellum wake", () => {
   test("re-provisions the guardian token when missing and --repair-guardian is passed", async () => {
     process.argv = [
       "bun",
-      "vellum",
+      "mementra",
       "wake",
       "--repair-guardian",
       "local-assistant",
@@ -669,7 +669,7 @@ describe("vellum wake", () => {
     // The automatic connect-repair path spawns `wake <id>` with no flags. A
     // re-lease here would revoke other device-bound tokens (other tabs / local
     // clients), so it must never run from auto-repair.
-    process.argv = ["bun", "vellum", "wake", "local-assistant"];
+    process.argv = ["bun", "mementra", "wake", "local-assistant"];
     loadGuardianTokenMock.mockReturnValue(null);
 
     await wake();
@@ -685,7 +685,7 @@ describe("vellum wake", () => {
     // guessing from local token state and recreating the no-op loop.
     process.argv = [
       "bun",
-      "vellum",
+      "mementra",
       "wake",
       "--repair-guardian",
       "local-assistant",
@@ -794,11 +794,11 @@ describe("vellum wake", () => {
   });
 });
 
-describe("vellum wake: daemon startup failure", () => {
-  const daemonPidOf = (dir: string) => join(dir, ".vellum", "daemon.pid");
+describe("mementra wake: daemon startup failure", () => {
+  const daemonPidOf = (dir: string) => join(dir, ".mementra", "daemon.pid");
 
   beforeEach(() => {
-    process.argv = ["bun", "vellum", "wake", "local-assistant"];
+    process.argv = ["bun", "mementra", "wake", "local-assistant"];
     // The daemon needs starting; the gateway is already serving.
     resolveProcessStateMock.mockImplementation(
       async (_pidFile, _port, label) =>
@@ -890,15 +890,15 @@ describe("vellum wake: daemon startup failure", () => {
   });
 });
 
-describe("vellum wake — tunnel edge restore", () => {
+describe("mementra wake — tunnel edge restore", () => {
   const webhookConfig = { telegram: { botUsername: "bot" } };
   const enabledConfig = {
     ingress: { enabled: true, publicBaseUrl: "https://assistant.example.com" },
   };
-  const workspaceDirOf = (dir: string) => join(dir, ".vellum", "workspace");
+  const workspaceDirOf = (dir: string) => join(dir, ".mementra", "workspace");
 
   beforeEach(() => {
-    process.argv = ["bun", "vellum", "wake", "local-assistant"];
+    process.argv = ["bun", "mementra", "wake", "local-assistant"];
   });
 
   test("webhook-configured wake ensures the edge and tunnels the edge port", async () => {
@@ -939,10 +939,10 @@ describe("vellum wake — tunnel edge restore", () => {
 
   test("a docker wake restores the shared default-workspace edge", async () => {
     const defaultWorkspace = mkdtempSync(
-      join(tmpdir(), "vellum-wake-default-"),
+      join(tmpdir(), "mementra-wake-default-"),
     );
-    const originalWorkspaceDir = process.env.VELLUM_WORKSPACE_DIR;
-    process.env.VELLUM_WORKSPACE_DIR = defaultWorkspace;
+    const originalWorkspaceDir = process.env.MEMENTRA_WORKSPACE_DIR;
+    process.env.MEMENTRA_WORKSPACE_DIR = defaultWorkspace;
     resolveTargetAssistantMock.mockReturnValue({
       assistantId: "docker-1",
       runtimeUrl: "http://localhost:7930",
@@ -950,7 +950,7 @@ describe("vellum wake — tunnel edge restore", () => {
       ingressUrl: "https://assistant.example.com",
     } as AssistantEntry);
     loadRawConfigMock.mockReturnValue(enabledConfig);
-    process.argv = ["bun", "vellum", "wake", "docker-1"];
+    process.argv = ["bun", "mementra", "wake", "docker-1"];
 
     try {
       await wake();
@@ -966,9 +966,9 @@ describe("vellum wake — tunnel edge restore", () => {
       expect(logSpy).toHaveBeenCalledWith("Wake complete.");
     } finally {
       if (originalWorkspaceDir === undefined) {
-        delete process.env.VELLUM_WORKSPACE_DIR;
+        delete process.env.MEMENTRA_WORKSPACE_DIR;
       } else {
-        process.env.VELLUM_WORKSPACE_DIR = originalWorkspaceDir;
+        process.env.MEMENTRA_WORKSPACE_DIR = originalWorkspaceDir;
       }
       rmSync(defaultWorkspace, { recursive: true, force: true });
     }
@@ -976,10 +976,10 @@ describe("vellum wake — tunnel edge restore", () => {
 
   test("a docker wake leaves an edge fronting another container alone", async () => {
     const defaultWorkspace = mkdtempSync(
-      join(tmpdir(), "vellum-wake-default-"),
+      join(tmpdir(), "mementra-wake-default-"),
     );
-    const originalWorkspaceDir = process.env.VELLUM_WORKSPACE_DIR;
-    process.env.VELLUM_WORKSPACE_DIR = defaultWorkspace;
+    const originalWorkspaceDir = process.env.MEMENTRA_WORKSPACE_DIR;
+    process.env.MEMENTRA_WORKSPACE_DIR = defaultWorkspace;
     resolveTargetAssistantMock.mockReturnValue({
       assistantId: "docker-1",
       runtimeUrl: "http://localhost:7930",
@@ -993,7 +993,7 @@ describe("vellum wake — tunnel edge restore", () => {
       includeWebApp: true,
       gatewayPort: 8030,
     });
-    process.argv = ["bun", "vellum", "wake", "docker-1"];
+    process.argv = ["bun", "mementra", "wake", "docker-1"];
 
     try {
       await wake();
@@ -1002,9 +1002,9 @@ describe("vellum wake — tunnel edge restore", () => {
       expect(logSpy).toHaveBeenCalledWith("Wake complete.");
     } finally {
       if (originalWorkspaceDir === undefined) {
-        delete process.env.VELLUM_WORKSPACE_DIR;
+        delete process.env.MEMENTRA_WORKSPACE_DIR;
       } else {
-        process.env.VELLUM_WORKSPACE_DIR = originalWorkspaceDir;
+        process.env.MEMENTRA_WORKSPACE_DIR = originalWorkspaceDir;
       }
       rmSync(defaultWorkspace, { recursive: true, force: true });
     }
@@ -1012,10 +1012,10 @@ describe("vellum wake — tunnel edge restore", () => {
 
   test("a docker wake adopts an edge that already fronts it", async () => {
     const defaultWorkspace = mkdtempSync(
-      join(tmpdir(), "vellum-wake-default-"),
+      join(tmpdir(), "mementra-wake-default-"),
     );
-    const originalWorkspaceDir = process.env.VELLUM_WORKSPACE_DIR;
-    process.env.VELLUM_WORKSPACE_DIR = defaultWorkspace;
+    const originalWorkspaceDir = process.env.MEMENTRA_WORKSPACE_DIR;
+    process.env.MEMENTRA_WORKSPACE_DIR = defaultWorkspace;
     resolveTargetAssistantMock.mockReturnValue({
       assistantId: "docker-1",
       runtimeUrl: "http://localhost:7930",
@@ -1036,7 +1036,7 @@ describe("vellum wake — tunnel edge restore", () => {
       started: false,
       includesWebApp: true,
     });
-    process.argv = ["bun", "vellum", "wake", "docker-1"];
+    process.argv = ["bun", "mementra", "wake", "docker-1"];
 
     try {
       await wake();
@@ -1051,9 +1051,9 @@ describe("vellum wake — tunnel edge restore", () => {
       );
     } finally {
       if (originalWorkspaceDir === undefined) {
-        delete process.env.VELLUM_WORKSPACE_DIR;
+        delete process.env.MEMENTRA_WORKSPACE_DIR;
       } else {
-        process.env.VELLUM_WORKSPACE_DIR = originalWorkspaceDir;
+        process.env.MEMENTRA_WORKSPACE_DIR = originalWorkspaceDir;
       }
       rmSync(defaultWorkspace, { recursive: true, force: true });
     }
@@ -1061,10 +1061,10 @@ describe("vellum wake — tunnel edge restore", () => {
 
   test("a failed docker edge restore does not claim webhooks still work", async () => {
     const defaultWorkspace = mkdtempSync(
-      join(tmpdir(), "vellum-wake-default-"),
+      join(tmpdir(), "mementra-wake-default-"),
     );
-    const originalWorkspaceDir = process.env.VELLUM_WORKSPACE_DIR;
-    process.env.VELLUM_WORKSPACE_DIR = defaultWorkspace;
+    const originalWorkspaceDir = process.env.MEMENTRA_WORKSPACE_DIR;
+    process.env.MEMENTRA_WORKSPACE_DIR = defaultWorkspace;
     resolveTargetAssistantMock.mockReturnValue({
       assistantId: "docker-1",
       runtimeUrl: "http://localhost:7930",
@@ -1075,7 +1075,7 @@ describe("vellum wake — tunnel edge restore", () => {
     ensureTunnelEdgeMock.mockRejectedValue(
       new Error("nginx is not installed."),
     );
-    process.argv = ["bun", "vellum", "wake", "docker-1"];
+    process.argv = ["bun", "mementra", "wake", "docker-1"];
 
     try {
       await wake();
@@ -1088,9 +1088,9 @@ describe("vellum wake — tunnel edge restore", () => {
       );
     } finally {
       if (originalWorkspaceDir === undefined) {
-        delete process.env.VELLUM_WORKSPACE_DIR;
+        delete process.env.MEMENTRA_WORKSPACE_DIR;
       } else {
-        process.env.VELLUM_WORKSPACE_DIR = originalWorkspaceDir;
+        process.env.MEMENTRA_WORKSPACE_DIR = originalWorkspaceDir;
       }
       rmSync(defaultWorkspace, { recursive: true, force: true });
     }
@@ -1098,10 +1098,10 @@ describe("vellum wake — tunnel edge restore", () => {
 
   test("a docker wake leaves a saved ingress owned by another container alone", async () => {
     const defaultWorkspace = mkdtempSync(
-      join(tmpdir(), "vellum-wake-default-"),
+      join(tmpdir(), "mementra-wake-default-"),
     );
-    const originalWorkspaceDir = process.env.VELLUM_WORKSPACE_DIR;
-    process.env.VELLUM_WORKSPACE_DIR = defaultWorkspace;
+    const originalWorkspaceDir = process.env.MEMENTRA_WORKSPACE_DIR;
+    process.env.MEMENTRA_WORKSPACE_DIR = defaultWorkspace;
     // The edge is stopped, so its gatewayPort record is gone; only the saved
     // publicBaseUrl and its owner's `ingressUrl` say whose endpoint this is.
     resolveTargetAssistantMock.mockReturnValue({
@@ -1120,7 +1120,7 @@ describe("vellum wake — tunnel edge restore", () => {
     ]);
     loadRawConfigMock.mockReturnValue(enabledConfig);
     isIngressRunningMock.mockReturnValue(false);
-    process.argv = ["bun", "vellum", "wake", "docker-1"];
+    process.argv = ["bun", "mementra", "wake", "docker-1"];
 
     try {
       await wake();
@@ -1129,9 +1129,9 @@ describe("vellum wake — tunnel edge restore", () => {
       expect(logSpy).toHaveBeenCalledWith("Wake complete.");
     } finally {
       if (originalWorkspaceDir === undefined) {
-        delete process.env.VELLUM_WORKSPACE_DIR;
+        delete process.env.MEMENTRA_WORKSPACE_DIR;
       } else {
-        process.env.VELLUM_WORKSPACE_DIR = originalWorkspaceDir;
+        process.env.MEMENTRA_WORKSPACE_DIR = originalWorkspaceDir;
       }
       rmSync(defaultWorkspace, { recursive: true, force: true });
     }
@@ -1139,10 +1139,10 @@ describe("vellum wake — tunnel edge restore", () => {
 
   test("a docker wake waits for the gateway before restoring the edge", async () => {
     const defaultWorkspace = mkdtempSync(
-      join(tmpdir(), "vellum-wake-default-"),
+      join(tmpdir(), "mementra-wake-default-"),
     );
-    const originalWorkspaceDir = process.env.VELLUM_WORKSPACE_DIR;
-    process.env.VELLUM_WORKSPACE_DIR = defaultWorkspace;
+    const originalWorkspaceDir = process.env.MEMENTRA_WORKSPACE_DIR;
+    process.env.MEMENTRA_WORKSPACE_DIR = defaultWorkspace;
     resolveTargetAssistantMock.mockReturnValue({
       assistantId: "docker-1",
       runtimeUrl: "http://localhost:7930",
@@ -1150,7 +1150,7 @@ describe("vellum wake — tunnel edge restore", () => {
       ingressUrl: "https://assistant.example.com",
     } as AssistantEntry);
     loadRawConfigMock.mockReturnValue(enabledConfig);
-    process.argv = ["bun", "vellum", "wake", "docker-1"];
+    process.argv = ["bun", "mementra", "wake", "docker-1"];
 
     try {
       await wake();
@@ -1159,9 +1159,9 @@ describe("vellum wake — tunnel edge restore", () => {
       expect(ensureTunnelEdgeMock).toHaveBeenCalled();
     } finally {
       if (originalWorkspaceDir === undefined) {
-        delete process.env.VELLUM_WORKSPACE_DIR;
+        delete process.env.MEMENTRA_WORKSPACE_DIR;
       } else {
-        process.env.VELLUM_WORKSPACE_DIR = originalWorkspaceDir;
+        process.env.MEMENTRA_WORKSPACE_DIR = originalWorkspaceDir;
       }
       rmSync(defaultWorkspace, { recursive: true, force: true });
     }
@@ -1169,10 +1169,10 @@ describe("vellum wake — tunnel edge restore", () => {
 
   test("a docker wake skips the edge when the gateway never comes up", async () => {
     const defaultWorkspace = mkdtempSync(
-      join(tmpdir(), "vellum-wake-default-"),
+      join(tmpdir(), "mementra-wake-default-"),
     );
-    const originalWorkspaceDir = process.env.VELLUM_WORKSPACE_DIR;
-    process.env.VELLUM_WORKSPACE_DIR = defaultWorkspace;
+    const originalWorkspaceDir = process.env.MEMENTRA_WORKSPACE_DIR;
+    process.env.MEMENTRA_WORKSPACE_DIR = defaultWorkspace;
     resolveTargetAssistantMock.mockReturnValue({
       assistantId: "docker-1",
       runtimeUrl: "http://localhost:7930",
@@ -1181,7 +1181,7 @@ describe("vellum wake — tunnel edge restore", () => {
     } as AssistantEntry);
     loadRawConfigMock.mockReturnValue(enabledConfig);
     waitForDaemonReadyMock.mockImplementation(async () => false);
-    process.argv = ["bun", "vellum", "wake", "docker-1"];
+    process.argv = ["bun", "mementra", "wake", "docker-1"];
 
     try {
       await wake();
@@ -1193,9 +1193,9 @@ describe("vellum wake — tunnel edge restore", () => {
       expect(logSpy).toHaveBeenCalledWith("Wake complete.");
     } finally {
       if (originalWorkspaceDir === undefined) {
-        delete process.env.VELLUM_WORKSPACE_DIR;
+        delete process.env.MEMENTRA_WORKSPACE_DIR;
       } else {
-        process.env.VELLUM_WORKSPACE_DIR = originalWorkspaceDir;
+        process.env.MEMENTRA_WORKSPACE_DIR = originalWorkspaceDir;
       }
       rmSync(defaultWorkspace, { recursive: true, force: true });
     }
@@ -1203,16 +1203,16 @@ describe("vellum wake — tunnel edge restore", () => {
 
   test("a docker wake with no ingress config never waits for the gateway", async () => {
     const defaultWorkspace = mkdtempSync(
-      join(tmpdir(), "vellum-wake-default-"),
+      join(tmpdir(), "mementra-wake-default-"),
     );
-    const originalWorkspaceDir = process.env.VELLUM_WORKSPACE_DIR;
-    process.env.VELLUM_WORKSPACE_DIR = defaultWorkspace;
+    const originalWorkspaceDir = process.env.MEMENTRA_WORKSPACE_DIR;
+    process.env.MEMENTRA_WORKSPACE_DIR = defaultWorkspace;
     resolveTargetAssistantMock.mockReturnValue({
       assistantId: "docker-1",
       runtimeUrl: "http://localhost:7930",
       cloud: "docker",
     } as AssistantEntry);
-    process.argv = ["bun", "vellum", "wake", "docker-1"];
+    process.argv = ["bun", "mementra", "wake", "docker-1"];
 
     try {
       await wake();
@@ -1221,9 +1221,9 @@ describe("vellum wake — tunnel edge restore", () => {
       expect(ensureTunnelEdgeMock).not.toHaveBeenCalled();
     } finally {
       if (originalWorkspaceDir === undefined) {
-        delete process.env.VELLUM_WORKSPACE_DIR;
+        delete process.env.MEMENTRA_WORKSPACE_DIR;
       } else {
-        process.env.VELLUM_WORKSPACE_DIR = originalWorkspaceDir;
+        process.env.MEMENTRA_WORKSPACE_DIR = originalWorkspaceDir;
       }
       rmSync(defaultWorkspace, { recursive: true, force: true });
     }
@@ -1231,10 +1231,10 @@ describe("vellum wake — tunnel edge restore", () => {
 
   test("a docker wake restores a saved ingress that no entry claims", async () => {
     const defaultWorkspace = mkdtempSync(
-      join(tmpdir(), "vellum-wake-default-"),
+      join(tmpdir(), "mementra-wake-default-"),
     );
-    const originalWorkspaceDir = process.env.VELLUM_WORKSPACE_DIR;
-    process.env.VELLUM_WORKSPACE_DIR = defaultWorkspace;
+    const originalWorkspaceDir = process.env.MEMENTRA_WORKSPACE_DIR;
+    process.env.MEMENTRA_WORKSPACE_DIR = defaultWorkspace;
     // Tunneled before the lockfile mirror existed: publicBaseUrl is saved but
     // no entry carries `ingressUrl`. The sole container still owns it.
     resolveTargetAssistantMock.mockReturnValue({
@@ -1251,7 +1251,7 @@ describe("vellum wake — tunnel edge restore", () => {
     ]);
     loadRawConfigMock.mockReturnValue(enabledConfig);
     isIngressRunningMock.mockReturnValue(false);
-    process.argv = ["bun", "vellum", "wake", "docker-1"];
+    process.argv = ["bun", "mementra", "wake", "docker-1"];
 
     try {
       await wake();
@@ -1263,9 +1263,9 @@ describe("vellum wake — tunnel edge restore", () => {
       });
     } finally {
       if (originalWorkspaceDir === undefined) {
-        delete process.env.VELLUM_WORKSPACE_DIR;
+        delete process.env.MEMENTRA_WORKSPACE_DIR;
       } else {
-        process.env.VELLUM_WORKSPACE_DIR = originalWorkspaceDir;
+        process.env.MEMENTRA_WORKSPACE_DIR = originalWorkspaceDir;
       }
       rmSync(defaultWorkspace, { recursive: true, force: true });
     }
@@ -1273,10 +1273,10 @@ describe("vellum wake — tunnel edge restore", () => {
 
   test("a docker wake respects an ingress claim from another environment", async () => {
     const defaultWorkspace = mkdtempSync(
-      join(tmpdir(), "vellum-wake-default-"),
+      join(tmpdir(), "mementra-wake-default-"),
     );
-    const originalWorkspaceDir = process.env.VELLUM_WORKSPACE_DIR;
-    process.env.VELLUM_WORKSPACE_DIR = defaultWorkspace;
+    const originalWorkspaceDir = process.env.MEMENTRA_WORKSPACE_DIR;
+    process.env.MEMENTRA_WORKSPACE_DIR = defaultWorkspace;
     resolveTargetAssistantMock.mockReturnValue({
       assistantId: "docker-1",
       runtimeUrl: "http://localhost:7930",
@@ -1292,7 +1292,7 @@ describe("vellum wake — tunnel edge restore", () => {
     ]);
     loadRawConfigMock.mockReturnValue(enabledConfig);
     isIngressRunningMock.mockReturnValue(false);
-    process.argv = ["bun", "vellum", "wake", "docker-1"];
+    process.argv = ["bun", "mementra", "wake", "docker-1"];
 
     try {
       await wake();
@@ -1300,9 +1300,9 @@ describe("vellum wake — tunnel edge restore", () => {
       expect(ensureTunnelEdgeMock).not.toHaveBeenCalled();
     } finally {
       if (originalWorkspaceDir === undefined) {
-        delete process.env.VELLUM_WORKSPACE_DIR;
+        delete process.env.MEMENTRA_WORKSPACE_DIR;
       } else {
-        process.env.VELLUM_WORKSPACE_DIR = originalWorkspaceDir;
+        process.env.MEMENTRA_WORKSPACE_DIR = originalWorkspaceDir;
       }
       rmSync(defaultWorkspace, { recursive: true, force: true });
     }
@@ -1310,17 +1310,17 @@ describe("vellum wake — tunnel edge restore", () => {
 
   test("a docker wake without an ingress config leaves the edge alone", async () => {
     const defaultWorkspace = mkdtempSync(
-      join(tmpdir(), "vellum-wake-default-"),
+      join(tmpdir(), "mementra-wake-default-"),
     );
-    const originalWorkspaceDir = process.env.VELLUM_WORKSPACE_DIR;
-    process.env.VELLUM_WORKSPACE_DIR = defaultWorkspace;
+    const originalWorkspaceDir = process.env.MEMENTRA_WORKSPACE_DIR;
+    process.env.MEMENTRA_WORKSPACE_DIR = defaultWorkspace;
     resolveTargetAssistantMock.mockReturnValue({
       assistantId: "docker-1",
       runtimeUrl: "http://localhost:7930",
       cloud: "docker",
       ingressUrl: "https://assistant.example.com",
     } as AssistantEntry);
-    process.argv = ["bun", "vellum", "wake", "docker-1"];
+    process.argv = ["bun", "mementra", "wake", "docker-1"];
 
     try {
       await wake();
@@ -1329,9 +1329,9 @@ describe("vellum wake — tunnel edge restore", () => {
       expect(logSpy).toHaveBeenCalledWith("Wake complete.");
     } finally {
       if (originalWorkspaceDir === undefined) {
-        delete process.env.VELLUM_WORKSPACE_DIR;
+        delete process.env.MEMENTRA_WORKSPACE_DIR;
       } else {
-        process.env.VELLUM_WORKSPACE_DIR = originalWorkspaceDir;
+        process.env.MEMENTRA_WORKSPACE_DIR = originalWorkspaceDir;
       }
       rmSync(defaultWorkspace, { recursive: true, force: true });
     }
@@ -1413,7 +1413,7 @@ describe("vellum wake — tunnel edge restore", () => {
     });
     ensureTunnelEdgeMock.mockRejectedValue(
       new Error(
-        "The nginx edge is still serving an outdated remote web config and could not be restarted with the updated one. Vellum could not stop the nginx process (PID 4242), even with SIGKILL. Stop it by hand and retry, or run `vellum sleep` to shut the assistant down entirely.",
+        "The nginx edge is still serving an outdated remote web config and could not be restarted with the updated one. Mementra could not stop the nginx process (PID 4242), even with SIGKILL. Stop it by hand and retry, or run `mementra sleep` to shut the assistant down entirely.",
       ),
     );
 
@@ -1491,7 +1491,7 @@ describe("vellum wake — tunnel edge restore", () => {
     // points at the help that lists them.
     expect(warnSpy).toHaveBeenCalledWith(
       expect.stringContaining(
-        "Run `vellum tunnel --help` to rebuild the edge.",
+        "Run `mementra tunnel --help` to rebuild the edge.",
       ),
     );
     expect(maybeStartNgrokTunnelMock).toHaveBeenCalledWith(
@@ -1518,7 +1518,7 @@ describe("vellum wake — tunnel edge restore", () => {
 
     expect(warnSpy).toHaveBeenCalledWith(
       expect.stringContaining(
-        "Run `vellum tunnel local-assistant --provider cloudflare` to rebuild the edge.",
+        "Run `mementra tunnel local-assistant --provider cloudflare` to rebuild the edge.",
       ),
     );
   });
@@ -1545,7 +1545,7 @@ describe("vellum wake — tunnel edge restore", () => {
 
     expect(warnSpy).toHaveBeenCalledWith(
       expect.stringContaining(
-        "Run `vellum tunnel local-assistant --provider tailscale` to rebuild the edge.",
+        "Run `mementra tunnel local-assistant --provider tailscale` to rebuild the edge.",
       ),
     );
   });

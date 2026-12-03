@@ -61,7 +61,7 @@ beforeEach(() => {
 afterEach(() => {
   client.post = originalPost;
   setSelfHostedConnection(null);
-  window.__VELLUM_CONFIG__ = undefined;
+  window.__MEMENTRA_CONFIG__ = undefined;
 });
 
 describe("mintVelayWsToken", () => {
@@ -131,18 +131,18 @@ describe("buildVelayWsUrl", () => {
   });
 
   test("derives the velay host from the injected platform URL (Electron shell)", () => {
-    window.__VELLUM_CONFIG__ = {
-      platformUrl: "https://staging-platform.vellum.ai",
+    window.__MEMENTRA_CONFIG__ = {
+      platformUrl: "https://staging-platform.mementra.ai",
     };
     const url = new URL(buildVelayWsUrl({ ...args, token: "tok-abc" }));
     expect(url.protocol).toBe("wss:");
-    expect(url.host).toBe("velay-staging.vellum.ai");
+    expect(url.host).toBe("velay-staging.mementra.ai");
   });
 
   test("falls back to the prod velay host for an off-convention platform URL", () => {
-    window.__VELLUM_CONFIG__ = { platformUrl: "http://localhost:8000" };
+    window.__MEMENTRA_CONFIG__ = { platformUrl: "http://localhost:8000" };
     const url = new URL(buildVelayWsUrl({ ...args, token: "tok-abc" }));
-    expect(url.host).toBe("velay.vellum.ai");
+    expect(url.host).toBe("velay.mementra.ai");
   });
 });
 
@@ -152,7 +152,7 @@ describe("buildVelayWsUrl", () => {
 
 describe("getVelayWsScheme", () => {
   test("uses wss for the production velay host", () => {
-    expect(getVelayWsScheme("velay.vellum.ai")).toBe("wss");
+    expect(getVelayWsScheme("velay.mementra.ai")).toBe("wss");
   });
 
   test("uses ws for loopback hosts (local vel up velay)", () => {
@@ -162,7 +162,7 @@ describe("getVelayWsScheme", () => {
   });
 
   test("uses wss for a non-loopback host without a scheme", () => {
-    expect(getVelayWsScheme("velay.staging.vellum.ai")).toBe("wss");
+    expect(getVelayWsScheme("velay.staging.mementra.ai")).toBe("wss");
   });
 });
 
@@ -199,7 +199,7 @@ describe("buildSelfHostedGatewayWsUrl", () => {
     // dial would otherwise throw an opaque WebSocket construction error.
     for (const ingressUrl of [
       "http://localhost:3000/assistant/__gateway-paired/asst-1",
-      "app://vellum/assistant/__gateway-paired/asst-1",
+      "app://mementra/assistant/__gateway-paired/asst-1",
     ]) {
       expect(() =>
         buildSelfHostedGatewayWsUrl({ ...args, ingressUrl }),
@@ -276,7 +276,7 @@ describe("resolveGatewayWsUrl", () => {
 
     expect(captured?.body).toEqual({ assistantId: "asst-1" });
     expect(url.protocol).toBe("wss:");
-    expect(url.host).toBe("velay.vellum.ai");
+    expect(url.host).toBe("velay.mementra.ai");
     // The `/<assistantId>` prefix selects the tunnel; velay strips it to
     // recover the upstream path it matches its allowlist against.
     expect(url.pathname).toBe("/asst-1/v1/desktop/stream");
@@ -300,7 +300,7 @@ describe("resolveLiveVoiceWsUrl", () => {
     // THEN it mints and dials velay with the assistantId path prefix
     expect(captured?.url).toBe("/v1/auth/live-voice-token/");
     const url = new URL(raw);
-    expect(url.host).toBe("velay.vellum.ai");
+    expect(url.host).toBe("velay.mementra.ai");
     expect(url.pathname).toBe("/assistant-1/v1/live-voice");
     expect(url.searchParams.get("token")).toBe("tok-abc");
     expect(url.searchParams.get("conversationId")).toBe("conv-xyz");
@@ -367,7 +367,7 @@ describe("resolveLiveVoiceWsUrl", () => {
 
   test("paired ingress rejects even before the actor token is provisioned", async () => {
     setSelfHostedConnection({
-      url: "app://vellum/assistant/__gateway-paired/asst-1",
+      url: "app://mementra/assistant/__gateway-paired/asst-1",
       token: null,
     });
 
@@ -390,7 +390,7 @@ describe("isPairedGatewayIngress", () => {
       ),
     ).toBe(true);
     expect(
-      isPairedGatewayIngress("app://vellum/assistant/__gateway-paired/asst-1"),
+      isPairedGatewayIngress("app://mementra/assistant/__gateway-paired/asst-1"),
     ).toBe(true);
   });
 

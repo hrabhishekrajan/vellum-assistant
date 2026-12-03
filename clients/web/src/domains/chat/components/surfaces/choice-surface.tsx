@@ -2,8 +2,8 @@ import {
   type ChoiceOption,
   type ChoiceSurfaceData,
   ChoiceSurfaceDataSchema,
-} from "@vellumai/assistant-api";
-import { OptionCard, OptionCardGroup } from "@vellumai/design-library";
+} from "@mementra/assistant-api";
+import { OptionCard, OptionCardGroup } from "@mementra/design-library";
 import { Loader2 } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 

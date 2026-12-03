@@ -177,8 +177,8 @@ mock.module("@/generated/daemon/sdk.gen", () => ({
 const toastSuccessSpy = mock((_message: string) => {});
 const toastErrorSpy = mock((_message: string) => {});
 const toastWarningSpy = mock((_message: string) => {});
-const dlActual = await import("@vellumai/design-library");
-mock.module("@vellumai/design-library", () => ({
+const dlActual = await import("@mementra/design-library");
+mock.module("@mementra/design-library", () => ({
   ...dlActual,
   toast: Object.assign((_message: string) => {}, {
     success: toastSuccessSpy,
@@ -417,7 +417,7 @@ describe("SuperpowersTab", () => {
   test("a skill-origin filter narrows skills and hides plugins", async () => {
     skills = [
       skill({ id: "mine", name: "mine", origin: "custom" }),
-      skill({ id: "shipped", name: "shipped", origin: "vellum" }),
+      skill({ id: "shipped", name: "shipped", origin: "mementra" }),
     ];
     installedPlugins = [installed()];
 

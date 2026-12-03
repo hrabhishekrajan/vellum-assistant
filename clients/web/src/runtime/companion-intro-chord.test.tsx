@@ -11,7 +11,7 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 
-import type { CompanionIntroCallControl } from "@vellumai/ipc-contract";
+import type { CompanionIntroCallControl } from "@mementra/ipc-contract";
 
 mock.module("@/runtime/is-electron", () => ({
   isElectron: () => true,
@@ -28,7 +28,7 @@ const pushes: ((control: CompanionIntroCallControl | null) => void)[] = [];
 /** What the pull answers, which is the beat main is holding when it is asked. */
 let onLoad: CompanionIntroCallControl | null = null;
 
-window.vellum = {
+window.mementra = {
   companion: {
     getState: async () => null,
     onState: () => () => undefined,
@@ -42,7 +42,7 @@ window.vellum = {
       };
     },
   },
-} as unknown as Window["vellum"];
+} as unknown as Window["mementra"];
 
 const { useCompanionIntroChord } =
   await import("@/runtime/companion-intro-chord");

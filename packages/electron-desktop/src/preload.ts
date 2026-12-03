@@ -7,9 +7,9 @@ import type {
   NotificationActionEvent,
   ResolvedHotkey,
   UpdateState,
-  VellumBridge,
+  MementraBridge,
   WindowAttentionPayload,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 import {
   PERMISSION_GUIDE_CANCEL,
   PERMISSION_SETUP_BEGIN,
@@ -28,14 +28,14 @@ import {
   NOTIFICATIONS_RESET_IDENTITIES,
   NOTIFICATIONS_SHOW,
   WINDOW_ATTENTION,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 
 type RendererIpc = Pick<IpcRenderer, "invoke" | "off" | "on" | "send">;
 
 export const createDictationOfferBridge = (
   ipc: RendererIpc,
 ): Pick<
-  NonNullable<VellumBridge["companion"]>,
+  NonNullable<MementraBridge["companion"]>,
   "setUnplacedDictationOffer"
 > => ({
   setUnplacedDictationOffer: (offer) => {
@@ -99,56 +99,56 @@ const subscribeWithReplay = <Payload>(
 
 export const createDeepLinksBridge = (
   ipc: RendererIpc,
-): VellumBridge["deepLinks"] => ({
-  drain: () => ipc.invoke("vellum:deepLinks:drain") as Promise<DeepLink[]>,
+): MementraBridge["deepLinks"] => ({
+  drain: () => ipc.invoke("mementra:deepLinks:drain") as Promise<DeepLink[]>,
   onLink: (callback) => {
     const handler = (_event: IpcRendererEvent, link: DeepLink): void => {
       callback(link);
     };
-    ipc.on("vellum:deepLinks:event", handler);
-    ipc.send("vellum:deepLinks:subscribe");
+    ipc.on("mementra:deepLinks:event", handler);
+    ipc.send("mementra:deepLinks:subscribe");
     return () => {
-      ipc.off("vellum:deepLinks:event", handler);
-      ipc.send("vellum:deepLinks:unsubscribe");
+      ipc.off("mementra:deepLinks:event", handler);
+      ipc.send("mementra:deepLinks:unsubscribe");
     };
   },
 });
 
 export const createLaunchAtLoginBridge = (
   ipc: RendererIpc,
-): VellumBridge["launchAtLogin"] => ({
-  get: () => ipc.invoke("vellum:launchAtLogin:get") as Promise<boolean>,
+): MementraBridge["launchAtLogin"] => ({
+  get: () => ipc.invoke("mementra:launchAtLogin:get") as Promise<boolean>,
   set: (enabled) =>
-    ipc.invoke("vellum:launchAtLogin:set", enabled) as Promise<void>,
+    ipc.invoke("mementra:launchAtLogin:set", enabled) as Promise<void>,
 });
 
 /** Renderer side of `installHotkeysIpc`. */
 export const createHotkeysBridge = (
   ipc: RendererIpc,
-): VellumBridge["hotkeys"] => ({
-  get: () => ipc.invoke("vellum:hotkeys:get") as Promise<ResolvedHotkey[]>,
+): MementraBridge["hotkeys"] => ({
+  get: () => ipc.invoke("mementra:hotkeys:get") as Promise<ResolvedHotkey[]>,
   set: (key, accelerator) =>
-    ipc.invoke("vellum:hotkeys:set", key, accelerator) as Promise<void>,
-  onChange: subscribe<ResolvedHotkey[]>(ipc, "vellum:hotkeys:changed"),
+    ipc.invoke("mementra:hotkeys:set", key, accelerator) as Promise<void>,
+  onChange: subscribe<ResolvedHotkey[]>(ipc, "mementra:hotkeys:changed"),
 });
 
 /** Renderer side of `installBundleConfirmation`. */
 export const createBundleConfirmBridge = (
   ipc: RendererIpc,
-): VellumBridge["bundleConfirm"] => ({
+): MementraBridge["bundleConfirm"] => ({
   getData: () =>
     ipc.invoke(
-      "vellum:bundleConfirm:getData",
+      "mementra:bundleConfirm:getData",
     ) as Promise<BundleScanData | null>,
   respond: (accepted) => {
-    ipc.send("vellum:bundleConfirm:respond", accepted);
+    ipc.send("mementra:bundleConfirm:respond", accepted);
   },
 });
 
 /** Renderer side of `installDownloads`. */
 export const createDownloadsBridge = (
   ipc: RendererIpc,
-): VellumBridge["downloads"] => ({
+): MementraBridge["downloads"] => ({
   onDone: subscribe<DownloadDoneEvent>(ipc, DOWNLOADS_DONE_EVENT),
   reveal: (id) => ipc.invoke(DOWNLOADS_REVEAL, id),
 });
@@ -156,17 +156,17 @@ export const createDownloadsBridge = (
 /** Renderer side of `installAutoUpdate`. */
 export const createUpdateBridge = (
   ipc: RendererIpc,
-): VellumBridge["update"] => ({
-  getState: () => ipc.invoke("vellum:update:getState") as Promise<UpdateState>,
-  check: () => ipc.invoke("vellum:update:check") as Promise<void>,
-  install: () => ipc.invoke("vellum:update:install") as Promise<void>,
-  onState: subscribe<UpdateState>(ipc, "vellum:update:state"),
+): MementraBridge["update"] => ({
+  getState: () => ipc.invoke("mementra:update:getState") as Promise<UpdateState>,
+  check: () => ipc.invoke("mementra:update:check") as Promise<void>,
+  install: () => ipc.invoke("mementra:update:install") as Promise<void>,
+  onState: subscribe<UpdateState>(ipc, "mementra:update:state"),
 });
 
 /** Renderer side of the notification presenter and identity-memory IPC. */
 export const createNotificationsBridge = (
   ipc: RendererIpc,
-): VellumBridge["notifications"] => {
+): MementraBridge["notifications"] => {
   const publisherSessionId = globalThis.crypto.randomUUID();
   const publisherRegistration = Promise.resolve(
     ipc.invoke(NOTIFICATIONS_REGISTER_IDENTITY_PUBLISHER, {
@@ -205,14 +205,14 @@ export const createNotificationsBridge = (
 /** Renderer side of `installWindowAttention`. */
 export function createWindowAttentionSubscriber(
   ipc: RendererIpc,
-): VellumBridge["notifications"]["onWindowAttention"] {
+): MementraBridge["notifications"]["onWindowAttention"] {
   return subscribeWithReplay<WindowAttentionPayload>(ipc, WINDOW_ATTENTION);
 }
 
 /** Optional macOS permission setup and native app drag bridge. */
 export const createPermissionSetupBridge = (
   ipc: RendererIpc,
-): NonNullable<VellumBridge["permissions"]["setup"]> => ({
+): NonNullable<MementraBridge["permissions"]["setup"]> => ({
   cancel: () => ipc.send(PERMISSION_GUIDE_CANCEL),
   begin: (kind, source) => ipc.invoke(PERMISSION_SETUP_BEGIN, kind, source),
   getGuide: () => ipc.invoke(PERMISSION_GUIDE_GET),

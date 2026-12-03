@@ -1,5 +1,5 @@
-import type { StreamPlan, StreamPlanStep } from "@vellumai/gateway-client";
-import { ChannelDeliveryError } from "@vellumai/gateway-client/http-delivery";
+import type { StreamPlan, StreamPlanStep } from "@mementra/gateway-client";
+import { ChannelDeliveryError } from "@mementra/gateway-client/http-delivery";
 
 import { getLogger } from "../../../util/logger.js";
 import { directDeliveryContext } from "../callback-routing.js";

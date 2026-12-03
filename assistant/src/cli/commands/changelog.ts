@@ -2,7 +2,7 @@
  * `assistant changelog`
  *
  * Lazy, fetched-on-demand release-notes surface. Pulls release bodies from
- * the public GitHub Releases API for `vellum-ai/vellum-assistant` and caches
+ * the public GitHub Releases API for `mementra-ai/mementra-assistant` and caches
  * them locally so repeat invocations don't hit the network.
  *
  * Subcommands:
@@ -78,7 +78,7 @@ const MAX_LIST_LIMIT = 100;
 const STABLE_BUFFER = 5;
 const MIN_FETCH_PAGE_SIZE = 30;
 const FETCH_TIMEOUT_MS = 10_000;
-const USER_AGENT = "vellum-assistant-cli";
+const USER_AGENT = "mementra-assistant-cli";
 
 // ── Cache plumbing ───────────────────────────────────────────────────
 

@@ -11,7 +11,7 @@ import {
   type PrepareNotificationIdentityPayload,
   type ResetNotificationIdentitiesPayload,
   type VerifiedNotificationNameProvenance,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 
 export const NOTIFICATION_IDENTITY_SNAPSHOT_LIMIT = 32;
 
@@ -681,10 +681,10 @@ function nativeNotificationIdentityAdapter(): NotificationIdentityNativeAdapter 
   const notifications = (
     globalThis as typeof globalThis & {
       window?: {
-        vellum?: { notifications?: NotificationIdentityNativeAdapter };
+        mementra?: { notifications?: NotificationIdentityNativeAdapter };
       };
     }
-  ).window?.vellum?.notifications;
+  ).window?.mementra?.notifications;
   return notifications ?? null;
 }
 

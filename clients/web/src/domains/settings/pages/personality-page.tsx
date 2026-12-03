@@ -1,5 +1,5 @@
 /**
- * Settings → Personality. Gated by `vellum-hosted-inference`. Writes
+ * Settings → Personality. Gated by `mementra-hosted-inference`. Writes
  * `data/personality-sliders.json` and nothing else: no IDENTITY.md / SOUL.md
  * rewrite. Onboarding and About Assistant keep their own rewrite paths.
  */
@@ -8,11 +8,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Navigate } from "react-router";
 
-import { Button } from "@vellumai/design-library/components/button";
-import { Slider } from "@vellumai/design-library/components/slider";
-import { toast } from "@vellumai/design-library/components/toast";
+import { Button } from "@mementra/design-library/components/button";
+import { Slider } from "@mementra/design-library/components/slider";
+import { toast } from "@mementra/design-library/components/toast";
 
-import { PERSONALITY_AXIS_IDS } from "@vellumai/assistant-api";
+import { PERSONALITY_AXIS_IDS } from "@mementra/assistant-api";
 
 import {
   completeSliderValues,
@@ -59,8 +59,8 @@ export function SettingsPersonalityPage() {
   const { t } = useTranslation("settings");
   const assistantId = useActiveAssistantId();
   const queryClient = useQueryClient();
-  const vellumHostedInference =
-    useAssistantFeatureFlagStore.use.vellumHostedInference();
+  const mementraHostedInference =
+    useAssistantFeatureFlagStore.use.mementraHostedInference();
   const hasHydrated = useAssistantFeatureFlagStore.use.hasHydrated();
 
   const slidersQuery = useQuery({
@@ -72,7 +72,7 @@ export function SettingsPersonalityPage() {
   const [saving, setSaving] = useState(false);
   const values = edits ?? slidersQuery.data ?? {};
 
-  if (hasHydrated && !vellumHostedInference) {
+  if (hasHydrated && !mementraHostedInference) {
     return <Navigate replace to={routes.settings.general} />;
   }
 

@@ -3,17 +3,17 @@ import { ipcRenderer } from "electron";
 import type {
   BridgeCapabilityRegistry,
   CapabilityModule,
-} from "@vellumai/electron-desktop/capability-registry";
+} from "@mementra/electron-desktop/capability-registry";
 import {
   AUTH_CANCEL_OAUTH,
   AUTH_GET_SESSION_TOKEN,
   AUTH_SIGN_OUT,
   AUTH_START_OAUTH,
-  type VellumBridge,
-} from "@vellumai/ipc-contract";
+  type MementraBridge,
+} from "@mementra/ipc-contract";
 
 const authFeature: CapabilityModule<
-  BridgeCapabilityRegistry<VellumBridge>
+  BridgeCapabilityRegistry<MementraBridge>
 > = {
   id: "native-auth",
   install: (registry) => {

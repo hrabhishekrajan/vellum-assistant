@@ -2,14 +2,14 @@ import { BrowserWindow } from "electron";
 
 import {
   DEFAULT_ACCELERATORS,
-  type VellumCommand,
-} from "@vellumai/ipc-contract";
+  type MementraCommand,
+} from "@mementra/ipc-contract";
 
 import { capabilityToken } from "./capability-registry";
 
-export type { VellumCommand };
+export type { MementraCommand };
 
-export type VellumCommandKind = VellumCommand["kind"];
+export type MementraCommandKind = MementraCommand["kind"];
 
 export { DEFAULT_ACCELERATORS };
 
@@ -67,7 +67,7 @@ export const GLOBAL_SHORTCUT_DEFAULTS: Record<string, string> = {
    * Talk. Ships **unbound**, and is the only global here that does.
    *
    * A global registration outranks every app's own shortcuts for as long as
-   * Vellum runs, and `globalShortcut.register` cannot see those: it reports a
+   * Mementra runs, and `globalShortcut.register` cannot see those: it reports a
    * conflict only against other *global* registrants, so it returns true for
    * chords that are load-bearing inside other apps. Cmd+Shift+T registered
    * cleanly and took reopen-closed-tab away from every browser on the machine.
@@ -87,7 +87,7 @@ export const GLOBAL_SHORTCUT_DEFAULTS: Record<string, string> = {
  * (the user removed the binding via the Keyboard Shortcuts settings) — callers
  * that build menu items must treat an empty result as "no accelerator".
  */
-export const resolveAccelerator = (kind: VellumCommandKind): string => {
+export const resolveAccelerator = (kind: MementraCommandKind): string => {
   return readHotkeyOverride(kind) ?? DEFAULT_ACCELERATORS[kind];
 };
 
@@ -101,7 +101,7 @@ export const resolveAccelerator = (kind: VellumCommandKind): string => {
  * case is handled in exactly one place.
  */
 export const acceleratorOption = (
-  kind: VellumCommandKind,
+  kind: MementraCommandKind,
 ): { accelerator?: string } => {
   const accelerator = resolveAccelerator(kind);
   return accelerator ? { accelerator } : {};
@@ -115,8 +115,8 @@ export const acceleratorOption = (
  * menu-construction time would break future thread pop-outs, where the
  * user expects Cmd+N to operate on the popped-out window they're in.
  */
-export const dispatchToFocused = (command: VellumCommand): void => {
+export const dispatchToFocused = (command: MementraCommand): void => {
   const target =
     BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0];
-  target?.webContents.send("vellum:command", command);
+  target?.webContents.send("mementra:command", command);
 };

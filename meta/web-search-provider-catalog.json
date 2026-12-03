@@ -2,9 +2,9 @@
   "version": 1,
   "providers": [
     {
-      "id": "vellum",
-      "displayName": "Vellum",
-      "displayNameLong": "Vellum Managed Search",
+      "id": "mementra",
+      "displayName": "Mementra",
+      "displayNameLong": "Mementra Managed Search",
       "kind": "managed"
     },
     {

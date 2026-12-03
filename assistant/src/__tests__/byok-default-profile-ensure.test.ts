@@ -29,7 +29,7 @@ let originalIsPlatform: string | undefined;
 function freshWorkspace(): void {
   workspaceDir = join(
     tmpdir(),
-    `vellum-byok-default-profile-ensure-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    `mementra-byok-default-profile-ensure-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
   );
   mkdirSync(workspaceDir, { recursive: true });
 }
@@ -736,10 +736,10 @@ describe("ensureByokDefaultProfiles", () => {
     expect(readFileSync(configPath(), "utf-8")).toBe(before);
   });
 
-  test("a vellum-default install (hatched BYOK, later platform-connected) converts fully", () => {
+  test("a mementra-default install (hatched BYOK, later platform-connected) converts fully", () => {
     const config = uneditedByokConfig();
     (config.llm as Record<string, unknown>).defaultProvider = {
-      provider: "vellum",
+      provider: "mementra",
     };
     writeConfig(config);
 
@@ -757,21 +757,21 @@ describe("ensureByokDefaultProfiles", () => {
     }
     expect(llm().activeProfile).toBe("balanced");
     expect(llm().advisorProfile).toBe("quality-optimized");
-    // With the stub gone, the default resolves active from the vellum column.
+    // With the stub gone, the default resolves active from the mementra column.
     const resolved = resolveDefaultProfileForProvider(
       profiles() as Record<string, ProfileEntry>,
       "balanced",
-      { provider: "vellum" },
+      { provider: "mementra" },
     );
     expect(resolved?.source).toBe("managed");
     expect(resolved?.status).toBeUndefined();
     expectSecondRunNoop();
   });
 
-  test("a vellum-default install keeps a user-edited copy untouched", () => {
+  test("a mementra-default install keeps a user-edited copy untouched", () => {
     const config = uneditedByokConfig();
     const llmConfig = config.llm as Record<string, unknown>;
-    llmConfig.defaultProvider = { provider: "vellum" };
+    llmConfig.defaultProvider = { provider: "mementra" };
     const profileMap = llmConfig.profiles as Record<
       string,
       Record<string, unknown>
@@ -842,14 +842,14 @@ describe("ensureByokDefaultProfiles", () => {
     expect(readFileSync(configPath(), "utf-8")).toBe(before);
   });
 
-  test("a real vellum-default workspace with re-enabled stubs and mixed connection stamps converts (specimen shape)", () => {
+  test("a real mementra-default workspace with re-enabled stubs and mixed connection stamps converts (specimen shape)", () => {
     // Mirrors a live 2026-07 workspace: hatched BYOK anthropic, later
     // platform-connected, stubs re-enabled through the UI, the
     // onboarding-authored copy stamped with the bare "anthropic" connection,
     // and call sites pinned at custom-balanced.
     writeConfig({
       llm: {
-        defaultProvider: { provider: "vellum", connectionName: "vellum" },
+        defaultProvider: { provider: "mementra", connectionName: "mementra" },
         activeProfile: "balanced",
         advisorProfile: "quality-optimized",
         profileOrder: [
@@ -979,12 +979,12 @@ describe("ensureByokDefaultProfiles", () => {
     expect(readFileSync(configPath(), "utf-8")).toBe(before);
   });
 
-  test("a vellum default keeps a singleton copy (incomplete set is not hatch provenance)", () => {
+  test("a mementra default keeps a singleton copy (incomplete set is not hatch provenance)", () => {
     // A lone surviving copy is trivially uniform; the complete-set
     // requirement keeps it.
     const config = uneditedByokConfig();
     const llmConfig = config.llm as Record<string, unknown>;
-    llmConfig.defaultProvider = { provider: "vellum" };
+    llmConfig.defaultProvider = { provider: "mementra" };
     const profileMap = llmConfig.profiles as Record<
       string,
       Record<string, unknown>
@@ -1002,12 +1002,12 @@ describe("ensureByokDefaultProfiles", () => {
     expectSecondRunNoop();
   });
 
-  test("a vellum default keeps all copies when one was re-provisioned to another provider", () => {
+  test("a mementra default keeps all copies when one was re-provisioned to another provider", () => {
     // A re-provisioned copy breaks provider uniformity and keeps the whole
     // set; the stubs still delete.
     const config = uneditedByokConfig();
     const llmConfig = config.llm as Record<string, unknown>;
-    llmConfig.defaultProvider = { provider: "vellum" };
+    llmConfig.defaultProvider = { provider: "mementra" };
     const profileMap = llmConfig.profiles as Record<
       string,
       Record<string, unknown>

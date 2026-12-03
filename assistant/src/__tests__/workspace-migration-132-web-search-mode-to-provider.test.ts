@@ -32,7 +32,7 @@ let workspaceDir: string;
 function freshWorkspace(): void {
   workspaceDir = join(
     tmpdir(),
-    `vellum-migration-132-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    `mementra-migration-132-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
   );
   mkdirSync(workspaceDir, { recursive: true });
 }
@@ -86,14 +86,14 @@ describe("132-web-search-mode-to-provider", () => {
     expect(numericId(last!)).toBe(highest);
   });
 
-  test("rewrites a managed service to provider vellum", () => {
+  test("rewrites a managed service to provider mementra", () => {
     writeConfig({
       services: { "web-search": { mode: "managed", provider: "brave" } },
     });
 
     webSearchModeToProviderMigration.run(workspaceDir);
 
-    expect(webSearch(readConfig())).toEqual({ provider: "vellum" });
+    expect(webSearch(readConfig())).toEqual({ provider: "mementra" });
   });
 
   test("keeps the BYOK provider and drops mode for your-own", () => {
@@ -108,7 +108,7 @@ describe("132-web-search-mode-to-provider", () => {
 
   // The platform default config. Provider Native is a distinct user-facing
   // option (native hosted search with its own managed fallback), so it must
-  // survive managed mode verbatim rather than becoming vellum.
+  // survive managed mode verbatim rather than becoming mementra.
   test("preserves inference-provider-native under managed mode", () => {
     writeConfig({
       services: {
@@ -164,8 +164,8 @@ describe("132-web-search-mode-to-provider", () => {
   });
 
   // The migrated shape is what the daemon actually parses, so a managed user
-  // must land on vellum rather than falling back to a keyless BYOK provider.
-  test("migrated output parses to the vellum provider", () => {
+  // must land on mementra rather than falling back to a keyless BYOK provider.
+  test("migrated output parses to the mementra provider", () => {
     writeConfig({
       services: { "web-search": { mode: "managed", provider: "brave" } },
     });
@@ -173,7 +173,7 @@ describe("132-web-search-mode-to-provider", () => {
     webSearchModeToProviderMigration.run(workspaceDir);
     const parsed = AssistantConfigSchema.parse(readConfig());
 
-    expect(parsed.services["web-search"].provider).toBe("vellum");
+    expect(parsed.services["web-search"].provider).toBe("mementra");
   });
 
   describe("down", () => {
@@ -186,10 +186,10 @@ describe("132-web-search-mode-to-provider", () => {
       webSearchModeToProviderMigration.down!(workspaceDir);
 
       // The pre-migration BYOK provider (brave) is not recoverable — it was
-      // overwritten with vellum on the way up.
+      // overwritten with mementra on the way up.
       expect(webSearch(readConfig())).toEqual({
         mode: "managed",
-        provider: "vellum",
+        provider: "mementra",
       });
     });
 

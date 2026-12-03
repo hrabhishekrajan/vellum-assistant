@@ -1,4 +1,4 @@
-import { normalizePublicBaseUrl } from "@vellumai/service-contracts/ingress";
+import { normalizePublicBaseUrl } from "@mementra/service-contracts/ingress";
 
 import type { CredentialCache } from "../credential-cache.js";
 import type { ConfigFileCache } from "../config-file-cache.js";
@@ -55,8 +55,8 @@ async function registerManagedTelegramCallbackRoute(
 
   const [platformBaseUrlRaw, assistantApiKeyRaw] = caches?.credentials
     ? await Promise.all([
-        caches.credentials.get(credentialKey("vellum", "platform_base_url")),
-        caches.credentials.get(credentialKey("vellum", "assistant_api_key")),
+        caches.credentials.get(credentialKey("mementra", "platform_base_url")),
+        caches.credentials.get(credentialKey("mementra", "assistant_api_key")),
       ])
     : [undefined, undefined];
 
@@ -64,7 +64,7 @@ async function registerManagedTelegramCallbackRoute(
   // matching the daemon's resolvePlatformCallbackRegistrationContext().
   const platformBaseUrl = (
     platformBaseUrlRaw?.trim() ||
-    process.env.VELLUM_PLATFORM_URL?.trim() ||
+    process.env.MEMENTRA_PLATFORM_URL?.trim() ||
     ""
   ).replace(/\/+$/, "");
 
@@ -234,7 +234,7 @@ async function resolveExpectedTelegramWebhookUrl(
   //      this resolver. Platform pods are exempt (see the comment there).
   //   4. A configured public ingress URL wins (a self-hosted tunnel, or the
   //      Velay-published URL while the tunnel is registered).
-  //   5. Platform-connected local assistants holding vellum credentials fall
+  //   5. Platform-connected local assistants holding mementra credentials fall
   //      back to a managed platform callback route.
   //      `registerManagedTelegramCallbackRoute` self-gates on platform
   //      features and credential presence, so a gateway with no platform

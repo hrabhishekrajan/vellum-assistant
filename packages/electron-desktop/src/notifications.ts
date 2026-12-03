@@ -22,7 +22,7 @@ import {
   resolveNotificationDeliveryKey,
   resetNotificationIdentitiesPayloadSchema,
   showNotificationPayloadSchema,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 
 import type { IpcHandle } from "./ipc";
 import {
@@ -52,9 +52,9 @@ import {
  *
  * The renderer drives notifications through two IPC surfaces:
  *
- *   - `vellum:notifications:show` (invoke) — renderer asks main to
+ *   - `mementra:notifications:show` (invoke) — renderer asks main to
  *     post a notification; resolves with `{ success, errorMessage? }`.
- *   - `vellum:notifications:action` (send to renderer) — main
+ *   - `mementra:notifications:action` (send to renderer) — main
  *     broadcasts click/action events so the renderer can navigate,
  *     approve/reject tool calls, etc.
  *

@@ -7,7 +7,7 @@
  * candidate counts.
  */
 
-import type { PolicyDecision } from "@vellumai/egress-proxy";
+import type { PolicyDecision } from "@mementra/egress-proxy";
 
 const REDACTED = "[REDACTED]";
 

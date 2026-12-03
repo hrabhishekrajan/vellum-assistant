@@ -21,7 +21,7 @@ let marketplacePath;
 
 /** Canonical marketplace fixture written via the tool's own serializer. */
 function writeMarketplace(plugins) {
-  const data = { name: "vellum-assistant", plugins };
+  const data = { name: "mementra-assistant", plugins };
   writeFileSync(marketplacePath, serializeMarketplace(data));
   return data;
 }
@@ -79,7 +79,7 @@ describe("serializeMarketplace", () => {
 
   test("is a stable round-trip of its own output", () => {
     const first = serializeMarketplace({
-      name: "vellum-assistant",
+      name: "mementra-assistant",
       plugins: [entry("a", { icon: COFFEE }), entry("b")],
     });
     const second = serializeMarketplace(JSON.parse(first));

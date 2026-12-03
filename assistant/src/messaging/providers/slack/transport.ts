@@ -1,5 +1,5 @@
 import type { KnownBlock } from "@slack/types";
-import { ChannelDeliveryError } from "@vellumai/gateway-client/http-delivery";
+import { ChannelDeliveryError } from "@mementra/gateway-client/http-delivery";
 
 import { extractThreadTsFromCallbackUrl } from "../../../channels/slack-callback-url.js";
 import { getLogger } from "../../../util/logger.js";

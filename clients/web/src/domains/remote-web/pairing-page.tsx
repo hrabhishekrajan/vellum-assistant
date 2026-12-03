@@ -7,7 +7,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 
-import { Button } from "@vellumai/design-library/components/button";
+import { Button } from "@mementra/design-library/components/button";
 
 import { NotFound } from "@/components/not-found";
 import {
@@ -54,8 +54,8 @@ function statusCopy(state: PairingState): { title: string; body: string } {
       };
     case "handoff_choice":
       return {
-        title: "Open in the Vellum app",
-        body: "Scanning from a phone with the Vellum app installed? Hand this pairing to the app.",
+        title: "Open in the Mementra app",
+        body: "Scanning from a phone with the Mementra app installed? Hand this pairing to the app.",
       };
     case "verifying":
       return {
@@ -70,7 +70,7 @@ function statusCopy(state: PairingState): { title: string; body: string } {
     case "expired":
       return {
         title: "Pairing expired",
-        body: "This pairing code is invalid or expired. Run vellum pair on the machine running your assistant to get a new one.",
+        body: "This pairing code is invalid or expired. Run mementra pair on the machine running your assistant to get a new one.",
       };
     case "error":
       return {
@@ -142,16 +142,16 @@ function clearDeviceCodeFromUrl(): void {
 
 /**
  * Custom URL scheme registered by the shipped mobile apps. Dev and staging app
- * builds register suffixed schemes (e.g. `vellum-assistant-dev`), so this
+ * builds register suffixed schemes (e.g. `mementra-assistant-dev`), so this
  * handoff link intentionally targets the production app — the common case for
  * a phone that scanned a pairing QR with its camera.
  */
-const VELLUM_APP_SCHEME = "vellum-assistant";
-const VELLUM_ANDROID_PACKAGE = "ai.vellum.assistant";
+const MEMENTRA_APP_SCHEME = "mementra-assistant";
+const MEMENTRA_ANDROID_PACKAGE = "ai.mementra.assistant";
 type AppHandoffPlatform = "ios" | "android";
 
 /**
- * Build the `vellum-assistant://connect?url=<base>&code=<device-code>` deep
+ * Build the `mementra-assistant://connect?url=<base>&code=<device-code>` deep
  * link the mobile app consumes to persist this server and finish pairing inside
  * the app. `url` is the page's own public base (origin + served path prefix)
  * so the app reconnects to the same self-hosted assistant this browser is
@@ -174,14 +174,14 @@ function buildAppHandoffUrl(
   // the iOS app's Foundation URLComponents parser keeps as a literal plus.
   const query = params.toString().replace(/\+/g, "%20");
   if (platform === "ios") {
-    return `${VELLUM_APP_SCHEME}://connect?${query}`;
+    return `${MEMENTRA_APP_SCHEME}://connect?${query}`;
   }
 
   const fallbackUrl = encodeURIComponent(window.location.href);
   return (
     `intent://connect?${query}` +
-    `#Intent;scheme=${VELLUM_APP_SCHEME};` +
-    `package=${VELLUM_ANDROID_PACKAGE};` +
+    `#Intent;scheme=${MEMENTRA_APP_SCHEME};` +
+    `package=${MEMENTRA_ANDROID_PACKAGE};` +
     `S.browser_fallback_url=${fallbackUrl};end`
   );
 }
@@ -256,7 +256,7 @@ export function RemoteWebPairingPage() {
   );
 
   // A phone that scanned the pairing QR with its camera lands here in a browser.
-  // If the Vellum app is installed we offer to hand the pairing to it before
+  // If the Mementra app is installed we offer to hand the pairing to it before
   // burning the single-use code, never inside a native shell that pairs directly.
   const appHandoffPlatform = useMemo<AppHandoffPlatform | null>(() => {
     if (!params.deviceCode || isNativePlatform()) {

@@ -17,7 +17,7 @@ import { join } from "node:path";
 // ---------------------------------------------------------------------------
 
 const testDir = mkdtempSync(join(tmpdir(), "cli-backup-test-"));
-process.env.VELLUM_LOCKFILE_DIR = testDir;
+process.env.MEMENTRA_LOCKFILE_DIR = testDir;
 
 // ---------------------------------------------------------------------------
 // Mocks set up before importing the module under test
@@ -45,7 +45,7 @@ const readPlatformTokenMock = spyOn(
 const getPlatformUrlMock = spyOn(
   platformClient,
   "getPlatformUrl",
-).mockReturnValue("https://platform.vellum.ai");
+).mockReturnValue("https://platform.mementra.ai");
 
 const platformRequestSignedUrlMock = spyOn(
   platformClient,
@@ -113,16 +113,16 @@ const writeFileSyncMock = spyOn(fs, "writeFileSync").mockImplementation(
 let originalFetch: typeof globalThis.fetch;
 let exitMock: ReturnType<typeof mock>;
 
-const VELLUM_ENTRY = {
+const MEMENTRA_ENTRY = {
   assistantId: "11111111-2222-3333-4444-555555555555",
-  runtimeUrl: "https://platform.vellum.ai",
-  cloud: "vellum",
-  species: "vellum",
+  runtimeUrl: "https://platform.mementra.ai",
+  cloud: "mementra",
+  species: "mementra",
   hatchedAt: new Date().toISOString(),
 } satisfies assistantConfig.AssistantEntry;
 
 function setArgv(...rest: string[]) {
-  process.argv = ["bun", "vellum", "backup", ...rest];
+  process.argv = ["bun", "mementra", "backup", ...rest];
 }
 
 beforeEach(() => {
@@ -137,7 +137,7 @@ beforeEach(() => {
   readPlatformTokenMock.mockReset();
   readPlatformTokenMock.mockReturnValue("platform-token");
   getPlatformUrlMock.mockReset();
-  getPlatformUrlMock.mockReturnValue("https://platform.vellum.ai");
+  getPlatformUrlMock.mockReturnValue("https://platform.mementra.ai");
   platformRequestSignedUrlMock.mockReset();
   platformRequestSignedUrlMock.mockImplementation(async (params) => ({
     url:
@@ -217,7 +217,7 @@ function mockGcsDownload(body: Uint8Array, ok = true, status = 200) {
   }) as unknown as typeof globalThis.fetch;
 }
 
-describe("vellum backup <local>: guardian bootstrap secret", () => {
+describe("mementra backup <local>: guardian bootstrap secret", () => {
   test("passes the lockfile bootstrap secret when leasing a fresh guardian token", async () => {
     const localEntry = {
       assistantId: "local-assistant",
@@ -245,7 +245,7 @@ describe("vellum backup <local>: guardian bootstrap secret", () => {
   });
 });
 
-describe("vellum backup: --export-timeout flag", () => {
+describe("mementra backup: --export-timeout flag", () => {
   test("rejects a non-numeric value before any lookup", async () => {
     setArgv("my-local", "--export-timeout", "soon");
 
@@ -308,9 +308,9 @@ describe("vellum backup: --export-timeout flag", () => {
   });
 });
 
-describe("vellum backup <platform-managed>: GCS happy path", () => {
+describe("mementra backup <platform-managed>: GCS happy path", () => {
   test("requests upload URL → kicks off runtime export → polls → downloads from GCS → writes file", async () => {
-    findAssistantByNameMock.mockReturnValue(VELLUM_ENTRY);
+    findAssistantByNameMock.mockReturnValue(MEMENTRA_ENTRY);
     setArgv("my-platform");
 
     const bytes = new Uint8Array([1, 2, 3, 4]);
@@ -327,7 +327,7 @@ describe("vellum backup <platform-managed>: GCS happy path", () => {
         consumer: "runtime",
       }),
       "platform-token",
-      "https://platform.vellum.ai",
+      "https://platform.mementra.ai",
     );
 
     // Runtime export-to-gcs kicked off via the entry-aware helper. URL
@@ -335,8 +335,8 @@ describe("vellum backup <platform-managed>: GCS happy path", () => {
     // assert the helper got the right entry + token + params.
     expect(localRuntimeExportToGcsMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        cloud: "vellum",
-        runtimeUrl: "https://platform.vellum.ai",
+        cloud: "mementra",
+        runtimeUrl: "https://platform.mementra.ai",
         assistantId: "11111111-2222-3333-4444-555555555555",
       }),
       "platform-token",
@@ -349,7 +349,7 @@ describe("vellum backup <platform-managed>: GCS happy path", () => {
     // Poll uses the entry-aware helper (wildcard URL, NOT the dedicated
     // platform jobs/{id}/ endpoint).
     expect(localRuntimePollJobStatusMock).toHaveBeenCalledWith(
-      expect.objectContaining({ cloud: "vellum" }),
+      expect.objectContaining({ cloud: "mementra" }),
       "platform-token",
       "platform-export-job-1",
     );
@@ -365,7 +365,7 @@ describe("vellum backup <platform-managed>: GCS happy path", () => {
         bundleKey: "uploads/org-1/bundle-abc.vbundle",
       }),
       "platform-token",
-      "https://platform.vellum.ai",
+      "https://platform.mementra.ai",
     );
     const downloadCall = platformRequestSignedUrlMock.mock.calls.find(
       (c) => (c[0] as { operation: string }).operation === "download",
@@ -391,7 +391,7 @@ describe("vellum backup <platform-managed>: GCS happy path", () => {
   });
 
   test("--output override is respected", async () => {
-    findAssistantByNameMock.mockReturnValue(VELLUM_ENTRY);
+    findAssistantByNameMock.mockReturnValue(MEMENTRA_ENTRY);
     setArgv("my-platform", "--output", "/custom/path/backup.vbundle");
 
     mockGcsDownload(new Uint8Array([7, 7, 7]));
@@ -405,7 +405,7 @@ describe("vellum backup <platform-managed>: GCS happy path", () => {
   });
 
   test("default output path is getBackupsDir() + name-timestamp.vbundle", async () => {
-    findAssistantByNameMock.mockReturnValue(VELLUM_ENTRY);
+    findAssistantByNameMock.mockReturnValue(MEMENTRA_ENTRY);
     setArgv("my-platform");
 
     mockGcsDownload(new Uint8Array([1]));
@@ -424,11 +424,11 @@ describe("vellum backup <platform-managed>: GCS happy path", () => {
     // `getPlatformUrl()` still returns the default — picking it up for
     // signed URLs would target the wrong GCS bucket.
     const stagingEntry = {
-      ...VELLUM_ENTRY,
-      runtimeUrl: "https://staging-platform.vellum.ai",
+      ...MEMENTRA_ENTRY,
+      runtimeUrl: "https://staging-platform.mementra.ai",
     };
     findAssistantByNameMock.mockReturnValue(stagingEntry);
-    getPlatformUrlMock.mockReturnValue("https://platform.vellum.ai");
+    getPlatformUrlMock.mockReturnValue("https://platform.mementra.ai");
     setArgv("my-platform");
 
     mockGcsDownload(new Uint8Array([9]));
@@ -445,22 +445,22 @@ describe("vellum backup <platform-managed>: GCS happy path", () => {
         maxRuntimeVersion: null,
       }),
       "platform-token",
-      "https://staging-platform.vellum.ai",
+      "https://staging-platform.mementra.ai",
     );
     expect(platformRequestSignedUrlMock).toHaveBeenCalledWith(
       expect.objectContaining({ operation: "download" }),
       "platform-token",
-      "https://staging-platform.vellum.ai",
+      "https://staging-platform.mementra.ai",
     );
     // No call should have used the default platform URL.
     const calls = platformRequestSignedUrlMock.mock.calls;
     for (const call of calls) {
-      expect(call[2]).toBe("https://staging-platform.vellum.ai");
+      expect(call[2]).toBe("https://staging-platform.mementra.ai");
     }
   });
 
   test("download-URL request uses the refreshed platform token if polling re-authed mid-export", async () => {
-    findAssistantByNameMock.mockReturnValue(VELLUM_ENTRY);
+    findAssistantByNameMock.mockReturnValue(MEMENTRA_ENTRY);
     setArgv("my-platform");
 
     // Simulate a poll-loop refresh: the helper fires `refreshOn401`
@@ -474,7 +474,7 @@ describe("vellum backup <platform-managed>: GCS happy path", () => {
       result: {},
     }));
     // Make readPlatformToken return a fresh value on the second call,
-    // mimicking the "user re-ran `vellum login` in another terminal"
+    // mimicking the "user re-ran `mementra login` in another terminal"
     // scenario. The helper's pollJobUntilDone calls refreshOn401 only
     // when its own request 401s — for the test we drive the refresh
     // directly by overriding the mock to surface a fresh token at the
@@ -517,9 +517,9 @@ describe("vellum backup <platform-managed>: GCS happy path", () => {
   });
 });
 
-describe("vellum backup <platform-managed>: failure cases", () => {
-  test("not logged in (no platform token) exits with 'Run vellum login'", async () => {
-    findAssistantByNameMock.mockReturnValue(VELLUM_ENTRY);
+describe("mementra backup <platform-managed>: failure cases", () => {
+  test("not logged in (no platform token) exits with 'Run mementra login'", async () => {
+    findAssistantByNameMock.mockReturnValue(MEMENTRA_ENTRY);
     readPlatformTokenMock.mockReturnValue(null);
     setArgv("my-platform");
 
@@ -537,7 +537,7 @@ describe("vellum backup <platform-managed>: failure cases", () => {
   });
 
   test("MigrationInProgressError on kickoff exits with 'Another backup or teleport export'", async () => {
-    findAssistantByNameMock.mockReturnValue(VELLUM_ENTRY);
+    findAssistantByNameMock.mockReturnValue(MEMENTRA_ENTRY);
     localRuntimeExportToGcsMock.mockRejectedValue(
       new MigrationInProgressError("export_in_progress", "existing-job-99"),
     );
@@ -563,7 +563,7 @@ describe("vellum backup <platform-managed>: failure cases", () => {
   });
 
   test("terminal=failed exits with 'Export failed: <reason>'", async () => {
-    findAssistantByNameMock.mockReturnValue(VELLUM_ENTRY);
+    findAssistantByNameMock.mockReturnValue(MEMENTRA_ENTRY);
     localRuntimePollJobStatusMock.mockResolvedValue({
       jobId: "platform-export-job-1",
       type: "export",
@@ -586,7 +586,7 @@ describe("vellum backup <platform-managed>: failure cases", () => {
   });
 
   test("GCS fetch !ok exits with 'Failed to fetch bundle from GCS (<status>)'", async () => {
-    findAssistantByNameMock.mockReturnValue(VELLUM_ENTRY);
+    findAssistantByNameMock.mockReturnValue(MEMENTRA_ENTRY);
     setArgv("my-platform");
 
     mockGcsDownload(new Uint8Array(), false, 403);
@@ -622,7 +622,7 @@ describe("vellum backup <platform-managed>: failure cases", () => {
 // ---------------------------------------------------------------------------
 describe("upload signed-URL records source runtime version (not CLI version)", () => {
   test("identity is fetched BEFORE the upload signed-URL request", async () => {
-    findAssistantByNameMock.mockReturnValue(VELLUM_ENTRY);
+    findAssistantByNameMock.mockReturnValue(MEMENTRA_ENTRY);
     setArgv("my-platform");
 
     const callOrder: string[] = [];
@@ -653,12 +653,12 @@ describe("upload signed-URL records source runtime version (not CLI version)", (
         maxRuntimeVersion: null,
       }),
       "platform-token",
-      "https://platform.vellum.ai",
+      "https://platform.mementra.ai",
     );
   });
 
   test("identity is fetched against the platform-managed runtime entry with the platform token", async () => {
-    findAssistantByNameMock.mockReturnValue(VELLUM_ENTRY);
+    findAssistantByNameMock.mockReturnValue(MEMENTRA_ENTRY);
     setArgv("my-platform");
 
     mockGcsDownload(new Uint8Array([1]));
@@ -667,8 +667,8 @@ describe("upload signed-URL records source runtime version (not CLI version)", (
 
     expect(localRuntimeIdentityMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        cloud: "vellum",
-        runtimeUrl: "https://platform.vellum.ai",
+        cloud: "mementra",
+        runtimeUrl: "https://platform.mementra.ai",
         assistantId: "11111111-2222-3333-4444-555555555555",
       }),
       "platform-token",
@@ -676,7 +676,7 @@ describe("upload signed-URL records source runtime version (not CLI version)", (
   });
 
   test("identity fetch failure aborts before signed-URL request", async () => {
-    findAssistantByNameMock.mockReturnValue(VELLUM_ENTRY);
+    findAssistantByNameMock.mockReturnValue(MEMENTRA_ENTRY);
     setArgv("my-platform");
 
     localRuntimeIdentityMock.mockRejectedValue(

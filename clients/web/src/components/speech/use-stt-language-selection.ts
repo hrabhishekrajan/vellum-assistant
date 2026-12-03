@@ -92,7 +92,7 @@ export interface UseSttLanguageSelection {
   currentCode: string;
   /**
    * The daemon provider id a language pick steers: the configured STT
-   * provider, with the legacy managed-mode config reading as `"vellum"` and
+   * provider, with the legacy managed-mode config reading as `"mementra"` and
    * an unset provider as the daemon schema default (`"deepgram"`). Surfaces
    * that build their option list with `sttLanguageOptionsFor` pass this so
    * the config narrowing lives here once.
@@ -130,12 +130,12 @@ export function useSttLanguageSelection(
   const daemonStt = daemonConfig?.services?.stt as
     | { provider?: string; mode?: string; language?: string }
     | undefined;
-  // A legacy managed-mode config routes to Vellum while `provider` holds the
+  // A legacy managed-mode config routes to Mementra while `provider` holds the
   // BYOK restore value; an unset provider falls back to the daemon schema
   // default (deepgram).
   const configuredProvider =
     daemonStt?.mode === "managed"
-      ? "vellum"
+      ? "mementra"
       : (daemonStt?.provider ?? "deepgram");
 
   // Unknown ids and old daemons that omit the capability field read as

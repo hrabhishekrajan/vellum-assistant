@@ -12,8 +12,8 @@ import { isElectron } from "@/runtime/is-electron";
  * Used by feature consumers that react to inbound signals (deep
  * links, future notification action clicks) and need to accompany
  * the state update with making the window user-visible. Without
- * this, a click on `vellum://send?message=hi` on a backgrounded
- * Vellum would update composer state with no visible response.
+ * this, a click on `mementra://send?message=hi` on a backgrounded
+ * Mementra would update composer state with no visible response.
  *
  * Same wrapper shape as `dock.ts` / `app-info.ts`: no-op off
  * Electron, awaits an IPC handler that resolves once the window
@@ -25,7 +25,7 @@ export async function ensureMainWindowVisible(): Promise<void> {
   if (!isElectron()) {
     return;
   }
-  await window.vellum?.mainWindow.ensureVisible();
+  await window.mementra?.mainWindow.ensureVisible();
 }
 
 /**
@@ -43,5 +43,5 @@ export async function setOnboardingWindow(active: boolean): Promise<void> {
   if (!isElectron()) {
     return;
   }
-  await window.vellum?.mainWindow.setOnboarding(active);
+  await window.mementra?.mainWindow.setOnboarding(active);
 }

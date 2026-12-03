@@ -109,14 +109,14 @@ describe("Electron host", () => {
   // The desktop app must start onboarding fresh on every launch: reads and
   // writes are no-ops, but clear stays live so completion/retire can still
   // remove a snapshot written by an older build (or the web host).
-  const vellumBridge = { platform: "electron" } as unknown as Window["vellum"];
+  const mementraBridge = { platform: "electron" } as unknown as Window["mementra"];
 
   beforeEach(() => {
-    window.vellum = vellumBridge;
+    window.mementra = mementraBridge;
   });
 
   afterEach(() => {
-    delete window.vellum;
+    delete window.mementra;
   });
 
   test("never writes a snapshot", () => {

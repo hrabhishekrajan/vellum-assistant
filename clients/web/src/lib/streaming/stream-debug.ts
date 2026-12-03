@@ -11,7 +11,7 @@
  * (both `0`).
  *
  * Data is stored outside React state so it survives component unmounts and
- * can be inspected from the console via `window._vellumDebug.chat.events`.
+ * can be inspected from the console via `window._mementraDebug.chat.events`.
  *
  * The event ring is also load-bearing: it retains each event's envelope
  * metadata (`seq`, `conversationId`, `emittedAt`) so a resync can replay the
@@ -19,7 +19,7 @@
  * guessing whether the live view raced ahead of a lagging snapshot.
  */
 
-import type { AssistantEventEnvelope } from "@vellumai/assistant-api";
+import type { AssistantEventEnvelope } from "@mementra/assistant-api";
 
 // ---------------------------------------------------------------------------
 // Types

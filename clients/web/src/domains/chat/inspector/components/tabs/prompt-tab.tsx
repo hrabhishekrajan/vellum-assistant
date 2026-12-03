@@ -11,8 +11,8 @@ import { useTranslation } from "@/i18n";
 import type {
   LLMContextSection,
   LLMRequestLogEntry,
-} from "@vellumai/assistant-api";
-import { Button, Card, Collapsible } from "@vellumai/design-library";
+} from "@mementra/assistant-api";
+import { Button, Card, Collapsible } from "@mementra/design-library";
 
 interface PromptTabProps {
   entry: LLMRequestLogEntry;

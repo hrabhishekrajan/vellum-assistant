@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { emitNativeAppNudgeEvent } from "@/utils/native-app-nudge-telemetry";
-import { VELLUM_DOWNLOADS_URL } from "@/utils/external-urls";
+import { MEMENTRA_DOWNLOADS_URL } from "@/utils/external-urls";
 import {
   getLocalBool,
   getLocalNumber,
@@ -21,15 +21,15 @@ export interface NativeAppPromotion {
 
 export const NATIVE_APP_BANNER_MIN_TURNS = 5;
 
-/** App Store listing for Vellum Assistant (id6759934423). */
+/** App Store listing for Mementra Assistant (id6759934423). */
 export const IOS_APP_STORE_URL =
-  "https://apps.apple.com/us/app/vellum-assistant/id6759934423";
+  "https://apps.apple.com/us/app/mementra-assistant/id6759934423";
 
-const ANDROID_PACKAGE_ID = "ai.vellum.assistant";
+const ANDROID_PACKAGE_ID = "ai.mementra.assistant";
 
 /** Verbatim value Android's `getInstallReferrer()` returns after install. */
 const ANDROID_INSTALL_REFERRER =
-  "utm_source=vellum-app&utm_medium=in-app-nudge";
+  "utm_source=mementra-app&utm_medium=in-app-nudge";
 
 export const ANDROID_PLAY_STORE_URL =
   `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE_ID}` +
@@ -109,7 +109,7 @@ export function resolveMobilePromotion(
   return {
     target: "generic",
     appName: null,
-    storeUrl: VELLUM_DOWNLOADS_URL,
+    storeUrl: MEMENTRA_DOWNLOADS_URL,
   };
 }
 

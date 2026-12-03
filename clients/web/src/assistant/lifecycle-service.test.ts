@@ -91,9 +91,9 @@ mock.module("@/lib/auth/gateway-session", () => ({
   },
   clearGatewayToken: () => {
     for (const key of [
-      "vellum:gw:token",
-      "vellum:gw:expiresAt",
-      "vellum:gw:tokenSource",
+      "mementra:gw:token",
+      "mementra:gw:expiresAt",
+      "mementra:gw:tokenSource",
       "gw:token",
       "gw:expiresAt",
       "gw:tokenSource",
@@ -240,7 +240,7 @@ beforeEach(() => {
     assistantsHydrated: false,
     selectedAssistantId: null,
   });
-  localStorage.removeItem("vellum:selectedAssistantId");
+  localStorage.removeItem("mementra:selectedAssistantId");
 });
 
 afterEach(() => {
@@ -1644,7 +1644,7 @@ describe("lifecycleService — transport-shaped failures", () => {
     status: 502,
     error: {
       detail:
-        "Couldn't reach Vellum. Check your internet connection and try again.",
+        "Couldn't reach Mementra. Check your internet connection and try again.",
       code: "proxy_network_error",
     },
   };

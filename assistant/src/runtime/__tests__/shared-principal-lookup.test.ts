@@ -10,7 +10,7 @@
 
 import { beforeEach, describe, expect, mock, test } from "bun:test";
 
-import type { TrustVerdict } from "@vellumai/gateway-client";
+import type { TrustVerdict } from "@mementra/gateway-client";
 
 type ReadResult =
   | { ok: true; verdict: TrustVerdict; admissionPolicy: null }
@@ -76,13 +76,13 @@ beforeEach(() => {
 });
 
 describe("resolveSharedPrincipal", () => {
-  test("asks the gateway for the vellum-shared channel and the principal as actor", async () => {
+  test("asks the gateway for the mementra-shared channel and the principal as actor", async () => {
     nextResult = verdict({ trustClass: "trusted_contact" });
 
     await resolveSharedPrincipal(PRINCIPAL);
 
     expect(readCalls).toEqual([
-      { channelType: "vellum-shared", actorExternalId: PRINCIPAL },
+      { channelType: "mementra-shared", actorExternalId: PRINCIPAL },
     ]);
   });
 

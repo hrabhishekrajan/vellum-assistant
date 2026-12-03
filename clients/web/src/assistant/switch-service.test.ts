@@ -13,7 +13,7 @@ import { QueryClient } from "@tanstack/react-query";
 
 let lockfileAssistants: Array<{ assistantId: string; cloud?: string }> = [];
 // Entries the next loadLockfile makes visible, standing in for a lockfile
-// change (e.g. `vellum connect import`) the renderer cache hasn't seen.
+// change (e.g. `mementra connect import`) the renderer cache hasn't seen.
 let lockfileAssistantsAfterReload: Array<{
   assistantId: string;
   cloud?: string;
@@ -125,7 +125,7 @@ describe("switchToAssistant", () => {
   });
 
   test("a managed entry goes through the platform selection path", async () => {
-    lockfileAssistants = [{ assistantId: "m1", cloud: "vellum" }];
+    lockfileAssistants = [{ assistantId: "m1", cloud: "mementra" }];
 
     const outcome = await switchToAssistant("m1");
 
@@ -143,7 +143,7 @@ describe("switchToAssistant", () => {
   });
 
   test("a paired entry the cache hasn't loaded yet connects with credentials after the reload", async () => {
-    // A `vellum connect import` while the app was open: the tray (fed by
+    // A `mementra connect import` while the app was open: the tray (fed by
     // main's watched lockfile) knows the entry, the renderer cache doesn't.
     lockfileAssistantsAfterReload = [{ assistantId: "pr2", cloud: "paired" }];
 
@@ -274,7 +274,7 @@ describe("removePairedAssistant", () => {
   test("removing a non-selected pairing stays put and leaves the active id alone", async () => {
     lockfileAssistants = [
       { assistantId: "pr1", cloud: "paired" },
-      { assistantId: "m1", cloud: "vellum" },
+      { assistantId: "m1", cloud: "mementra" },
     ];
     selectedAssistant = { assistantId: "m1" };
     activeAssistantId = "m1";

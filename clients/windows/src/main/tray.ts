@@ -2,20 +2,20 @@ import path from "node:path";
 
 import { app, nativeImage, shell, type NativeImage } from "electron";
 
-import { openAboutWindow } from "@vellumai/electron-desktop/about";
-import { acceleratorOption } from "@vellumai/electron-desktop/commands";
-import { getWatchedLockfile } from "@vellumai/electron-desktop/lockfile-watcher";
-import { configureStatusIconFallback } from "@vellumai/electron-desktop/status-icon";
+import { openAboutWindow } from "@mementra/electron-desktop/about";
+import { acceleratorOption } from "@mementra/electron-desktop/commands";
+import { getWatchedLockfile } from "@mementra/electron-desktop/lockfile-watcher";
+import { configureStatusIconFallback } from "@mementra/electron-desktop/status-icon";
 import {
   configureTrayModel,
   installTray,
   type TrayMenuIcon,
-} from "@vellumai/electron-desktop/tray-model";
-import { readOnboardingActive } from "@vellumai/electron-desktop/window-state";
+} from "@mementra/electron-desktop/tray-model";
+import { readOnboardingActive } from "@mementra/electron-desktop/window-state";
 import {
   DEFAULT_COMPANION_SIZE,
-  type VellumCommand,
-} from "@vellumai/ipc-contract";
+  type MementraCommand,
+} from "@mementra/ipc-contract";
 
 import {
   MENU_ICON_CIRCLECHECK,
@@ -52,13 +52,13 @@ export const getTrayIcon = (): NativeImage => {
   return cachedIcon;
 };
 
-const dispatch = (command: VellumCommand): void => {
+const dispatch = (command: MementraCommand): void => {
   ensureVisible();
   const win = current();
   if (!win || win.isDestroyed()) {
     return;
   }
-  const send = () => win.webContents.send("vellum:command", command);
+  const send = () => win.webContents.send("mementra:command", command);
   if (win.webContents.isLoading()) {
     win.webContents.once("did-finish-load", send);
   } else {

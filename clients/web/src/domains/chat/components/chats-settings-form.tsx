@@ -1,10 +1,10 @@
 import { useId, useState } from "react";
-import { Button } from "@vellumai/design-library/components/button";
-import { Modal } from "@vellumai/design-library/components/modal";
-import { Notice } from "@vellumai/design-library/components/notice";
-import { Select } from "@vellumai/design-library/components/select";
-import { Toggle } from "@vellumai/design-library/components/toggle";
-import { Typography } from "@vellumai/design-library/components/typography";
+import { Button } from "@mementra/design-library/components/button";
+import { Modal } from "@mementra/design-library/components/modal";
+import { Notice } from "@mementra/design-library/components/notice";
+import { Select } from "@mementra/design-library/components/select";
+import { Toggle } from "@mementra/design-library/components/toggle";
+import { Typography } from "@mementra/design-library/components/typography";
 
 import type { ConfigGetResponse } from "@/generated/daemon/types.gen";
 import { useTranslation } from "@/i18n";

@@ -1,1 +1,1 @@
-export { areChromeDevToolsEnabled } from "@vellumai/electron-desktop/devtools";
+export { areChromeDevToolsEnabled } from "@mementra/electron-desktop/devtools";

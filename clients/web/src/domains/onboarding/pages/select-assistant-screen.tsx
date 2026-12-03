@@ -52,7 +52,7 @@ import { useIsNativeMobile } from "@/runtime/platform-detection";
 import {
   installNativeRememberedOrigins,
   nativeSwitchToOrigin,
-  nativeVellumCloudOrigin,
+  nativeMementraCloudOrigin,
 } from "@/runtime/self-hosted-servers";
 import { useHasPlatformSession } from "@/stores/auth-store";
 import { useConnectDialogStore } from "@/stores/connect-dialog-store";
@@ -68,10 +68,10 @@ import {
   type ResolvedAssistant,
 } from "@/stores/resolved-assistants-store";
 import { routes } from "@/utils/routes";
-import { pairedHostLabel } from "@vellumai/local-mode/contract";
-import { actionMenuDestructiveClasses } from "@vellumai/design-library/components/action-menu";
-import { Button } from "@vellumai/design-library/components/button";
-import { Menu } from "@vellumai/design-library/components/menu";
+import { pairedHostLabel } from "@mementra/local-mode/contract";
+import { actionMenuDestructiveClasses } from "@mementra/design-library/components/action-menu";
+import { Button } from "@mementra/design-library/components/button";
+import { Menu } from "@mementra/design-library/components/menu";
 import { useTranslation } from "@/i18n";
 import type { TFunction } from "i18next";
 
@@ -128,7 +128,7 @@ function assistantSubtitle(
 }
 
 /**
- * What an origin card renders from. The baked Vellum Cloud origin a native
+ * What an origin card renders from. The baked Mementra Cloud origin a native
  * shell reports has no `addedAt` of its own, so the card asks only for the
  * identity and the label.
  */
@@ -150,8 +150,8 @@ function originSelectionKey(origin: OriginCardEntry): string {
   return `origin:${origin.url}`;
 }
 
-/** Selection key for the native shell's baked Vellum Cloud card. */
-const CLOUD_SELECTION_KEY = "origin:vellum-cloud";
+/** Selection key for the native shell's baked Mementra Cloud card. */
+const CLOUD_SELECTION_KEY = "origin:mementra-cloud";
 
 /**
  * The consumed `register`/`name` handoff params dropped from `params`,
@@ -187,12 +187,12 @@ export function SelectAssistantScreen() {
     cancel: cancelLogin,
   } = useOnboardingLogin();
 
-  // The native shell's baked Vellum Cloud origin, present only while the shell
+  // The native shell's baked Mementra Cloud origin, present only while the shell
   // is pointed somewhere else and only on a build carrying the plugin.
   const [cloudOriginUrl, setCloudOriginUrl] = useState<string | null>(null);
   const cloudOrigin: OriginCardEntry | null =
     cloudOriginUrl !== null
-      ? { url: cloudOriginUrl, name: "Vellum Cloud" }
+      ? { url: cloudOriginUrl, name: "Mementra Cloud" }
       : null;
   // Stable dep for the selection effect: `cloudOrigin` is a fresh object each
   // render.
@@ -281,14 +281,14 @@ export function SelectAssistantScreen() {
     void useRememberedOriginsStore.getState().hydrate();
   }, []);
 
-  // The way back to Vellum Cloud, offered only by a shell that is currently
+  // The way back to Mementra Cloud, offered only by a shell that is currently
   // serving a self-hosted origin.
   useEffect(() => {
     if (!nativeMobile) {
       return;
     }
     let cancelled = false;
-    void nativeVellumCloudOrigin().then((url) => {
+    void nativeMementraCloudOrigin().then((url) => {
       if (!cancelled) {
         setCloudOriginUrl(url);
       }
@@ -417,7 +417,7 @@ export function SelectAssistantScreen() {
         // The host's own guardian-token message says to re-run hatch/wake,
         // which cannot fix a remote pairing; surface re-pair guidance instead.
         setError(
-          "This pairing has expired. Run vellum pair on the assistant's machine and import it again with vellum connect import.",
+          "This pairing has expired. Run mementra pair on the assistant's machine and import it again with mementra connect import.",
         );
       } else {
         setError("Failed to connect. Please try again.");
@@ -1224,7 +1224,7 @@ function AssistantCard({
  * Chooser card for a remote origin. An origin is only an address: it is
  * always selectable (no session is needed to navigate away), and its menu
  * removal only forgets the entry on this device. The native shell's baked
- * Vellum Cloud origin reuses the card without a menu, since there is no
+ * Mementra Cloud origin reuses the card without a menu, since there is no
  * device-local entry to forget.
  */
 function RemoteOriginCard({

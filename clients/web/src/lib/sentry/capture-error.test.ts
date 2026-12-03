@@ -181,7 +181,7 @@ describe("isExpectedDaemonTransientError", () => {
   test("returns true for 400 org-header missing", () => {
     expect(
       isExpectedDaemonTransientError(
-        new ApiError(400, "Vellum-Organization-Id header is required."),
+        new ApiError(400, "Mementra-Organization-Id header is required."),
       ),
     ).toBe(true);
   });

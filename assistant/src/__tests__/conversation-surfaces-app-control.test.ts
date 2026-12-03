@@ -81,7 +81,7 @@ function buildMockContext(
     trustContext:
       trustGuardianPrincipalId != null
         ? {
-            sourceChannel: "vellum",
+            sourceChannel: "mementra",
             trustClass: "guardian",
             guardianPrincipalId: trustGuardianPrincipalId,
           }
@@ -147,9 +147,9 @@ describe("surfaceProxyResolver — app-control tool routing", () => {
 
       expect(result.isError).toBe(true);
       expect(result.content).toContain(
-        "The Vellum desktop app is needed to control apps on your computer",
+        "The Mementra desktop app is needed to control apps on your computer",
       );
-      expect(result.content).toContain("https://www.vellum.ai/downloads");
+      expect(result.content).toContain("https://www.mementra.ai/downloads");
       // No envelope dispatched.
       expect(sentMessages).toHaveLength(0);
     });
@@ -166,9 +166,9 @@ describe("surfaceProxyResolver — app-control tool routing", () => {
 
       expect(result.isError).toBe(true);
       expect(result.content).toContain(
-        "The Vellum desktop app is needed to control apps on your computer",
+        "The Mementra desktop app is needed to control apps on your computer",
       );
-      expect(result.content).toContain("https://www.vellum.ai/downloads");
+      expect(result.content).toContain("https://www.mementra.ai/downloads");
       expect(sentMessages).toHaveLength(0);
 
       proxy.dispose();

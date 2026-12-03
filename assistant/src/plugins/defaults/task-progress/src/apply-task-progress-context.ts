@@ -1,7 +1,7 @@
 import {
   type ContentBlock,
   type Message,
-} from "@vellumai/plugin-api";
+} from "@mementra/plugin-api";
 
 import {
   type ConversationSurfaceSnapshot,

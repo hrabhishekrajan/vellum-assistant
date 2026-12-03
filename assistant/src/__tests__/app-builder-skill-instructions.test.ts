@@ -32,29 +32,29 @@ describe("app-builder skill instructions", () => {
     );
   });
 
-  test("does not reference window.vellum.* APIs the sandbox no longer injects", async () => {
+  test("does not reference window.mementra.* APIs the sandbox no longer injects", async () => {
     const skillText = await readAllSkillMarkdown();
     // These were provided by the retired Swift macOS runtime; the current
     // web/Electron/Capacitor sandbox never injects them, so the skill must not
     // steer generated apps toward APIs that silently no-op at runtime.
     for (const removedApi of [
-      "vellum.widgets",
-      "vellum.confirm",
-      "vellum.openLink",
-      "vellum.theme",
-      "vellum-theme-change",
-      "vellum.data",
+      "mementra.widgets",
+      "mementra.confirm",
+      "mementra.openLink",
+      "mementra.theme",
+      "mementra-theme-change",
+      "mementra.data",
     ]) {
       expect(skillText).not.toContain(removedApi);
     }
   });
 
-  test("documents the window.vellum.* APIs the sandbox actually provides", async () => {
+  test("documents the window.mementra.* APIs the sandbox actually provides", async () => {
     const skillText = await readAllSkillMarkdown();
     for (const realApi of [
-      "window.vellum.sendAction",
-      "window.vellum.fetch",
-      "window.vellum.route",
+      "window.mementra.sendAction",
+      "window.mementra.fetch",
+      "window.mementra.route",
       "relay_prompt",
       "set_view",
     ]) {

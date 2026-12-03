@@ -1,13 +1,13 @@
 /**
  * Tests for `ImageGenerationCard`'s provider-only configuration (the
- * Managed / Your Own mode toggle is gone — Vellum is a provider):
+ * Managed / Your Own mode toggle is gone — Mementra is a provider):
  *
- *   1. No mode segmented-control renders; the picker offers Vellum,
+ *   1. No mode segmented-control renders; the picker offers Mementra,
  *      Gemini, OpenAI, and OpenRouter.
- *   2. Vellum needs no API key, lists every model, and saves as a
+ *   2. Mementra needs no API key, lists every model, and saves as a
  *      provider+mode pair for old-daemon compatibility.
  *   3. Gemini gates on a key and lists only gemini models.
- *   4. Legacy managed-mode daemon configs render as Vellum; an openai
+ *   4. Legacy managed-mode daemon configs render as Mementra; an openai
  *      daemon config renders honestly without being clobbered.
  *
  * The design-library Select is real, driven via its combobox trigger like
@@ -27,7 +27,7 @@ const ASSISTANT_ID = "asst-test";
 mock.module("@/assistant/use-active-assistant-id", () => ({
   useActiveAssistantId: () => ASSISTANT_ID,
 }));
-mock.module("@vellumai/design-library/components/toast", () => ({
+mock.module("@mementra/design-library/components/toast", () => ({
   toast: { success: () => {}, error: () => {} },
   Toaster: () => null,
   ToastContent: () => null,
@@ -87,14 +87,14 @@ mock.module("@/domains/settings/ai/use-daemon-config", () => ({
   },
 }));
 
-// Version gate for `provider: "vellum"` — supported by default; the
+// Version gate for `provider: "mementra"` — supported by default; the
 // old-daemon test flips it off.
-let daemonSupportsVellumProvider = true;
+let daemonSupportsMementraProvider = true;
 mock.module(
-  "@/lib/backwards-compat/use-supports-image-gen-vellum-provider",
+  "@/lib/backwards-compat/use-supports-image-gen-mementra-provider",
   () => ({
     MIN_VERSION: "0.11.0",
-    supportsImageGenVellumProvider: () => daemonSupportsVellumProvider,
+    supportsImageGenMementraProvider: () => daemonSupportsMementraProvider,
   }),
 );
 mock.module("@/lib/backwards-compat/utils", () => ({
@@ -164,7 +164,7 @@ describe("ImageGenerationCard — provider-only configuration", () => {
     configPatchCalls.length = 0;
     modelPutCalls.length = 0;
     provisionedKeys.length = 0;
-    daemonSupportsVellumProvider = true;
+    daemonSupportsMementraProvider = true;
     daemonConfigData = { services: {} };
   });
 
@@ -181,27 +181,27 @@ describe("ImageGenerationCard — provider-only configuration", () => {
     expect(trigger("Image generation provider")).toBeTruthy();
   });
 
-  test("the provider picker offers Vellum, Gemini, OpenAI and OpenRouter", () => {
+  test("the provider picker offers Mementra, Gemini, OpenAI and OpenRouter", () => {
     renderCard();
 
     fireEvent.click(trigger("Image generation provider"));
     expect(visibleOptions()).toEqual([
-      "Vellum",
+      "Mementra",
       "Gemini",
       "OpenAI",
       "OpenRouter",
     ]);
   });
 
-  test("Vellum hides the key field, lists every model, and saves the pair", async () => {
+  test("Mementra hides the key field, lists every model, and saves the pair", async () => {
     renderCard();
 
     fireEvent.click(trigger("Image generation provider"));
-    selectOption("Vellum");
+    selectOption("Mementra");
 
     expect(screen.queryByText("API Key")).toBeNull();
     expect(
-      screen.getByText(/Image generation runs through your Vellum account/),
+      screen.getByText(/Image generation runs through your Mementra account/),
     ).toBeTruthy();
 
     fireEvent.click(trigger("Image generation model"));
@@ -216,20 +216,20 @@ describe("ImageGenerationCard — provider-only configuration", () => {
 
     await waitFor(() => expect(configPatchCalls.length).toBe(1));
     // Written as a pair so the save stays valid on daemons whose schema
-    // still couples provider "vellum" to mode "managed".
+    // still couples provider "mementra" to mode "managed".
     expect(configPatchCalls[0]!.body).toMatchObject({
       services: {
-        "image-generation": { provider: "vellum", mode: "managed" },
+        "image-generation": { provider: "mementra", mode: "managed" },
       },
     });
     await waitFor(() => expect(modelPutCalls.length).toBe(1));
     expect(modelPutCalls[0]!.body).toMatchObject({ modelId: "gpt-image-2" });
     expect(provisionedKeys).toHaveLength(0);
-    expect(localStorage.getItem(LS_IMAGE_GEN_PROVIDER)).toBe("vellum");
+    expect(localStorage.getItem(LS_IMAGE_GEN_PROVIDER)).toBe("mementra");
   });
 
   test("Gemini lists only gemini models and snaps an off-list model", async () => {
-    localStorage.setItem("vellum:ai:imageGenModel", "gpt-image-2");
+    localStorage.setItem("mementra:ai:imageGenModel", "gpt-image-2");
     renderCard();
 
     fireEvent.click(trigger("Image generation provider"));
@@ -268,14 +268,14 @@ describe("ImageGenerationCard — provider-only configuration", () => {
   });
 
   // A config written by the legacy mode toggle marks managed via `mode`.
-  test("a legacy managed-mode daemon renders as Vellum", () => {
+  test("a legacy managed-mode daemon renders as Mementra", () => {
     daemonConfigData = {
       services: { "image-generation": { mode: "managed", provider: "gemini" } },
     };
     renderCard();
 
     expect(trigger("Image generation provider").textContent).toContain(
-      "Vellum",
+      "Mementra",
     );
     expect(screen.queryByText("API Key")).toBeNull();
   });
@@ -321,10 +321,10 @@ describe("ImageGenerationCard — provider-only configuration", () => {
     });
   });
 
-  test("a daemon predating the vellum enum still gets explicit BYOK provider writes", async () => {
-    // Only "vellum" is unrepresentable on old daemons; gemini/openai are in
+  test("a daemon predating the mementra enum still gets explicit BYOK provider writes", async () => {
+    // Only "mementra" is unrepresentable on old daemons; gemini/openai are in
     // the old enum, so a provider switch must not be dropped.
-    daemonSupportsVellumProvider = false;
+    daemonSupportsMementraProvider = false;
     renderCard();
 
     fireEvent.click(trigger("Image generation provider"));
@@ -345,7 +345,7 @@ describe("ImageGenerationCard — provider-only configuration", () => {
     // gpt-image-2 was selectable under the legacy managed toggle; under a
     // gemini daemon config it must snap to a gemini model, not save a
     // provider/model mismatch.
-    localStorage.setItem("vellum:ai:imageGenModel", "gpt-image-2");
+    localStorage.setItem("mementra:ai:imageGenModel", "gpt-image-2");
     daemonConfigData = {
       services: {
         "image-generation": { mode: "your-own", provider: "gemini" },
@@ -373,7 +373,7 @@ describe("ImageGenerationCard — provider-only configuration", () => {
     // localStorage default (gemini) while the stored model is a gpt one.
     // The derived reconciliation must still gate the save and the key
     // provisioning — never a gemini provider with an openai model/key.
-    localStorage.setItem("vellum:ai:imageGenModel", "gpt-image-2");
+    localStorage.setItem("mementra:ai:imageGenModel", "gpt-image-2");
     daemonConfigData = { services: {} };
     renderCard();
 
@@ -393,7 +393,7 @@ describe("ImageGenerationCard — provider-only configuration", () => {
       modelId: "gemini-3.1-flash-image-preview",
     });
     expect(provisionedKeys).toEqual([{ provider: "gemini", key: "gm-secret" }]);
-    expect(localStorage.getItem("vellum:ai:imageGenModel")).toBe(
+    expect(localStorage.getItem("mementra:ai:imageGenModel")).toBe(
       "gemini-3.1-flash-image-preview",
     );
   });
@@ -436,7 +436,7 @@ describe("ImageGenerationCard — provider-only configuration", () => {
       modelId: "google/gemini-3.5-flash",
     });
     expect(localStorage.getItem(LS_IMAGE_GEN_PROVIDER)).toBe("openrouter");
-    expect(localStorage.getItem("vellum:ai:imageGenModel")).toBe(
+    expect(localStorage.getItem("mementra:ai:imageGenModel")).toBe(
       "google/gemini-3.5-flash",
     );
   });
@@ -483,15 +483,15 @@ describe("ImageGenerationCard — provider-only configuration", () => {
     ).toBe("openai/gpt-image-2");
   });
 
-  test("a daemon predating the vellum provider gets the legacy managed write", async () => {
-    // Old daemon schemas reject provider "vellum" outright; the Vellum
+  test("a daemon predating the mementra provider gets the legacy managed write", async () => {
+    // Old daemon schemas reject provider "mementra" outright; the Mementra
     // selection degrades to the legacy mode-only representation the read
-    // bridge renders as Vellum again.
-    daemonSupportsVellumProvider = false;
+    // bridge renders as Mementra again.
+    daemonSupportsMementraProvider = false;
     renderCard();
 
     fireEvent.click(trigger("Image generation provider"));
-    selectOption("Vellum");
+    selectOption("Mementra");
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     await waitFor(() => expect(configPatchCalls.length).toBe(1));

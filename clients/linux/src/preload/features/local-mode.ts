@@ -3,12 +3,12 @@ import { ipcRenderer } from "electron";
 import type {
   BridgeCapabilityRegistry,
   CapabilityModule,
-} from "@vellumai/electron-desktop/capability-registry";
-import { createLocalModeBridge } from "@vellumai/electron-desktop/local-mode-bridge";
-import type { VellumBridge } from "@vellumai/ipc-contract";
+} from "@mementra/electron-desktop/capability-registry";
+import { createLocalModeBridge } from "@mementra/electron-desktop/local-mode-bridge";
+import type { MementraBridge } from "@mementra/ipc-contract";
 
 const localModeFeature: CapabilityModule<
-  BridgeCapabilityRegistry<VellumBridge>
+  BridgeCapabilityRegistry<MementraBridge>
 > = {
   id: "local-mode",
   install: (registry) => {

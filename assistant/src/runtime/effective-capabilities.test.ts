@@ -27,16 +27,16 @@ describe("canActOnPrivilegedDocuments", () => {
     expect(
       canActOnPrivilegedDocuments({
         trustClass: "trusted_contact",
-        executionChannel: "vellum",
+        executionChannel: "mementra",
       }),
     ).toBe(true);
   });
 
-  test("the vellum channel grants access even to unknown actors", () => {
+  test("the mementra channel grants access even to unknown actors", () => {
     expect(
       canActOnPrivilegedDocuments({
         trustClass: "unknown",
-        executionChannel: "vellum",
+        executionChannel: "mementra",
       }),
     ).toBe(true);
     expect(canActOnPrivilegedDocuments({ trustClass: "unknown" })).toBe(false);

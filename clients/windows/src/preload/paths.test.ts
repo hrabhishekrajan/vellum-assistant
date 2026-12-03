@@ -1,21 +1,21 @@
 import { expect, mock, test } from "bun:test";
 
-import { BridgeCapabilityRegistry } from "@vellumai/electron-desktop/capability-registry";
+import { BridgeCapabilityRegistry } from "@mementra/electron-desktop/capability-registry";
 import {
   FILE_OPEN_DRAIN,
   FILE_OPEN_EVENT,
   FILE_OPEN_SUBSCRIBE,
   FILE_OPEN_UNSUBSCRIBE,
-  type VellumBridge,
-} from "@vellumai/ipc-contract";
+  type MementraBridge,
+} from "@mementra/ipc-contract";
 
 type Listener = (...args: unknown[]) => void;
 
 const listeners = new Map<string, Listener>();
-const invoke = mock(() => Promise.resolve(["C:\\例.vellum"]));
+const invoke = mock(() => Promise.resolve(["C:\\例.mementra"]));
 const send = mock(() => undefined);
 const off = mock(() => undefined);
-const getPathForFile = mock(() => "C:\\Projects\\例.vellum");
+const getPathForFile = mock(() => "C:\\Projects\\例.mementra");
 
 mock.module("electron", () => ({
   ipcRenderer: {
@@ -30,14 +30,14 @@ mock.module("electron", () => ({
 }));
 
 const { default: pathsModule } = await import("./features/paths");
-const registry = new BridgeCapabilityRegistry<VellumBridge>({});
+const registry = new BridgeCapabilityRegistry<MementraBridge>({});
 pathsModule.install(registry);
 const bridge = registry.build();
 
 test("resolves only native File paths and returns null when unavailable", () => {
-  const file = new File(["bundle"], "例.vellum");
+  const file = new File(["bundle"], "例.mementra");
 
-  expect(bridge.paths?.getPathForFile(file)).toBe("C:\\Projects\\例.vellum");
+  expect(bridge.paths?.getPathForFile(file)).toBe("C:\\Projects\\例.mementra");
   getPathForFile.mockImplementationOnce(() => "");
   expect(bridge.paths?.getPathForFile(file)).toBeNull();
   getPathForFile.mockImplementationOnce(() => {
@@ -47,15 +47,15 @@ test("resolves only native File paths and returns null when unavailable", () => 
 });
 
 test("drains and subscribes through the committed file-open bridge", async () => {
-  expect(await bridge.fileOpen?.drain()).toEqual(["C:\\例.vellum"]);
+  expect(await bridge.fileOpen?.drain()).toEqual(["C:\\例.mementra"]);
   expect(invoke).toHaveBeenCalledWith(FILE_OPEN_DRAIN);
 
   const received: string[] = [];
   const unsubscribe = bridge.fileOpen?.onFile((filePath) => {
     received.push(filePath);
   });
-  listeners.get(FILE_OPEN_EVENT)?.({}, "C:\\live.vellum");
-  expect(received).toEqual(["C:\\live.vellum"]);
+  listeners.get(FILE_OPEN_EVENT)?.({}, "C:\\live.mementra");
+  expect(received).toEqual(["C:\\live.mementra"]);
   expect(send).toHaveBeenCalledWith(FILE_OPEN_SUBSCRIBE);
 
   unsubscribe?.();

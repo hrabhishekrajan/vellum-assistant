@@ -36,16 +36,16 @@ import type {
   CompanionPopoverAction,
   CompanionPopoverAnswer,
   CompanionPopoverView,
-} from "@vellumai/ipc-contract";
-import { COMPANION_POPOVER_SECRET_MAX } from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
+import { COMPANION_POPOVER_SECRET_MAX } from "@mementra/ipc-contract";
 import {
   MarkdownMessage,
   type MarkdownImageComponent,
   type MarkdownLinkComponent,
-} from "@vellumai/design-library";
-import { Button } from "@vellumai/design-library/components/button";
-import { Input } from "@vellumai/design-library/components/input";
-import { ScrollShadow } from "@vellumai/design-library/components/scroll-shadow";
+} from "@mementra/design-library";
+import { Button } from "@mementra/design-library/components/button";
+import { Input } from "@mementra/design-library/components/input";
+import { ScrollShadow } from "@mementra/design-library/components/scroll-shadow";
 
 import {
   MicrophonePicker,

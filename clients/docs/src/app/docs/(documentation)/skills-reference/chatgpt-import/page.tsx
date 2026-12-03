@@ -2,9 +2,9 @@ import { SkillsReferenceChatGPTImportContent } from "@/app/docs/_components/skil
 import { createMetadata } from "@/lib/metadata";
 
 export const metadata = createMetadata({
-  title: "ChatGPT Import - Vellum Docs",
+  title: "ChatGPT Import - Mementra Docs",
   description:
-    "ChatGPT Import skill for Vellum — imports your conversation history from ChatGPT into Vellum.",
+    "ChatGPT Import skill for Mementra — imports your conversation history from ChatGPT into Mementra.",
   path: "/docs/skills-reference/chatgpt-import",
 });
 

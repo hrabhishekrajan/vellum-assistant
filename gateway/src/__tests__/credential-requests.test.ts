@@ -20,7 +20,7 @@ import {
 
 import "./test-preload.js";
 
-import { generateInviteToken, hashInviteToken } from "@vellumai/gateway-client";
+import { generateInviteToken, hashInviteToken } from "@mementra/gateway-client";
 
 // Mock the daemon IPC client before importing the handlers under test.
 let ipcCalls: Array<{ method: string; params: unknown }> = [];
@@ -121,7 +121,7 @@ describe("credential-request mint (IPC)", () => {
   test("makes public ingress live on the successful mint path", async () => {
     const ensurePublicIngressLive = mock(async () => {});
     const result = await createCredentialRequest(
-      fakeGatewayConfig("https://velay-dev.vellum.ai"),
+      fakeGatewayConfig("https://velay-dev.mementra.ai"),
       fakeConfigFile(undefined),
       { service: "github", field: "api_token" },
       {
@@ -152,7 +152,7 @@ describe("credential-request mint (IPC)", () => {
   test("does not read the platform assistant id when the config URL resolves", async () => {
     const getPlatformAssistantId = mock(async () => "assistant-123");
     const result = await createCredentialRequest(
-      fakeGatewayConfig("https://velay-dev.vellum.ai"),
+      fakeGatewayConfig("https://velay-dev.mementra.ai"),
       fakeConfigFile("https://assistant.example.com"),
       { service: "github", field: "api_token" },
       { getPlatformAssistantId },
@@ -165,7 +165,7 @@ describe("credential-request mint (IPC)", () => {
     // ingress.publicBaseUrl is Velay-managed and cleared on tunnel flaps, so
     // the mint must still resolve a URL from velayBaseUrl + the assistant id.
     const result = await createCredentialRequest(
-      fakeGatewayConfig("https://velay-dev.vellum.ai"),
+      fakeGatewayConfig("https://velay-dev.mementra.ai"),
       fakeConfigFile(undefined),
       { service: "github", field: "api_token" },
       { getPlatformAssistantId: async () => "assistant-123" },
@@ -173,7 +173,7 @@ describe("credential-request mint (IPC)", () => {
 
     if (!result.ok) throw new Error(`mint failed: ${result.error}`);
     expect(result.url).toBe(
-      `https://velay-dev.vellum.ai/assistant-123/assistant/credentials/enter#token=${encodeURIComponent(result.token)}`,
+      `https://velay-dev.mementra.ai/assistant-123/assistant/credentials/enter#token=${encodeURIComponent(result.token)}`,
     );
   });
 

@@ -9,14 +9,14 @@ import {
   PROXY_NETWORK_ERROR_CODE,
 } from "./platform-forward";
 
-const PLATFORM = "https://platform.vellum.ai";
-const ELECTRON_RENDERER_ORIGIN_HEADER = "X-Vellum-Electron-Renderer-Origin";
+const PLATFORM = "https://platform.mementra.ai";
+const ELECTRON_RENDERER_ORIGIN_HEADER = "X-Mementra-Electron-Renderer-Origin";
 
 const request = (
   pathname: string,
   init: { method?: string; origin?: string; headers?: Record<string, string> } = {},
 ) => ({
-  url: `app://vellum.ai${pathname}`,
+  url: `app://mementra.ai${pathname}`,
   method: init.method ?? "GET",
   headers: new Headers({
     ...(init.origin !== undefined ? { origin: init.origin } : {}),
@@ -44,7 +44,7 @@ describe("planPlatformForward", () => {
     );
     expect(plan.kind).toBe("forward");
     if (plan.kind !== "forward") throw new Error("expected forward");
-    expect(plan.url).toBe("https://platform.vellum.ai/v1/assistants");
+    expect(plan.url).toBe("https://platform.mementra.ai/v1/assistants");
     expect(plan.method).toBe("GET");
     expect(plan.hasBody).toBe(false);
   });
@@ -56,7 +56,7 @@ describe("planPlatformForward", () => {
     );
     if (plan.kind !== "forward") throw new Error("expected forward");
     expect(plan.url).toBe(
-      "https://platform.vellum.ai/_allauth/browser/v1/auth/session",
+      "https://platform.mementra.ai/_allauth/browser/v1/auth/session",
     );
   });
 
@@ -66,7 +66,7 @@ describe("planPlatformForward", () => {
       PLATFORM,
     );
     if (plan.kind !== "forward") throw new Error("expected forward");
-    expect(plan.url).toBe("https://platform.vellum.ai/accounts/login");
+    expect(plan.url).toBe("https://platform.mementra.ai/accounts/login");
   });
 
   test("forwards session-replay /_sr/* requests to platform", () => {
@@ -75,20 +75,20 @@ describe("planPlatformForward", () => {
       PLATFORM,
     );
     if (cdn.kind !== "forward") throw new Error("expected forward");
-    expect(cdn.url).toBe("https://platform.vellum.ai/_sr/cdn/logger.min.js");
+    expect(cdn.url).toBe("https://platform.mementra.ai/_sr/cdn/logger.min.js");
     expect(cdn.method).toBe("GET");
     expect(cdn.hasBody).toBe(false);
 
     const ingest = planPlatformForward(
       request("/_sr/ingest/i", {
         method: "POST",
-        origin: "app://vellum.ai",
+        origin: "app://mementra.ai",
       }),
       PLATFORM,
-      { allowedOrigin: { protocol: "app:", host: "vellum.ai" } },
+      { allowedOrigin: { protocol: "app:", host: "mementra.ai" } },
     );
     if (ingest.kind !== "forward") throw new Error("expected forward");
-    expect(ingest.url).toBe("https://platform.vellum.ai/_sr/ingest/i");
+    expect(ingest.url).toBe("https://platform.mementra.ai/_sr/ingest/i");
     expect(ingest.hasBody).toBe(true);
   });
 
@@ -101,7 +101,7 @@ describe("planPlatformForward", () => {
   test("forwards exact prefix without trailing slash", () => {
     const plan = planPlatformForward(request("/v1"), PLATFORM);
     if (plan.kind !== "forward") throw new Error("expected forward");
-    expect(plan.url).toBe("https://platform.vellum.ai/v1");
+    expect(plan.url).toBe("https://platform.mementra.ai/v1");
   });
 
   test("preserves query string on forwarded requests", () => {
@@ -111,36 +111,36 @@ describe("planPlatformForward", () => {
     );
     if (plan.kind !== "forward") throw new Error("expected forward");
     expect(plan.url).toBe(
-      "https://platform.vellum.ai/v1/assistants?page=2&limit=10",
+      "https://platform.mementra.ai/v1/assistants?page=2&limit=10",
     );
   });
 
   test("rewrites Origin from app:// to platform origin", () => {
     const plan = planPlatformForward(
-      request("/v1/assistants", { origin: "app://vellum.ai" }),
+      request("/v1/assistants", { origin: "app://mementra.ai" }),
       PLATFORM,
     );
     if (plan.kind !== "forward") throw new Error("expected forward");
-    expect(plan.headers.get("origin")).toBe("https://platform.vellum.ai");
+    expect(plan.headers.get("origin")).toBe("https://platform.mementra.ai");
   });
 
   test("sets a platform Origin even when the renderer sent none", () => {
     const plan = planPlatformForward(request("/v1/assistants"), PLATFORM);
     if (plan.kind !== "forward") throw new Error("expected forward");
-    expect(plan.headers.get("origin")).toBe("https://platform.vellum.ai");
+    expect(plan.headers.get("origin")).toBe("https://platform.mementra.ai");
   });
 
   test("forwards unsafe requests from the trusted app origin", () => {
     const plan = planPlatformForward(
       request("/_allauth/browser/v1/auth/session", {
         method: "POST",
-        origin: "app://vellum.ai",
+        origin: "app://mementra.ai",
       }),
       PLATFORM,
-      { allowedOrigin: { protocol: "app:", host: "vellum.ai" } },
+      { allowedOrigin: { protocol: "app:", host: "mementra.ai" } },
     );
     if (plan.kind !== "forward") throw new Error("expected forward");
-    expect(plan.headers.get("origin")).toBe("https://platform.vellum.ai");
+    expect(plan.headers.get("origin")).toBe("https://platform.mementra.ai");
   });
 
   test("rejects platform requests with a foreign Origin", () => {
@@ -150,7 +150,7 @@ describe("planPlatformForward", () => {
         origin: "https://evil.example",
       }),
       PLATFORM,
-      { allowedOrigin: { protocol: "app:", host: "vellum.ai" } },
+      { allowedOrigin: { protocol: "app:", host: "mementra.ai" } },
     );
 
     expect(plan).toEqual({
@@ -167,7 +167,7 @@ describe("planPlatformForward", () => {
         headers: { referer: "https://evil.example/form" },
       }),
       PLATFORM,
-      { allowedOrigin: { protocol: "app:", host: "vellum.ai" } },
+      { allowedOrigin: { protocol: "app:", host: "mementra.ai" } },
     );
 
     expect(plan.kind).toBe("reject");
@@ -177,14 +177,14 @@ describe("planPlatformForward", () => {
     const plan = planPlatformForward(
       request("/v1/assistants", {
         method: "POST",
-        headers: { [ELECTRON_RENDERER_ORIGIN_HEADER]: "app://vellum.ai" },
+        headers: { [ELECTRON_RENDERER_ORIGIN_HEADER]: "app://mementra.ai" },
       }),
       PLATFORM,
-      { allowedOrigin: { protocol: "app:", host: "vellum.ai" } },
+      { allowedOrigin: { protocol: "app:", host: "mementra.ai" } },
     );
 
     if (plan.kind !== "forward") throw new Error("expected forward");
-    expect(plan.headers.get("origin")).toBe("https://platform.vellum.ai");
+    expect(plan.headers.get("origin")).toBe("https://platform.mementra.ai");
     expect(plan.headers.get(ELECTRON_RENDERER_ORIGIN_HEADER)).toBeNull();
   });
 
@@ -195,7 +195,7 @@ describe("planPlatformForward", () => {
         headers: { "sec-fetch-site": "same-origin" },
       }),
       PLATFORM,
-      { allowedOrigin: { protocol: "app:", host: "vellum.ai" } },
+      { allowedOrigin: { protocol: "app:", host: "mementra.ai" } },
     );
 
     if (plan.kind !== "forward") throw new Error("expected forward");
@@ -208,7 +208,7 @@ describe("planPlatformForward", () => {
         headers: { "sec-fetch-site": "cross-site" },
       }),
       PLATFORM,
-      { allowedOrigin: { protocol: "app:", host: "vellum.ai" } },
+      { allowedOrigin: { protocol: "app:", host: "mementra.ai" } },
     );
 
     expect(plan.kind).toBe("reject");
@@ -218,7 +218,7 @@ describe("planPlatformForward", () => {
     const plan = planPlatformForward(
       request("/v1/assistants", { method: "POST" }),
       PLATFORM,
-      { allowedOrigin: { protocol: "app:", host: "vellum.ai" } },
+      { allowedOrigin: { protocol: "app:", host: "mementra.ai" } },
     );
 
     expect(plan.kind).toBe("reject");
@@ -230,11 +230,11 @@ describe("planPlatformForward", () => {
         url: "app://evil.example/v1/assistants",
         method: "POST",
         headers: new Headers({
-          [ELECTRON_RENDERER_ORIGIN_HEADER]: "app://vellum.ai",
+          [ELECTRON_RENDERER_ORIGIN_HEADER]: "app://mementra.ai",
         }),
       },
       PLATFORM,
-      { allowedOrigin: { protocol: "app:", host: "vellum.ai" } },
+      { allowedOrigin: { protocol: "app:", host: "mementra.ai" } },
     );
 
     expect(plan.kind).toBe("reject");
@@ -244,7 +244,7 @@ describe("planPlatformForward", () => {
     const plan = planPlatformForward(
       request("/v1/assistants", { method: "GET" }),
       PLATFORM,
-      { allowedOrigin: { protocol: "app:", host: "vellum.ai" } },
+      { allowedOrigin: { protocol: "app:", host: "mementra.ai" } },
     );
 
     expect(plan.kind).toBe("forward");
@@ -254,7 +254,7 @@ describe("planPlatformForward", () => {
     const plan = planPlatformForward(
       request("/_allauth/browser/v1/auth/session", {
         method: "POST",
-        origin: "app://vellum.ai",
+        origin: "app://mementra.ai",
         headers: {
           authorization: "Bearer api-token",
           "content-type": "application/json",
@@ -291,14 +291,14 @@ describe("planPlatformForward", () => {
   test("works with custom platform URL (staging)", () => {
     const plan = planPlatformForward(
       request("/v1/assistants"),
-      "https://staging-platform.vellum.ai",
+      "https://staging-platform.mementra.ai",
     );
     if (plan.kind !== "forward") throw new Error("expected forward");
     expect(plan.url).toBe(
-      "https://staging-platform.vellum.ai/v1/assistants",
+      "https://staging-platform.mementra.ai/v1/assistants",
     );
     expect(plan.headers.get("origin")).toBe(
-      "https://staging-platform.vellum.ai",
+      "https://staging-platform.mementra.ai",
     );
   });
 

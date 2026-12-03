@@ -16,16 +16,16 @@ import { describe, expect, test } from "bun:test";
 import { buildSideConversationMessageBody } from "@/lib/side-conversation-message";
 
 describe("buildSideConversationMessageBody", () => {
-  test("marks the send hidden on the vellum transport", () => {
+  test("marks the send hidden on the mementra transport", () => {
     const body = buildSideConversationMessageBody({
       conversationId: "conv-1",
       content: "<system-message>rewrite</system-message>",
-      transport: "vellum",
+      transport: "mementra",
     });
 
     expect(body.hidden).toBe(true);
-    expect(body.sourceChannel).toBe("vellum");
-    expect(body.interface).toBe("vellum");
+    expect(body.sourceChannel).toBe("mementra");
+    expect(body.interface).toBe("mementra");
     // `clientOs` is a web-transport concern only.
     expect(body.clientOs).toBeUndefined();
   });
@@ -34,7 +34,7 @@ describe("buildSideConversationMessageBody", () => {
     // Without this, these auto-sent turns are only excluded from activation
     // for owners whose diagnostics consent lets the server-side trace
     // classifier read their message text: the gap ANT-10 was filed for.
-    for (const transport of ["vellum", "web"] as const) {
+    for (const transport of ["mementra", "web"] as const) {
       const body = buildSideConversationMessageBody({
         conversationId: "conv-1",
         content: "auto-sent prompt",
@@ -50,7 +50,7 @@ describe("buildSideConversationMessageBody", () => {
       buildSideConversationMessageBody({
         conversationId: "conv-1",
         content: "same content",
-        transport: "vellum",
+        transport: "mementra",
       });
 
     // Guards against hoisting the nonce to module scope, which would make

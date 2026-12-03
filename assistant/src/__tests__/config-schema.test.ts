@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 // Mocks — declared before imports that depend on platform/logger
 // ---------------------------------------------------------------------------
 
-const WORKSPACE_DIR = process.env.VELLUM_WORKSPACE_DIR!;
+const WORKSPACE_DIR = process.env.MEMENTRA_WORKSPACE_DIR!;
 const CONFIG_PATH = join(WORKSPACE_DIR, "config.json");
 
 function ensureTestDir(): void {
@@ -99,14 +99,14 @@ describe("AssistantConfigSchema", () => {
     expect(result.auditLog).toEqual({ retentionDays: 0 });
   });
 
-  test("accepts vellum as an image generation provider", () => {
+  test("accepts mementra as an image generation provider", () => {
     const result = AssistantConfigSchema.parse({
       services: {
-        "image-generation": { provider: "vellum", model: "gpt-image-2" },
+        "image-generation": { provider: "mementra", model: "gpt-image-2" },
       },
     });
 
-    expect(result.services["image-generation"].provider).toBe("vellum");
+    expect(result.services["image-generation"].provider).toBe("mementra");
     expect(result.services["image-generation"].model).toBe("gpt-image-2");
   });
 
@@ -429,11 +429,11 @@ describe("AssistantConfigSchema", () => {
     }
   });
 
-  test("accepts the vellum and chatgpt routing identities with a routable model", () => {
+  test("accepts the mementra and chatgpt routing identities with a routable model", () => {
     const inProfile = AssistantConfigSchema.safeParse({
       llm: {
         profiles: {
-          custom: { provider: "vellum", model: "claude-opus-4-8" },
+          custom: { provider: "mementra", model: "claude-opus-4-8" },
         },
       },
     });
@@ -456,14 +456,14 @@ describe("AssistantConfigSchema", () => {
     ).toBe(false);
     expect(
       AssistantConfigSchema.safeParse({
-        llm: { profiles: { custom: { provider: "vellum" } } },
+        llm: { profiles: { custom: { provider: "mementra" } } },
       }).success,
     ).toBe(false);
     expect(
       AssistantConfigSchema.safeParse({
         llm: {
           profiles: {
-            custom: { provider: "vellum", model: "not-a-real-model" },
+            custom: { provider: "mementra", model: "not-a-real-model" },
           },
         },
       }).success,
@@ -482,7 +482,7 @@ describe("AssistantConfigSchema", () => {
         llm: {
           profiles: {
             custom: {
-              provider: "vellum",
+              provider: "mementra",
               model: "fireworks/accounts/fireworks/models/glm-5p2",
             },
           },
@@ -1556,7 +1556,7 @@ describe("AssistantConfigSchema", () => {
               languageVoices: { hi: "voice-hindi", ja: "voice-japanese" },
             },
             deepgram: { languageVoices: { hi: "aura-2-hi-voice" } },
-            vellum: { languageVoices: { hi: "aura-2-hi-voice" } },
+            mementra: { languageVoices: { hi: "aura-2-hi-voice" } },
           },
         },
       },
@@ -1568,7 +1568,7 @@ describe("AssistantConfigSchema", () => {
     expect(result.services.tts.providers.deepgram.languageVoices).toEqual({
       hi: "aura-2-hi-voice",
     });
-    expect(result.services.tts.providers.vellum.languageVoices).toEqual({
+    expect(result.services.tts.providers.mementra.languageVoices).toEqual({
       hi: "aura-2-hi-voice",
     });
   });
@@ -1622,7 +1622,7 @@ describe("AssistantConfigSchema", () => {
       services: {
         tts: {
           providers: {
-            vellum: {
+            mementra: {
               languageVoices: {
                 "": "voice-empty",
                 "  ": "voice-blank",
@@ -1634,7 +1634,7 @@ describe("AssistantConfigSchema", () => {
         },
       },
     });
-    expect(result.services.tts.providers.vellum.languageVoices).toEqual({
+    expect(result.services.tts.providers.mementra.languageVoices).toEqual({
       hi: "voice-hindi",
     });
   });
@@ -1647,11 +1647,11 @@ describe("AssistantConfigSchema", () => {
     expect(
       result.services.tts.providers.deepgram.languageVoices,
     ).toBeUndefined();
-    expect(result.services.tts.providers.vellum.languageVoices).toBeUndefined();
+    expect(result.services.tts.providers.mementra.languageVoices).toBeUndefined();
   });
 
   test("rejects non-string services.tts.providers languageVoices values", () => {
-    for (const provider of ["elevenlabs", "deepgram", "vellum"]) {
+    for (const provider of ["elevenlabs", "deepgram", "mementra"]) {
       const result = AssistantConfigSchema.safeParse({
         services: {
           tts: {
@@ -1674,7 +1674,7 @@ describe("AssistantConfigSchema", () => {
 
   // Legacy config objects on disk may carry a `mode` key. Parsing must strip
   // it rather than reject the config — and must not treat it as a managed
-  // selection, which is what migration 130 rewrites to `provider: "vellum"`.
+  // selection, which is what migration 130 rewrites to `provider: "mementra"`.
   test("ignores a legacy tts mode key", () => {
     const result = AssistantConfigSchema.parse({
       services: { tts: { mode: "managed" } },
@@ -1683,9 +1683,9 @@ describe("AssistantConfigSchema", () => {
     expect(result.services.tts.provider).toBe("elevenlabs");
   });
 
-  test("accepts tts provider vellum as an ordinary choice", () => {
+  test("accepts tts provider mementra as an ordinary choice", () => {
     const result = AssistantConfigSchema.safeParse({
-      services: { tts: { provider: "vellum" } },
+      services: { tts: { provider: "mementra" } },
     });
     expect(result.success).toBe(true);
   });
@@ -1755,7 +1755,7 @@ describe("AssistantConfigSchema", () => {
       expect(defaulted.data.provider).toBe("elevenlabs");
     }
 
-    expect(TtsServiceSchema.safeParse({ provider: "vellum" }).success).toBe(
+    expect(TtsServiceSchema.safeParse({ provider: "mementra" }).success).toBe(
       true,
     );
     expect(
@@ -1836,7 +1836,7 @@ describe("AssistantConfigSchema", () => {
 
   // Legacy config objects on disk may carry a `mode` key. Parsing must strip
   // it rather than reject the config — and must not treat it as a managed
-  // selection, which is what migration 130 rewrites to `provider: "vellum"`.
+  // selection, which is what migration 130 rewrites to `provider: "mementra"`.
   test("ignores a legacy stt mode key", () => {
     const result = AssistantConfigSchema.parse({
       services: { stt: { mode: "managed", provider: "deepgram" } },
@@ -1845,9 +1845,9 @@ describe("AssistantConfigSchema", () => {
     expect(result.services.stt.provider).toBe("deepgram");
   });
 
-  test("accepts stt provider vellum as an ordinary choice", () => {
+  test("accepts stt provider mementra as an ordinary choice", () => {
     const result = AssistantConfigSchema.safeParse({
-      services: { stt: { provider: "vellum" } },
+      services: { stt: { provider: "mementra" } },
     });
     expect(result.success).toBe(true);
   });
@@ -1928,7 +1928,7 @@ describe("AssistantConfigSchema", () => {
     expect(
       SttServiceSchema.safeParse({ provider: "openai-whisper" }).success,
     ).toBe(true);
-    expect(SttServiceSchema.safeParse({ provider: "vellum" }).success).toBe(
+    expect(SttServiceSchema.safeParse({ provider: "mementra" }).success).toBe(
       true,
     );
     expect(
@@ -2126,15 +2126,15 @@ describe("TTS provider catalog integration", () => {
 
   test("resolveTtsConfig returns correct defaults for each catalog provider", () => {
     for (const providerId of listCatalogProviderIds()) {
-      // vellum is connection-based and only valid under managed mode.
-      const mode = providerId === "vellum" ? "managed" : "your-own";
+      // mementra is connection-based and only valid under managed mode.
+      const mode = providerId === "mementra" ? "managed" : "your-own";
       const config = AssistantConfigSchema.parse({
         services: { tts: { mode, provider: providerId } },
       });
       const resolved = resolveTtsConfig(config);
       expect(resolved.provider).toBe(providerId);
-      if (providerId === "vellum") {
-        // The vellum config block is intentionally empty — the platform
+      if (providerId === "mementra") {
+        // The mementra config block is intentionally empty — the platform
         // pins the voice and model.
         expect(resolved.providerConfig).toEqual({});
       } else {

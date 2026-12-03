@@ -46,20 +46,20 @@ mock.module("@/hooks/use-is-org-ready", () => ({
   useIsOrgReady: () => orgReadiness === "ready",
   useOrgHeaderReadiness: () => orgReadiness,
 }));
-mock.module("@vellumai/design-library/components/toast", () => ({
+mock.module("@mementra/design-library/components/toast", () => ({
   toast: { success: () => {}, error: () => {} },
   Toaster: () => null,
   ToastContent: () => null,
 }));
 
 let daemonConfigData: { services: Record<string, unknown> } = {
-  services: { tts: { provider: "vellum" } },
+  services: { tts: { provider: "mementra" } },
 };
 // Holds the config query in flight, for the "still loading" state.
 let configPending = false;
 let providersData: { providers: unknown[] } = {
   providers: [
-    { id: "vellum", displayName: "Vellum", supportsVoiceSelection: true },
+    { id: "mementra", displayName: "Mementra", supportsVoiceSelection: true },
   ],
 };
 let managedVoicesData: { voices: unknown[]; defaultModel: string | null } = {
@@ -181,10 +181,10 @@ beforeEach(() => {
   configPending = false;
   configPatchCalls.length = 0;
   onActionCalls.length = 0;
-  daemonConfigData = { services: { tts: { provider: "vellum" } } };
+  daemonConfigData = { services: { tts: { provider: "mementra" } } };
   providersData = {
     providers: [
-      { id: "vellum", displayName: "Vellum", supportsVoiceSelection: true },
+      { id: "mementra", displayName: "Mementra", supportsVoiceSelection: true },
     ],
   };
   managedVoicesData = {
@@ -222,7 +222,7 @@ describe("VoicePickerSurface", () => {
     expect(rows.length).toBe(1);
     expect(rows[0]!.textContent).toContain("Professional, reassuring");
     // Managed voices bill credits, so the card says so.
-    expect(screen.getByText(/Uses Vellum credits/)).toBeTruthy();
+    expect(screen.getByText(/Uses Mementra credits/)).toBeTruthy();
   });
 
   test("the provider dropdown scopes the list to the chosen provider", () => {
@@ -274,7 +274,7 @@ describe("VoicePickerSurface", () => {
   test("a daemon too old to select voices gets a pointer, not an empty card", () => {
     providersData = {
       providers: [
-        { id: "vellum", displayName: "Vellum", supportsVoiceSelection: false },
+        { id: "mementra", displayName: "Mementra", supportsVoiceSelection: false },
       ],
     };
     renderSurface();

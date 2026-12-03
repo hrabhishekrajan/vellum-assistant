@@ -54,7 +54,7 @@ import {
 } from "../runtime/routes/migration-routes.js";
 import { callHandler } from "./helpers/call-route-handler.js";
 
-const originalWorkspaceDir = process.env.VELLUM_WORKSPACE_DIR;
+const originalWorkspaceDir = process.env.MEMENTRA_WORKSPACE_DIR;
 
 function freshWorkspaceRoot(): string {
   const parent = realpathSync(
@@ -66,7 +66,7 @@ function freshWorkspaceRoot(): string {
 }
 
 function setWorkspaceDir(dir: string): void {
-  process.env.VELLUM_WORKSPACE_DIR = dir;
+  process.env.MEMENTRA_WORKSPACE_DIR = dir;
 }
 
 function makeSmallValidBundle(): Uint8Array {
@@ -143,9 +143,9 @@ afterEach(() => {
 
 afterAll(() => {
   if (originalWorkspaceDir !== undefined) {
-    process.env.VELLUM_WORKSPACE_DIR = originalWorkspaceDir;
+    process.env.MEMENTRA_WORKSPACE_DIR = originalWorkspaceDir;
   } else {
-    delete process.env.VELLUM_WORKSPACE_DIR;
+    delete process.env.MEMENTRA_WORKSPACE_DIR;
   }
 });
 

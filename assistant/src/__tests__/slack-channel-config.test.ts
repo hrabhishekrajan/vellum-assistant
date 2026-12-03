@@ -10,12 +10,12 @@ import {
   test,
 } from "bun:test";
 
-const testDir = process.env.VELLUM_WORKSPACE_DIR!;
+const testDir = process.env.MEMENTRA_WORKSPACE_DIR!;
 const secureStorePath = join(testDir, "keys.enc");
 const metadataPath = join(testDir, "metadata.json");
-const originalVellumDev = process.env.VELLUM_DEV;
+const originalMementraDev = process.env.MEMENTRA_DEV;
 
-process.env.VELLUM_DEV = "1";
+process.env.MEMENTRA_DEV = "1";
 
 mock.module("../util/logger.js", () => ({
   getLogger: () => ({
@@ -126,10 +126,10 @@ afterAll(() => {
   _setMetadataPath(null);
   setStorePathForTesting(null);
   _resetBackend();
-  if (originalVellumDev === undefined) {
-    delete process.env.VELLUM_DEV;
+  if (originalMementraDev === undefined) {
+    delete process.env.MEMENTRA_DEV;
   } else {
-    process.env.VELLUM_DEV = originalVellumDev;
+    process.env.MEMENTRA_DEV = originalMementraDev;
   }
 });
 

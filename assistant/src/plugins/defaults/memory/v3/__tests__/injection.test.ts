@@ -313,7 +313,7 @@ function result(
 }
 
 const GUARDIAN_TRUST = {
-  sourceChannel: "vellum",
+  sourceChannel: "mementra",
   trustClass: "guardian",
 } as const;
 

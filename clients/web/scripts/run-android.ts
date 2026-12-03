@@ -13,7 +13,7 @@ import { basename, delimiter, dirname, join, resolve } from "node:path";
 
 const API_LEVEL = "36";
 const BUILD_TOOLS_VERSION = "36.0.0";
-const AVD_NAME = "vellum-api-36";
+const AVD_NAME = "mementra-api-36";
 const IMAGE_TAG = "google_apis_playstore";
 const IMAGE_ABI = process.arch === "arm64" ? "arm64-v8a" : "x86_64";
 const SYSTEM_IMAGE = `system-images;android-${API_LEVEL};${IMAGE_TAG};${IMAGE_ABI}`;
@@ -407,7 +407,7 @@ async function main(): Promise<void> {
     ...process.env,
     ANDROID_HOME: sdkRoot,
     ANDROID_SDK_ROOT: sdkRoot,
-    VELLUM_ENVIRONMENT: "dev",
+    MEMENTRA_ENVIRONMENT: "dev",
   };
 
   ensureJava(env);
@@ -451,17 +451,17 @@ async function main(): Promise<void> {
     ? enableAvdKeyboard(AVD_NAME, env)
     : false;
   let devices = connectedDevices(adb, env);
-  const runningVellumEmulator = devices.find((serial) => {
+  const runningMementraEmulator = devices.find((serial) => {
     if (!serial.startsWith("emulator-")) {
       return false;
     }
     const runningAvd = capture(adb, ["-s", serial, "emu", "avd", "name"], env);
     return runningAvd?.split(/\r?\n/)[0] === AVD_NAME;
   });
-  if (keyboardUpdated && runningVellumEmulator) {
+  if (keyboardUpdated && runningMementraEmulator) {
     console.log(`Restarting ${AVD_NAME} to enable keyboard input.`);
-    run(adb, ["-s", runningVellumEmulator, "emu", "kill"], env);
-    await waitForDeviceToStop(adb, runningVellumEmulator, env);
+    run(adb, ["-s", runningMementraEmulator, "emu", "kill"], env);
+    await waitForDeviceToStop(adb, runningMementraEmulator, env);
     devices = connectedDevices(adb, env);
   }
 
@@ -535,7 +535,7 @@ async function main(): Promise<void> {
       "am",
       "start",
       "-n",
-      "ai.vellum.assistant.dev/ai.vellum.assistant.MainActivity",
+      "ai.mementra.assistant.dev/ai.mementra.assistant.MainActivity",
     ],
     env,
   );

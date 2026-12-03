@@ -80,10 +80,10 @@ describe("ensureCompleteCustomProfiles", () => {
     expect(saved.provider_connection).toBeUndefined();
   });
 
-  test("inherits the vellum managed connection only onto managed-routable providers", () => {
+  test("inherits the mementra managed connection only onto managed-routable providers", () => {
     writeConfig({
       llm: {
-        default: { ...distinctiveDefault, provider_connection: "vellum" },
+        default: { ...distinctiveDefault, provider_connection: "mementra" },
         profiles: {
           gpt: { source: "user", model: "gpt-5.5" },
           router: {

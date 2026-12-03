@@ -11,8 +11,8 @@ export type PreviewArchitecture = "x64" | "arm64";
 
 const windowsRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const nativeRoot = join(windowsRoot, "native");
-const handlerRoot = join(nativeRoot, "Vellum.PreviewHandler");
-const fixtureRoot = join(nativeRoot, "fixtures", "vellum-bundle-contract");
+const handlerRoot = join(nativeRoot, "Mementra.PreviewHandler");
+const fixtureRoot = join(nativeRoot, "fixtures", "mementra-bundle-contract");
 const managedBuildToolsRoot = join(windowsRoot, ".build-tools");
 const vcpkgManifest = join(handlerRoot, "vcpkg.json");
 const vcpkgRepository = "https://github.com/microsoft/vcpkg.git";
@@ -38,17 +38,17 @@ export function resolveArchitectures(
 export function registrationMetadata(architecture: PreviewArchitecture) {
   return {
     architecture,
-    dll: "Vellum.PreviewHandler.dll",
-    extension: ".vellum",
+    dll: "Mementra.PreviewHandler.dll",
+    extension: ".mementra",
     isolation: { previewHost: "prevhost.exe", disableProcessIsolation: false },
     classes: {
       [previewClsid]: {
-        name: "Vellum Bundle Preview",
+        name: "Mementra Bundle Preview",
         appId: "{534A1E02-D58F-44F0-B58B-36CBED287C7C}",
         threadingModel: "Apartment",
       },
       [thumbnailClsid]: {
-        name: "Vellum Bundle Thumbnail",
+        name: "Mementra Bundle Thumbnail",
         threadingModel: "Apartment",
       },
     },
@@ -192,7 +192,7 @@ function testArchitectureSelection() {
     "/p:VcpkgManifestInstall=false",
   ]);
   const project = readFileSync(
-    join(handlerRoot, "Vellum.PreviewHandler.vcxproj"),
+    join(handlerRoot, "Mementra.PreviewHandler.vcxproj"),
     "utf8",
   );
   assert.match(
@@ -227,7 +227,7 @@ async function portableTest() {
     throw new Error("vcpkg is required for portable parser tests");
   }
   const triplet = `${process.arch}-${process.platform === "darwin" ? "osx" : "linux"}`;
-  const scratch = await mkdtemp(join(tmpdir(), "vellum-preview-test-"));
+  const scratch = await mkdtemp(join(tmpdir(), "mementra-preview-test-"));
   const installed = join(scratch, "vcpkg");
   try {
     await runNativeCommand([
@@ -245,7 +245,7 @@ async function portableTest() {
       "-Wextra",
       "-Werror",
       join(handlerRoot, "BundleReader.cpp"),
-      join(nativeRoot, "Vellum.PreviewHandler.Tests", "BundleReaderTests.cpp"),
+      join(nativeRoot, "Mementra.PreviewHandler.Tests", "BundleReaderTests.cpp"),
       `-I${handlerRoot}`,
       `-I${join(installed, triplet, "include")}`,
       `-L${join(installed, triplet, "lib")}`,
@@ -288,7 +288,7 @@ async function main() {
   )) {
     const platform = architecture === "arm64" ? "ARM64" : "x64";
     const triplet = `${architecture}-windows-static-md`;
-    const project = join(handlerRoot, "Vellum.PreviewHandler.vcxproj");
+    const project = join(handlerRoot, "Mementra.PreviewHandler.vcxproj");
     await runNativeCommand([
       vcpkg,
       "install",

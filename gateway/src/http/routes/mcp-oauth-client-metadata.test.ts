@@ -31,8 +31,8 @@ describe("MCP OAuth client metadata", () => {
       token_endpoint_auth_method: "none",
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],
-      client_name: "Vellum Assistant",
-      logo_uri: "https://www.vellum.ai/favicon.svg",
+      client_name: "Mementra Assistant",
+      logo_uri: "https://www.mementra.ai/favicon.svg",
     });
   });
 

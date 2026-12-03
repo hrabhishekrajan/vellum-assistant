@@ -163,21 +163,21 @@ describe("web_search tool", () => {
     expect(result.content).toContain("No web search API key configured");
   });
 
-  // ---- Provider vellum (managed, provider is the only axis) ---------------
+  // ---- Provider mementra (managed, provider is the only axis) ---------------
 
-  test("provider vellum with no mode routes to the platform proxy", async () => {
-    seedWebSearch(undefined, "vellum");
+  test("provider mementra with no mode routes to the platform proxy", async () => {
+    seedWebSearch(undefined, "mementra");
 
-    const result = await execute({ query: "vellum managed query" });
+    const result = await execute({ query: "mementra managed query" });
 
     expect(result.isError).toBe(false);
     expect(mockManagedSearchProxyCalls).toHaveLength(1);
     expect(mockManagedSearchProxyCalls[0].provider).toBe("brave");
   });
 
-  test("provider vellum routes managed even under a stale your-own mode", async () => {
+  test("provider mementra routes managed even under a stale your-own mode", async () => {
     // The provider choice wins over a leftover legacy mode key.
-    seedWebSearch("your-own", "vellum");
+    seedWebSearch("your-own", "mementra");
 
     const result = await execute({ query: "stale mode query" });
 
@@ -185,10 +185,10 @@ describe("web_search tool", () => {
     expect(mockManagedSearchProxyCalls).toHaveLength(1);
   });
 
-  test("provider vellum surfaces a 402 hard error and never falls back to BYOK keys", async () => {
-    // Billing rule: an explicit vellum choice must never silently reroute to
+  test("provider mementra surfaces a 402 hard error and never falls back to BYOK keys", async () => {
+    // Billing rule: an explicit mementra choice must never silently reroute to
     // a user's paid third-party key (and vice versa).
-    seedWebSearch(undefined, "vellum");
+    seedWebSearch(undefined, "mementra");
     mockPerplexitySecureKey = "pplx-should-not-be-used";
     mockManagedSearchProxyResult = {
       ok: false,
@@ -521,8 +521,8 @@ describe("web_search tool", () => {
 
   // ---- Managed Brave provider -------------------------------------------
 
-  test("provider vellum uses Brave proxy without BYOK provider keys", async () => {
-    seedWebSearch(undefined, "vellum");
+  test("provider mementra uses Brave proxy without BYOK provider keys", async () => {
+    seedWebSearch(undefined, "mementra");
     mockManagedSearchProxyResult = {
       ok: true,
       status: 200,
@@ -595,7 +595,7 @@ describe("web_search tool", () => {
 
     const directResult = await execute({ query: "same query" });
 
-    seedWebSearch(undefined, "vellum");
+    seedWebSearch(undefined, "mementra");
     mockBraveSecureKey = undefined;
     mockManagedSearchProxyResult = {
       ok: true,
@@ -613,8 +613,8 @@ describe("web_search tool", () => {
     );
   });
 
-  test("provider vellum passes abort signal to the platform proxy", async () => {
-    seedWebSearch(undefined, "vellum");
+  test("provider mementra passes abort signal to the platform proxy", async () => {
+    seedWebSearch(undefined, "mementra");
     const controller = new AbortController();
 
     await execute({ query: "abortable query" }, { signal: controller.signal });
@@ -623,8 +623,8 @@ describe("web_search tool", () => {
     expect(mockManagedSearchProxyCalls[0].signal).toBe(controller.signal);
   });
 
-  test("provider vellum maps insufficient balance to a managed usage error", async () => {
-    seedWebSearch(undefined, "vellum");
+  test("provider mementra maps insufficient balance to a managed usage error", async () => {
+    seedWebSearch(undefined, "mementra");
     mockManagedSearchProxyResult = {
       ok: false,
       kind: "platform-error",
@@ -642,8 +642,8 @@ describe("web_search tool", () => {
     expect(result.content).toContain("different web search provider");
   });
 
-  test("provider vellum maps proxied provider errors to a tool error", async () => {
-    seedWebSearch(undefined, "vellum");
+  test("provider mementra maps proxied provider errors to a tool error", async () => {
+    seedWebSearch(undefined, "mementra");
     mockManagedSearchProxyResult = {
       ok: true,
       status: 400,
@@ -659,8 +659,8 @@ describe("web_search tool", () => {
     );
   });
 
-  test("provider vellum returns a clear error when platform context is unavailable", async () => {
-    seedWebSearch(undefined, "vellum");
+  test("provider mementra returns a clear error when platform context is unavailable", async () => {
+    seedWebSearch(undefined, "mementra");
     mockManagedSearchProxyResult = {
       ok: false,
       kind: "unavailable",
@@ -671,7 +671,7 @@ describe("web_search tool", () => {
 
     expect(result.isError).toBe(true);
     expect(result.content).toContain("Managed search proxy is unavailable");
-    expect(result.content).toContain("Log in to Vellum");
+    expect(result.content).toContain("Log in to Mementra");
   });
 
   test("your-own mode keeps direct Brave BYOK behavior unchanged", async () => {
@@ -844,7 +844,7 @@ describe("web_search tool", () => {
     expect(result.isError).toBe(false);
     expect(capturedUrl).toContain("api.keenable.ai/v1/search/public");
     expect(capturedHeaders.get("x-api-key")).toBeNull();
-    expect(capturedHeaders.get("x-keenable-title")).toBe("Vellum Assistant");
+    expect(capturedHeaders.get("x-keenable-title")).toBe("Mementra Assistant");
     expect(result.content).toContain("Keenable Result 1");
     expect(result.content).toContain("https://example.com/keenable-1");
   });
@@ -1010,7 +1010,7 @@ describe("web_search tool", () => {
     expect(capturedBody.sources).toEqual(["web"]);
     expect(capturedBody.tbs).toBe("qdr:m");
     expect(capturedHeaders.get("authorization")).toBe("Bearer fc-test-key");
-    expect(capturedHeaders.get("x-client-source")).toBe("vellum-assistant");
+    expect(capturedHeaders.get("x-client-source")).toBe("mementra-assistant");
   });
 
   test("Firecrawl skips invalid freshness values", async () => {
@@ -1490,7 +1490,7 @@ describe("web_search tool", () => {
     expect(capturedInit?.method).toBe("GET");
     const headers = new Headers(capturedInit?.headers);
     expect(headers.get("x-api-key")).toBe("serply_test");
-    expect(headers.get("user-agent")).toBe("vellum-assistant");
+    expect(headers.get("user-agent")).toBe("mementra-assistant");
     expect(result.content).toContain("Serply Result");
     expect(result.content).toContain("Fresh from Serply");
     expect(result.activityMetadata?.webSearch?.provider).toBe("serply");

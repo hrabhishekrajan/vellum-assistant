@@ -4,7 +4,7 @@ import {
   resolveConfigDir,
   resolveLockfilePaths,
   type CliInvocation,
-} from "@vellumai/local-mode";
+} from "@mementra/local-mode";
 
 import type {
   ActiveBundleGateway,
@@ -15,7 +15,7 @@ import { denyAllPermissions } from "./permissions";
 /**
  * The lockfile-backed bundle host shared by both desktop shells: the active
  * local assistant's gateway and a guardian token for it, minted through the
- * `vellum` CLI.
+ * `mementra` CLI.
  */
 export const createBundleHostProvider = (
   resolveInvocation: () => Promise<CliInvocation>,

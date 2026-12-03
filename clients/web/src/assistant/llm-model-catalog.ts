@@ -1276,7 +1276,7 @@ export const MODELS_BY_PROVIDER = {
       supportsText: false,
     },
   ],
-  vellum: [
+  mementra: [
     {
       id: "qwen/qwen3-8b",
       displayName: "Qwen3 8B",
@@ -1284,7 +1284,7 @@ export const MODELS_BY_PROVIDER = {
       contextWindowTokens: 32_768,
       defaultContextWindowTokens: 32_768,
       maxOutputTokens: 32_768,
-      featureFlag: "vellum-hosted-inference",
+      featureFlag: "mementra-hosted-inference",
     },
   ],
   "openai-compatible": [],
@@ -1309,7 +1309,7 @@ export const DEFAULT_MODEL_BY_PROVIDER: Record<LlmProviderId, string> = {
   ionet: "meta-llama/Llama-3.3-70B-Instruct",
   poolside: "poolside/laguna-s-2.1",
   typesafe: "jev-latest",
-  vellum: "qwen/qwen3-8b",
+  mementra: "qwen/qwen3-8b",
   "openai-compatible": "",
 };
 
@@ -1320,8 +1320,8 @@ export const DEFAULT_MODEL_BY_PROVIDER: Record<LlmProviderId, string> = {
  */
 export const PROVIDER_DISPLAY_NAMES: Record<string, string> = {
   // Routing identities that cards and pickers render as providers.
-  // `vellum` is also the catalog owner of Vellum-hosted GPU models.
-  vellum: "Vellum",
+  // `mementra` is also the catalog owner of Mementra-hosted GPU models.
+  mementra: "Mementra",
   chatgpt: "ChatGPT Subscription",
   anthropic: "Anthropic",
   openai: "OpenAI",
@@ -1373,7 +1373,7 @@ export function vendorDisplayName(vendor: string): string {
 }
 
 /**
- * Whether each provider supports Vellum-managed (`platform`) auth.
+ * Whether each provider supports Mementra-managed (`platform`) auth.
  * Covers every provider in the daemon catalog so the connection
  * editor can filter the auth-type dropdown for providers like
  * Fireworks and OpenRouter that have no managed proxy route.
@@ -1397,43 +1397,43 @@ export const PROVIDER_SUPPORTS_PLATFORM_AUTH: Record<string, boolean> = {
   ionet: false,
   poolside: false,
   typesafe: true,
-  vellum: true,
+  mementra: true,
 };
 
 export const MANAGED_MODELS = MODELS_BY_PROVIDER.anthropic;
 
 /**
- * Providers the Vellum-managed entry can route to. Single source of truth for
+ * Providers the Mementra-managed entry can route to. Single source of truth for
  * the web (the settings-domain MANAGED_ROUTABLE_PROVIDERS set derives from
  * it); mirrors the daemon's managed-routable set in
  * assistant/src/providers/platform-proxy/constants.ts.
  */
-export const VELLUM_SERVED_PROVIDERS = [
+export const MEMENTRA_SERVED_PROVIDERS = [
   "anthropic",
   "openai",
   "gemini",
   "fireworks",
   "together",
   "typesafe",
-  "vellum",
+  "mementra",
 ] as const;
 
 /**
- * The Vellum entry's model list: the union of the managed-routable providers'
- * catalogs, deduplicated by id in VELLUM_SERVED_PROVIDERS order. Users pick
- * "Vellum" + a model; which upstream serves it is an implementation detail.
+ * The Mementra entry's model list: the union of the managed-routable providers'
+ * catalogs, deduplicated by id in MEMENTRA_SERVED_PROVIDERS order. Users pick
+ * "Mementra" + a model; which upstream serves it is an implementation detail.
  */
-const VELLUM_MODELS: readonly LlmCatalogModel[] = (() => {
+const MEMENTRA_MODELS: readonly LlmCatalogModel[] = (() => {
   const seenIds = new Set<string>();
   const seenLabels = new Set<string>();
   const union: LlmCatalogModel[] = [];
-  for (const provider of VELLUM_SERVED_PROVIDERS) {
+  for (const provider of MEMENTRA_SERVED_PROVIDERS) {
     for (const model of MODELS_BY_PROVIDER[provider]) {
       // Dedupe by display label as well as id: two upstreams can host the
       // same model under different ids (e.g. MiniMax M3 on Fireworks and
       // Together), and the provider-agnostic picker renders labels only —
       // duplicate labels would be indistinguishable options. First provider
-      // in VELLUM_SERVED_PROVIDERS order wins.
+      // in MEMENTRA_SERVED_PROVIDERS order wins.
       if (seenIds.has(model.id) || seenLabels.has(model.displayName)) {
         continue;
       }
@@ -1446,18 +1446,18 @@ const VELLUM_MODELS: readonly LlmCatalogModel[] = (() => {
 })();
 
 /**
- * The managed upstream that serves a model picked under the Vellum entry —
- * the first VELLUM_SERVED_PROVIDERS member whose catalog lists the id. Used
+ * The managed upstream that serves a model picked under the Mementra entry —
+ * the first MEMENTRA_SERVED_PROVIDERS member whose catalog lists the id. Used
  * at profile-save time to derive the wire-shape provider for
- * provider_connection: "vellum" profiles.
+ * provider_connection: "mementra" profiles.
  */
 /**
- * Decode a `<provider>/<model>` Vellum routing string (mirrors the daemon's
- * parseVellumModel): the prefix names the upstream, the remainder is the
+ * Decode a `<provider>/<model>` Mementra routing string (mirrors the daemon's
+ * parseMementraModel): the prefix names the upstream, the remainder is the
  * upstream's native model id. Null for anything else.
  */
-export function parseVellumRoutedModel(modelId: string): {
-  provider: (typeof VELLUM_SERVED_PROVIDERS)[number];
+export function parseMementraRoutedModel(modelId: string): {
+  provider: (typeof MEMENTRA_SERVED_PROVIDERS)[number];
   model: string;
 } | null {
   const slash = modelId.indexOf("/");
@@ -1465,19 +1465,19 @@ export function parseVellumRoutedModel(modelId: string): {
     return null;
   }
   const prefix = modelId.slice(0, slash);
-  const provider = VELLUM_SERVED_PROVIDERS.find((p) => p === prefix);
+  const provider = MEMENTRA_SERVED_PROVIDERS.find((p) => p === prefix);
   const model = modelId.slice(slash + 1);
   return provider && model ? { provider, model } : null;
 }
 
 export function getManagedUpstreamForModel(
   modelId: string,
-): (typeof VELLUM_SERVED_PROVIDERS)[number] | undefined {
-  const routed = parseVellumRoutedModel(modelId);
+): (typeof MEMENTRA_SERVED_PROVIDERS)[number] | undefined {
+  const routed = parseMementraRoutedModel(modelId);
   if (routed) {
     return routed.provider;
   }
-  return VELLUM_SERVED_PROVIDERS.find((provider) =>
+  return MEMENTRA_SERVED_PROVIDERS.find((provider) =>
     MODELS_BY_PROVIDER[provider].some((m) => m.id === modelId),
   );
 }
@@ -1496,7 +1496,7 @@ export const CODEX_SUBSCRIPTION_MODEL_IDS: ReadonlySet<string> = new Set([
   "gpt-5.5",
 ]);
 
-export const HOSTED_INFERENCE_CATALOG_FLAG = "vellum-hosted-inference";
+export const HOSTED_INFERENCE_CATALOG_FLAG = "mementra-hosted-inference";
 
 export function catalogEnabledFlags(args: {
   hostedInference?: boolean;
@@ -1566,8 +1566,8 @@ export function providerOffersTextGeneration(provider: string): boolean {
 export function getModelsForProvider(
   provider: string,
 ): readonly LlmCatalogModel[] {
-  if (provider === "vellum") {
-    return VELLUM_MODELS;
+  if (provider === "mementra") {
+    return MEMENTRA_MODELS;
   }
   // The "chatgpt" routing identity has no catalog of its own: it serves the
   // OpenAI catalog restricted to what the Codex subscription endpoint
@@ -1588,9 +1588,9 @@ export function getDefaultModelForProvider(
   if (provider === "chatgpt") {
     return "gpt-5.6-luna";
   }
-  // The Vellum picker serves the union of managed catalogs. The GPU
-  // catalog's defaultModel is not the Vellum connection default.
-  if (provider === "vellum") {
+  // The Mementra picker serves the union of managed catalogs. The GPU
+  // catalog's defaultModel is not the Mementra connection default.
+  if (provider === "mementra") {
     return undefined;
   }
   return DEFAULT_MODEL_BY_PROVIDER[provider as LlmProviderId];

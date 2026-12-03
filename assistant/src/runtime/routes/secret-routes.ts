@@ -77,14 +77,14 @@ const log = getLogger("runtime-http");
 const CES_READY_POLL_INTERVAL_MS = 500;
 const CES_READY_POLL_TIMEOUT_MS = 30_000;
 
-const WRITABLE_VELLUM_CREDENTIAL_FIELDS = [
+const WRITABLE_MEMENTRA_CREDENTIAL_FIELDS = [
   "assistant_api_key",
   "webhook_secret",
   "platform_base_url",
 ] as const;
 
-function isWritableVellumCredentialField(field: string): boolean {
-  return (WRITABLE_VELLUM_CREDENTIAL_FIELDS as readonly string[]).includes(
+function isWritableMementraCredentialField(field: string): boolean {
+  return (WRITABLE_MEMENTRA_CREDENTIAL_FIELDS as readonly string[]).includes(
     field,
   );
 }
@@ -359,10 +359,10 @@ async function handleAddSecret({ body }: RouteHandlerArgs) {
       const service = name.slice(0, colonIdx);
       const field = name.slice(colonIdx + 1);
 
-      if (service === "vellum") {
-        if (!isWritableVellumCredentialField(field)) {
+      if (service === "mementra") {
+        if (!isWritableMementraCredentialField(field)) {
           throw new BadRequestError(
-            `Unknown vellum credential: ${field}. Allowed fields: ${WRITABLE_VELLUM_CREDENTIAL_FIELDS.join(", ")}`,
+            `Unknown mementra credential: ${field}. Allowed fields: ${WRITABLE_MEMENTRA_CREDENTIAL_FIELDS.join(", ")}`,
           );
         }
         assertMetadataWritable();
@@ -601,8 +601,8 @@ async function handleDeleteSecret({ body }: RouteHandlerArgs) {
         );
       }
       const service = name.slice(0, colonIdx);
-      if (service === "vellum") {
-        throw new BadRequestError("Vellum credentials cannot be deleted");
+      if (service === "mementra") {
+        throw new BadRequestError("Mementra credentials cannot be deleted");
       }
       const field = name.slice(colonIdx + 1);
       assertMetadataWritable();

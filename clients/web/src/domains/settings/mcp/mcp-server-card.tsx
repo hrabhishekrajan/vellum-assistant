@@ -1,8 +1,8 @@
 import { MoreHorizontal, Settings, Trash2 } from "lucide-react";
 
-import { ActionMenu } from "@vellumai/design-library/components/action-menu";
-import { Button } from "@vellumai/design-library/components/button";
-import { Tag } from "@vellumai/design-library/components/tag";
+import { ActionMenu } from "@mementra/design-library/components/action-menu";
+import { Button } from "@mementra/design-library/components/button";
+import { Tag } from "@mementra/design-library/components/tag";
 
 import { useTranslation } from "@/i18n";
 

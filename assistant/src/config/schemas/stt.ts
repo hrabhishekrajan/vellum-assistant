@@ -18,7 +18,7 @@ export const VALID_STT_PROVIDERS = [
   "google-gemini",
   "openai-whisper",
   "xai",
-  "vellum",
+  "mementra",
 ] as const;
 
 /**
@@ -169,8 +169,8 @@ export { STT_ROLE_REQUIREMENTS, STT_ROLES, type SttRole };
 /**
  * Canonical STT service configuration.
  *
- * `provider` is the only axis: `"vellum"` transcribes through the platform,
- * billed to Vellum credits; any other provider uses the user's own API key.
+ * `provider` is the only axis: `"mementra"` transcribes through the platform,
+ * billed to Mementra credits; any other provider uses the user's own API key.
  */
 export const SttServiceSchema = z
   .object({

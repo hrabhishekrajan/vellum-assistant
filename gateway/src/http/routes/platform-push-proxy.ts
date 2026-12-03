@@ -35,7 +35,7 @@ export function createPlatformPushProxyHandler(credentials: CredentialCache) {
     const [platformBaseUrl, assistantApiKeyRaw, assistantId] =
       await Promise.all([
         getPlatformBaseUrl(credentials),
-        credentials.get(credentialKey("vellum", "assistant_api_key")),
+        credentials.get(credentialKey("mementra", "assistant_api_key")),
         resolvePlatformAssistantIdOrUndefined(),
       ]);
 
@@ -44,7 +44,7 @@ export function createPlatformPushProxyHandler(credentials: CredentialCache) {
     if (!platformBaseUrl || !assistantApiKey || !assistantId) {
       return errorResponse(
         "PLATFORM_UNAVAILABLE",
-        "This assistant is not registered with the Vellum platform, so push notifications are unavailable.",
+        "This assistant is not registered with the Mementra platform, so push notifications are unavailable.",
         503,
       );
     }
@@ -112,7 +112,7 @@ export function createPlatformPushProxyHandler(credentials: CredentialCache) {
       );
       return errorResponse(
         "PLATFORM_UNAVAILABLE",
-        "Could not reach the Vellum platform to register this device.",
+        "Could not reach the Mementra platform to register this device.",
         502,
       );
     }

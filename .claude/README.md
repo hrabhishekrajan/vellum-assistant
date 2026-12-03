@@ -4,21 +4,21 @@ This directory contains Claude Code slash commands, helper scripts, and document
 
 ## Shared Commands (claude-skills)
 
-Most commands, phases, and scripts are shared from the [`claude-skills`](https://github.com/vellum-ai/claude-skills) repo via symlinks. After cloning this repo, run:
+Most commands, phases, and scripts are shared from the [`claude-skills`](https://github.com/mementra-ai/claude-skills) repo via symlinks. After cloning this repo, run:
 
 ```bash
 path/to/claude-skills/setup
 ```
 
-This creates the command, phase-file, and utility-script symlinks. See the [claude-skills README](https://github.com/vellum-ai/claude-skills) for the full, current command reference.
+This creates the command, phase-file, and utility-script symlinks. See the [claude-skills README](https://github.com/mementra-ai/claude-skills) for the full, current command reference.
 
 Re-run `setup` after pulling updates to the claude-skills repo.
 
 ### Repo-local commands
 
-These commands are specific to vellum-assistant and live in `.claude/skills/<name>/` as local skill directories (NOT symlinks):
+These commands are specific to mementra-assistant and live in `.claude/skills/<name>/` as local skill directories (NOT symlinks):
 
-- **`/update`** — Pull latest from main, use `vellum ps/sleep/wake` to manage assistant/gateway lifecycle, rebuild/launch the macOS app (`.claude/skills/update/SKILL.md`)
+- **`/update`** — Pull latest from main, use `mementra ps/sleep/wake` to manage assistant/gateway lifecycle, rebuild/launch the macOS app (`.claude/skills/update/SKILL.md`)
 - **`/release`** — Cut a new release by triggering the GitHub Actions release workflow (`.claude/skills/release/SKILL.md`)
 - **`/add-mcp-integration`**: Add a vendor's remote MCP server to the bundled integrations catalog, from vetting its OAuth support to the PR (`.claude/skills/add-mcp-integration/SKILL.md`)
 
@@ -38,22 +38,22 @@ Creates and removes isolated git worktrees for parallel development. Used by `/s
 .claude/worktree list
 ```
 
-### `scripts/vellum-runtime-tunnel.sh` — SSH tunnel for remote runtime access
+### `scripts/mementra-runtime-tunnel.sh` — SSH tunnel for remote runtime access
 
-Forwards a local TCP port to a remote Vellum runtime HTTP server via SSH. Use this when running the web app in local mode against a remote assistant.
+Forwards a local TCP port to a remote Mementra runtime HTTP server via SSH. Use this when running the web app in local mode against a remote assistant.
 
 ```bash
 # Start a tunnel to a remote host
-scripts/vellum-runtime-tunnel.sh start user@remote-host
+scripts/mementra-runtime-tunnel.sh start user@remote-host
 
 # Check tunnel status
-scripts/vellum-runtime-tunnel.sh status
+scripts/mementra-runtime-tunnel.sh status
 
 # Print env vars for web local mode
-scripts/vellum-runtime-tunnel.sh print-env
+scripts/mementra-runtime-tunnel.sh print-env
 
 # Stop the tunnel
-scripts/vellum-runtime-tunnel.sh stop
+scripts/mementra-runtime-tunnel.sh stop
 ```
 
 Options: `--local-port PORT` and `--remote-port PORT` (both default to 7821).
@@ -64,7 +64,7 @@ Options: `--local-port PORT` and `--remote-port PORT` (both default to 7821).
 
 ```bash
 # Clone claude-skills alongside this repo (if not already done)
-git clone git@github.com:vellum-ai/claude-skills.git
+git clone git@github.com:mementra-ai/claude-skills.git
 
 # Create symlinks
 path/to/claude-skills/setup

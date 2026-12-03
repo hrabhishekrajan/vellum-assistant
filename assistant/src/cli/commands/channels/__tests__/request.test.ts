@@ -29,7 +29,7 @@ mock.module("../../../../runtime/routes/oauth-commands-routes.js", () => ({
   },
 }));
 
-import { botProviderForChannel } from "@vellumai/service-contracts/channels";
+import { botProviderForChannel } from "@mementra/service-contracts/channels";
 import type { Command } from "commander";
 
 import { runCliCommand } from "../../__tests__/cli-test-harness.js";
@@ -76,7 +76,7 @@ describe("channel to bot provider", () => {
 
   test("a channel without a bot credential resolves to nothing", () => {
     expect(botProviderForChannel("phone")).toBeUndefined();
-    expect(botProviderForChannel("vellum")).toBeUndefined();
+    expect(botProviderForChannel("mementra")).toBeUndefined();
     expect(botProviderForChannel("not-a-channel")).toBeUndefined();
   });
 

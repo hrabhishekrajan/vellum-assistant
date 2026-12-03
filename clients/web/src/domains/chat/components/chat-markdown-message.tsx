@@ -1,6 +1,6 @@
 /**
  * Chat-domain MarkdownMessage that composes the design-library primitive
- * with OAuth-aware link handling, vellum:// file link support, and inline
+ * with OAuth-aware link handling, mementra:// file link support, and inline
  * media for external URLs, message attachments, and workspace files.
  */
 
@@ -19,7 +19,7 @@ import {
   MarkdownMessage,
   type MarkdownMessageProps,
   textLinkVariants,
-} from "@vellumai/design-library";
+} from "@mementra/design-library";
 import type { DisplayAttachment } from "@/types/attachment-types";
 import { useAttachmentObjectUrl } from "@/domains/chat/components/chat-attachments/use-attachment-object-url";
 import { useAttachmentPreview } from "@/domains/chat/components/chat-attachments/use-attachment-preview";
@@ -43,7 +43,7 @@ import { rehypeStreamWordFade } from "@/domains/chat/utils/rehype-stream-word-fa
 import { rehypeWorkspacePath } from "@/domains/chat/utils/rehype-workspace-path";
 import { classifyMarkdownHref } from "@/domains/chat/utils/local-file-links";
 import {
-  toVellumWorkspaceHref,
+  toMementraWorkspaceHref,
   WORKSPACE_PATH_TAG,
 } from "@/utils/workspace-path-links";
 import { AppPathLink } from "@/domains/chat/components/app-path-link";
@@ -54,22 +54,22 @@ import { resolveLocalFileTarget } from "@/domains/chat/components/local-file/loc
 import { toggleLocalFile } from "@/components/local-file/open-local-file";
 import { useTranslation } from "@/i18n";
 
-/** Returns true when `href` is a known `vellum://` attachment link. */
-export function isVellumLink(href: string | undefined): boolean {
+/** Returns true when `href` is a known `mementra://` attachment link. */
+export function isMementraLink(href: string | undefined): boolean {
   return (
     href != null &&
-    (href.startsWith("vellum://workspace/") ||
-      href.startsWith("vellum://host/"))
+    (href.startsWith("mementra://workspace/") ||
+      href.startsWith("mementra://host/"))
   );
 }
 
 /**
  * Extends react-markdown's default URL sanitization to allow known
- * `vellum://workspace/` and `vellum://host/` attachment URIs. Other
- * `vellum://` shapes are rejected to limit protocol-handler attack surface.
+ * `mementra://workspace/` and `mementra://host/` attachment URIs. Other
+ * `mementra://` shapes are rejected to limit protocol-handler attack surface.
  */
-function vellumUrlTransform(url: string): string {
-  if (isVellumLink(url)) {
+function mementraUrlTransform(url: string): string {
+  if (isMementraLink(url)) {
     return url;
   }
   return defaultUrlTransform(url);
@@ -171,7 +171,7 @@ function decodeBasename(raw: string): string {
 }
 
 /**
- * The message attachment a `vellum://` image src names, when that attachment
+ * The message attachment a `mementra://` image src names, when that attachment
  * holds image bytes. The attachment's own blob is the closest copy of what the
  * assistant produced, and it carries the transcript's zoom-to-preview modal.
  *
@@ -254,18 +254,18 @@ export interface ChatMarkdownMessageProps extends Omit<
 > {
   /**
    * Fallback for file links the document drawer cannot open: a reference with
-   * no assistant to read it through, or a `vellum://host/` link with no
+   * no assistant to read it through, or a `mementra://host/` link with no
    * workspace route to its bytes. Everything else opens in the drawer, so this
-   * is not called for it. Receives the full `vellum://` href (e.g.
-   * `vellum://workspace/scratch/report.pdf`, converted from an absolute or
+   * is not called for it. Receives the full `mementra://` href (e.g.
+   * `mementra://workspace/scratch/report.pdf`, converted from an absolute or
    * relative workspace path when the markdown used one) and the visible link
    * text (e.g. `report.pdf`).
    *
    * Pass a stable reference (useCallback) to avoid rebuilding the markdown
    * component tree on every render.
    */
-  onVellumLinkClick?: (href: string, linkText: string) => void;
-  /** Message attachments used to resolve `vellum://` image URLs. */
+  onMementraLinkClick?: (href: string, linkText: string) => void;
+  /** Message attachments used to resolve `mementra://` image URLs. */
   attachments?: DisplayAttachment[];
   /** Active assistant ID for fetching attachment content from the daemon. */
   assistantId?: string | null;
@@ -294,10 +294,10 @@ export interface ChatMarkdownMessageProps extends Omit<
   /**
    * Resolve inline code spans that hold a workspace file path into file links
    * (see `rehypeWorkspacePath`). The resolved link behaves exactly like an
-   * explicit `vellum://` link: a click opens the file in the document drawer,
-   * and falls back to `onVellumLinkClick` for the references the drawer cannot
+   * explicit `mementra://` link: a click opens the file in the document drawer,
+   * and falls back to `onMementraLinkClick` for the references the drawer cannot
    * reach. That fallback is also what enables the affordance, so this needs
-   * `onVellumLinkClick` to have any effect.
+   * `onMementraLinkClick` to have any effect.
    *
    * Enable only for assistant-authored content. The affordance is a claim
    * that the assistant is referring to a file it worked with; a path the user
@@ -311,7 +311,7 @@ export const ChatMarkdownMessage = memo(function ChatMarkdownMessage({
   className,
   hardLineBreaks,
   incremental,
-  onVellumLinkClick,
+  onMementraLinkClick,
   attachments,
   assistantId,
   fileLinkLabels = "action",
@@ -337,9 +337,9 @@ export const ChatMarkdownMessage = memo(function ChatMarkdownMessage({
         toggleLocalFile(workspacePath, filename, assistantId);
         return;
       }
-      onVellumLinkClick?.(href, linkText);
+      onMementraLinkClick?.(href, linkText);
     },
-    [assistantId, onVellumLinkClick],
+    [assistantId, onMementraLinkClick],
   );
 
   const linkComponent = useCallback(
@@ -347,8 +347,8 @@ export const ChatMarkdownMessage = memo(function ChatMarkdownMessage({
       href,
       children,
     }: Pick<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "children">) => {
-      if (href != null && isVellumLink(href)) {
-        // A `vellum://host/` link has no workspace route to its bytes, so it
+      if (href != null && isMementraLink(href)) {
+        // A `mementra://host/` link has no workspace route to its bytes, so it
         // resolves to a null path and only the modal can act on it.
         const { workspacePath } = resolveLocalFileTarget(href);
         // The drawer opens every file type now, so it is where a click on a
@@ -363,8 +363,8 @@ export const ChatMarkdownMessage = memo(function ChatMarkdownMessage({
             assistantId={assistantId ?? undefined}
             labelMode={fileLinkLabels}
             onOpenFileOptions={
-              onVellumLinkClick && !drawerCanOpen
-                ? () => onVellumLinkClick(href, markdownChildrenText(children))
+              onMementraLinkClick && !drawerCanOpen
+                ? () => onMementraLinkClick(href, markdownChildrenText(children))
                 : undefined
             }
           >
@@ -386,10 +386,10 @@ export const ChatMarkdownMessage = memo(function ChatMarkdownMessage({
             assistantId={assistantId ?? undefined}
             labelMode={fileLinkLabels}
             onOpenFileOptions={
-              onVellumLinkClick && workspacePath !== null && !assistantId
+              onMementraLinkClick && workspacePath !== null && !assistantId
                 ? () =>
-                    onVellumLinkClick(
-                      toVellumWorkspaceHref(workspacePath),
+                    onMementraLinkClick(
+                      toMementraWorkspaceHref(workspacePath),
                       markdownChildrenText(children),
                     )
                 : undefined
@@ -402,7 +402,7 @@ export const ChatMarkdownMessage = memo(function ChatMarkdownMessage({
 
       return <OAuthAwareLink href={href}>{children}</OAuthAwareLink>;
     },
-    [onVellumLinkClick, assistantId, fileLinkLabels],
+    [onMementraLinkClick, assistantId, fileLinkLabels],
   );
 
   const extraRehypePlugins = useMemo(
@@ -418,7 +418,7 @@ export const ChatMarkdownMessage = memo(function ChatMarkdownMessage({
       // Only worth running when a click handler exists to receive the
       // resolved path — without one the upgraded span renders as plain code
       // anyway.
-      ...(workspacePathLinks && onVellumLinkClick
+      ...(workspacePathLinks && onMementraLinkClick
         ? [rehypeWorkspacePath as import("unified").Pluggable]
         : []),
       ...(streamWordFade
@@ -434,7 +434,7 @@ export const ChatMarkdownMessage = memo(function ChatMarkdownMessage({
       redactedCredentialChips,
       streamWordFade,
       workspacePathLinks,
-      onVellumLinkClick,
+      onMementraLinkClick,
     ],
   );
 
@@ -451,7 +451,7 @@ export const ChatMarkdownMessage = memo(function ChatMarkdownMessage({
           />
         );
 
-        if (isVellumLink(src)) {
+        if (isMementraLink(src)) {
           const attachment = matchingImageAttachment(src, attachments);
           if (attachment) {
             return (
@@ -507,17 +507,17 @@ export const ChatMarkdownMessage = memo(function ChatMarkdownMessage({
         <WorkspacePathLink
           {...props}
           assistantId={assistantId}
-          onOpen={onVellumLinkClick ? handleWorkspacePathOpen : undefined}
+          onOpen={onMementraLinkClick ? handleWorkspacePathOpen : undefined}
         />
       ),
     }),
-    [assistantId, onVellumLinkClick, handleWorkspacePathOpen],
+    [assistantId, onMementraLinkClick, handleWorkspacePathOpen],
   );
 
   // Tags are registered together: each is only ever emitted by its own
   // rehype plugin, so a tag whose plugin didn't run never appears in the tree.
   const hasExtraComponents =
-    redactedCredentialChips || (workspacePathLinks && onVellumLinkClick);
+    redactedCredentialChips || (workspacePathLinks && onMementraLinkClick);
 
   return (
     <>
@@ -528,7 +528,7 @@ export const ChatMarkdownMessage = memo(function ChatMarkdownMessage({
         incremental={incremental}
         linkComponent={linkComponent}
         imageComponent={imageComponent}
-        urlTransform={vellumUrlTransform}
+        urlTransform={mementraUrlTransform}
         extraRehypePlugins={extraRehypePlugins}
         extraComponents={hasExtraComponents ? extraComponents : undefined}
       />

@@ -17,9 +17,9 @@ describe("parseLockfile", () => {
         {
           assistantId: "asst_1",
           name: "Alice",
-          cloud: "vellum",
+          cloud: "mementra",
           runtimeUrl: "http://127.0.0.1:7777",
-          species: "vellum",
+          species: "mementra",
           hatchedAt: "2026-01-01T00:00:00.000Z",
           organizationId: "org_1",
           platformAssistantId: "platform-assistant-1",
@@ -38,7 +38,7 @@ describe("parseLockfile", () => {
     const raw = {
       activeAssistant: null,
       assistants: [
-        { assistantId: "asst_1", cloud: "vellum", runtimeUrl: "https://x" },
+        { assistantId: "asst_1", cloud: "mementra", runtimeUrl: "https://x" },
       ],
     };
 
@@ -46,7 +46,7 @@ describe("parseLockfile", () => {
     expect(parsed.assistants).toHaveLength(1);
     expect(parsed.assistants[0]).toEqual({
       assistantId: "asst_1",
-      cloud: "vellum",
+      cloud: "mementra",
       runtimeUrl: "https://x",
     });
   });
@@ -175,15 +175,15 @@ describe("parseLockfile", () => {
     // requests without guessing; local entries simply omit it.
     const raw = {
       assistants: [
-        { assistantId: "asst_1", cloud: "vellum", organizationId: "org_1" },
-        { assistantId: "asst_2", cloud: "vellum", organizationId: 7 }, // mistyped
+        { assistantId: "asst_1", cloud: "mementra", organizationId: "org_1" },
+        { assistantId: "asst_2", cloud: "mementra", organizationId: 7 }, // mistyped
         { assistantId: "asst_3", cloud: "local" }, // local, no org
       ],
       activeAssistant: null,
     };
     expect(parseLockfile(raw).assistants).toEqual([
-      { assistantId: "asst_1", cloud: "vellum", organizationId: "org_1" },
-      { assistantId: "asst_2", cloud: "vellum" },
+      { assistantId: "asst_1", cloud: "mementra", organizationId: "org_1" },
+      { assistantId: "asst_2", cloud: "mementra" },
       { assistantId: "asst_3", cloud: "local" },
     ]);
   });
@@ -244,7 +244,7 @@ describe("parseLockfile", () => {
             gatewayPort: 7777,
             daemonPort: 7778,
             runtimeVersion: "v0.8.13",
-            runtimeInstallDir: "/tmp/vellum/runtime/0.8.13",
+            runtimeInstallDir: "/tmp/mementra/runtime/0.8.13",
           },
         },
       ],
@@ -254,7 +254,7 @@ describe("parseLockfile", () => {
       gatewayPort: 7777,
       daemonPort: 7778,
       runtimeVersion: "v0.8.13",
-      runtimeInstallDir: "/tmp/vellum/runtime/0.8.13",
+      runtimeInstallDir: "/tmp/mementra/runtime/0.8.13",
     });
   });
 
@@ -269,7 +269,7 @@ describe("parseLockfile", () => {
             gatewayPort: 7777,
             daemonPort: 7778,
             runtimeVersion: "v0.8.13",
-            runtimeInstallDir: "/tmp/vellum/runtime/0.8.13",
+            runtimeInstallDir: "/tmp/mementra/runtime/0.8.13",
             qdrantPort: 7779,
             cesPort: 7780,
             signingKey: "hunter2",
@@ -283,7 +283,7 @@ describe("parseLockfile", () => {
       gatewayPort: 7777,
       daemonPort: 7778,
       runtimeVersion: "v0.8.13",
-      runtimeInstallDir: "/tmp/vellum/runtime/0.8.13",
+      runtimeInstallDir: "/tmp/mementra/runtime/0.8.13",
     });
   });
 
@@ -314,20 +314,20 @@ describe("parseLockfile", () => {
   test("prefers an explicit cloud over legacy remote markers", () => {
     const raw = {
       assistants: [
-        { assistantId: "a", cloud: "vellum", project: "stale-proj" },
+        { assistantId: "a", cloud: "mementra", project: "stale-proj" },
       ],
       activeAssistant: null,
     };
     expect(parseLockfile(raw).assistants).toEqual([
-      { assistantId: "a", cloud: "vellum" },
+      { assistantId: "a", cloud: "mementra" },
     ]);
   });
 });
 
 describe("resolveCloud", () => {
   test("prefers an explicit cloud", () => {
-    expect(resolveCloud({ cloud: "vellum", project: "p", sshUser: "u" })).toBe(
-      "vellum",
+    expect(resolveCloud({ cloud: "mementra", project: "p", sshUser: "u" })).toBe(
+      "mementra",
     );
   });
 
@@ -362,7 +362,7 @@ describe("taxonomy", () => {
       "local",
       "docker",
       "apple-container",
-      "vellum",
+      "mementra",
       "gcp",
       "aws",
       "custom",

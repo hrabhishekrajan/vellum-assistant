@@ -3,11 +3,11 @@ import { ipcRenderer, webUtils } from "electron";
 import type {
   BridgeCapabilityRegistry,
   CapabilityModule,
-} from "@vellumai/electron-desktop/capability-registry";
-import { createFileOpenPreloadBridge } from "@vellumai/electron-desktop/file-open-preload";
-import type { VellumBridge } from "@vellumai/ipc-contract";
+} from "@mementra/electron-desktop/capability-registry";
+import { createFileOpenPreloadBridge } from "@mementra/electron-desktop/file-open-preload";
+import type { MementraBridge } from "@mementra/ipc-contract";
 
-const module: CapabilityModule<BridgeCapabilityRegistry<VellumBridge>> = {
+const module: CapabilityModule<BridgeCapabilityRegistry<MementraBridge>> = {
   id: "paths",
   install: (registry) => {
     const bridge = createFileOpenPreloadBridge({ ipcRenderer, webUtils });

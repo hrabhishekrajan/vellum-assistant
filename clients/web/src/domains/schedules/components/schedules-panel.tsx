@@ -4,10 +4,10 @@ import type { ReactNode } from "react";
 import { PageEmptyState } from "@/components/page-empty-state";
 import { useTranslation } from "@/i18n";
 import { ScheduleRow } from "@/domains/schedules/components/schedule-row";
-import { Button } from "@vellumai/design-library";
-import { Collapsible } from "@vellumai/design-library/components/collapsible";
-import { Notice } from "@vellumai/design-library/components/notice";
-import { Skeleton } from "@vellumai/design-library/components/skeleton";
+import { Button } from "@mementra/design-library";
+import { Collapsible } from "@mementra/design-library/components/collapsible";
+import { Notice } from "@mementra/design-library/components/notice";
+import { Skeleton } from "@mementra/design-library/components/skeleton";
 
 import type { Schedule } from "@/domains/settings/types/schedules";
 import type { ScheduleRowUsage } from "@/domains/settings/utils/schedule-formatters";

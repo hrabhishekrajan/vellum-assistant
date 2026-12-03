@@ -25,7 +25,7 @@ tester.run("cli/no-daemon-internals", rule, {
       code: `
         import { writeFileSync } from "node:fs";
         import { Command } from "commander";
-        import { something } from "@vellumai/service-contracts";
+        import { something } from "@mementra/service-contracts";
       `,
     },
     // The IPC client and socket path (src/ipc) are shared leaf transport.
@@ -102,7 +102,7 @@ tester.run("cli/no-daemon-internals", rule, {
     // Hoisting the platform client.
     {
       filename: NESTED,
-      code: `import { VellumPlatformClient } from "../../../platform/client.js";`,
+      code: `import { MementraPlatformClient } from "../../../platform/client.js";`,
       errors: [{ messageId: "hoistedDaemonImport" }],
     },
     // A non-leaf module under providers/ is daemon-internal (only util/ etc.

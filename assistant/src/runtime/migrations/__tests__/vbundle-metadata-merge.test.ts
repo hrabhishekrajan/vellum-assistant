@@ -2,17 +2,17 @@
  * Unit tests for the credential metadata merge helper used by the bundle
  * importers. Covers the behaviour the two importers rely on:
  *
- * - Bundle without vellum + target with vellum → target's vellum entries
- *   survive and the bundle's non-vellum entries are kept.
- * - Bundle with mixed user services → non-vellum entries import, any
- *   rogue vellum entries in the bundle are dropped.
+ * - Bundle without mementra + target with mementra → target's mementra entries
+ *   survive and the bundle's non-mementra entries are kept.
+ * - Bundle with mixed user services → non-mementra entries import, any
+ *   rogue mementra entries in the bundle are dropped.
  * - Live metadata empty / missing → bundle lands as-is.
  * - Malformed inputs → no corruption (bundle returned verbatim).
  */
 
 import { describe, expect, test } from "bun:test";
 
-import { mergeMetadataPreservingVellum } from "../vbundle-metadata-merge.js";
+import { mergeMetadataPreservingMementra } from "../vbundle-metadata-merge.js";
 
 interface Record {
   credentialId: string;
@@ -58,41 +58,41 @@ function keys(records: Record[]): Set<string> {
   return new Set(records.map(asKey));
 }
 
-const VELLUM_FIELDS = [
+const MEMENTRA_FIELDS = [
   "platform_base_url",
   "assistant_api_key",
   "platform_assistant_id",
   "webhook_secret",
 ] as const;
 
-function vellumRecords(): Record[] {
-  return VELLUM_FIELDS.map((field) =>
-    record({ service: "vellum", field, credentialId: `target-${field}` }),
+function mementraRecords(): Record[] {
+  return MEMENTRA_FIELDS.map((field) =>
+    record({ service: "mementra", field, credentialId: `target-${field}` }),
   );
 }
 
-describe("mergeMetadataPreservingVellum", () => {
-  test("preserves all four target vellum:* entries when bundle has none", () => {
-    const target = vellumRecords();
+describe("mergeMetadataPreservingMementra", () => {
+  test("preserves all four target mementra:* entries when bundle has none", () => {
+    const target = mementraRecords();
     const bundle = [
       record({ service: "telegram", field: "bot_token" }),
       record({ service: "slack_channel", field: "app_token" }),
     ];
 
     const merged = parse(
-      mergeMetadataPreservingVellum(file(bundle), file(target)),
+      mergeMetadataPreservingMementra(file(bundle), file(target)),
     );
 
     const mergedKeys = keys(merged.credentials);
-    for (const field of VELLUM_FIELDS) {
-      expect(mergedKeys.has(`vellum:${field}`)).toBe(true);
+    for (const field of MEMENTRA_FIELDS) {
+      expect(mergedKeys.has(`mementra:${field}`)).toBe(true);
     }
     expect(mergedKeys.has("telegram:bot_token")).toBe(true);
     expect(mergedKeys.has("slack_channel:app_token")).toBe(true);
   });
 
-  test("bundle non-vellum entries still import alongside preserved vellum entries", () => {
-    const target = vellumRecords();
+  test("bundle non-mementra entries still import alongside preserved mementra entries", () => {
+    const target = mementraRecords();
     const bundle = [
       record({ service: "telegram", field: "bot_token" }),
       record({ service: "telegram", field: "webhook_secret" }),
@@ -100,34 +100,34 @@ describe("mergeMetadataPreservingVellum", () => {
     ];
 
     const merged = parse(
-      mergeMetadataPreservingVellum(file(bundle), file(target)),
+      mergeMetadataPreservingMementra(file(bundle), file(target)),
     );
 
-    // 4 vellum + 3 user = 7 total.
+    // 4 mementra + 3 user = 7 total.
     expect(merged.credentials.length).toBe(7);
     expect(keys(merged.credentials).size).toBe(7);
 
-    // Target's credentialIds for vellum are preserved (not the bundle's).
+    // Target's credentialIds for mementra are preserved (not the bundle's).
     for (const r of merged.credentials) {
-      if (r.service === "vellum") {
+      if (r.service === "mementra") {
         expect(r.credentialId.startsWith("target-")).toBe(true);
       }
     }
   });
 
-  test("drops bundle vellum:* entries and preserves target's identity", () => {
-    const target = vellumRecords();
-    // Bundle carries conflicting vellum entries — should be dropped even
+  test("drops bundle mementra:* entries and preserves target's identity", () => {
+    const target = mementraRecords();
+    // Bundle carries conflicting mementra entries — should be dropped even
     // though the source would normally be filtered before this helper is
     // called.
     const bundle = [
       record({
-        service: "vellum",
+        service: "mementra",
         field: "assistant_api_key",
         credentialId: "source-rogue",
       }),
       record({
-        service: "vellum",
+        service: "mementra",
         field: "platform_base_url",
         credentialId: "source-rogue-url",
       }),
@@ -135,14 +135,14 @@ describe("mergeMetadataPreservingVellum", () => {
     ];
 
     const merged = parse(
-      mergeMetadataPreservingVellum(file(bundle), file(target)),
+      mergeMetadataPreservingMementra(file(bundle), file(target)),
     );
 
-    const vellumRecordsOut = merged.credentials.filter(
-      (r) => r.service === "vellum",
+    const mementraRecordsOut = merged.credentials.filter(
+      (r) => r.service === "mementra",
     );
-    expect(vellumRecordsOut.length).toBe(4);
-    for (const r of vellumRecordsOut) {
+    expect(mementraRecordsOut.length).toBe(4);
+    for (const r of mementraRecordsOut) {
       expect(r.credentialId.startsWith("target-")).toBe(true);
     }
     // Telegram entry still imports.
@@ -153,24 +153,24 @@ describe("mergeMetadataPreservingVellum", () => {
     ).toBe(true);
   });
 
-  test("no live metadata → bundle passes through unchanged (no vellum in bundle)", () => {
+  test("no live metadata → bundle passes through unchanged (no mementra in bundle)", () => {
     const bundle = [
       record({ service: "telegram", field: "bot_token" }),
       record({ service: "slack_channel", field: "app_token" }),
     ];
-    const merged = parse(mergeMetadataPreservingVellum(file(bundle), null));
+    const merged = parse(mergeMetadataPreservingMementra(file(bundle), null));
     expect(keys(merged.credentials)).toEqual(
       new Set(["telegram:bot_token", "slack_channel:app_token"]),
     );
   });
 
-  test("no live metadata still strips bundle vellum:* entries", () => {
+  test("no live metadata still strips bundle mementra:* entries", () => {
     const bundle = [
-      record({ service: "vellum", field: "assistant_api_key" }),
+      record({ service: "mementra", field: "assistant_api_key" }),
       record({ service: "telegram", field: "bot_token" }),
     ];
-    const merged = parse(mergeMetadataPreservingVellum(file(bundle), null));
-    // Bundle's vellum entry is always filtered.
+    const merged = parse(mergeMetadataPreservingMementra(file(bundle), null));
+    // Bundle's mementra entry is always filtered.
     expect(merged.credentials.length).toBe(1);
     expect(merged.credentials[0]?.service).toBe("telegram");
   });
@@ -178,27 +178,27 @@ describe("mergeMetadataPreservingVellum", () => {
   test("preserves bundle version field verbatim", () => {
     const bundle = file([record({ service: "telegram", field: "bot_token" })]);
     const merged = JSON.parse(
-      mergeMetadataPreservingVellum(bundle, file(vellumRecords())),
+      mergeMetadataPreservingMementra(bundle, file(mementraRecords())),
     );
     expect(merged.version).toBe(5);
   });
 
   test("malformed bundle JSON → returned unchanged (never corrupt the file)", () => {
     const bad = "{not valid json";
-    const live = file(vellumRecords());
-    const result = mergeMetadataPreservingVellum(bad, live);
+    const live = file(mementraRecords());
+    const result = mergeMetadataPreservingMementra(bad, live);
     expect(result).toBe(bad);
   });
 
   test("malformed live JSON → bundle returned as merged output without preservation", () => {
     const bundle = file([record({ service: "telegram", field: "bot_token" })]);
-    const merged = parse(mergeMetadataPreservingVellum(bundle, "{bad"));
+    const merged = parse(mergeMetadataPreservingMementra(bundle, "{bad"));
     expect(keys(merged.credentials)).toEqual(new Set(["telegram:bot_token"]));
   });
 
-  test("live metadata with extra non-vellum entries does NOT smuggle them in", () => {
+  test("live metadata with extra non-mementra entries does NOT smuggle them in", () => {
     const live = file([
-      ...vellumRecords(),
+      ...mementraRecords(),
       record({ service: "telegram", field: "bot_token" }),
       record({ service: "notion", field: "api_key" }),
     ]);
@@ -206,16 +206,16 @@ describe("mergeMetadataPreservingVellum", () => {
       record({ service: "slack_channel", field: "app_token" }),
     ]);
 
-    const merged = parse(mergeMetadataPreservingVellum(bundle, live));
+    const merged = parse(mergeMetadataPreservingMementra(bundle, live));
 
-    // Only bundle's non-vellum + target's vellum. Target's user entries
+    // Only bundle's non-mementra + target's mementra. Target's user entries
     // must NOT carry over (they belong to source-style flows, handled by
     // the bundle).
     expect(keys(merged.credentials).has("slack_channel:app_token")).toBe(true);
     expect(keys(merged.credentials).has("telegram:bot_token")).toBe(false);
     expect(keys(merged.credentials).has("notion:api_key")).toBe(false);
-    for (const field of VELLUM_FIELDS) {
-      expect(keys(merged.credentials).has(`vellum:${field}`)).toBe(true);
+    for (const field of MEMENTRA_FIELDS) {
+      expect(keys(merged.credentials).has(`mementra:${field}`)).toBe(true);
     }
   });
 });

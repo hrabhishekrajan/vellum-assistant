@@ -2,9 +2,9 @@ import { HostingOptionsCloudHostingContent } from "@/app/docs/_components/hostin
 import { createMetadata } from "@/lib/metadata";
 
 export const metadata = createMetadata({
-  title: "Cloud hosting - Vellum Docs",
+  title: "Cloud hosting - Mementra Docs",
   description:
-    "Run your assistant on Vellum Cloud: always-on, sandboxed per account, reachable from web, desktop, voice, and chat channels.",
+    "Run your assistant on Mementra Cloud: always-on, sandboxed per account, reachable from web, desktop, voice, and chat channels.",
   path: "/docs/hosting-options/cloud-hosting",
 });
 

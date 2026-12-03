@@ -80,25 +80,25 @@ afterAll(() => {
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
-describe("vellum clean --help", () => {
+describe("mementra clean --help", () => {
   test("prints usage and exits 0", async () => {
-    process.argv = ["bun", "vellum", "clean", "--help"];
+    process.argv = ["bun", "mementra", "clean", "--help"];
     await expect(clean()).rejects.toThrow("process.exit(0)");
     const output = consoleLogSpy.mock.calls.flat().join("\n");
-    expect(output).toContain("Usage: vellum clean");
+    expect(output).toContain("Usage: mementra clean");
     expect(output).toContain("orphaned");
   });
 
   test("-h is accepted as an alias for --help", async () => {
-    process.argv = ["bun", "vellum", "clean", "-h"];
+    process.argv = ["bun", "mementra", "clean", "-h"];
     await expect(clean()).rejects.toThrow("process.exit(0)");
   });
 });
 
-describe("vellum clean — no orphans", () => {
+describe("mementra clean — no orphans", () => {
   test("prints nothing-to-do message when no orphans are found", async () => {
     detectOrphansMock.mockResolvedValueOnce([]);
-    process.argv = ["bun", "vellum", "clean"];
+    process.argv = ["bun", "mementra", "clean"];
     await clean();
     const output = consoleLogSpy.mock.calls.flat().join("\n");
     expect(output).toContain("No orphaned processes found.");
@@ -106,11 +106,11 @@ describe("vellum clean — no orphans", () => {
   });
 });
 
-describe("vellum clean — single orphan", () => {
+describe("mementra clean — single orphan", () => {
   test("kills the orphan and prints singular 'process'", async () => {
     detectOrphansMock.mockResolvedValueOnce([makeOrphan("assistant", "12345")]);
     stopProcessMock.mockResolvedValueOnce(true);
-    process.argv = ["bun", "vellum", "clean"];
+    process.argv = ["bun", "mementra", "clean"];
     await clean();
 
     expect(stopProcessMock).toHaveBeenCalledTimes(1);
@@ -129,7 +129,7 @@ describe("vellum clean — single orphan", () => {
   test("reports 0 cleaned when stopProcess returns false", async () => {
     detectOrphansMock.mockResolvedValueOnce([makeOrphan("gateway", "99999")]);
     stopProcessMock.mockResolvedValueOnce(false);
-    process.argv = ["bun", "vellum", "clean"];
+    process.argv = ["bun", "mementra", "clean"];
     await clean();
 
     const output = consoleLogSpy.mock.calls.flat().join("\n");
@@ -137,7 +137,7 @@ describe("vellum clean — single orphan", () => {
   });
 });
 
-describe("vellum clean — multiple orphans", () => {
+describe("mementra clean — multiple orphans", () => {
   test("uses plural 'processes' with multiple orphans", async () => {
     detectOrphansMock.mockResolvedValueOnce([
       makeOrphan("assistant", "1001"),
@@ -145,7 +145,7 @@ describe("vellum clean — multiple orphans", () => {
       makeOrphan("qdrant", "1003"),
     ]);
     stopProcessMock.mockResolvedValue(true);
-    process.argv = ["bun", "vellum", "clean"];
+    process.argv = ["bun", "mementra", "clean"];
     await clean();
 
     expect(stopProcessMock).toHaveBeenCalledTimes(3);
@@ -166,7 +166,7 @@ describe("vellum clean — multiple orphans", () => {
       .mockResolvedValueOnce(true)
       .mockResolvedValueOnce(false)
       .mockResolvedValueOnce(true);
-    process.argv = ["bun", "vellum", "clean"];
+    process.argv = ["bun", "mementra", "clean"];
     await clean();
 
     const output = consoleLogSpy.mock.calls.flat().join("\n");
@@ -180,7 +180,7 @@ describe("vellum clean — multiple orphans", () => {
       makeOrphan("gateway", "3002"),
     ]);
     stopProcessMock.mockResolvedValue(true);
-    process.argv = ["bun", "vellum", "clean"];
+    process.argv = ["bun", "mementra", "clean"];
     await clean();
 
     const calls = stopProcessMock.mock.calls as [number, string][];

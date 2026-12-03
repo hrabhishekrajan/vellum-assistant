@@ -22,9 +22,9 @@ import { useTranslation } from "@/i18n";
 
 import { Download } from "lucide-react";
 import type { MouseEvent } from "react";
-import { Button } from "@vellumai/design-library/components/button";
-import { Tooltip } from "@vellumai/design-library/components/tooltip";
-import { cn } from "@vellumai/design-library/utils/cn";
+import { Button } from "@mementra/design-library/components/button";
+import { Tooltip } from "@mementra/design-library/components/tooltip";
+import { cn } from "@mementra/design-library/utils/cn";
 
 interface AttachmentDownloadOverlayProps {
   /** Names the control, since the icon alone does not say what it downloads. */

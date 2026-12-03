@@ -15,7 +15,7 @@ mock.module("../platform/managed-speech.js", () => ({
 // Mocks — declared before imports that depend on platform/logger
 // ---------------------------------------------------------------------------
 
-const WORKSPACE_DIR = process.env.VELLUM_WORKSPACE_DIR!;
+const WORKSPACE_DIR = process.env.MEMENTRA_WORKSPACE_DIR!;
 const CONFIG_PATH = join(WORKSPACE_DIR, "config.json");
 
 function ensureTestDir(): void {
@@ -128,9 +128,9 @@ describe("voice_config_update — tts_provider", () => {
 
   test("a provider switch scrubs a legacy mode key from the raw config", async () => {
     // The daemon ignores a legacy `mode` key, but the settings cards read
-    // `mode: "managed"` as the Vellum marker — left behind, they would render
-    // Vellum while the daemon routes the newly chosen provider.
-    writeConfig({ services: { tts: { mode: "managed", provider: "vellum" } } });
+    // `mode: "managed"` as the Mementra marker — left behind, they would render
+    // Mementra while the daemon routes the newly chosen provider.
+    writeConfig({ services: { tts: { mode: "managed", provider: "mementra" } } });
     invalidateConfigCache();
 
     const result = await run(
@@ -144,16 +144,16 @@ describe("voice_config_update — tts_provider", () => {
     expect(tts).not.toHaveProperty("mode");
   });
 
-  test("tts_provider vellum persists when a platform connection is available", async () => {
+  test("tts_provider mementra persists when a platform connection is available", async () => {
     mockManagedSpeechAvailable = true;
 
     const result = await run(
-      { setting: "tts_provider", value: "vellum" },
+      { setting: "tts_provider", value: "mementra" },
       makeContext(),
     );
 
     expect(result.isError).toBe(false);
-    expect((readConfig().services as any).tts.provider).toBe("vellum");
+    expect((readConfig().services as any).tts.provider).toBe("mementra");
   });
 
   test("broadcasts ttsProvider to client", async () => {
@@ -220,14 +220,14 @@ describe("voice_config_update — tts_voice_id", () => {
 // Tests: tts_voice_id targets the active provider's voice field
 // ---------------------------------------------------------------------------
 
-describe("voice_config_update — tts_voice_id (managed/vellum active)", () => {
-  function makeVellumActive(): void {
-    writeConfig({ services: { tts: { provider: "vellum" } } });
+describe("voice_config_update — tts_voice_id (managed/mementra active)", () => {
+  function makeMementraActive(): void {
+    writeConfig({ services: { tts: { provider: "mementra" } } });
     invalidateConfigCache();
   }
 
-  test("writes a Deepgram Aura model id to services.tts.providers.vellum.model", async () => {
-    makeVellumActive();
+  test("writes a Deepgram Aura model id to services.tts.providers.mementra.model", async () => {
+    makeMementraActive();
 
     const result = await run(
       { setting: "tts_voice_id", value: "aura-2-zeus-en" },
@@ -236,17 +236,17 @@ describe("voice_config_update — tts_voice_id (managed/vellum active)", () => {
 
     expect(result.isError).toBe(false);
     const config = readConfig();
-    expect((config.services as any)?.tts?.providers?.vellum?.model).toBe(
+    expect((config.services as any)?.tts?.providers?.mementra?.model).toBe(
       "aura-2-zeus-en",
     );
-    // The ElevenLabs field is never touched when vellum is active.
+    // The ElevenLabs field is never touched when mementra is active.
     expect(
       (config.services as any)?.tts?.providers?.elevenlabs?.voiceId,
     ).toBeUndefined();
   });
 
   test("accepts an ElevenLabs voice id as a managed model (managed serves ElevenLabs voices)", async () => {
-    makeVellumActive();
+    makeMementraActive();
 
     const result = await run(
       { setting: "tts_voice_id", value: "EXAVITQu4vr4xnSDxMaL" },
@@ -254,13 +254,13 @@ describe("voice_config_update — tts_voice_id (managed/vellum active)", () => {
     );
 
     expect(result.isError).toBe(false);
-    expect((readConfig().services as any)?.tts?.providers?.vellum?.model).toBe(
+    expect((readConfig().services as any)?.tts?.providers?.mementra?.model).toBe(
       "EXAVITQu4vr4xnSDxMaL",
     );
   });
 
   test("does not broadcast the ElevenLabs ttsVoiceId key for a managed voice", async () => {
-    makeVellumActive();
+    makeMementraActive();
     const messages: any[] = [];
     const ctx = makeContext({
       sendToClient: (msg: any) => messages.push(msg),
@@ -277,7 +277,7 @@ describe("voice_config_update — tts_voice_id (managed/vellum active)", () => {
   });
 
   test("hints the inline picker for the next managed voice change", async () => {
-    makeVellumActive();
+    makeMementraActive();
 
     const result = await run(
       { setting: "tts_voice_id", value: "aura-2-zeus-en" },
@@ -285,7 +285,7 @@ describe("voice_config_update — tts_voice_id (managed/vellum active)", () => {
     );
 
     expect(result.isError).toBe(false);
-    expect(result.content).toStartWith("Vellum managed voice updated to");
+    expect(result.content).toStartWith("Mementra managed voice updated to");
     expect(result.content).toContain(
       'ui_show { surface_type: "voice_picker", data: {} }',
     );
@@ -305,7 +305,7 @@ describe("voice_config_update — tts_voice_id (managed/vellum active)", () => {
   });
 
   test("does not hint the picker for a non-voice setting", async () => {
-    makeVellumActive();
+    makeMementraActive();
 
     const result = await run(
       { setting: "conversation_timeout", value: 30 },
@@ -317,7 +317,7 @@ describe("voice_config_update — tts_voice_id (managed/vellum active)", () => {
   });
 
   test("rejects a value with characters invalid for any voice id", async () => {
-    makeVellumActive();
+    makeMementraActive();
 
     const result = await run(
       { setting: "tts_voice_id", value: "a british man" },
@@ -325,7 +325,7 @@ describe("voice_config_update — tts_voice_id (managed/vellum active)", () => {
     );
 
     expect(result.isError).toBe(true);
-    expect((readConfig().services as any)?.tts?.providers?.vellum?.model).toBe(
+    expect((readConfig().services as any)?.tts?.providers?.mementra?.model).toBe(
       undefined,
     );
   });
@@ -536,23 +536,23 @@ describe("voice_config_update — stt_provider", () => {
     );
   });
 
-  test("persists the vellum provider when a platform connection is available", async () => {
+  test("persists the mementra provider when a platform connection is available", async () => {
     mockManagedSpeechAvailable = true;
 
     const result = await run(
-      { setting: "stt_provider", value: "vellum" },
+      { setting: "stt_provider", value: "mementra" },
       makeContext(),
     );
 
     expect(result.isError).toBe(false);
-    expect((readConfig().services as any)?.stt?.provider).toBe("vellum");
+    expect((readConfig().services as any)?.stt?.provider).toBe("mementra");
   });
 
-  test("rejects the vellum provider without a platform connection", async () => {
+  test("rejects the mementra provider without a platform connection", async () => {
     mockManagedSpeechAvailable = false;
 
     const result = await run(
-      { setting: "stt_provider", value: "vellum" },
+      { setting: "stt_provider", value: "mementra" },
       makeContext(),
     );
 
@@ -604,8 +604,8 @@ describe("voice_config_update — stt_provider", () => {
     expect(result.content).toContain("stt_model must be one of");
   });
 
-  test("switching away from vellum takes effect", async () => {
-    writeConfig({ services: { stt: { provider: "vellum" } } });
+  test("switching away from mementra takes effect", async () => {
+    writeConfig({ services: { stt: { provider: "mementra" } } });
     invalidateConfigCache();
 
     const result = await run(
@@ -618,7 +618,7 @@ describe("voice_config_update — stt_provider", () => {
   });
 
   test("a provider switch scrubs a legacy mode key from the raw config", async () => {
-    writeConfig({ services: { stt: { mode: "managed", provider: "vellum" } } });
+    writeConfig({ services: { stt: { mode: "managed", provider: "mementra" } } });
     invalidateConfigCache();
 
     const result = await run(
@@ -916,11 +916,11 @@ describe("voice_config_update - stt_language", () => {
 // ---------------------------------------------------------------------------
 
 describe("voice_config_update — catalog-driven provider validation", () => {
-  test("rejects tts_provider vellum without a platform connection", async () => {
+  test("rejects tts_provider mementra without a platform connection", async () => {
     mockManagedSpeechAvailable = false;
 
     const result = await run(
-      { setting: "tts_provider", value: "vellum" },
+      { setting: "tts_provider", value: "mementra" },
       makeContext(),
     );
 
@@ -930,7 +930,7 @@ describe("voice_config_update — catalog-driven provider validation", () => {
   });
 
   test("accepts every provider ID in the catalog", async () => {
-    // The catalog includes vellum, which is gated on a platform connection.
+    // The catalog includes mementra, which is gated on a platform connection.
     mockManagedSpeechAvailable = true;
     const catalogIds = listCatalogProviderIds();
     expect(catalogIds.length).toBeGreaterThanOrEqual(1);

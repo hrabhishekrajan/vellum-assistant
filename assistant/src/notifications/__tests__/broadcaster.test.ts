@@ -202,7 +202,7 @@ function makeDecision(
 ): NotificationDecision {
   return {
     shouldNotify: true,
-    selectedChannels: ["vellum"],
+    selectedChannels: ["mementra"],
     reasoningSummary: "test",
     renderedCopy: {},
     dedupeKey: "dk-1",
@@ -268,13 +268,13 @@ describe("NotificationBroadcaster chat reply preference", () => {
   const reply = () => makeSignal({ sourceEventName: "chat.assistant_reply" });
   const decision = () =>
     makeDecision({
-      selectedChannels: ["vellum", "platform"],
-      renderedCopy: { vellum: copy, platform: copy, slack: copy },
+      selectedChannels: ["mementra", "platform"],
+      renderedCopy: { mementra: copy, platform: copy, slack: copy },
     });
 
   beforeEach(() => {
     destinationGuardianPrincipalId = "principal-1";
-    pairingByChannel.vellum = {
+    pairingByChannel.mementra = {
       ...defaultPairing(),
       conversationId: "conv-1",
       messageId: "msg-1",
@@ -284,7 +284,7 @@ describe("NotificationBroadcaster chat reply preference", () => {
 
   test("keeps pairing and external delivery while suppressing local and native alerts", async () => {
     saveRawConfig({ notifications: { newMessageEnabled: false } });
-    const local = makeCapturingAdapter("vellum");
+    const local = makeCapturingAdapter("mementra");
     const mobile = makeCapturingAdapter("platform", {
       success: true,
       remotePushAccepted: true,
@@ -299,7 +299,7 @@ describe("NotificationBroadcaster chat reply preference", () => {
     broadcaster.setOnConversationCreated(paired);
     const results = await broadcaster.broadcastDecision(reply(), {
       ...decision(),
-      selectedChannels: ["vellum", "platform", "slack"],
+      selectedChannels: ["mementra", "platform", "slack"],
     });
 
     expect(local.sends[0]?.payload).toMatchObject({
@@ -315,7 +315,7 @@ describe("NotificationBroadcaster chat reply preference", () => {
     expect(results).toEqual([
       expect.objectContaining({ channel: "platform", status: "skipped" }),
       expect.objectContaining({
-        channel: "vellum",
+        channel: "mementra",
         status: "sent",
         messageId: "msg-1",
       }),
@@ -333,7 +333,7 @@ describe("NotificationBroadcaster chat reply preference", () => {
     "chat.assistant_reply.extra",
   ])("does not suppress %s", async (sourceEventName) => {
     saveRawConfig({ notifications: { newMessageEnabled: false } });
-    const local = makeCapturingAdapter("vellum");
+    const local = makeCapturingAdapter("mementra");
     const mobile = makeCapturingAdapter("platform");
     await new NotificationBroadcaster([
       local.adapter,
@@ -358,7 +358,7 @@ describe("NotificationBroadcaster chat reply preference", () => {
   });
 
   test("rechecks the preference after pairing and an awaited creation callback", async () => {
-    const local = makeCapturingAdapter("vellum");
+    const local = makeCapturingAdapter("mementra");
     const mobile = makeCapturingAdapter("platform");
     const broadcaster = new NotificationBroadcaster([
       local.adapter,
@@ -379,7 +379,7 @@ describe("NotificationBroadcaster chat reply preference", () => {
     expect(mobile.sends).toHaveLength(0);
   });
 
-  test.each(["guardians", "vellum", "platform"])(
+  test.each(["guardians", "mementra", "platform"])(
     "delivers a reply re-enabled during %s preparation",
     async (stage) => {
       saveRawConfig({ notifications: { newMessageEnabled: false } });
@@ -397,7 +397,7 @@ describe("NotificationBroadcaster chat reply preference", () => {
           await enable();
         }
       };
-      const local = makeCapturingAdapter("vellum");
+      const local = makeCapturingAdapter("mementra");
       const mobile = makeCapturingAdapter("platform", {
         success: true,
         remotePushAccepted: true,
@@ -428,7 +428,7 @@ describe("NotificationBroadcaster chat reply preference", () => {
         saveRawConfig({ notifications: { newMessageEnabled: false } });
       }
     };
-    const local = makeCapturingAdapter("vellum");
+    const local = makeCapturingAdapter("mementra");
     const mobile = makeCapturingAdapter("platform");
     const results = await new NotificationBroadcaster([
       local.adapter,
@@ -447,7 +447,7 @@ describe("NotificationBroadcaster chat reply preference", () => {
   });
 
   test("keeps an accepted push truthful while silencing a deferred local intent", async () => {
-    const local = makeCapturingAdapter("vellum");
+    const local = makeCapturingAdapter("mementra");
     const mobile: ChannelAdapter = {
       channel: "platform",
       async send() {
@@ -471,7 +471,7 @@ describe("NotificationBroadcaster chat reply preference", () => {
   });
 
   test("records an adapter suppression as skipped without claiming a push", async () => {
-    const local = makeCapturingAdapter("vellum");
+    const local = makeCapturingAdapter("mementra");
     const mobile = makeCapturingAdapter("platform", {
       success: false,
       skipped: true,
@@ -494,7 +494,7 @@ describe("NotificationBroadcaster chat reply preference", () => {
     saveRawConfig({ notifications: { newMessageEnabled: false } });
     const selected = decision();
     saveRawConfig({ notifications: { newMessageEnabled: true } });
-    const local = makeCapturingAdapter("vellum");
+    const local = makeCapturingAdapter("mementra");
     const mobile = makeCapturingAdapter("platform");
     await new NotificationBroadcaster([
       local.adapter,
@@ -522,7 +522,7 @@ describe("NotificationBroadcaster completion delivery", () => {
     async (completion) => {
       destinationGuardianPrincipalId = "principal-1";
       const channels = [
-        "vellum",
+        "mementra",
         "platform",
         "slack",
         "telegram",
@@ -573,7 +573,7 @@ describe("NotificationBroadcaster completion delivery", () => {
     },
   );
 
-  test.each(["vellum", "platform"] as const)(
+  test.each(["mementra", "platform"] as const)(
     "%s links a typed completion to its persisted result conversation",
     async (channel) => {
       destinationGuardianPrincipalId = "principal-1";
@@ -665,9 +665,9 @@ describe("NotificationBroadcaster completion delivery", () => {
     "rejects a typed completion before either channel is paired or sent with recipient %s",
     async (guardianPrincipalId) => {
       destinationGuardianPrincipalId = guardianPrincipalId;
-      pairingErrorByChannel.vellum = new Error("must not pair locally");
+      pairingErrorByChannel.mementra = new Error("must not pair locally");
       pairingErrorByChannel.platform = new Error("must not pair for push");
-      const local = makeCapturingAdapter("vellum");
+      const local = makeCapturingAdapter("mementra");
       const mobile = makeCapturingAdapter("platform");
       const broadcaster = new NotificationBroadcaster([
         local.adapter,
@@ -686,9 +686,9 @@ describe("NotificationBroadcaster completion delivery", () => {
           },
         }),
         makeDecision({
-          selectedChannels: ["vellum", "platform"],
+          selectedChannels: ["mementra", "platform"],
           renderedCopy: {
-            vellum: { title: "Answer ready", body: "The result is ready." },
+            mementra: { title: "Answer ready", body: "The result is ready." },
             platform: { title: "Answer ready", body: "The result is ready." },
           },
         }),
@@ -696,7 +696,7 @@ describe("NotificationBroadcaster completion delivery", () => {
 
       expect(result).toEqual([
         expect.objectContaining({
-          channel: "vellum",
+          channel: "mementra",
           status: "failed",
           errorMessage: "completion recipient unavailable",
         }),
@@ -714,7 +714,7 @@ describe("NotificationBroadcaster completion delivery", () => {
   test.each(["chat.assistant_reply", "schedule.result"])(
     "%s preserves mobile delivery when local recipient resolution fails",
     async (sourceEventName) => {
-      const local = makeCapturingAdapter("vellum");
+      const local = makeCapturingAdapter("mementra");
       const mobile = makeCapturingAdapter("platform");
       const broadcaster = new NotificationBroadcaster([
         local.adapter,
@@ -723,16 +723,16 @@ describe("NotificationBroadcaster completion delivery", () => {
       const result = await broadcaster.broadcastDecision(
         makeSignal({ sourceEventName }),
         makeDecision({
-          selectedChannels: ["vellum", "platform"],
+          selectedChannels: ["mementra", "platform"],
           renderedCopy: {
-            vellum: { title: "Answer ready", body: "The result is ready." },
+            mementra: { title: "Answer ready", body: "The result is ready." },
             platform: { title: "Answer ready", body: "The result is ready." },
           },
         }),
       );
 
       expect(result).toEqual([
-        expect.objectContaining({ channel: "vellum", status: "failed" }),
+        expect.objectContaining({ channel: "mementra", status: "failed" }),
         expect.objectContaining({ channel: "platform", status: "sent" }),
       ]);
       expect(local.sends).toEqual([]);
@@ -741,14 +741,14 @@ describe("NotificationBroadcaster completion delivery", () => {
   );
 
   test("requires a recipient before pairing or sending a completion locally", async () => {
-    pairingErrorByChannel.vellum = new Error("must not pair");
-    const { adapter, sends } = makeCapturingAdapter("vellum");
+    pairingErrorByChannel.mementra = new Error("must not pair");
+    const { adapter, sends } = makeCapturingAdapter("mementra");
     const broadcaster = new NotificationBroadcaster([adapter]);
     const result = await broadcaster.broadcastDecision(
       makeSignal({ sourceEventName: "chat.assistant_reply" }),
       makeDecision({
         renderedCopy: {
-          vellum: { title: "Answer ready", body: "The result is ready." },
+          mementra: { title: "Answer ready", body: "The result is ready." },
         },
       }),
     );
@@ -762,15 +762,15 @@ describe("NotificationBroadcaster completion delivery", () => {
 
   test("resolves one completion presentation for both the intent and conversation event", async () => {
     destinationGuardianPrincipalId = "principal-1";
-    pairingByChannel.vellum = { ...defaultPairing(), conversationId: "conv-1" };
-    const { adapter, sends } = makeCapturingAdapter("vellum");
+    pairingByChannel.mementra = { ...defaultPairing(), conversationId: "conv-1" };
+    const { adapter, sends } = makeCapturingAdapter("mementra");
     const broadcaster = new NotificationBroadcaster([adapter]);
     const paired = mock(() => {});
     const result = await broadcaster.broadcastDecision(
       makeSignal({ sourceEventName: "chat.assistant_reply" }),
       makeDecision({
         renderedCopy: {
-          vellum: { title: "Answer ready", body: "The result is ready." },
+          mementra: { title: "Answer ready", body: "The result is ready." },
         },
       }),
       { onConversationCreated: paired },
@@ -801,7 +801,7 @@ describe("NotificationBroadcaster last-resort copy resolution", () => {
       // `{ title: "Notification", body: signal.sourceEventName }`.
       composeFallbackReturn = {};
 
-      const { adapter, sends } = makeCapturingAdapter("vellum");
+      const { adapter, sends } = makeCapturingAdapter("mementra");
       const broadcaster = new NotificationBroadcaster([adapter]);
 
       const signal = makeSignal();
@@ -824,10 +824,10 @@ describe("NotificationBroadcaster last-resort copy resolution", () => {
     // when no template matches the source event. The broadcaster must
     // refuse to deliver empty-body copy rather than passing it through.
     composeFallbackReturn = {
-      vellum: { title: "Notification", body: "" },
+      mementra: { title: "Notification", body: "" },
     };
 
-    const { adapter, sends } = makeCapturingAdapter("vellum");
+    const { adapter, sends } = makeCapturingAdapter("mementra");
     const broadcaster = new NotificationBroadcaster([adapter]);
 
     const signal = makeSignal();
@@ -842,10 +842,10 @@ describe("NotificationBroadcaster last-resort copy resolution", () => {
 
   test("delivers normally when fallback composer returns a usable body", async () => {
     composeFallbackReturn = {
-      vellum: { title: "Reminder", body: "Time to drink water" },
+      mementra: { title: "Reminder", body: "Time to drink water" },
     };
 
-    const { adapter, sends } = makeCapturingAdapter("vellum");
+    const { adapter, sends } = makeCapturingAdapter("mementra");
     const broadcaster = new NotificationBroadcaster([adapter]);
 
     const signal = makeSignal();
@@ -867,7 +867,7 @@ describe("NotificationBroadcaster delivery status recording", () => {
     // releases the signal's dedupe claim, so the retry sends this message a
     // second time. The lost status write only costs the delivery row.
     composeFallbackReturn = {
-      vellum: { title: "Reminder", body: "Time to drink water" },
+      mementra: { title: "Reminder", body: "Time to drink water" },
     };
     updateDeliveryStatusImpl = (status: string) => {
       if (status === "sent") {
@@ -875,7 +875,7 @@ describe("NotificationBroadcaster delivery status recording", () => {
       }
     };
 
-    const { adapter, sends } = makeCapturingAdapter("vellum");
+    const { adapter, sends } = makeCapturingAdapter("mementra");
     const broadcaster = new NotificationBroadcaster([adapter]);
 
     const results = await broadcaster.broadcastDecision(
@@ -1002,12 +1002,12 @@ describe("NotificationBroadcaster records a channel delivery after acknowledgeme
     expect(sent?.patch).toEqual({ messageId: "1756800000.000100" });
   });
 
-  test("a vellum delivery is not recorded through this path", async () => {
+  test("a mementra delivery is not recorded through this path", async () => {
     composeFallbackReturn = {
-      vellum: { title: "Reminder", body: "Time to drink water" },
+      mementra: { title: "Reminder", body: "Time to drink water" },
     };
 
-    const { adapter } = makeCapturingAdapter("vellum");
+    const { adapter } = makeCapturingAdapter("mementra");
     const broadcaster = new NotificationBroadcaster([adapter]);
 
     await broadcaster.broadcastDecision(
@@ -1100,150 +1100,150 @@ describe("NotificationBroadcaster platform deep-link from contextPayload", () =>
 describe("NotificationBroadcaster remotePushDispatched flag", () => {
   const bothChannelsCopy = () => {
     composeFallbackReturn = {
-      vellum: { title: "Reminder", body: "Hello" },
+      mementra: { title: "Reminder", body: "Hello" },
       platform: { title: "Reminder", body: "Hello" },
     };
   };
 
   const bothChannelsDecision = () =>
     makeDecision({
-      selectedChannels: ["vellum", "platform"],
+      selectedChannels: ["mementra", "platform"],
       renderedCopy: {},
     });
 
-  test("vellum payload carries true when the platform adapter reports an accepted push; platform payload omits it", async () => {
+  test("mementra payload carries true when the platform adapter reports an accepted push; platform payload omits it", async () => {
     bothChannelsCopy();
 
-    const vellum = makeCapturingAdapter("vellum");
+    const mementra = makeCapturingAdapter("mementra");
     const platform = makeCapturingAdapter("platform", {
       success: true,
       remotePushAccepted: true,
     });
     const broadcaster = new NotificationBroadcaster([
-      vellum.adapter,
+      mementra.adapter,
       platform.adapter,
     ]);
 
     await broadcaster.broadcastDecision(makeSignal(), bothChannelsDecision());
 
-    expect(vellum.sends.length).toBe(1);
-    expect(vellum.sends[0]?.payload.remotePushDispatched).toBe(true);
+    expect(mementra.sends.length).toBe(1);
+    expect(mementra.sends[0]?.payload.remotePushDispatched).toBe(true);
     expect(platform.sends.length).toBe(1);
     expect(platform.sends[0]?.payload.correlationId).toBe(
-      vellum.sends[0]?.payload.correlationId,
+      mementra.sends[0]?.payload.correlationId,
     );
     expect(platform.sends[0]?.payload.remotePushDispatched).toBeUndefined();
   });
 
-  test("vellum payload carries false when the platform dispatch fails", async () => {
+  test("mementra payload carries false when the platform dispatch fails", async () => {
     bothChannelsCopy();
 
-    const vellum = makeCapturingAdapter("vellum");
+    const mementra = makeCapturingAdapter("mementra");
     const platform = makeCapturingAdapter("platform", {
       success: false,
       error: "HTTP 503",
     });
     const broadcaster = new NotificationBroadcaster([
-      vellum.adapter,
+      mementra.adapter,
       platform.adapter,
     ]);
 
     await broadcaster.broadcastDecision(makeSignal(), bothChannelsDecision());
 
-    expect(vellum.sends.length).toBe(1);
-    expect(vellum.sends[0]?.payload.remotePushDispatched).toBe(false);
+    expect(mementra.sends.length).toBe(1);
+    expect(mementra.sends[0]?.payload.remotePushDispatched).toBe(false);
   });
 
-  test("vellum payload carries platforms accepted before a partial failure", async () => {
+  test("mementra payload carries platforms accepted before a partial failure", async () => {
     bothChannelsCopy();
 
-    const vellum = makeCapturingAdapter("vellum");
+    const mementra = makeCapturingAdapter("mementra");
     const platform = makeCapturingAdapter("platform", {
       success: false,
       error: "FCM failed",
       remotePushPlatforms: ["ios"],
     });
     const broadcaster = new NotificationBroadcaster([
-      vellum.adapter,
+      mementra.adapter,
       platform.adapter,
     ]);
 
     await broadcaster.broadcastDecision(makeSignal(), bothChannelsDecision());
 
-    expect(vellum.sends[0]?.payload.remotePushPlatforms).toEqual(["ios"]);
+    expect(mementra.sends[0]?.payload.remotePushPlatforms).toEqual(["ios"]);
   });
 
-  test("vellum payload carries false when the platform reports no accepted push (skipped or zero tokens)", async () => {
+  test("mementra payload carries false when the platform reports no accepted push (skipped or zero tokens)", async () => {
     bothChannelsCopy();
 
-    const vellum = makeCapturingAdapter("vellum");
+    const mementra = makeCapturingAdapter("mementra");
     const platform = makeCapturingAdapter("platform", {
       success: true,
       remotePushAccepted: false,
     });
     const broadcaster = new NotificationBroadcaster([
-      vellum.adapter,
+      mementra.adapter,
       platform.adapter,
     ]);
 
     await broadcaster.broadcastDecision(makeSignal(), bothChannelsDecision());
 
-    expect(vellum.sends.length).toBe(1);
-    expect(vellum.sends[0]?.payload.remotePushDispatched).toBe(false);
+    expect(mementra.sends.length).toBe(1);
+    expect(mementra.sends[0]?.payload.remotePushDispatched).toBe(false);
   });
 
-  test("vellum payload carries false when the platform result omits remotePushAccepted", async () => {
+  test("mementra payload carries false when the platform result omits remotePushAccepted", async () => {
     bothChannelsCopy();
 
-    const vellum = makeCapturingAdapter("vellum");
+    const mementra = makeCapturingAdapter("mementra");
     const platform = makeCapturingAdapter("platform", { success: true });
     const broadcaster = new NotificationBroadcaster([
-      vellum.adapter,
+      mementra.adapter,
       platform.adapter,
     ]);
 
     await broadcaster.broadcastDecision(makeSignal(), bothChannelsDecision());
 
-    expect(vellum.sends.length).toBe(1);
-    expect(vellum.sends[0]?.payload.remotePushDispatched).toBe(false);
+    expect(mementra.sends.length).toBe(1);
+    expect(mementra.sends[0]?.payload.remotePushDispatched).toBe(false);
   });
 
-  test("vellum payload carries false when the platform adapter throws", async () => {
+  test("mementra payload carries false when the platform adapter throws", async () => {
     bothChannelsCopy();
 
-    const vellum = makeCapturingAdapter("vellum");
+    const mementra = makeCapturingAdapter("mementra");
     const platform: ChannelAdapter = {
       channel: "platform",
       async send(): Promise<DeliveryResult> {
         throw new Error("boom");
       },
     };
-    const broadcaster = new NotificationBroadcaster([vellum.adapter, platform]);
+    const broadcaster = new NotificationBroadcaster([mementra.adapter, platform]);
 
     const results = await broadcaster.broadcastDecision(
       makeSignal(),
       bothChannelsDecision(),
     );
 
-    expect(vellum.sends.length).toBe(1);
-    expect(vellum.sends[0]?.payload.remotePushDispatched).toBe(false);
+    expect(mementra.sends.length).toBe(1);
+    expect(mementra.sends[0]?.payload.remotePushDispatched).toBe(false);
     expect(results.find((r) => r.channel === "platform")?.status).toBe(
       "failed",
     );
-    expect(results.find((r) => r.channel === "vellum")?.status).toBe("sent");
+    expect(results.find((r) => r.channel === "mementra")?.status).toBe("sent");
   });
 
-  test("vellum intent still flushes with false when the platform channel's prep throws", async () => {
+  test("mementra intent still flushes with false when the platform channel's prep throws", async () => {
     bothChannelsCopy();
     pairingErrorByChannel = { platform: new Error("pairing exploded") };
 
-    const vellum = makeCapturingAdapter("vellum");
+    const mementra = makeCapturingAdapter("mementra");
     const platform = makeCapturingAdapter("platform", {
       success: true,
       remotePushAccepted: true,
     });
     const broadcaster = new NotificationBroadcaster([
-      vellum.adapter,
+      mementra.adapter,
       platform.adapter,
     ]);
 
@@ -1251,14 +1251,14 @@ describe("NotificationBroadcaster remotePushDispatched flag", () => {
       broadcaster.broadcastDecision(makeSignal(), bothChannelsDecision()),
     ).rejects.toThrow("pairing exploded");
 
-    // The platform adapter never ran, but the deferred vellum send must not
+    // The platform adapter never ran, but the deferred mementra send must not
     // be lost -- its pending delivery row would block retries forever.
     expect(platform.sends.length).toBe(0);
-    expect(vellum.sends.length).toBe(1);
-    expect(vellum.sends[0]?.payload.remotePushDispatched).toBe(false);
+    expect(mementra.sends.length).toBe(1);
+    expect(mementra.sends[0]?.payload.remotePushDispatched).toBe(false);
   });
 
-  test("deadline expiry flushes vellum with false while the platform dispatch finishes in the background", async () => {
+  test("deadline expiry flushes mementra with false while the platform dispatch finishes in the background", async () => {
     bothChannelsCopy();
 
     let resolvePlatform: ((result: DeliveryResult) => void) | undefined;
@@ -1277,8 +1277,8 @@ describe("NotificationBroadcaster remotePushDispatched flag", () => {
         });
       },
     };
-    const vellum = makeCapturingAdapter("vellum");
-    const broadcaster = new NotificationBroadcaster([vellum.adapter, platform]);
+    const mementra = makeCapturingAdapter("mementra");
+    const broadcaster = new NotificationBroadcaster([mementra.adapter, platform]);
 
     const results = await broadcaster.broadcastDecision(
       makeSignal(),
@@ -1287,24 +1287,24 @@ describe("NotificationBroadcaster remotePushDispatched flag", () => {
     );
 
     expect(platformSends.length).toBe(1);
-    expect(vellum.sends.length).toBe(1);
-    expect(vellum.sends[0]?.payload.remotePushDispatched).toBe(false);
-    expect(vellum.sends[0]?.payload.remotePushPlatforms).toEqual(["ios"]);
+    expect(mementra.sends.length).toBe(1);
+    expect(mementra.sends[0]?.payload.remotePushDispatched).toBe(false);
+    expect(mementra.sends[0]?.payload.remotePushPlatforms).toEqual(["ios"]);
     expect(results.find((r) => r.channel === "platform")?.status).toBe(
       "pending",
     );
 
-    // The dispatch settling after the deadline must not re-send vellum.
+    // The dispatch settling after the deadline must not re-send mementra.
     resolvePlatform?.({ success: true, remotePushAccepted: true });
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(vellum.sends.length).toBe(1);
-    expect(vellum.sends[0]?.payload.remotePushDispatched).toBe(false);
+    expect(mementra.sends.length).toBe(1);
+    expect(mementra.sends[0]?.payload.remotePushDispatched).toBe(false);
   });
 
-  test("platform completing before the deadline sets the real outcome on the vellum payload", async () => {
+  test("platform completing before the deadline sets the real outcome on the mementra payload", async () => {
     bothChannelsCopy();
 
-    const vellum = makeCapturingAdapter("vellum");
+    const mementra = makeCapturingAdapter("mementra");
     const platform: ChannelAdapter = {
       channel: "platform",
       async send(): Promise<DeliveryResult> {
@@ -1312,7 +1312,7 @@ describe("NotificationBroadcaster remotePushDispatched flag", () => {
         return { success: true, remotePushAccepted: true };
       },
     };
-    const broadcaster = new NotificationBroadcaster([vellum.adapter, platform]);
+    const broadcaster = new NotificationBroadcaster([mementra.adapter, platform]);
 
     const results = await broadcaster.broadcastDecision(
       makeSignal(),
@@ -1320,19 +1320,19 @@ describe("NotificationBroadcaster remotePushDispatched flag", () => {
       { platformOutcomeDeadlineMs: 1_000 },
     );
 
-    expect(vellum.sends.length).toBe(1);
-    expect(vellum.sends[0]?.payload.remotePushDispatched).toBe(true);
+    expect(mementra.sends.length).toBe(1);
+    expect(mementra.sends[0]?.payload.remotePushDispatched).toBe(true);
     expect(results.find((r) => r.channel === "platform")?.status).toBe("sent");
   });
 
-  test("dispatches the platform adapter before the vellum intent when both are selected", async () => {
+  test("dispatches the platform adapter before the mementra intent when both are selected", async () => {
     bothChannelsCopy();
 
     const callOrder: string[] = [];
-    const vellum: ChannelAdapter = {
-      channel: "vellum",
+    const mementra: ChannelAdapter = {
+      channel: "mementra",
       async send(): Promise<DeliveryResult> {
-        callOrder.push("vellum");
+        callOrder.push("mementra");
         return { success: true };
       },
     };
@@ -1343,19 +1343,19 @@ describe("NotificationBroadcaster remotePushDispatched flag", () => {
         return { success: true, remotePushAccepted: true };
       },
     };
-    const broadcaster = new NotificationBroadcaster([vellum, platform]);
+    const broadcaster = new NotificationBroadcaster([mementra, platform]);
 
     await broadcaster.broadcastDecision(makeSignal(), bothChannelsDecision());
 
-    expect(callOrder).toEqual(["platform", "vellum"]);
+    expect(callOrder).toEqual(["platform", "mementra"]);
   });
 
-  test("platform deep link still carries the vellum pairing when the vellum send is deferred", async () => {
+  test("platform deep link still carries the mementra pairing when the mementra send is deferred", async () => {
     bothChannelsCopy();
 
     pairingByChannel = {
-      vellum: {
-        conversationId: "conv-vellum-1",
+      mementra: {
+        conversationId: "conv-mementra-1",
         messageId: "msg-1",
         strategy: "start_new_conversation",
         createdNewConversation: false,
@@ -1363,13 +1363,13 @@ describe("NotificationBroadcaster remotePushDispatched flag", () => {
       },
     };
 
-    const vellum = makeCapturingAdapter("vellum");
+    const mementra = makeCapturingAdapter("mementra");
     const platform = makeCapturingAdapter("platform", {
       success: true,
       remotePushAccepted: true,
     });
     const broadcaster = new NotificationBroadcaster([
-      vellum.adapter,
+      mementra.adapter,
       platform.adapter,
     ]);
 
@@ -1377,36 +1377,36 @@ describe("NotificationBroadcaster remotePushDispatched flag", () => {
 
     expect(platform.sends.length).toBe(1);
     expect(platform.sends[0]?.payload.deepLinkTarget).toEqual({
-      conversationId: "conv-vellum-1",
+      conversationId: "conv-mementra-1",
       messageId: "msg-1",
     });
   });
 });
 
 describe("NotificationBroadcaster forced-platform copy reuse", () => {
-  test("platform payload reuses the vellum rendered copy instead of template fallback", async () => {
+  test("platform payload reuses the mementra rendered copy instead of template fallback", async () => {
     // A urgency-forced platform channel has no rendered copy of its own; the
-    // template fallback must lose to the vellum channel's rendered copy.
+    // template fallback must lose to the mementra channel's rendered copy.
     composeFallbackReturn = {
       platform: { title: "Template title", body: "Template body" },
     };
 
-    const vellum = makeCapturingAdapter("vellum");
+    const mementra = makeCapturingAdapter("mementra");
     const platform = makeCapturingAdapter("platform", {
       success: true,
       remotePushAccepted: true,
     });
     const broadcaster = new NotificationBroadcaster([
-      vellum.adapter,
+      mementra.adapter,
       platform.adapter,
     ]);
 
     await broadcaster.broadcastDecision(
       makeSignal(),
       makeDecision({
-        selectedChannels: ["vellum", "platform"],
+        selectedChannels: ["mementra", "platform"],
         renderedCopy: {
-          vellum: { title: "Rendered title", body: "Rendered body" },
+          mementra: { title: "Rendered title", body: "Rendered body" },
         },
       }),
     );
@@ -1558,14 +1558,14 @@ describe("NotificationBroadcaster new From me threads", () => {
     });
   const decision = () =>
     makeDecision({
-      selectedChannels: ["vellum", "platform"],
-      renderedCopy: { vellum: copy },
+      selectedChannels: ["mementra", "platform"],
+      renderedCopy: { mementra: copy },
     });
   const options = (signal: NotificationSignal, platformAdded = true) => ({
     assistantInitiatedThread: {
       resolution: {
         isCandidate: true,
-        vellumSignal: {
+        mementraSignal: {
           ...signal,
           requiresConversation: true,
           conversationMetadata: { source: "assistant_initiated" },
@@ -1576,7 +1576,7 @@ describe("NotificationBroadcaster new From me threads", () => {
   });
 
   beforeEach(() => {
-    pairingByChannel.vellum = {
+    pairingByChannel.mementra = {
       ...defaultPairing(),
       conversationId: "conv-new",
       messageId: "msg-new",
@@ -1591,7 +1591,7 @@ describe("NotificationBroadcaster new From me threads", () => {
   });
 
   test("alerts only after creation and shares canonical IDs, copy, urgency, and source metadata", async () => {
-    const vellum = makeCapturingAdapter("vellum");
+    const mementra = makeCapturingAdapter("mementra");
     const platform = makeCapturingAdapter("platform", {
       success: true,
       remotePushAccepted: true,
@@ -1599,7 +1599,7 @@ describe("NotificationBroadcaster new From me threads", () => {
     });
     const broadcaster = new NotificationBroadcaster([
       platform.adapter,
-      vellum.adapter,
+      mementra.adapter,
     ]);
     const events: Array<{ silent: boolean; source?: string }> = [];
     broadcaster.setOnConversationCreated((info) => {
@@ -1612,7 +1612,7 @@ describe("NotificationBroadcaster new From me threads", () => {
     expect(events).toEqual([
       expect.objectContaining({ source: "assistant_initiated", silent: false }),
     ]);
-    expect(vellum.sends[0]?.payload).toMatchObject({
+    expect(mementra.sends[0]?.payload).toMatchObject({
       silent: false,
       urgency: "low",
       remotePushDispatched: true,
@@ -1648,13 +1648,13 @@ describe("NotificationBroadcaster new From me threads", () => {
     "%s retains baseline silence and skips only feature-added push",
     async (scenario) => {
       if (scenario === "reuse") {
-        pairingByChannel.vellum!.createdNewConversation = false;
+        pairingByChannel.mementra!.createdNewConversation = false;
       }
       if (scenario === "missing_conversation") {
         persistedThreads.clear();
       }
       if (scenario === "missing_seed") {
-        pairingByChannel.vellum!.messageId = null;
+        pairingByChannel.mementra!.messageId = null;
       }
       if (scenario === "unpersisted_seed") {
         persistedSeed = false;
@@ -1676,13 +1676,13 @@ describe("NotificationBroadcaster new From me threads", () => {
       if (scenario === "flag_off") {
         dispatchOptions.assistantInitiatedThread.resolution.isCandidate = false;
       }
-      const vellum = makeCapturingAdapter("vellum");
+      const mementra = makeCapturingAdapter("mementra");
       const platform = makeCapturingAdapter("platform");
       const results = await new NotificationBroadcaster([
-        vellum.adapter,
+        mementra.adapter,
         platform.adapter,
       ]).broadcastDecision(signal, decision(), dispatchOptions);
-      expect(vellum.sends[0]?.payload.silent).toBe(true);
+      expect(mementra.sends[0]?.payload.silent).toBe(true);
       expect(platform.sends).toHaveLength(0);
       expect(results).toContainEqual(
         expect.objectContaining({
@@ -1695,55 +1695,55 @@ describe("NotificationBroadcaster new From me threads", () => {
   );
 
   test("failed pairing never sends feature push to the hidden producer", async () => {
-    pairingByChannel.vellum = defaultPairing();
-    const vellum = makeCapturingAdapter("vellum");
+    pairingByChannel.mementra = defaultPairing();
+    const mementra = makeCapturingAdapter("mementra");
     const platform = makeCapturingAdapter("platform");
     const signal = share();
     await new NotificationBroadcaster([
-      vellum.adapter,
+      mementra.adapter,
       platform.adapter,
     ]).broadcastDecision(signal, decision(), options(signal));
     expect(platform.sends).toHaveLength(0);
-    expect(vellum.sends[0]?.payload.silent).toBe(true);
+    expect(mementra.sends[0]?.payload.silent).toBe(true);
   });
 
   test("independently selected urgent push survives failed creation and quiet intent", async () => {
-    pairingByChannel.vellum = defaultPairing();
-    const vellum = makeCapturingAdapter("vellum");
+    pairingByChannel.mementra = defaultPairing();
+    const mementra = makeCapturingAdapter("mementra");
     const platform = makeCapturingAdapter("platform");
     const signal = share();
     signal.attentionHints.urgency = "high";
     signal.contextPayload.quiet = true;
     await new NotificationBroadcaster([
-      vellum.adapter,
+      mementra.adapter,
       platform.adapter,
     ]).broadcastDecision(signal, decision(), options(signal, false));
     expect(platform.sends).toHaveLength(1);
     expect(platform.sends[0]?.payload.deepLinkTarget?.conversationId).toBe(
       "conv-background",
     );
-    expect(vellum.sends[0]?.payload.silent).toBe(true);
+    expect(mementra.sends[0]?.payload.silent).toBe(true);
   });
 
   test("invalid reuse that creates a new thread qualifies", async () => {
-    pairingByChannel.vellum!.conversationFallbackUsed = true;
+    pairingByChannel.mementra!.conversationFallbackUsed = true;
     const signal = share();
-    const vellum = makeCapturingAdapter("vellum");
+    const mementra = makeCapturingAdapter("mementra");
     const platform = makeCapturingAdapter("platform");
     await new NotificationBroadcaster([
-      vellum.adapter,
+      mementra.adapter,
       platform.adapter,
     ]).broadcastDecision(
       signal,
       {
         ...decision(),
         conversationActions: {
-          vellum: { action: "reuse_existing", conversationId: "conv-stale" },
+          mementra: { action: "reuse_existing", conversationId: "conv-stale" },
         },
       },
       options(signal),
     );
-    expect(vellum.sends[0]?.payload.silent).toBe(false);
+    expect(mementra.sends[0]?.payload.silent).toBe(false);
     expect(platform.sends).toHaveLength(1);
   });
 
@@ -1755,7 +1755,7 @@ describe("NotificationBroadcaster new From me threads", () => {
   ] as const)(
     "replay proof action=%s fallback=%s permits push=%s",
     async (action, fallback, permitted) => {
-      existingDeliveries.vellum = {
+      existingDeliveries.mementra = {
         id: "delivery-original",
         conversationId: "conv-new",
         messageId: "msg-original",
@@ -1764,14 +1764,14 @@ describe("NotificationBroadcaster new From me threads", () => {
         conversationFallbackUsed: fallback ? 1 : 0,
       };
       const signal = share();
-      const vellum = makeCapturingAdapter("vellum");
+      const mementra = makeCapturingAdapter("mementra");
       const platform = makeCapturingAdapter("platform");
       await new NotificationBroadcaster([
-        vellum.adapter,
+        mementra.adapter,
         platform.adapter,
       ]).broadcastDecision(signal, decision(), options(signal));
-      expect(pairedChannels).not.toContain("vellum");
-      expect(vellum.sends).toHaveLength(0);
+      expect(pairedChannels).not.toContain("mementra");
+      expect(mementra.sends).toHaveLength(0);
       expect(platform.sends).toHaveLength(permitted ? 1 : 0);
       if (permitted) {
         expect(platform.sends[0]?.payload.deepLinkTarget).toMatchObject({
@@ -1784,7 +1784,7 @@ describe("NotificationBroadcaster new From me threads", () => {
 
   test("platform rejection preserves the local alert through the deferred send", async () => {
     const signal = share();
-    const vellum = makeCapturingAdapter("vellum");
+    const mementra = makeCapturingAdapter("mementra");
     const platform = makeCapturingAdapter("platform", {
       success: false,
       skipped: true,
@@ -1792,10 +1792,10 @@ describe("NotificationBroadcaster new From me threads", () => {
       error: "no_tokens",
     });
     await new NotificationBroadcaster([
-      vellum.adapter,
+      mementra.adapter,
       platform.adapter,
     ]).broadcastDecision(signal, decision(), options(signal));
-    expect(vellum.sends[0]?.payload).toMatchObject({
+    expect(mementra.sends[0]?.payload).toMatchObject({
       silent: false,
       remotePushDispatched: false,
     });
@@ -1810,12 +1810,12 @@ describe("NotificationBroadcaster all alerts preference", () => {
   };
   const decision = () =>
     makeDecision({
-      selectedChannels: ["vellum"],
-      renderedCopy: { vellum: copy },
+      selectedChannels: ["mementra"],
+      renderedCopy: { mementra: copy },
     });
 
   beforeEach(() => {
-    pairingByChannel.vellum = {
+    pairingByChannel.mementra = {
       ...defaultPairing(),
       conversationId: "conv-1",
       messageId: "msg-1",
@@ -1830,7 +1830,7 @@ describe("NotificationBroadcaster all alerts preference", () => {
     "banners a low-urgency %s signal while the preference is on",
     async (sourceChannel, sourceEventName) => {
       saveRawConfig({ notifications: { allAlertsEnabled: true } });
-      const local = makeCapturingAdapter("vellum");
+      const local = makeCapturingAdapter("mementra");
       const paired = mock(() => {});
       const broadcaster = new NotificationBroadcaster([local.adapter]);
       broadcaster.setOnConversationCreated(paired);
@@ -1853,7 +1853,7 @@ describe("NotificationBroadcaster all alerts preference", () => {
 
   test("keeps an explicitly quiet signal silent", async () => {
     saveRawConfig({ notifications: { allAlertsEnabled: true } });
-    const local = makeCapturingAdapter("vellum");
+    const local = makeCapturingAdapter("mementra");
 
     await new NotificationBroadcaster([local.adapter]).broadcastDecision(
       makeSignal({
@@ -1869,7 +1869,7 @@ describe("NotificationBroadcaster all alerts preference", () => {
   });
 
   test("stays silent for a low-urgency signal while the preference is off", async () => {
-    const local = makeCapturingAdapter("vellum");
+    const local = makeCapturingAdapter("mementra");
 
     await new NotificationBroadcaster([local.adapter]).broadcastDecision(
       makeSignal({

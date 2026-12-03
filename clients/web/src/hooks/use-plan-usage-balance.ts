@@ -28,7 +28,7 @@ import {
   extraCreditUsd,
   planCreditUsedFraction,
   usageGrantRatio,
-} from "@vellumai/service-contracts/plan-credit";
+} from "@mementra/service-contracts/plan-credit";
 
 export { usageGrantRatio };
 

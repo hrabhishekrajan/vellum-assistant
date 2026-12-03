@@ -27,10 +27,10 @@ describe("platform-client token path is env-scoped", () => {
 
   beforeEach(() => {
     savedXdg = process.env.XDG_CONFIG_HOME;
-    savedEnv = process.env.VELLUM_ENVIRONMENT;
+    savedEnv = process.env.MEMENTRA_ENVIRONMENT;
     tempHome = mkdtempSync(join(tmpdir(), "cli-platform-client-test-"));
     process.env.XDG_CONFIG_HOME = tempHome;
-    delete process.env.VELLUM_ENVIRONMENT;
+    delete process.env.MEMENTRA_ENVIRONMENT;
   });
 
   afterEach(() => {
@@ -40,33 +40,33 @@ describe("platform-client token path is env-scoped", () => {
       process.env.XDG_CONFIG_HOME = savedXdg;
     }
     if (savedEnv === undefined) {
-      delete process.env.VELLUM_ENVIRONMENT;
+      delete process.env.MEMENTRA_ENVIRONMENT;
     } else {
-      process.env.VELLUM_ENVIRONMENT = savedEnv;
+      process.env.MEMENTRA_ENVIRONMENT = savedEnv;
     }
     rmSync(tempHome, { recursive: true, force: true });
   });
 
-  test("prod (VELLUM_ENVIRONMENT unset) writes to $XDG_CONFIG_HOME/vellum/platform-token", () => {
+  test("prod (MEMENTRA_ENVIRONMENT unset) writes to $XDG_CONFIG_HOME/mementra/platform-token", () => {
     const token = "vak_prod_token_123";
     savePlatformToken(token);
 
-    const prodPath = join(tempHome, "vellum", "platform-token");
+    const prodPath = join(tempHome, "mementra", "platform-token");
     expect(existsSync(prodPath)).toBe(true);
     expect(readFileSync(prodPath, "utf-8").trim()).toBe(token);
     expect(readPlatformToken()).toBe(token);
   });
 
-  test("dev (VELLUM_ENVIRONMENT=dev) writes to $XDG_CONFIG_HOME/vellum-dev/platform-token", () => {
-    process.env.VELLUM_ENVIRONMENT = "dev";
+  test("dev (MEMENTRA_ENVIRONMENT=dev) writes to $XDG_CONFIG_HOME/mementra-dev/platform-token", () => {
+    process.env.MEMENTRA_ENVIRONMENT = "dev";
     const token = "vak_dev_token_456";
     savePlatformToken(token);
 
-    const devPath = join(tempHome, "vellum-dev", "platform-token");
+    const devPath = join(tempHome, "mementra-dev", "platform-token");
     expect(existsSync(devPath)).toBe(true);
     expect(readFileSync(devPath, "utf-8").trim()).toBe(token);
 
-    const prodPath = join(tempHome, "vellum", "platform-token");
+    const prodPath = join(tempHome, "mementra", "platform-token");
     expect(existsSync(prodPath)).toBe(false);
 
     expect(readPlatformToken()).toBe(token);
@@ -74,27 +74,27 @@ describe("platform-client token path is env-scoped", () => {
 
   test("prod and dev tokens are isolated on disk", () => {
     // Save prod token
-    delete process.env.VELLUM_ENVIRONMENT;
+    delete process.env.MEMENTRA_ENVIRONMENT;
     savePlatformToken("prod-token");
 
     // Switch to dev and save a different token
-    process.env.VELLUM_ENVIRONMENT = "dev";
+    process.env.MEMENTRA_ENVIRONMENT = "dev";
     savePlatformToken("dev-token");
 
     // Dev read returns dev
     expect(readPlatformToken()).toBe("dev-token");
 
     // Switch back to prod — prod value is unchanged
-    delete process.env.VELLUM_ENVIRONMENT;
+    delete process.env.MEMENTRA_ENVIRONMENT;
     expect(readPlatformToken()).toBe("prod-token");
 
     // Files live at distinct paths
     expect(
-      readFileSync(join(tempHome, "vellum", "platform-token"), "utf-8").trim(),
+      readFileSync(join(tempHome, "mementra", "platform-token"), "utf-8").trim(),
     ).toBe("prod-token");
     expect(
       readFileSync(
-        join(tempHome, "vellum-dev", "platform-token"),
+        join(tempHome, "mementra-dev", "platform-token"),
         "utf-8",
       ).trim(),
     ).toBe("dev-token");
@@ -102,21 +102,21 @@ describe("platform-client token path is env-scoped", () => {
 
   test("clearPlatformToken removes only the env-scoped token", () => {
     // Prod token
-    delete process.env.VELLUM_ENVIRONMENT;
+    delete process.env.MEMENTRA_ENVIRONMENT;
     savePlatformToken("prod-token");
 
     // Dev token
-    process.env.VELLUM_ENVIRONMENT = "dev";
+    process.env.MEMENTRA_ENVIRONMENT = "dev";
     savePlatformToken("dev-token");
 
     // Clear dev
     clearPlatformToken();
-    expect(existsSync(join(tempHome, "vellum-dev", "platform-token"))).toBe(
+    expect(existsSync(join(tempHome, "mementra-dev", "platform-token"))).toBe(
       false,
     );
 
     // Prod still there
-    expect(existsSync(join(tempHome, "vellum", "platform-token"))).toBe(true);
+    expect(existsSync(join(tempHome, "mementra", "platform-token"))).toBe(true);
   });
 });
 
@@ -127,83 +127,83 @@ describe("getPlatformUrl resolution order", () => {
   let savedPlatformUrl: string | undefined;
 
   beforeEach(() => {
-    savedLockDir = process.env.VELLUM_LOCKFILE_DIR;
-    savedEnv = process.env.VELLUM_ENVIRONMENT;
-    savedPlatformUrl = process.env.VELLUM_PLATFORM_URL;
+    savedLockDir = process.env.MEMENTRA_LOCKFILE_DIR;
+    savedEnv = process.env.MEMENTRA_ENVIRONMENT;
+    savedPlatformUrl = process.env.MEMENTRA_PLATFORM_URL;
     tempLockDir = mkdtempSync(join(tmpdir(), "cli-platform-url-test-"));
-    process.env.VELLUM_LOCKFILE_DIR = tempLockDir;
-    delete process.env.VELLUM_ENVIRONMENT;
-    delete process.env.VELLUM_PLATFORM_URL;
+    process.env.MEMENTRA_LOCKFILE_DIR = tempLockDir;
+    delete process.env.MEMENTRA_ENVIRONMENT;
+    delete process.env.MEMENTRA_PLATFORM_URL;
   });
 
   afterEach(() => {
     if (savedLockDir === undefined) {
-      delete process.env.VELLUM_LOCKFILE_DIR;
+      delete process.env.MEMENTRA_LOCKFILE_DIR;
     } else {
-      process.env.VELLUM_LOCKFILE_DIR = savedLockDir;
+      process.env.MEMENTRA_LOCKFILE_DIR = savedLockDir;
     }
     if (savedEnv === undefined) {
-      delete process.env.VELLUM_ENVIRONMENT;
+      delete process.env.MEMENTRA_ENVIRONMENT;
     } else {
-      process.env.VELLUM_ENVIRONMENT = savedEnv;
+      process.env.MEMENTRA_ENVIRONMENT = savedEnv;
     }
     if (savedPlatformUrl === undefined) {
-      delete process.env.VELLUM_PLATFORM_URL;
+      delete process.env.MEMENTRA_PLATFORM_URL;
     } else {
-      process.env.VELLUM_PLATFORM_URL = savedPlatformUrl;
+      process.env.MEMENTRA_PLATFORM_URL = savedPlatformUrl;
     }
     rmSync(tempLockDir, { recursive: true, force: true });
   });
 
   function writeLockfile(data: Record<string, unknown>): void {
-    // VELLUM_ENVIRONMENT is unset → production env → `.vellum.lock.json`.
+    // MEMENTRA_ENVIRONMENT is unset → production env → `.mementra.lock.json`.
     writeFileSync(
-      join(tempLockDir, ".vellum.lock.json"),
+      join(tempLockDir, ".mementra.lock.json"),
       JSON.stringify(data, null, 2),
     );
   }
 
   test("returns lockfile platformBaseUrl when set", () => {
-    writeLockfile({ platformBaseUrl: "https://staging.vellum.ai" });
-    expect(getPlatformUrl()).toBe("https://staging.vellum.ai");
+    writeLockfile({ platformBaseUrl: "https://staging.mementra.ai" });
+    expect(getPlatformUrl()).toBe("https://staging.mementra.ai");
   });
 
-  test("lockfile platformBaseUrl takes priority over VELLUM_PLATFORM_URL", () => {
-    writeLockfile({ platformBaseUrl: "https://lockfile.vellum.ai" });
-    process.env.VELLUM_PLATFORM_URL = "https://env.vellum.ai";
-    expect(getPlatformUrl()).toBe("https://lockfile.vellum.ai");
+  test("lockfile platformBaseUrl takes priority over MEMENTRA_PLATFORM_URL", () => {
+    writeLockfile({ platformBaseUrl: "https://lockfile.mementra.ai" });
+    process.env.MEMENTRA_PLATFORM_URL = "https://env.mementra.ai";
+    expect(getPlatformUrl()).toBe("https://lockfile.mementra.ai");
   });
 
-  test("falls back to VELLUM_PLATFORM_URL when lockfile is missing", () => {
-    process.env.VELLUM_PLATFORM_URL = "https://env-only.vellum.ai";
-    expect(getPlatformUrl()).toBe("https://env-only.vellum.ai");
+  test("falls back to MEMENTRA_PLATFORM_URL when lockfile is missing", () => {
+    process.env.MEMENTRA_PLATFORM_URL = "https://env-only.mementra.ai";
+    expect(getPlatformUrl()).toBe("https://env-only.mementra.ai");
   });
 
-  test("falls back to VELLUM_PLATFORM_URL when lockfile has no platformBaseUrl", () => {
+  test("falls back to MEMENTRA_PLATFORM_URL when lockfile has no platformBaseUrl", () => {
     writeLockfile({ assistants: [] });
-    process.env.VELLUM_PLATFORM_URL = "https://env-fallback.vellum.ai";
-    expect(getPlatformUrl()).toBe("https://env-fallback.vellum.ai");
+    process.env.MEMENTRA_PLATFORM_URL = "https://env-fallback.mementra.ai";
+    expect(getPlatformUrl()).toBe("https://env-fallback.mementra.ai");
   });
 
-  test("falls back to VELLUM_PLATFORM_URL when lockfile platformBaseUrl is blank", () => {
+  test("falls back to MEMENTRA_PLATFORM_URL when lockfile platformBaseUrl is blank", () => {
     writeLockfile({ platformBaseUrl: "   " });
-    process.env.VELLUM_PLATFORM_URL = "https://env-after-blank.vellum.ai";
-    expect(getPlatformUrl()).toBe("https://env-after-blank.vellum.ai");
+    process.env.MEMENTRA_PLATFORM_URL = "https://env-after-blank.mementra.ai";
+    expect(getPlatformUrl()).toBe("https://env-after-blank.mementra.ai");
   });
 
-  test("falls back to prod env seed URL when lockfile and VELLUM_PLATFORM_URL are unset (prod env)", () => {
-    // VELLUM_ENVIRONMENT is unset → production → prod seed URL.
-    expect(getPlatformUrl()).toBe("https://platform.vellum.ai");
+  test("falls back to prod env seed URL when lockfile and MEMENTRA_PLATFORM_URL are unset (prod env)", () => {
+    // MEMENTRA_ENVIRONMENT is unset → production → prod seed URL.
+    expect(getPlatformUrl()).toBe("https://platform.mementra.ai");
   });
 
-  test("falls back to dev env seed URL when VELLUM_ENVIRONMENT=dev", () => {
-    process.env.VELLUM_ENVIRONMENT = "dev";
-    expect(getPlatformUrl()).toBe("https://dev-platform.vellum.ai");
+  test("falls back to dev env seed URL when MEMENTRA_ENVIRONMENT=dev", () => {
+    process.env.MEMENTRA_ENVIRONMENT = "dev";
+    expect(getPlatformUrl()).toBe("https://dev-platform.mementra.ai");
   });
 
-  test("trims whitespace from VELLUM_PLATFORM_URL", () => {
-    process.env.VELLUM_PLATFORM_URL = "  https://trimmed.vellum.ai  ";
-    expect(getPlatformUrl()).toBe("https://trimmed.vellum.ai");
+  test("trims whitespace from MEMENTRA_PLATFORM_URL", () => {
+    process.env.MEMENTRA_PLATFORM_URL = "  https://trimmed.mementra.ai  ";
+    expect(getPlatformUrl()).toBe("https://trimmed.mementra.ai");
   });
 });
 

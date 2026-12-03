@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 import { act, cleanup, renderHook } from "@testing-library/react";
 
-import { VELLUM_DOWNLOADS_URL } from "@/utils/external-urls";
+import { MEMENTRA_DOWNLOADS_URL } from "@/utils/external-urls";
 
 const emitNudgeEvent = mock(
   (_action: string, _surface: string, _target: string) => {},
@@ -35,11 +35,11 @@ describe("desktop app download link", () => {
     openDesktopAppDownload();
 
     expect(open).toHaveBeenCalledWith(
-      "https://www.vellum.ai/downloads",
+      "https://www.mementra.ai/downloads",
       "_blank",
       "noopener,noreferrer",
     );
-    expect(VELLUM_DOWNLOADS_URL).toBe("https://www.vellum.ai/downloads");
+    expect(MEMENTRA_DOWNLOADS_URL).toBe("https://www.mementra.ai/downloads");
   });
 
   test("tags Windows clicks and dismissals with the Windows target", () => {

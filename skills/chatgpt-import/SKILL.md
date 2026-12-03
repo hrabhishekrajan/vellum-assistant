@@ -1,15 +1,15 @@
 ---
 name: chatgpt-import
-description: Import conversation history from ChatGPT into Vellum
-compatibility: "Designed for Vellum personal assistants"
+description: Import conversation history from ChatGPT into Mementra
+compatibility: "Designed for Mementra personal assistants"
 metadata:
   emoji: "📥"
-  vellum:
+  mementra:
     category: "system"
     display-name: "ChatGPT Import"
 ---
 
-Import ChatGPT conversation history into Vellum so users can keep their conversation context and memory when switching from ChatGPT.
+Import ChatGPT conversation history into Mementra so users can keep their conversation context and memory when switching from ChatGPT.
 
 ## How to guide the user
 

@@ -29,8 +29,8 @@ import { SidebarTree, type SidebarItem } from "@/components/sidebar-tree";
 export function SettingsLayout() {
   const settingsDeveloperNav =
     useAssistantFeatureFlagStore.use.settingsDeveloperNav();
-  const vellumHostedInference =
-    useAssistantFeatureFlagStore.use.vellumHostedInference();
+  const mementraHostedInference =
+    useAssistantFeatureFlagStore.use.mementraHostedInference();
   // Settings brings its own full-screen chrome; the Windows in-title-bar
   // menu bar yields while it's up (inert off the Windows shell, where the
   // menu bar doesn't render anyway).
@@ -55,7 +55,7 @@ export function SettingsLayout() {
   const canUseInternalActions = useCanUseInternalThreadActions();
   // The Usage item is never hidden: the Usage tab reads from the local daemon
   // and works for every assistant. Its label only gains "Billing &" when the
-  // Billing tab is actually shown — i.e. signed in to the Vellum platform
+  // Billing tab is actually shown — i.e. signed in to the Mementra platform
   // (`usePlatformGate() === "full"`), matching billing-page.tsx's
   // `showBillingTab`. Signed-out / self-hosted users see just "Usage".
   const billingGate = usePlatformGate();
@@ -139,7 +139,7 @@ export function SettingsLayout() {
 
   const bottomItems = useMemo<SidebarItem[]>(() => {
     const items: SidebarItem[] = [];
-    if (vellumHostedInference) {
+    if (mementraHostedInference) {
       items.push(
         ...SETTINGS_SIDEBAR.filter((item) => item.id === "personality").map(
           (item) => ({
@@ -178,7 +178,7 @@ export function SettingsLayout() {
     return items;
   }, [
     settingsDeveloperNav,
-    vellumHostedInference,
+    mementraHostedInference,
     hasPlatformSession,
     navigate,
     login,

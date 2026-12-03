@@ -20,7 +20,7 @@ import {
 /** The daemon's self-minted service token — the only accepted principal. */
 function mintDaemonServiceToken(): string {
   return mintToken({
-    aud: "vellum-gateway",
+    aud: "mementra-gateway",
     sub: "svc:daemon:self",
     scope_profile: "speech_relay_v1",
     policy_epoch: CURRENT_POLICY_EPOCH,
@@ -35,7 +35,7 @@ function mintDaemonServiceToken(): string {
  */
 function mintOverScopedDaemonToken(): string {
   return mintToken({
-    aud: "vellum-gateway",
+    aud: "mementra-gateway",
     sub: "svc:daemon:self",
     scope_profile: "gateway_service_v1",
     policy_epoch: CURRENT_POLICY_EPOCH,
@@ -76,30 +76,30 @@ function makeKeyedCredentials(
 describe("velay origin derivation", () => {
   // getPlatformBaseUrl falls back to this env var; pin it absent so the
   // missing-credential cases below are deterministic on dev machines.
-  const savedPlatformUrl = process.env.VELLUM_PLATFORM_URL;
+  const savedPlatformUrl = process.env.MEMENTRA_PLATFORM_URL;
   beforeAll(() => {
-    delete process.env.VELLUM_PLATFORM_URL;
+    delete process.env.MEMENTRA_PLATFORM_URL;
   });
   afterAll(() => {
     if (savedPlatformUrl !== undefined) {
-      process.env.VELLUM_PLATFORM_URL = savedPlatformUrl;
+      process.env.MEMENTRA_PLATFORM_URL = savedPlatformUrl;
     }
   });
 
   test("velayOriginForPlatformHost follows the deployment naming convention", () => {
-    expect(velayOriginForPlatformHost("platform.vellum.ai")).toBe(
-      "https://velay.vellum.ai",
+    expect(velayOriginForPlatformHost("platform.mementra.ai")).toBe(
+      "https://velay.mementra.ai",
     );
-    expect(velayOriginForPlatformHost("staging-platform.vellum.ai")).toBe(
-      "https://velay-staging.vellum.ai",
+    expect(velayOriginForPlatformHost("staging-platform.mementra.ai")).toBe(
+      "https://velay-staging.mementra.ai",
     );
-    expect(velayOriginForPlatformHost("dev-platform.vellum.ai")).toBe(
-      "https://velay-dev.vellum.ai",
+    expect(velayOriginForPlatformHost("dev-platform.mementra.ai")).toBe(
+      "https://velay-dev.mementra.ai",
     );
     expect(velayOriginForPlatformHost("localhost")).toBeNull();
     expect(velayOriginForPlatformHost("example.com")).toBeNull();
     expect(
-      velayOriginForPlatformHost("staging-platform.vellum.ai.evil.com"),
+      velayOriginForPlatformHost("staging-platform.mementra.ai.evil.com"),
     ).toBeNull();
   });
 
@@ -110,9 +110,9 @@ describe("velay origin derivation", () => {
       "stt",
       {
         credentials: makeKeyedCredentials({
-          "credential/vellum/assistant_api_key": "vk-1",
-          "credential/vellum/platform_base_url":
-            "https://staging-platform.vellum.ai",
+          "credential/mementra/assistant_api_key": "vk-1",
+          "credential/mementra/platform_base_url":
+            "https://staging-platform.mementra.ai",
         }),
       },
     );
@@ -124,10 +124,10 @@ describe("velay origin derivation", () => {
     expect(await handler(req, server)).toBeUndefined();
     const data = upgradedData<SpeechRelaySocketData>(server);
     expect(new URL(data.upstreamWsUrl).origin).toBe(
-      "wss://velay-staging.vellum.ai",
+      "wss://velay-staging.mementra.ai",
     );
     expect(new URL(data.upstreamHttpUrl).origin).toBe(
-      "https://velay-staging.vellum.ai",
+      "https://velay-staging.mementra.ai",
     );
   });
 
@@ -143,8 +143,8 @@ describe("velay origin derivation", () => {
         "stt",
         {
           credentials: makeKeyedCredentials({
-            "credential/vellum/assistant_api_key": "vk-1",
-            "credential/vellum/platform_base_url": platformBaseUrl,
+            "credential/mementra/assistant_api_key": "vk-1",
+            "credential/mementra/platform_base_url": platformBaseUrl,
           }),
         },
       );
@@ -155,7 +155,7 @@ describe("velay origin derivation", () => {
 
       expect(await handler(req, server)).toBeUndefined();
       const data = upgradedData<SpeechRelaySocketData>(server);
-      expect(new URL(data.upstreamWsUrl).origin).toBe("wss://velay.vellum.ai");
+      expect(new URL(data.upstreamWsUrl).origin).toBe("wss://velay.mementra.ai");
     }
   });
 
@@ -163,9 +163,9 @@ describe("velay origin derivation", () => {
     const server = makeFakeServer();
     const handler = createSpeechRelayUpgradeHandler(makeConfig(), "stt", {
       credentials: makeKeyedCredentials({
-        "credential/vellum/assistant_api_key": "vk-1",
-        "credential/vellum/platform_base_url":
-          "https://staging-platform.vellum.ai",
+        "credential/mementra/assistant_api_key": "vk-1",
+        "credential/mementra/platform_base_url":
+          "https://staging-platform.mementra.ai",
       }),
     });
     const req = new Request(

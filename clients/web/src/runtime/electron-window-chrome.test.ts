@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 
-import type { TitleBarOverlayTheme } from "@vellumai/ipc-contract";
+import type { TitleBarOverlayTheme } from "@mementra/ipc-contract";
 
 import type { ElectronHostOS } from "@/runtime/platform-detection";
 
@@ -71,7 +71,7 @@ beforeEach(() => {
   document.documentElement.removeAttribute("data-theme");
   document.documentElement.removeAttribute("style");
   document.documentElement.removeAttribute("class");
-  window.vellum = {
+  window.mementra = {
     mainWindow: {
       ensureVisible: async () => undefined,
       setOnboarding: async () => undefined,
@@ -79,13 +79,13 @@ beforeEach(() => {
         published.push(colors);
       },
     },
-  } as unknown as Window["vellum"];
+  } as unknown as Window["mementra"];
 });
 
 afterEach(() => {
   stopSync?.();
   stopSync = null;
-  delete (window as { vellum?: unknown }).vellum;
+  delete (window as { mementra?: unknown }).mementra;
 });
 
 describe("initWindowsTitleBarOverlay", () => {
@@ -219,12 +219,12 @@ describe("initWindowsTitleBarOverlay", () => {
      * installed shell whose preload has no overlay method.
      */
     // GIVEN a preload exposing only the older main-window methods
-    window.vellum = {
+    window.mementra = {
       mainWindow: {
         ensureVisible: async () => undefined,
         setOnboarding: async () => undefined,
       },
-    } as unknown as Window["vellum"];
+    } as unknown as Window["mementra"];
     applyTheme("dark");
 
     // WHEN the overlay sync starts

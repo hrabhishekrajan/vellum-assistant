@@ -1,7 +1,7 @@
 import { BrowserWindow, app, shell } from "electron";
 import { z } from "zod";
 
-import type { AppVersionInfo } from "@vellumai/ipc-contract";
+import type { AppVersionInfo } from "@mementra/ipc-contract";
 
 import type { IpcHandle } from "./ipc";
 import { createWindow } from "./windows";
@@ -17,7 +17,7 @@ export interface AboutIpc {
 }
 
 let runtime: AboutRuntime = {
-  rendererBase: () => "app://vellum.ai/assistant",
+  rendererBase: () => "app://mementra.ai/assistant",
 };
 
 export const configureAboutRuntime = (next: AboutRuntime): void => {
@@ -27,7 +27,7 @@ export const configureAboutRuntime = (next: AboutRuntime): void => {
 /**
  * Branded About window — replaces Electron's default `aboutPanel`
  * (which only shows the bundle name) with the same information surface
- * Swift Vellum exposes today: app name, version, commit SHA, copyright,
+ * Swift Mementra exposes today: app name, version, commit SHA, copyright,
  * link to the website.
  *
  * The UI itself is a React route in `clients/web` — `/assistant/about` —
@@ -39,31 +39,31 @@ export const configureAboutRuntime = (next: AboutRuntime): void => {
  * this module is the working example.
  *
  * Version + commit SHA + copyright still flow from the host: the
- * renderer asks for them via `window.vellum.app.versionInfo()`, and
+ * renderer asks for them via `window.mementra.app.versionInfo()`, and
  * the IPC handler installed here returns them. `app.setAboutPanelOptions`
  * is also seeded so the native panel — which AppleScript and other
  * tooling can still invoke independently of our menu — carries the
  * right metadata.
  */
 
-const WEBSITE = "https://vellum.ai";
+const WEBSITE = "https://mementra.ai";
 
 // Injected by `electron.vite.config.ts` at build time.
-declare const __VELLUM_BUILD_SHA__: string;
-declare const __VELLUM_ENVIRONMENT__: string;
+declare const __MEMENTRA_BUILD_SHA__: string;
+declare const __MEMENTRA_ENVIRONMENT__: string;
 
-const VELLUM_ENV: string =
-  typeof __VELLUM_ENVIRONMENT__ === "string"
-    ? __VELLUM_ENVIRONMENT__
+const MEMENTRA_ENV: string =
+  typeof __MEMENTRA_ENVIRONMENT__ === "string"
+    ? __MEMENTRA_ENVIRONMENT__
     : "production";
 
 const APP_NAME =
-  VELLUM_ENV === "production"
-    ? "Vellum"
-    : `Vellum ${VELLUM_ENV.charAt(0).toUpperCase() + VELLUM_ENV.slice(1)}`;
+  MEMENTRA_ENV === "production"
+    ? "Mementra"
+    : `Mementra ${MEMENTRA_ENV.charAt(0).toUpperCase() + MEMENTRA_ENV.slice(1)}`;
 
 const COMMIT_SHA: string =
-  typeof __VELLUM_BUILD_SHA__ === "string" ? __VELLUM_BUILD_SHA__ : "unknown";
+  typeof __MEMENTRA_BUILD_SHA__ === "string" ? __MEMENTRA_BUILD_SHA__ : "unknown";
 
 const COPYRIGHT = (): string => `© ${new Date().getFullYear()} ${APP_NAME}`;
 
@@ -102,9 +102,9 @@ export const openAboutWindow = (): void => {
 
   // `deny-all` navigation: the About window has no legitimate top-level
   // navigation — its only outbound link routes through
-  // `window.vellum.app.openWebsite()` → `shell.openExternal` in main — so the
+  // `window.mementra.app.openWebsite()` → `shell.openExternal` in main — so the
   // seam blocks every other path and every popup, keeping the
-  // preload-exposed `window.vellum` surface from being carried somewhere we
+  // preload-exposed `window.mementra` surface from being carried somewhere we
   // don't control.
   aboutWindow = createWindow({
     browserWindow: {
@@ -162,7 +162,7 @@ export const installAbout = ({ handle }: AboutIpc): void => {
   // live identity.
   runtime.onAssistantNameChange?.(applyAboutPanelOptions);
 
-  handle("vellum:app:versionInfo", z.tuple([]), () => getVersionInfo());
+  handle("mementra:app:versionInfo", z.tuple([]), () => getVersionInfo());
 
   // The renderer is sandboxed — `shell.openExternal` only works from
   // main. The About page's website-link click handler routes through
@@ -170,7 +170,7 @@ export const installAbout = ({ handle }: AboutIpc): void => {
   // of navigating the About window away from its route. The target is
   // a fixed constant, never a renderer-supplied URL, so there's no
   // open-redirect surface here.
-  handle("vellum:app:openWebsite", z.tuple([]), () =>
+  handle("mementra:app:openWebsite", z.tuple([]), () =>
     shell.openExternal(WEBSITE),
   );
 };

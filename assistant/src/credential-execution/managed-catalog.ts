@@ -9,9 +9,9 @@
  * and non-secret metadata (provider, account info, scopes, status).
  */
 
-import { platformOAuthHandle } from "@vellumai/service-contracts/credential-rpc";
+import { platformOAuthHandle } from "@mementra/service-contracts/credential-rpc";
 
-import { VellumPlatformClient } from "../platform/client.js";
+import { MementraPlatformClient } from "../platform/client.js";
 import { getLogger } from "../util/logger.js";
 
 const log = getLogger("managed-catalog");
@@ -115,7 +115,7 @@ export async function refreshManagedConnectionCache(): Promise<void> {
  * error message that never contains secret material.
  */
 export async function fetchManagedCatalog(): Promise<FetchManagedCatalogResult> {
-  const client = await VellumPlatformClient.create();
+  const client = await MementraPlatformClient.create();
 
   if (!client || !client.platformAssistantId) {
     return { ok: true, descriptors: [] };

@@ -1,11 +1,11 @@
 ---
 name: inbox-management
 description: Ongoing Gmail inbox management via scheduled runs. Archives known noise, flags urgent items, drafts replies in-thread (never auto-sends), and catches stale follow-ups. Empty polls spend no model tokens. Starts in flag-only mode.
-compatibility: "Designed for Vellum personal assistants"
+compatibility: "Designed for Mementra personal assistants"
 metadata:
   icon: assets/icon.svg
   emoji: "📬"
-  vellum:
+  mementra:
     category: "email"
     display-name: "Inbox Management"
     includes: ["gmail", "schedule"]
@@ -106,7 +106,7 @@ Do not create an execute-mode job. Empty inbox fires must not start an agent tur
 - Name: `Inbox Management`
 - Default cadence: `0 */3 * * 1-5` (every 3 hours on weekdays)
 - Mode: `script`
-- Script: `bun "$VELLUM_WORKSPACE_DIR/schedules/$__SCHEDULE_ID/poll.ts"`
+- Script: `bun "$MEMENTRA_WORKSPACE_DIR/schedules/$__SCHEDULE_ID/poll.ts"`
 - `timeout_ms: 900000` (the poll's runtime includes the woken assistant turn)
 - `inference_profile: "cost-optimized"` (applies to wake handoff turns)
 - `quiet: true`
@@ -119,10 +119,10 @@ By default the first poll baselines at now and does not escalate pre-existing ma
 2. Copy the shipped poll script into the schedule's directory. Read the id from the create result:
 
 ```bash
-mkdir -p "$VELLUM_WORKSPACE_DIR/schedules/<id>"
-cp "$VELLUM_WORKSPACE_DIR/skills/inbox-management/scripts/poll.ts" \
-   "$VELLUM_WORKSPACE_DIR/skills/inbox-management/scripts/poll-lib.ts" \
-   "$VELLUM_WORKSPACE_DIR/schedules/<id>/"
+mkdir -p "$MEMENTRA_WORKSPACE_DIR/schedules/<id>"
+cp "$MEMENTRA_WORKSPACE_DIR/skills/inbox-management/scripts/poll.ts" \
+   "$MEMENTRA_WORKSPACE_DIR/skills/inbox-management/scripts/poll-lib.ts" \
+   "$MEMENTRA_WORKSPACE_DIR/schedules/<id>/"
 ```
 
 The schedule owns this copy. `poll.ts` self-provisions JSON state on first run (`schedules/<id>/state/state.json`).
@@ -302,7 +302,7 @@ Cursor state is JSON at `schedules/<id>/state/state.json` (same idea as the gmai
 - Update to a newer shipped script: re-copy both files from the skill directory into `schedules/<id>/`, re-applying any custom edits.
 - Pause / resume: disable / enable the schedule.
 - Remove: delete the schedule; optionally clean up its `schedules/<id>/` directory.
-- If polls start failing on auth, try `assistant oauth ping google`; if that fails, load the `vellum-oauth-integrations` skill to reconnect.
+- If polls start failing on auth, try `assistant oauth ping google`; if that fails, load the `mementra-oauth-integrations` skill to reconnect.
 
 ---
 

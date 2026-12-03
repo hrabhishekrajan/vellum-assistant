@@ -6,36 +6,36 @@ const {
   deriveCommunicationEntitlements,
 } = require("./scripts/entitlements/derive-communication-entitlements");
 
-const env = process.env.VELLUM_ENVIRONMENT || "local";
+const env = process.env.MEMENTRA_ENVIRONMENT || "local";
 const bucketEnv = env === "production" ? "prod" : env;
 const targetArch = process.env.ELECTRON_TARGET_ARCH || "arm64";
 
 const productName =
   env === "production"
-    ? "Vellum"
-    : `Vellum ${env.charAt(0).toUpperCase() + env.slice(1)}`;
+    ? "Mementra"
+    : `Mementra ${env.charAt(0).toUpperCase() + env.slice(1)}`;
 
 const appId =
   env === "production"
-    ? "com.vellum.vellum-assistant-electron"
-    : `com.vellum.vellum-assistant-electron-${env}`;
+    ? "com.mementra.mementra-assistant-electron"
+    : `com.mementra.mementra-assistant-electron-${env}`;
 
 // Mirror build-mac-helper.sh's env→helper-bundle-name mapping so the packaged
 // app's `bin/` directory has the same folder name as the helper the build
 // script wrote to `resources/`. The runtime sidecar
-// `.vellum-mac-helper.bundle-name` carries the same string, so the runtime
+// `.mementra-mac-helper.bundle-name` carries the same string, so the runtime
 // resolves the .app folder from the sidecar rather than this mapping — but the
 // sidecar only reaches the packaged app if electron-builder copies it into
 // `bin/` alongside the bundle.
 const helperBundleName =
   env === "production"
-    ? "Vellum Helper"
-    : `Vellum Helper ${env.charAt(0).toUpperCase() + env.slice(1)}`;
+    ? "Mementra Helper"
+    : `Mementra Helper ${env.charAt(0).toUpperCase() + env.slice(1)}`;
 
 // The Communication Notifications entitlement is restricted: an app that
 // declares it without an authorizing provisioning profile is killed at launch.
 // A build only gets the entitlement (and the profile) when
-// VELLUM_MAC_PROVISIONING_PROFILE names a decoded profile on disk; every other
+// MEMENTRA_MAC_PROVISIONING_PROFILE names a decoded profile on disk; every other
 // build signs with the plain entitlements and posts plain notifications. The
 // profile build's plist is derived from app.plist at pack time, so app.plist
 // stays the single source of the entitlement set.
@@ -43,10 +43,10 @@ const helperBundleName =
 // A variable pointing at a file that is not there means the release job failed
 // to decode the profile, so the build stops rather than quietly shipping the
 // plain entitlements under a name that says otherwise.
-const provisioningProfile = process.env.VELLUM_MAC_PROVISIONING_PROFILE || "";
+const provisioningProfile = process.env.MEMENTRA_MAC_PROVISIONING_PROFILE || "";
 if (provisioningProfile && !fs.existsSync(provisioningProfile)) {
   throw new Error(
-    `VELLUM_MAC_PROVISIONING_PROFILE names ${provisioningProfile}, which does not exist`,
+    `MEMENTRA_MAC_PROVISIONING_PROFILE names ${provisioningProfile}, which does not exist`,
   );
 }
 const entitlements = provisioningProfile
@@ -55,8 +55,8 @@ const entitlements = provisioningProfile
 
 const schemes =
   env === "production"
-    ? ["vellum", "vellum-assistant"]
-    : [`vellum-assistant-${env}`];
+    ? ["mementra", "mementra-assistant"]
+    : [`mementra-assistant-${env}`];
 
 /** @type {import("electron-builder").Configuration} */
 module.exports = {
@@ -64,7 +64,7 @@ module.exports = {
   productName,
   publish: {
     provider: "generic",
-    url: `https://storage.googleapis.com/vellum-ai-${bucketEnv}-releases/mac-electron/${targetArch}/`,
+    url: `https://storage.googleapis.com/mementra-ai-${bucketEnv}-releases/mac-electron/${targetArch}/`,
   },
   directories: {
     output: "dist",
@@ -87,8 +87,8 @@ module.exports = {
     // mapping in TS. Must stay alongside the bundle in `bin/` so a
     // packaged app can resolve it via process.resourcesPath.
     {
-      from: "resources/.vellum-mac-helper.bundle-name",
-      to: "bin/.vellum-mac-helper.bundle-name",
+      from: "resources/.mementra-mac-helper.bundle-name",
+      to: "bin/.mementra-mac-helper.bundle-name",
     },
     // Native notifier addon, per architecture, built by build-notifier.sh.
     { from: "resources/notifier", to: "bin/notifier" },
@@ -100,19 +100,19 @@ module.exports = {
   afterSign: "./scripts/afterSign.js",
   protocols: [
     {
-      name: "Vellum Deep Links",
+      name: "Mementra Deep Links",
       schemes,
     },
   ],
   fileAssociations: [
     {
-      ext: "vellum",
-      name: "Vellum Bundle",
+      ext: "mementra",
+      name: "Mementra Bundle",
       role: "Viewer",
     },
   ],
   dmg: {
-    // Installer-style DMG: a single app icon sits under "Install Vellum /
+    // Installer-style DMG: a single app icon sits under "Install Mementra /
     // Double click the icon below". The app moves itself to /Applications on
     // first launch (see src/main/move-to-applications.ts), so the DMG needs no
     // Applications alias and no drag step. The background (+ @2x) is rendered
@@ -137,27 +137,27 @@ module.exports = {
     extendInfo: {
       CFBundleIconName: "AppIcon",
       NSMicrophoneUsageDescription:
-        "Vellum uses the microphone to record voice input for chat.",
+        "Mementra uses the microphone to record voice input for chat.",
       NSCameraUsageDescription:
-        "Vellum uses the camera to capture photos when you ask your assistant to use the camera.",
+        "Mementra uses the camera to capture photos when you ask your assistant to use the camera.",
       NSSpeechRecognitionUsageDescription:
-        "Vellum uses speech recognition to transcribe dictated voice input.",
+        "Mementra uses speech recognition to transcribe dictated voice input.",
       NSAppleEventsUsageDescription:
-        "Vellum uses Automation to paste dictated voice input into the app you are using.",
+        "Mementra uses Automation to paste dictated voice input into the app you are using.",
       NSUserNotificationAlertStyle: "alert",
       // Declares the intent the notifier addon donates. Harmless without the
       // Communication Notifications entitlement, so it ships unconditionally.
       NSUserActivityTypes: ["INSendMessageIntent"],
-      // Register the .vellum UTI so Quick Look extensions can provide
-      // thumbnails and previews for .vellum bundle files in Finder.
+      // Register the .mementra UTI so Quick Look extensions can provide
+      // thumbnails and previews for .mementra bundle files in Finder.
       UTExportedTypeDeclarations: [
         {
-          UTTypeIdentifier: "com.vellum.app-bundle",
+          UTTypeIdentifier: "com.mementra.app-bundle",
           UTTypeConformsTo: ["public.data", "public.content"],
-          UTTypeDescription: "Vellum App Bundle",
+          UTTypeDescription: "Mementra App Bundle",
           UTTypeTagSpecification: {
-            "public.filename-extension": ["vellum"],
-            "public.mime-type": "application/x-vellum",
+            "public.filename-extension": ["mementra"],
+            "public.mime-type": "application/x-mementra",
           },
         },
       ],

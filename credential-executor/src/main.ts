@@ -25,13 +25,13 @@ import { Readable, Writable } from "node:stream";
 import {
   CES_PROTOCOL_VERSION,
   CesRpcMethod,
-} from "@vellumai/service-contracts/credential-rpc";
-import type { SecureKeyBackend } from "@vellumai/credential-storage";
+} from "@mementra/service-contracts/credential-rpc";
+import type { SecureKeyBackend } from "@mementra/credential-storage";
 import {
   ipcListenOptions,
   isNamedPipePath,
   removeIpcEndpointFile,
-} from "@vellumai/ipc-server-utils";
+} from "@mementra/ipc-server-utils";
 
 import { createLocalSecureKeyBackend } from "./materializers/local-secure-key-backend.js";
 import { initLogger, getLogger } from "./logger.js";
@@ -346,15 +346,15 @@ async function main(): Promise<void> {
 
   // -- Secure key backend + migrations --------------------------------------
   // The secure key backend path differs by mode:
-  // - Local: dirname(getSecurityDir()) — the parent of ~/.vellum/protected
+  // - Local: dirname(getSecurityDir()) — the parent of ~/.mementra/protected
   //   (or CREDENTIAL_SECURITY_DIR when set by the CLI).
-  // - Managed: join(assistantDataMount, ".vellum") — the assistant data mount.
+  // - Managed: join(assistantDataMount, ".mementra") — the assistant data mount.
   const secureKeyBackend =
     mode === "managed"
       ? createLocalSecureKeyBackend(
           join(
             process.env["CES_ASSISTANT_DATA_MOUNT"] ?? "/assistant-data-ro",
-            ".vellum",
+            ".mementra",
           ),
         )
       : createLocalSecureKeyBackend(dirname(getSecurityDir()));

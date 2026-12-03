@@ -20,7 +20,7 @@ const registerCallbackRouteMock = mock(
     if (registerCallbackRouteError) {
       throw registerCallbackRouteError;
     }
-    return `https://gateway.vellum.ai/assistant-123/${callbackPath}`;
+    return `https://gateway.mementra.ai/assistant-123/${callbackPath}`;
   },
 );
 
@@ -54,7 +54,7 @@ mock.module("../../../inbound/platform-callback-registration.js", () => ({
   registerLocalWebhookRoute: registerLocalWebhookRouteMock,
   resolvePlatformCallbackRegistrationContext: async () => ({
     isPlatform,
-    platformBaseUrl: "https://api.vellum.ai",
+    platformBaseUrl: "https://api.mementra.ai",
     assistantId: platformContextEnabled ? "assistant-123" : "",
     hasAssistantApiKey: platformContextEnabled,
     authHeader: platformContextEnabled ? "Api-Key secret" : null,
@@ -88,7 +88,7 @@ describe("webhooks_register callback URL resolution", () => {
     platformContextEnabled = true;
 
     expect(await register({ type: "telegram" })).toEqual({
-      callbackUrl: "https://gateway.vellum.ai/assistant-123/webhooks/telegram",
+      callbackUrl: "https://gateway.mementra.ai/assistant-123/webhooks/telegram",
       type: "telegram",
       path: "webhooks/telegram",
       mode: "platform",
@@ -102,7 +102,7 @@ describe("webhooks_register callback URL resolution", () => {
     platformContextEnabled = true;
 
     expect(await register({ type: "telegram" })).toEqual({
-      callbackUrl: "https://gateway.vellum.ai/assistant-123/webhooks/telegram",
+      callbackUrl: "https://gateway.mementra.ai/assistant-123/webhooks/telegram",
       type: "telegram",
       path: "webhooks/telegram",
       mode: "platform",
@@ -119,11 +119,11 @@ describe("webhooks_register callback URL resolution", () => {
     velayWebhooksEnabled = true;
     platformContextEnabled = true;
     config = {
-      ingress: { publicBaseUrl: "https://velay.vellum.ai/assistant-123" },
+      ingress: { publicBaseUrl: "https://velay.mementra.ai/assistant-123" },
     };
 
     expect(await register({ type: "telegram", source: "@my_bot" })).toEqual({
-      callbackUrl: "https://velay.vellum.ai/assistant-123/webhooks/telegram",
+      callbackUrl: "https://velay.mementra.ai/assistant-123/webhooks/telegram",
       type: "telegram",
       path: "webhooks/telegram",
       mode: "self-hosted",
@@ -142,11 +142,11 @@ describe("webhooks_register callback URL resolution", () => {
     platformContextEnabled = true;
     localWebhookRouteRegistered = false;
     config = {
-      ingress: { publicBaseUrl: "https://velay.vellum.ai/assistant-123" },
+      ingress: { publicBaseUrl: "https://velay.mementra.ai/assistant-123" },
     };
 
     expect(await register({ type: "telegram" })).toMatchObject({
-      callbackUrl: "https://gateway.vellum.ai/assistant-123/webhooks/telegram",
+      callbackUrl: "https://gateway.mementra.ai/assistant-123/webhooks/telegram",
       mode: "platform",
     });
     expect(registerLocalWebhookRouteMock).toHaveBeenCalled();
@@ -158,7 +158,7 @@ describe("webhooks_register callback URL resolution", () => {
     platformContextEnabled = true;
 
     expect(await register({ type: "telegram" })).toMatchObject({
-      callbackUrl: "https://gateway.vellum.ai/assistant-123/webhooks/telegram",
+      callbackUrl: "https://gateway.mementra.ai/assistant-123/webhooks/telegram",
       mode: "platform",
     });
     expect(registerLocalWebhookRouteMock).not.toHaveBeenCalled();
@@ -216,14 +216,14 @@ describe("webhooks_register callback URL resolution", () => {
     platformContextEnabled = true;
     config = {
       ingress: {
-        publicBaseUrl: "https://velay.vellum.ai/assistant-123",
+        publicBaseUrl: "https://velay.mementra.ai/assistant-123",
         publicBaseUrlManagedBy: "velay",
       },
     };
 
     expect(await register({ type: "twilio_voice" })).toEqual({
       callbackUrl:
-        "https://velay.vellum.ai/assistant-123/webhooks/twilio/voice",
+        "https://velay.mementra.ai/assistant-123/webhooks/twilio/voice",
       type: "twilio_voice",
       path: "webhooks/twilio/voice",
       mode: "self-hosted",

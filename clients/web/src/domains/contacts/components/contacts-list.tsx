@@ -1,13 +1,13 @@
 import type { LucideIcon } from "lucide-react";
 import { MoreVertical, Pencil, Plus, Search, UserPlus } from "lucide-react";
 
-import { Button } from "@vellumai/design-library/components/button";
-import { Card } from "@vellumai/design-library/components/card";
-import { Input } from "@vellumai/design-library/components/input";
-import { PanelItem } from "@vellumai/design-library/components/panel-item";
+import { Button } from "@mementra/design-library/components/button";
+import { Card } from "@mementra/design-library/components/card";
+import { Input } from "@mementra/design-library/components/input";
+import { PanelItem } from "@mementra/design-library/components/panel-item";
 
-import { Tag } from "@vellumai/design-library/components/tag";
-import { cn } from "@vellumai/design-library/utils/cn";
+import { Tag } from "@mementra/design-library/components/tag";
+import { cn } from "@mementra/design-library/utils/cn";
 
 import { ContactTypeBadge } from "@/domains/contacts/components/contact-type-badge";
 import { useTranslation } from "@/i18n";

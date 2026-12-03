@@ -34,7 +34,7 @@
  * to allow for incremental migration and independent testability.
  */
 
-import { isGuardianRequestExpired } from "@vellumai/gateway-client";
+import { isGuardianRequestExpired } from "@mementra/gateway-client";
 
 import {
   applyGuardianDecision,

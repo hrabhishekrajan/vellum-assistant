@@ -28,13 +28,13 @@ import { captureError } from "@/lib/sentry/capture-error";
 import type { Conversation } from "@/types/conversation-types";
 import { invalidateConversationQueries } from "@/utils/conversation-cache";
 import { useDisplayConversationTitle } from "@/utils/conversation-title";
-import { toast } from "@vellumai/design-library";
-import { Button } from "@vellumai/design-library/components/button";
+import { toast } from "@mementra/design-library";
+import { Button } from "@mementra/design-library/components/button";
 import {
   Select,
   type SelectOption,
-} from "@vellumai/design-library/components/select";
-import { Input } from "@vellumai/design-library/components/input";
+} from "@mementra/design-library/components/select";
+import { Input } from "@mementra/design-library/components/input";
 
 export interface AllConversationsViewProps {
   assistantId: string;
@@ -85,7 +85,7 @@ function ConversationRow({
   const dateText = formatConversationDate(
     conversation.lastMessageAt ?? conversation.createdAt,
   );
-  const source = conversation.source ?? "vellum-assistant";
+  const source = conversation.source ?? "mementra-assistant";
   const meta = [dateText, source].filter(Boolean).join(" · ");
   const title = displayTitle(conversation.title);
 

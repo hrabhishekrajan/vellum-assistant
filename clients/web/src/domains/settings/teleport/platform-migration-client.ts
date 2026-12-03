@@ -7,7 +7,7 @@
  * session + organization auth headers — those headers must never be set by
  * feature code. The binary data-plane (`PUT` of bundle bytes) talks directly
  * to the GCS signed URLs, which carry their own auth in the URL and need no
- * Vellum headers.
+ * Mementra headers.
  */
 
 import { client } from "@/generated/api/client.gen";

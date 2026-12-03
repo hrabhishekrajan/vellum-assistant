@@ -14,7 +14,7 @@ import type {
   NotificationDeliveryResult,
   NotificationIdentity,
   ShowNotificationPayload,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 import type { SenderNotificationPostRequest } from "@/runtime/sender-notification";
 import type { AndroidSenderNotificationPostRequest } from "@/runtime/android-sender-notification";
 
@@ -96,7 +96,7 @@ mock.module("@/runtime/push-registration", () => ({
 const ensureAndroidAlertsChannelMock = mock(async () => {});
 mock.module("@/runtime/android-notification-channels", () => ({
   ...androidNotificationChannels,
-  ANDROID_ALERTS_CHANNEL_ID: "vellum-alerts",
+  ANDROID_ALERTS_CHANNEL_ID: "mementra-alerts",
   ensureAndroidAlertsChannel: ensureAndroidAlertsChannelMock,
 }));
 mock.module("@/i18n", () => ({
@@ -331,7 +331,7 @@ beforeEach(() => {
     localNotificationAvatar: false,
   });
   __resetNotificationsStateForTests();
-  delete (window as unknown as { vellum?: unknown }).vellum;
+  delete (window as unknown as { mementra?: unknown }).mementra;
   setVisibility("visible");
   useConversationStore.getState().reset();
 });
@@ -495,7 +495,7 @@ describe("postLocalNotification remote-push dedup (native branch)", () => {
     });
     expect(scheduleMock).toHaveBeenCalledTimes(1);
     expect(scheduleMock.mock.calls[0]?.[0].notifications[0]?.channelId).toBe(
-      "vellum-alerts",
+      "mementra-alerts",
     );
   });
 
@@ -692,14 +692,14 @@ describe("postLocalNotification scoped presentation policy", () => {
   beforeEach(() => {
     showMock.mockClear();
     useClientFeatureFlagStore.setState({ pushAvatarSender: true });
-    (window as unknown as { vellum?: unknown }).vellum = {
+    (window as unknown as { mementra?: unknown }).mementra = {
       platform: "electron",
       notifications: { show: showMock },
     };
   });
 
   afterEach(() => {
-    delete (window as unknown as { vellum?: unknown }).vellum;
+    delete (window as unknown as { mementra?: unknown }).mementra;
   });
 
   test("uses the event name before exact identity store and verified RAM", async () => {
@@ -1050,7 +1050,7 @@ describe("postLocalNotification Android coordinator owner", () => {
       correlationId: "correlation-1",
       deliveryId: "delivery-1",
       requestKey: "correlation-1",
-      channelId: "vellum-alerts",
+      channelId: "mementra-alerts",
       category: NOTIFICATION_INTENT_ACTION_TYPE_ID,
       conversationId: "conv-1",
       deepLinkMetadata: { conversationId: "conv-1", route: "thread" },
@@ -1766,7 +1766,7 @@ describe("notification tap listener adapters", () => {
     const show = mock(async (_payload: ShowNotificationPayload) => ({
       success: true,
     }));
-    (window as unknown as { vellum?: unknown }).vellum = {
+    (window as unknown as { mementra?: unknown }).mementra = {
       platform: "electron",
       notifications: {
         show,
@@ -1828,7 +1828,7 @@ describe("notification tap listener adapters", () => {
       actionListener = listener;
       return () => {};
     });
-    (window as unknown as { vellum?: unknown }).vellum = {
+    (window as unknown as { mementra?: unknown }).mementra = {
       platform: "electron",
       notifications: { show, onAction },
     };
@@ -2049,7 +2049,7 @@ describe("browser delivery receipts", () => {
     expect(await postLocalNotification(args)).toBe("web-sound");
     expect(await postLocalNotification(args)).toBe("web-sound");
     expect(ackArgs.map(({ body }) => body.success)).toEqual([false, false]);
-    expect(localStorage.getItem("vellum:browser-notification-sounds:v1")).toBeNull();
+    expect(localStorage.getItem("mementra:browser-notification-sounds:v1")).toBeNull();
   });
 
   for (const permission of ["default", "granted"] as const) {
@@ -2086,8 +2086,8 @@ describe("browser delivery receipts", () => {
         expect(ackArgs).toEqual([expect.objectContaining({
           body: expect.objectContaining({ deliveryId: "delivery-1", success: false }),
         })]);
-        expect(localStorage.getItem("vellum:browser-notification-deliveries:v1")).toBeNull();
-        expect(JSON.parse(localStorage.getItem("vellum:browser-notification-sounds:v1")!)).toHaveLength(1);
+        expect(localStorage.getItem("mementra:browser-notification-deliveries:v1")).toBeNull();
+        expect(JSON.parse(localStorage.getItem("mementra:browser-notification-sounds:v1")!)).toHaveLength(1);
       });
     });
   }
@@ -2105,7 +2105,7 @@ describe("browser delivery receipts", () => {
       expect(ackArgs).toEqual([expect.objectContaining({
         body: { deliveryId: "delivery-1", success: false, errorMessage: "Notifications not supported on this client" },
       })]);
-      expect(localStorage.getItem("vellum:browser-notification-deliveries:v1")).toBeNull();
+      expect(localStorage.getItem("mementra:browser-notification-deliveries:v1")).toBeNull();
     } finally {
       if (originalNotification) {
         Object.defineProperty(window, "Notification", originalNotification);
@@ -2131,7 +2131,7 @@ describe("browser delivery receipts", () => {
     await withBrowserNotificationMock(async (calls) => {
       const args = { ...baseArgs, identity: testIdentity(), correlationId: "signal-1" };
       expect(await postLocalNotification(args)).toBe("web-sound");
-      expect(localStorage.getItem("vellum:browser-notification-deliveries:v1")).toBeNull();
+      expect(localStorage.getItem("mementra:browser-notification-deliveries:v1")).toBeNull();
       expect(await postLocalNotification({ ...args, deliveryId: "delivery-2" })).toBe("silent");
       expect(calls).toHaveLength(2);
       expect(ackArgs.map((args) => args.body?.success)).toEqual([false, true]);
@@ -2154,7 +2154,7 @@ describe("browser delivery receipts", () => {
         })).toBe("silent");
         expect(calls).toHaveLength(0);
         expect(ackArgs).toEqual([expect.objectContaining({ body: { deliveryId: "delivery-1", success: true } })]);
-        expect(localStorage.getItem("vellum:browser-notification-deliveries:v1")).toBeNull();
+        expect(localStorage.getItem("mementra:browser-notification-deliveries:v1")).toBeNull();
       });
     } finally {
       stop();

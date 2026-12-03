@@ -105,7 +105,7 @@ mock.module("@/components/onboarding-layout", () => ({
   ),
 }));
 
-mock.module("@vellumai/design-library/components/button", () => ({
+mock.module("@mementra/design-library/components/button", () => ({
   Button: ({
     children,
     onClick,
@@ -119,7 +119,7 @@ mock.module("@vellumai/design-library/components/button", () => ({
   ),
 }));
 
-mock.module("@vellumai/design-library/components/progress-bar", () => ({
+mock.module("@mementra/design-library/components/progress-bar", () => ({
   ProgressBar: ({ value }: { value: number }) => (
     <div data-testid="progress" data-value={value} />
   ),
@@ -176,7 +176,7 @@ mock.module("@/lib/local-mode", () => ({
   isPlatformDisabled: () => false,
   hasAssistants: () => false,
   getPlatformAssistants: () => [],
-  getPlatformRuntimeUrl: () => "https://platform.vellum.ai",
+  getPlatformRuntimeUrl: () => "https://platform.mementra.ai",
   getActiveAssistant: () => null,
   getSelectedAssistant: () => undefined,
   loadLockfile: async () => ({ assistants: [], activeAssistant: null }),

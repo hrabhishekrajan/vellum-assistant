@@ -11,13 +11,13 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-// Real assistant-config reads the lockfile from VELLUM_LOCKFILE_DIR. Pin the
+// Real assistant-config reads the lockfile from MEMENTRA_LOCKFILE_DIR. Pin the
 // environment too: the lockfile filename is environment-dependent, and a dev
 // machine's persisted default environment would otherwise redirect the lookup.
 const testDir = mkdtempSync(join(tmpdir(), "pair-command-test-"));
-process.env.VELLUM_LOCKFILE_DIR = testDir;
-const originalEnvironment = process.env.VELLUM_ENVIRONMENT;
-process.env.VELLUM_ENVIRONMENT = "production";
+process.env.MEMENTRA_LOCKFILE_DIR = testDir;
+const originalEnvironment = process.env.MEMENTRA_ENVIRONMENT;
+process.env.MEMENTRA_ENVIRONMENT = "production";
 
 import { buildAppConnectUrl, pair } from "../commands/pair.js";
 
@@ -69,7 +69,7 @@ function stubPairingGateway(
 
 function writeLockfile(): void {
   writeFileSync(
-    join(testDir, ".vellum.lock.json"),
+    join(testDir, ".mementra.lock.json"),
     JSON.stringify({
       assistants: [
         {
@@ -85,7 +85,7 @@ function writeLockfile(): void {
 }
 
 // Capture the real argv ONCE, before any test mutates it, and restore after
-// every test — so a `['bun','vellum','pair',...]` argv can't leak into other
+// every test — so a `['bun','mementra','pair',...]` argv can't leak into other
 // test files in the same Bun run.
 const ORIGINAL_ARGV = [...process.argv];
 
@@ -100,11 +100,11 @@ describe("pair command", () => {
 
   afterAll(() => {
     rmSync(testDir, { recursive: true, force: true });
-    delete process.env.VELLUM_LOCKFILE_DIR;
+    delete process.env.MEMENTRA_LOCKFILE_DIR;
     if (originalEnvironment === undefined) {
-      delete process.env.VELLUM_ENVIRONMENT;
+      delete process.env.MEMENTRA_ENVIRONMENT;
     } else {
-      process.env.VELLUM_ENVIRONMENT = originalEnvironment;
+      process.env.MEMENTRA_ENVIRONMENT = originalEnvironment;
     }
   });
 
@@ -120,7 +120,7 @@ describe("pair command", () => {
       },
     );
 
-    process.argv = ["bun", "vellum", "pair", "--url", PUBLIC_URL];
+    process.argv = ["bun", "mementra", "pair", "--url", PUBLIC_URL];
     try {
       await pair();
     } finally {
@@ -147,7 +147,7 @@ describe("pair command", () => {
       `${PUBLIC_URL}/assistant/pair#device_code=device-code`,
     );
     expect(output).toContain("\u2588");
-    expect(output).toContain("vellum connect import");
+    expect(output).toContain("mementra connect import");
     expect(output).toContain("Expires: 2026-06-04T00:10:00.000Z");
     // The base64 bundle is gone: no blob, and no hand-this-over copy.
     expect(output).not.toContain("Hand this to the other machine");
@@ -166,7 +166,7 @@ describe("pair command", () => {
       },
     );
 
-    process.argv = ["bun", "vellum", "pair", "--url", PUBLIC_URL, "--json"];
+    process.argv = ["bun", "mementra", "pair", "--url", PUBLIC_URL, "--json"];
     try {
       await pair();
     } finally {
@@ -190,7 +190,7 @@ describe("pair command", () => {
   });
 
   test("--qr is a silent no-op, identical to a flagless run", async () => {
-    // Shipped iOS builds tell users to run `vellum pair --qr` (see
+    // Shipped iOS builds tell users to run `mementra pair --qr` (see
     // clients/ios/App/App/Settings.bundle/Root.plist), copy those installs can
     // never receive an update for, so the flag stays accepted and ignored.
     const origFetch = globalThis.fetch;
@@ -225,10 +225,10 @@ describe("pair command", () => {
     let plain: { urls: string[]; output: string };
     let withQr: { urls: string[]; output: string };
     try {
-      plain = await runPair(["bun", "vellum", "pair", "--url", PUBLIC_URL]);
+      plain = await runPair(["bun", "mementra", "pair", "--url", PUBLIC_URL]);
       withQr = await runPair([
         "bun",
-        "vellum",
+        "mementra",
         "pair",
         "--qr",
         "--url",
@@ -252,7 +252,7 @@ describe("pair command", () => {
         logs.push(a.join(" "));
       },
     );
-    process.argv = ["bun", "vellum", "pair", "--help"];
+    process.argv = ["bun", "mementra", "pair", "--help"];
     try {
       await pair();
     } finally {
@@ -284,10 +284,10 @@ describe("pair command", () => {
 
     process.argv = [
       "bun",
-      "vellum",
+      "mementra",
       "pair",
       "--app-scheme",
-      "vellum-assistant-dev",
+      "mementra-assistant-dev",
       "--url",
       PUBLIC_URL,
     ];
@@ -328,7 +328,7 @@ describe("pair command", () => {
       throw new Error(`exit:${code}`);
     }) as never);
 
-    process.argv = ["bun", "vellum", "pair", "--web", "--url", PUBLIC_URL];
+    process.argv = ["bun", "mementra", "pair", "--web", "--url", PUBLIC_URL];
     let exited = false;
     try {
       await pair();
@@ -343,7 +343,7 @@ describe("pair command", () => {
     expect(exited).toBe(true);
     const joined = errors.join("\n");
     expect(joined).toContain("--web is no longer an option");
-    expect(joined).toContain("vellum connect import");
+    expect(joined).toContain("mementra connect import");
     expect(joined).toContain("--web-approve");
     expect(fetchCalled).toBe(false);
   });
@@ -351,7 +351,7 @@ describe("pair command", () => {
   test("resolves an unquoted multi-word display name", async () => {
     // Assistant whose display name has a space; passed as separate argv tokens.
     writeFileSync(
-      join(testDir, ".vellum.lock.json"),
+      join(testDir, ".mementra.lock.json"),
       JSON.stringify({
         assistants: [
           {
@@ -373,7 +373,7 @@ describe("pair command", () => {
 
     process.argv = [
       "bun",
-      "vellum",
+      "mementra",
       "pair",
       "My",
       "Assistant",
@@ -414,7 +414,7 @@ describe("pair command", () => {
       throw new Error(`exit:${code}`);
     }) as never);
 
-    process.argv = ["bun", "vellum", "pair", "--frobnicate"];
+    process.argv = ["bun", "mementra", "pair", "--frobnicate"];
     let exited = false;
     try {
       await pair();
@@ -432,13 +432,13 @@ describe("pair command", () => {
     const joined = errors.join("\n");
     expect(joined).toContain("unknown option '--frobnicate'");
     expect(joined).toContain("your CLI may be out of date");
-    expect(joined).toContain("bun install -g vellum@latest");
+    expect(joined).toContain("bun install -g mementra@latest");
     expect(fetchCalled).toBe(false);
   });
 
   test("rejects an unknown --flag even alongside a multi-word positional name", async () => {
     writeFileSync(
-      join(testDir, ".vellum.lock.json"),
+      join(testDir, ".mementra.lock.json"),
       JSON.stringify({
         assistants: [
           {
@@ -472,7 +472,7 @@ describe("pair command", () => {
     }) as never);
 
     // Positional name tokens must not rescue an unknown flag from rejection.
-    process.argv = ["bun", "vellum", "pair", "My", "Assistant", "--frobnicate"];
+    process.argv = ["bun", "mementra", "pair", "My", "Assistant", "--frobnicate"];
     let exited = false;
     try {
       await pair();
@@ -493,7 +493,7 @@ describe("pair command", () => {
     // Local hatch on a NON-default gateway port (e.g. a 2nd instance).
     const LOOPBACK_CUSTOM = "http://127.0.0.1:7842";
     writeFileSync(
-      join(testDir, ".vellum.lock.json"),
+      join(testDir, ".mementra.lock.json"),
       JSON.stringify({
         assistants: [
           {
@@ -525,7 +525,7 @@ describe("pair command", () => {
       throw new Error(`exit:${code}`);
     }) as never);
 
-    process.argv = ["bun", "vellum", "pair"];
+    process.argv = ["bun", "mementra", "pair"];
     let exited = false;
     try {
       await pair();
@@ -542,8 +542,8 @@ describe("pair command", () => {
     const joined = errors.join("\n");
     expect(joined).toContain(LOOPBACK_CUSTOM);
     expect(joined).toContain("loopback");
-    expect(joined).toContain("vellum pair --url");
-    expect(joined).toContain("vellum tunnel --provider tailscale");
+    expect(joined).toContain("mementra pair --url");
+    expect(joined).toContain("mementra tunnel --provider tailscale");
 
     // Exited before minting, so no challenge exists for a dead link.
     expect(exited).toBe(true);
@@ -552,7 +552,7 @@ describe("pair command", () => {
 
   test("--url override wins over a loopback runtime URL", async () => {
     writeFileSync(
-      join(testDir, ".vellum.lock.json"),
+      join(testDir, ".mementra.lock.json"),
       JSON.stringify({
         assistants: [
           {
@@ -577,7 +577,7 @@ describe("pair command", () => {
       },
     );
 
-    process.argv = ["bun", "vellum", "pair", "--url", OVERRIDE, "--json"];
+    process.argv = ["bun", "mementra", "pair", "--url", OVERRIDE, "--json"];
     try {
       await pair();
     } finally {
@@ -597,7 +597,7 @@ describe("pair command", () => {
 
   test("--web-approve approves a browser pairing code over loopback", async () => {
     writeFileSync(
-      join(testDir, ".vellum.lock.json"),
+      join(testDir, ".mementra.lock.json"),
       JSON.stringify({
         assistants: [
           {
@@ -637,7 +637,7 @@ describe("pair command", () => {
 
     process.argv = [
       "bun",
-      "vellum",
+      "mementra",
       "pair",
       "--web-approve",
       "ABCD-EFGH",
@@ -683,7 +683,7 @@ describe("pair command", () => {
 
     process.argv = [
       "bun",
-      "vellum",
+      "mementra",
       "pair",
       "--url",
       "http://pair.example.com",
@@ -724,7 +724,7 @@ describe("pair command", () => {
       throw new Error(`exit:${code}`);
     }) as never);
 
-    process.argv = ["bun", "vellum", "pair", "--url", "http://127.0.0.1:7830"];
+    process.argv = ["bun", "mementra", "pair", "--url", "http://127.0.0.1:7830"];
     let exited = false;
     try {
       await pair();
@@ -760,7 +760,7 @@ describe("pair command", () => {
       throw new Error(`exit:${code}`);
     }) as never);
 
-    process.argv = ["bun", "vellum", "pair", "--url", "not-a-url"];
+    process.argv = ["bun", "mementra", "pair", "--url", "not-a-url"];
     let exited = false;
     try {
       await pair();
@@ -803,7 +803,7 @@ describe("pair command", () => {
 
     process.argv = [
       "bun",
-      "vellum",
+      "mementra",
       "pair",
       "--url",
       "https://login.tailscale.com/admin/invite/abc123",
@@ -831,45 +831,45 @@ describe("pair command", () => {
   test("buildAppConnectUrl composes and encodes the connect link", () => {
     expect(
       buildAppConnectUrl(
-        "vellum-assistant",
+        "mementra-assistant",
         "https://pair.example.ts.net",
         "device-code",
       ),
     ).toBe(
-      "vellum-assistant://connect?url=https%3A%2F%2Fpair.example.ts.net&code=device-code",
+      "mementra-assistant://connect?url=https%3A%2F%2Fpair.example.ts.net&code=device-code",
     );
     // Path prefixes and fragment-hostile characters survive the encoding.
     expect(
       buildAppConnectUrl(
-        "vellum-assistant-dev",
+        "mementra-assistant-dev",
         "https://host.example.ts.net/assistant-123",
         "a+b/c=",
       ),
     ).toBe(
-      "vellum-assistant-dev://connect?url=https%3A%2F%2Fhost.example.ts.net%2Fassistant-123&code=a%2Bb%2Fc%3D",
+      "mementra-assistant-dev://connect?url=https%3A%2F%2Fhost.example.ts.net%2Fassistant-123&code=a%2Bb%2Fc%3D",
     );
     // A label rides along as an encoded `name` param (spaces percent-encoded,
     // not form-encoded, for the app's URLComponents parser); an empty one is
     // omitted.
     expect(
       buildAppConnectUrl(
-        "vellum-assistant",
+        "mementra-assistant",
         "https://pair.example.ts.net",
         "device-code",
         "My Homelab",
       ),
     ).toBe(
-      "vellum-assistant://connect?url=https%3A%2F%2Fpair.example.ts.net&code=device-code&name=My%20Homelab",
+      "mementra-assistant://connect?url=https%3A%2F%2Fpair.example.ts.net&code=device-code&name=My%20Homelab",
     );
     expect(
       buildAppConnectUrl(
-        "vellum-assistant",
+        "mementra-assistant",
         "https://pair.example.ts.net",
         "device-code",
         "",
       ),
     ).toBe(
-      "vellum-assistant://connect?url=https%3A%2F%2Fpair.example.ts.net&code=device-code",
+      "mementra-assistant://connect?url=https%3A%2F%2Fpair.example.ts.net&code=device-code",
     );
   });
 
@@ -910,11 +910,11 @@ describe("pair command", () => {
 
     process.argv = [
       "bun",
-      "vellum",
+      "mementra",
       "pair",
       "--app",
       "--app-scheme",
-      "vellum-assistant-dev",
+      "mementra-assistant-dev",
       "--url",
       "https://pair.example.ts.net",
       "--json",
@@ -930,7 +930,7 @@ describe("pair command", () => {
     // Without --label the connect link names the assistant after its lockfile
     // display name (the id here, since the entry has no name).
     expect(out.appUrl).toBe(
-      "vellum-assistant-dev://connect?url=https%3A%2F%2Fpair.example.ts.net&code=device-code&name=pair-test",
+      "mementra-assistant-dev://connect?url=https%3A%2F%2Fpair.example.ts.net&code=device-code&name=pair-test",
     );
     // The browser URL stays available as the no-app fallback.
     expect(out.pairUrl).toBe(
@@ -976,7 +976,7 @@ describe("pair command", () => {
 
     process.argv = [
       "bun",
-      "vellum",
+      "mementra",
       "pair",
       "--app",
       "--label",
@@ -994,7 +994,7 @@ describe("pair command", () => {
 
     const out = JSON.parse(logs.join("\n"));
     expect(out.appUrl).toBe(
-      "vellum-assistant://connect?url=https%3A%2F%2Fpair.example.ts.net&code=device-code&name=Homelab",
+      "mementra-assistant://connect?url=https%3A%2F%2Fpair.example.ts.net&code=device-code&name=Homelab",
     );
   });
 
@@ -1019,7 +1019,7 @@ describe("pair command", () => {
 
     process.argv = [
       "bun",
-      "vellum",
+      "mementra",
       "pair",
       "--app",
       "--web-approve",
@@ -1043,7 +1043,7 @@ describe("pair command", () => {
 
   function writeLockfileWithIngress(ingressUrl: string): void {
     writeFileSync(
-      join(testDir, ".vellum.lock.json"),
+      join(testDir, ".mementra.lock.json"),
       JSON.stringify({
         assistants: [
           {
@@ -1102,7 +1102,7 @@ describe("pair command", () => {
       },
     );
 
-    process.argv = ["bun", "vellum", "pair"];
+    process.argv = ["bun", "mementra", "pair"];
     try {
       await pair();
     } finally {
@@ -1162,7 +1162,7 @@ describe("pair command", () => {
 
     process.argv = [
       "bun",
-      "vellum",
+      "mementra",
       "pair",
       "--url",
       "https://explicit.example.ts.net",
@@ -1199,7 +1199,7 @@ describe("pair command", () => {
       throw new Error(`exit:${code}`);
     }) as never);
 
-    process.argv = ["bun", "vellum", "pair"];
+    process.argv = ["bun", "mementra", "pair"];
     let exited = false;
     try {
       await pair();
@@ -1240,7 +1240,7 @@ describe("pair command", () => {
       throw new Error(`exit:${code}`);
     }) as never);
 
-    process.argv = ["bun", "vellum", "pair"];
+    process.argv = ["bun", "mementra", "pair"];
     let exited = false;
     try {
       await pair();

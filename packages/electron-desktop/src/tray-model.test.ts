@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
-import type { CompanionSize, CompanionSizeAxis } from "@vellumai/ipc-contract";
-import type { Lockfile } from "@vellumai/local-mode/contract";
+import type { CompanionSize, CompanionSizeAxis } from "@mementra/ipc-contract";
+import type { Lockfile } from "@mementra/local-mode/contract";
 
 // Tray stub: records constructions, event listeners, and image swaps.
 type TrayCall = { event: string; handler: (...args: unknown[]) => void };
@@ -50,7 +50,7 @@ const appQuitMock = mock(() => undefined);
 
 mock.module("electron", () => ({
   app: {
-    name: "Vellum Electron",
+    name: "Mementra Electron",
     on: (event: string, handler: () => void) => {
       appListeners.set(event, handler);
     },
@@ -290,8 +290,8 @@ describe("installTray", () => {
     expect(labels).toContain("Mark All as Read");
     expect(labels).toContain("Show / Hide Main Window");
     expect(labels).toContain("Restart");
-    expect(labels).toContain("About Vellum Electron");
-    expect(labels).toContain("Quit Vellum Electron");
+    expect(labels).toContain("About Mementra Electron");
+    expect(labels).toContain("Quit Mementra Electron");
     expect(template.find((item) => item.label?.startsWith("Quit"))?.role).toBe(
       "quit",
     );
@@ -431,7 +431,7 @@ describe("assistant switcher", () => {
   const managedEntry = {
     assistantId: "managed-1",
     name: "Managed One",
-    cloud: "vellum",
+    cloud: "mementra",
   };
   const pairedEntry = {
     assistantId: "paired-1",

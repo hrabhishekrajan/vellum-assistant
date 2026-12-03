@@ -3,9 +3,9 @@ import { createMetadata } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 
 export const metadata = createMetadata({
-  title: "Privacy & Data - Vellum Docs",
+  title: "Privacy & Data - Mementra Docs",
   description:
-    "Vellum privacy and data — what stays local, what leaves your device, and what Vellum never does.",
+    "Mementra privacy and data — what stays local, what leaves your device, and what Mementra never does.",
   path: routes.docs.legal.privacyAndData,
 });
 

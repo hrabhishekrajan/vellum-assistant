@@ -616,8 +616,8 @@ function makeCtx(
     },
     getTurnInterfaceContext: () => null,
     getTurnChannelContext: () => ({
-      userMessageChannel: "vellum" as const,
-      assistantMessageChannel: "vellum" as const,
+      userMessageChannel: "mementra" as const,
+      assistantMessageChannel: "mementra" as const,
     }),
 
     buildCurrentSystemPrompt: () => "system prompt",

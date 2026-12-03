@@ -1,4 +1,4 @@
-import type { ChannelConversationType } from "@vellumai/gateway-client";
+import type { ChannelConversationType } from "@mementra/gateway-client";
 
 export type { AllowlistOption, ScopeOption } from "../tools/tool-types.js";
 export { RiskLevel } from "../tools/tool-types.js";
@@ -66,7 +66,7 @@ export interface PolicyContext {
   requestOrigin?: string;
   /** Trust classification of the actor driving the turn (e.g. "guardian"). */
   trustClass?: string;
-  /** Source channel the turn arrived on (e.g. "vellum" for internal jobs). */
+  /** Source channel the turn arrived on (e.g. "mementra" for internal jobs). */
   sourceChannel?: string;
   /**
    * External channel ID of the current chat (e.g. Slack channel ID), for the

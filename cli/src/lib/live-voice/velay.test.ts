@@ -6,40 +6,40 @@ import {
   velayWsScheme,
 } from "./velay.js";
 
-const ORIGINAL_VELAY_HOST = process.env.VELLUM_VELAY_HOST;
+const ORIGINAL_VELAY_HOST = process.env.MEMENTRA_VELAY_HOST;
 
 afterEach(() => {
   if (ORIGINAL_VELAY_HOST === undefined) {
-    delete process.env.VELLUM_VELAY_HOST;
+    delete process.env.MEMENTRA_VELAY_HOST;
   } else {
-    process.env.VELLUM_VELAY_HOST = ORIGINAL_VELAY_HOST;
+    process.env.MEMENTRA_VELAY_HOST = ORIGINAL_VELAY_HOST;
   }
 });
 
 describe("velayHostForPlatformUrl", () => {
   test("maps a platform host onto its environment's velay", () => {
-    delete process.env.VELLUM_VELAY_HOST;
-    expect(velayHostForPlatformUrl("https://platform.vellum.ai")).toBe(
-      "velay.vellum.ai",
+    delete process.env.MEMENTRA_VELAY_HOST;
+    expect(velayHostForPlatformUrl("https://platform.mementra.ai")).toBe(
+      "velay.mementra.ai",
     );
-    expect(velayHostForPlatformUrl("https://dev-platform.vellum.ai")).toBe(
-      "velay-dev.vellum.ai",
+    expect(velayHostForPlatformUrl("https://dev-platform.mementra.ai")).toBe(
+      "velay-dev.mementra.ai",
     );
   });
 
   test("falls back to production velay for a host outside the convention", () => {
-    delete process.env.VELLUM_VELAY_HOST;
+    delete process.env.MEMENTRA_VELAY_HOST;
     // A local platform predicts no velay of its own; guessing one would be
     // worse than dialing the host that certainly exists.
     expect(velayHostForPlatformUrl("http://localhost:8000")).toBe(
-      "velay.vellum.ai",
+      "velay.mementra.ai",
     );
-    expect(velayHostForPlatformUrl("not a url")).toBe("velay.vellum.ai");
+    expect(velayHostForPlatformUrl("not a url")).toBe("velay.mementra.ai");
   });
 
   test("the env override wins, which is how a local vel up velay is reached", () => {
-    process.env.VELLUM_VELAY_HOST = "localhost:8501";
-    expect(velayHostForPlatformUrl("https://platform.vellum.ai")).toBe(
+    process.env.MEMENTRA_VELAY_HOST = "localhost:8501";
+    expect(velayHostForPlatformUrl("https://platform.mementra.ai")).toBe(
       "localhost:8501",
     );
   });
@@ -49,23 +49,23 @@ describe("velayWsScheme", () => {
   test("downgrades to ws only for loopback", () => {
     expect(velayWsScheme("localhost:8501")).toBe("ws");
     expect(velayWsScheme("127.0.0.1:8501")).toBe("ws");
-    expect(velayWsScheme("velay.vellum.ai")).toBe("wss");
+    expect(velayWsScheme("velay.mementra.ai")).toBe("wss");
   });
 });
 
 describe("buildVelayLiveVoiceUrl", () => {
   test("prefixes the assistant id, which is what selects the tunnel", () => {
-    delete process.env.VELLUM_VELAY_HOST;
+    delete process.env.MEMENTRA_VELAY_HOST;
     const url = new URL(
       buildVelayLiveVoiceUrl({
-        platformUrl: "https://platform.vellum.ai",
+        platformUrl: "https://platform.mementra.ai",
         assistantId: "01a02514-e452-7019-88d5-30828f42cf17",
         token: "tok_abc",
       }),
     );
 
     expect(url.protocol).toBe("wss:");
-    expect(url.host).toBe("velay.vellum.ai");
+    expect(url.host).toBe("velay.mementra.ai");
     expect(url.pathname).toBe(
       "/01a02514-e452-7019-88d5-30828f42cf17/v1/live-voice",
     );
@@ -73,10 +73,10 @@ describe("buildVelayLiveVoiceUrl", () => {
   });
 
   test("encodes a token rather than letting it break the query", () => {
-    delete process.env.VELLUM_VELAY_HOST;
+    delete process.env.MEMENTRA_VELAY_HOST;
     const url = new URL(
       buildVelayLiveVoiceUrl({
-        platformUrl: "https://platform.vellum.ai",
+        platformUrl: "https://platform.mementra.ai",
         assistantId: "a1",
         token: "a+b/c=&d",
       }),
@@ -85,7 +85,7 @@ describe("buildVelayLiveVoiceUrl", () => {
   });
 
   test("uses ws against a loopback velay so a local stack is reachable", () => {
-    process.env.VELLUM_VELAY_HOST = "localhost:8501";
+    process.env.MEMENTRA_VELAY_HOST = "localhost:8501";
     const url = new URL(
       buildVelayLiveVoiceUrl({
         platformUrl: "http://localhost:8000",

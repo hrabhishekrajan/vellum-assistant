@@ -589,22 +589,22 @@ describe("SubagentDetailPanel: nested detail reads the live call", () => {
       {
         id: "tool-1",
         name: "web_search",
-        input: { query: "vellum" },
+        input: { query: "mementra" },
         startedAt: 1,
         completedAt: 2,
         result: "unparsed provider text",
         activityMetadata: {
           webSearch: {
-            query: "vellum assistant",
+            query: "mementra assistant",
             provider: "brave",
             resultCount: 1,
             durationMs: 1,
             results: [
               {
                 rank: 1,
-                title: "Vellum",
-                url: "https://vellum.ai",
-                domain: "vellum.ai",
+                title: "Mementra",
+                url: "https://mementra.ai",
+                domain: "mementra.ai",
               },
             ],
           },
@@ -614,7 +614,7 @@ describe("SubagentDetailPanel: nested detail reads the live call", () => {
     render(<SubagentDetailPanel entry={entry} onClose={noop} />);
     fireEvent.click(screen.getByTestId("timeline-pill"));
 
-    expect(screen.getByText("vellum assistant")).toBeDefined();
+    expect(screen.getByText("mementra assistant")).toBeDefined();
     expect(screen.getByText("Sources (1)")).toBeDefined();
     expect(screen.queryByText("unparsed provider text")).toBeNull();
   });

@@ -32,7 +32,7 @@ import {
 } from "../config/managed-speech-defaults.js";
 import { sttCatalogKeyForRole } from "../stt/roles.js";
 
-const WORKSPACE_DIR = process.env.VELLUM_WORKSPACE_DIR!;
+const WORKSPACE_DIR = process.env.MEMENTRA_WORKSPACE_DIR!;
 const CONFIG_PATH = join(WORKSPACE_DIR, "config.json");
 
 function ensureTestDir(): void {
@@ -66,15 +66,15 @@ describe("maybeDefaultSpeechToManaged", () => {
     expect(config.services).toBeUndefined();
   });
 
-  test("defaults both services to vellum when no BYOK credentials resolve", async () => {
+  test("defaults both services to mementra when no BYOK credentials resolve", async () => {
     mockManagedSpeechAvailable = true;
 
     await maybeDefaultSpeechToManaged();
 
     const config = readConfig();
-    expect((config.services as any)?.stt?.provider).toBe("vellum");
-    expect((config.services as any)?.tts?.provider).toBe("vellum");
-    expect(getConfig().services.stt.provider).toBe("vellum");
+    expect((config.services as any)?.stt?.provider).toBe("mementra");
+    expect((config.services as any)?.tts?.provider).toBe("mementra");
+    expect(getConfig().services.stt.provider).toBe("mementra");
   });
 
   test("leaves a service alone when its BYOK credential resolves", async () => {
@@ -85,7 +85,7 @@ describe("maybeDefaultSpeechToManaged", () => {
 
     const config = readConfig();
     expect((config.services as any)?.stt?.provider).toBeUndefined();
-    expect((config.services as any)?.tts?.provider).toBe("vellum");
+    expect((config.services as any)?.tts?.provider).toBe("mementra");
   });
 
   test("no-ops when both BYOK credentials resolve", async () => {
@@ -99,12 +99,12 @@ describe("maybeDefaultSpeechToManaged", () => {
     expect(config.services).toBeUndefined();
   });
 
-  test("no-ops when services are already on vellum", async () => {
+  test("no-ops when services are already on mementra", async () => {
     mockManagedSpeechAvailable = true;
     writeConfig({
       services: {
-        stt: { provider: "vellum" },
-        tts: { provider: "vellum" },
+        stt: { provider: "mementra" },
+        tts: { provider: "mementra" },
       },
     });
 
@@ -113,15 +113,15 @@ describe("maybeDefaultSpeechToManaged", () => {
     const config = readConfig();
     expect(config).toEqual({
       services: {
-        stt: { provider: "vellum" },
-        tts: { provider: "vellum" },
+        stt: { provider: "mementra" },
+        tts: { provider: "mementra" },
       },
     });
   });
 
   test("a narrowing stand-in is written to the live-voice role, not the global", async () => {
     // BYOK Flux with no key: the stand-in preserves turn detection, so it is
-    // vellum-flux, which streams and nothing else. Writing that globally is
+    // mementra-flux, which streams and nothing else. Writing that globally is
     // how batch transcription and telephony disappear for a managed user.
     mockManagedSpeechAvailable = true;
     writeConfig({
@@ -130,17 +130,17 @@ describe("maybeDefaultSpeechToManaged", () => {
           provider: "deepgram",
           providers: { deepgram: { model: "flux" } },
         },
-        tts: { provider: "vellum" },
+        tts: { provider: "mementra" },
       },
     });
 
     await maybeDefaultSpeechToManaged();
 
     const stt = (readConfig().services as any).stt;
-    expect(stt.roles.liveVoice).toEqual({ provider: "vellum", model: "flux" });
+    expect(stt.roles.liveVoice).toEqual({ provider: "mementra", model: "flux" });
     // The other consumers land on the stand-in's base, which serves them all.
-    expect(stt.provider).toBe("vellum");
-    expect(stt.providers.vellum.model).toBe("nova-3");
+    expect(stt.provider).toBe("mementra");
+    expect(stt.providers.mementra.model).toBe("nova-3");
   });
 
   test("the role write leaves batch and telephony on a provider that answers", async () => {
@@ -151,7 +151,7 @@ describe("maybeDefaultSpeechToManaged", () => {
           provider: "deepgram",
           providers: { deepgram: { model: "flux" } },
         },
-        tts: { provider: "vellum" },
+        tts: { provider: "mementra" },
       },
     });
 
@@ -159,9 +159,9 @@ describe("maybeDefaultSpeechToManaged", () => {
 
     invalidateConfigCache();
     const stt = getConfig().services.stt;
-    expect(sttCatalogKeyForRole(stt, "liveVoice")).toBe("vellum-flux");
-    expect(sttCatalogKeyForRole(stt, "batch")).toBe("vellum");
-    expect(sttCatalogKeyForRole(stt, "telephony")).toBe("vellum");
+    expect(sttCatalogKeyForRole(stt, "liveVoice")).toBe("mementra-flux");
+    expect(sttCatalogKeyForRole(stt, "batch")).toBe("mementra");
+    expect(sttCatalogKeyForRole(stt, "telephony")).toBe("mementra");
   });
 
   test("a language Flux has no model for keeps live voice on nova-3", async () => {
@@ -176,15 +176,15 @@ describe("maybeDefaultSpeechToManaged", () => {
           language: "ko",
           providers: { deepgram: { model: "flux" } },
         },
-        tts: { provider: "vellum" },
+        tts: { provider: "mementra" },
       },
     });
 
     await maybeDefaultSpeechToManaged();
 
     const stt = (readConfig().services as any).stt;
-    expect(stt.provider).toBe("vellum");
-    expect(stt.providers.vellum.model).toBe("nova-3");
+    expect(stt.provider).toBe("mementra");
+    expect(stt.providers.mementra.model).toBe("nova-3");
     expect(stt.roles).toBeUndefined();
   });
 
@@ -197,31 +197,31 @@ describe("maybeDefaultSpeechToManaged", () => {
           language: "hi",
           providers: { deepgram: { model: "flux" } },
         },
-        tts: { provider: "vellum" },
+        tts: { provider: "mementra" },
       },
     });
 
     await maybeDefaultSpeechToManaged();
 
     const stt = (readConfig().services as any).stt;
-    expect(stt.roles.liveVoice).toEqual({ provider: "vellum", model: "flux" });
+    expect(stt.roles.liveVoice).toEqual({ provider: "mementra", model: "flux" });
   });
 
   test("a capability-preserving stand-in still writes the global provider", async () => {
-    // Plain deepgram has no turn detection, so the stand-in is plain vellum,
+    // Plain deepgram has no turn detection, so the stand-in is plain mementra,
     // which serves every role. That one belongs on the global, not a role.
     mockManagedSpeechAvailable = true;
     writeConfig({
       services: {
         stt: { provider: "deepgram" },
-        tts: { provider: "vellum" },
+        tts: { provider: "mementra" },
       },
     });
 
     await maybeDefaultSpeechToManaged();
 
     const stt = (readConfig().services as any).stt;
-    expect(stt.provider).toBe("vellum");
+    expect(stt.provider).toBe("mementra");
     expect(stt.roles).toBeUndefined();
   });
 
@@ -246,42 +246,42 @@ describe("maybeDefaultSpeechToManaged", () => {
 
 describe("managed live voice runs Flux", () => {
   // Turn detection is the only reason to reach for that family, and a managed
-  // user cannot ask for it: the provider picker offers no family, so `vellum`
+  // user cannot ask for it: the provider picker offers no family, so `mementra`
   // is as specific as they can be.
   test("live voice upgrades to the flux family", async () => {
     mockManagedSpeechAvailable = true;
-    writeConfig({ services: { stt: { provider: "vellum" } } });
+    writeConfig({ services: { stt: { provider: "mementra" } } });
 
     const { stt } = await resolveEffectiveSpeechProviders(undefined, {
       role: "liveVoice",
     });
 
-    expect(stt).toBe("vellum-flux");
+    expect(stt).toBe("mementra-flux");
   });
 
   test("no other consumer follows it there", async () => {
     // The family streams and nothing else, so batch and telephony would lose
     // their transcriber entirely.
     mockManagedSpeechAvailable = true;
-    writeConfig({ services: { stt: { provider: "vellum" } } });
+    writeConfig({ services: { stt: { provider: "mementra" } } });
 
     for (const role of ["batch", "telephony", "dictation", "watch"] as const) {
       const { stt } = await resolveEffectiveSpeechProviders(undefined, {
         role,
       });
-      expect(stt).toBe("vellum");
+      expect(stt).toBe("mementra");
     }
     const { stt: roleless } = await resolveEffectiveSpeechProviders();
-    expect(roleless).toBe("vellum");
+    expect(roleless).toBe("mementra");
   });
 
   test("a family the user named wins", async () => {
-    // `services.stt.providers.vellum.model` accepts nova-3, so quietly
+    // `services.stt.providers.mementra.model` accepts nova-3, so quietly
     // overriding it would be the silent substitution roles exist to prevent.
     mockManagedSpeechAvailable = true;
     writeConfig({
       services: {
-        stt: { provider: "vellum", providers: { vellum: { model: "nova-3" } } },
+        stt: { provider: "mementra", providers: { mementra: { model: "nova-3" } } },
       },
     });
 
@@ -289,38 +289,38 @@ describe("managed live voice runs Flux", () => {
       role: "liveVoice",
     });
 
-    expect(stt).toBe("vellum");
+    expect(stt).toBe("mementra");
   });
 
   test("a language the family cannot serve stays on nova-3", async () => {
     mockManagedSpeechAvailable = true;
     writeConfig({
-      services: { stt: { provider: "vellum", language: "ko" } },
+      services: { stt: { provider: "mementra", language: "ko" } },
     });
 
     const { stt } = await resolveEffectiveSpeechProviders(undefined, {
       role: "liveVoice",
     });
 
-    expect(stt).toBe("vellum");
+    expect(stt).toBe("mementra");
   });
 
   test("nothing is upgraded while managed speech is unavailable", async () => {
     mockManagedSpeechAvailable = false;
-    writeConfig({ services: { stt: { provider: "vellum" } } });
+    writeConfig({ services: { stt: { provider: "mementra" } } });
 
     const { stt } = await resolveEffectiveSpeechProviders(undefined, {
       role: "liveVoice",
     });
 
-    expect(stt).toBe("vellum");
+    expect(stt).toBe("mementra");
   });
 
   test("the upgrade writes no config", async () => {
     // A resolution rule, not a substitution: nothing lands on disk for a user
     // to discover, reset, or have to migrate.
     mockManagedSpeechAvailable = true;
-    writeConfig({ services: { stt: { provider: "vellum" } } });
+    writeConfig({ services: { stt: { provider: "mementra" } } });
     const before = JSON.stringify(readConfig());
 
     await resolveEffectiveSpeechProviders(undefined, { role: "liveVoice" });

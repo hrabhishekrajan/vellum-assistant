@@ -1,5 +1,5 @@
 {
-  "name": "@vellumai/chrome-extension",
+  "name": "@mementra/chrome-extension",
   "version": "0.12.10",
   "private": true,
   "type": "module",

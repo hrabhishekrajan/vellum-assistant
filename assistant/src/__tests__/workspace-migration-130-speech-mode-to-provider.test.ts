@@ -23,7 +23,7 @@ let workspaceDir: string;
 function freshWorkspace(): void {
   workspaceDir = join(
     tmpdir(),
-    `vellum-migration-130-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    `mementra-migration-130-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
   );
   mkdirSync(workspaceDir, { recursive: true });
 }
@@ -77,7 +77,7 @@ describe("130-speech-mode-to-provider", () => {
     expect(numericId(last!)).toBe(highest);
   });
 
-  test("rewrites a managed service to provider vellum", () => {
+  test("rewrites a managed service to provider mementra", () => {
     writeConfig({
       services: {
         stt: { mode: "managed", provider: "deepgram", providers: {} },
@@ -88,8 +88,8 @@ describe("130-speech-mode-to-provider", () => {
     speechModeToProviderMigration.run(workspaceDir);
 
     const svc = services(readConfig());
-    expect(svc.stt).toEqual({ provider: "vellum", providers: {} });
-    expect(svc.tts).toEqual({ provider: "vellum" });
+    expect(svc.stt).toEqual({ provider: "mementra", providers: {} });
+    expect(svc.tts).toEqual({ provider: "mementra" });
   });
 
   test("keeps the BYOK provider and drops mode for your-own", () => {
@@ -107,14 +107,14 @@ describe("130-speech-mode-to-provider", () => {
     expect(svc.tts).toEqual({ provider: "fish-audio" });
   });
 
-  // The pre-migration schema allowed provider "vellum" alongside mode
+  // The pre-migration schema allowed provider "mementra" alongside mode
   // "managed"; that pair must survive rather than double-rewrite.
-  test("preserves an already-vellum managed service", () => {
-    writeConfig({ services: { stt: { mode: "managed", provider: "vellum" } } });
+  test("preserves an already-mementra managed service", () => {
+    writeConfig({ services: { stt: { mode: "managed", provider: "mementra" } } });
 
     speechModeToProviderMigration.run(workspaceDir);
 
-    expect(services(readConfig()).stt).toEqual({ provider: "vellum" });
+    expect(services(readConfig()).stt).toEqual({ provider: "mementra" });
   });
 
   test("is idempotent", () => {
@@ -147,8 +147,8 @@ describe("130-speech-mode-to-provider", () => {
   });
 
   // The migrated shape is what the daemon actually parses, so a managed user
-  // must land on vellum rather than falling back to a keyless BYOK provider.
-  test("migrated output parses to the vellum provider", () => {
+  // must land on mementra rather than falling back to a keyless BYOK provider.
+  test("migrated output parses to the mementra provider", () => {
     writeConfig({
       services: {
         stt: { mode: "managed", provider: "deepgram", providers: {} },
@@ -159,15 +159,15 @@ describe("130-speech-mode-to-provider", () => {
     speechModeToProviderMigration.run(workspaceDir);
     const parsed = AssistantConfigSchema.parse(readConfig());
 
-    expect(parsed.services.stt.provider).toBe("vellum");
-    expect(parsed.services.tts.provider).toBe("vellum");
+    expect(parsed.services.stt.provider).toBe("mementra");
+    expect(parsed.services.tts.provider).toBe("mementra");
   });
 
   describe("down", () => {
     test("restores mode from the provider", () => {
       writeConfig({
         services: {
-          stt: { provider: "vellum" },
+          stt: { provider: "mementra" },
           tts: { provider: "elevenlabs" },
         },
       });
@@ -175,7 +175,7 @@ describe("130-speech-mode-to-provider", () => {
       speechModeToProviderMigration.down(workspaceDir);
 
       const svc = services(readConfig());
-      expect(svc.stt).toEqual({ mode: "managed", provider: "vellum" });
+      expect(svc.stt).toEqual({ mode: "managed", provider: "mementra" });
       expect(svc.tts).toEqual({ mode: "your-own", provider: "elevenlabs" });
     });
 

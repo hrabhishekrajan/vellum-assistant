@@ -97,14 +97,14 @@ describe("connection CRUD label defaults", () => {
 });
 
 describe("seedCanonicalConnections labels", () => {
-  test("first boot seeds the default label on the vellum connection", () => {
+  test("first boot seeds the default label on the mementra connection", () => {
     const db = bootDb();
     seedCanonicalConnections(db);
 
     const conns = listConnections(db);
     const byName = Object.fromEntries(conns.map((c) => [c.name, c]));
 
-    expect(byName["vellum"]?.label).toBe("Vellum");
+    expect(byName["mementra"]?.label).toBe("Mementra");
   });
 
   test("second boot preserves user-customized label", () => {
@@ -112,16 +112,16 @@ describe("seedCanonicalConnections labels", () => {
     seedCanonicalConnections(db);
 
     // User customizes the label.
-    updateConnection(db, "vellum", {
+    updateConnection(db, "mementra", {
       auth: { type: "platform" },
-      label: "Work Vellum",
+      label: "Work Mementra",
     });
 
     // Reboot.
     seedCanonicalConnections(db);
 
-    const conn = getConnection(db, "vellum");
-    expect(conn?.label).toBe("Work Vellum");
+    const conn = getConnection(db, "mementra");
+    expect(conn?.label).toBe("Work Mementra");
   });
 
   test("backfill fills null label on subsequent boot", () => {
@@ -129,7 +129,7 @@ describe("seedCanonicalConnections labels", () => {
     seedCanonicalConnections(db);
 
     // User clears the label (PATCH label: null).
-    updateConnection(db, "vellum", {
+    updateConnection(db, "mementra", {
       auth: { type: "platform" },
       label: null,
     });
@@ -141,7 +141,7 @@ describe("seedCanonicalConnections labels", () => {
     // present for everyone.
     seedCanonicalConnections(db);
 
-    const conn = getConnection(db, "vellum");
-    expect(conn?.label).toBe("Vellum");
+    const conn = getConnection(db, "mementra");
+    expect(conn?.label).toBe("Mementra");
   });
 });

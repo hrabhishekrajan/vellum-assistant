@@ -30,7 +30,7 @@ Confirm with the user before proceeding unless they already asked for the releas
 
 ```bash
 gh workflow run create-release-branch.yml \
-  --repo vellum-ai/vellum-assistant \
+  --repo mementra-ai/mementra-assistant \
   --ref main \
   --field bump=<patch|minor|major|hotfix>
 ```
@@ -48,7 +48,7 @@ The version appears in the branch name; the staging run takes ~15-20 minutes. **
 
 ```bash
 gh workflow run release.yml \
-  --repo vellum-ai/vellum-assistant \
+  --repo mementra-ai/mementra-assistant \
   --ref "release/v<X.Y.Z>"
 ```
 

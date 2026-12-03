@@ -1,7 +1,7 @@
 /**
  * Wire contract between the daemon (client) and the route host subprocess
- * (server), carried over the shared IPC framing (`@vellumai/ipc-server-utils`) on the
- * Unix socket at `$VELLUM_WORKSPACE_DIR/procs/routes/routes.sock`.
+ * (server), carried over the shared IPC framing (`@mementra/ipc-server-utils`) on the
+ * Unix socket at `$MEMENTRA_WORKSPACE_DIR/procs/routes/routes.sock`.
  *
  * One request/response pair per route invocation, correlated by the envelope
  * `id`. Request/response **bodies** are not embedded in the JSON envelope —

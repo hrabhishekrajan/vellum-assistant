@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, mock, test } from "bun:test";
 
-import type { ChannelDeliveryResult, StreamOp } from "@vellumai/gateway-client";
+import type { ChannelDeliveryResult, StreamOp } from "@mementra/gateway-client";
 import {
   ChannelReplyPayloadSchema,
   StreamOpSchema,
-} from "@vellumai/gateway-client";
+} from "@mementra/gateway-client";
 
 type DeliverCall = { callbackUrl: string; payload: Record<string, unknown> };
 
@@ -756,8 +756,8 @@ describe("createChannelReplySession", () => {
     expect(reconciliation).toEqual({ mode: "fallback" });
   });
 
-  test("withholds an in-progress vellum link until it closes, then strips it", async () => {
-    // Slack streams are append-only, so a `[label](vellum://…)` link split
+  test("withholds an in-progress mementra link until it closes, then strips it", async () => {
+    // Slack streams are append-only, so a `[label](mementra://…)` link split
     // across deltas must not stream its internal path before the closing `)`
     // arrives — once emitted it could not be retracted.
     const session = createChannelReplySession({
@@ -768,12 +768,12 @@ describe("createChannelReplySession", () => {
 
     session.observeEvent(textDelta("Here is your file: [report.pdf]("));
     await tick(15);
-    session.observeEvent(textDelta("vellum://workspace/scratch/report"));
+    session.observeEvent(textDelta("mementra://workspace/scratch/report"));
     await tick(15);
 
     // Nothing containing the internal path may have been streamed yet.
     for (const op of slackStreamOps()) {
-      expect(JSON.stringify(op)).not.toContain("vellum://");
+      expect(JSON.stringify(op)).not.toContain("mementra://");
     }
 
     session.observeEvent(textDelta(".pdf)"));
@@ -783,7 +783,7 @@ describe("createChannelReplySession", () => {
     const ops = slackStreamOps();
     const streamed = ops.map((op) => op.appended ?? "").join("");
     expect(streamed).toBe("Here is your file: report.pdf");
-    expect(streamed).not.toContain("vellum://");
+    expect(streamed).not.toContain("mementra://");
   });
 
   test("counts deliverable text segments split at tool boundaries", async () => {

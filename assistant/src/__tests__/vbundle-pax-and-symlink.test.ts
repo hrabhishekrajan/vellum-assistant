@@ -10,7 +10,7 @@ import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, mock, test } from "bun:test";
 
-const testDir = process.env.VELLUM_WORKSPACE_DIR!;
+const testDir = process.env.MEMENTRA_WORKSPACE_DIR!;
 
 mock.module("../config/env.js", () => ({
   isHttpAuthDisabled: () => true,

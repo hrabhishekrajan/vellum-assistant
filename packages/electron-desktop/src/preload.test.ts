@@ -4,7 +4,7 @@ import type { IpcRenderer } from "electron";
 import type {
   DownloadDoneEvent,
   WindowAttentionPayload,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 import {
   COMPANION_SET_UNPLACED_DICTATION_OFFER,
   NOTIFICATIONS_ACTION,
@@ -13,7 +13,7 @@ import {
   NOTIFICATIONS_RESET_IDENTITIES,
   NOTIFICATIONS_SHOW,
   WINDOW_ATTENTION,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 
 import {
   createBundleConfirmBridge,
@@ -131,8 +131,8 @@ test("creates the bundle confirmation IPC bridge", async () => {
   await bridge.getData();
   bridge.respond(true);
 
-  expect(invoke).toHaveBeenCalledWith("vellum:bundleConfirm:getData");
-  expect(send).toHaveBeenCalledWith("vellum:bundleConfirm:respond", true);
+  expect(invoke).toHaveBeenCalledWith("mementra:bundleConfirm:getData");
+  expect(send).toHaveBeenCalledWith("mementra:bundleConfirm:respond", true);
 });
 
 test("creates the downloads IPC bridge", async () => {
@@ -155,9 +155,9 @@ test("creates the downloads IPC bridge", async () => {
   const unsubscribe = bridge.onDone((event) => received.push(event));
   await bridge.reveal("dl-1");
 
-  expect(invoke).toHaveBeenCalledWith("vellum:downloads:reveal", "dl-1");
+  expect(invoke).toHaveBeenCalledWith("mementra:downloads:reveal", "dl-1");
   expect(on).toHaveBeenCalledWith(
-    "vellum:downloads:done",
+    "mementra:downloads:done",
     expect.any(Function),
   );
   handler!({}, { id: "dl-1", filename: "report.pdf", state: "completed" });
@@ -166,7 +166,7 @@ test("creates the downloads IPC bridge", async () => {
   ]);
 
   unsubscribe();
-  expect(off).toHaveBeenCalledWith("vellum:downloads:done", handler);
+  expect(off).toHaveBeenCalledWith("mementra:downloads:done", handler);
 });
 
 type AttentionHandler = (
@@ -323,9 +323,9 @@ test("permission guide drag sends only its id and releases state subscriptions",
   } as unknown as IpcRenderer;
   const bridge = createPermissionSetupBridge(ipc);
   bridge.cancel();
-  expect(send).toHaveBeenCalledWith("vellum:permissions:guide:cancel");
+  expect(send).toHaveBeenCalledWith("mementra:permissions:guide:cancel");
   bridge.startDrag(7);
-  expect(send).toHaveBeenCalledWith("vellum:permissions:guide:drag", 7);
+  expect(send).toHaveBeenCalledWith("mementra:permissions:guide:drag", 7);
   const unsubscribe = bridge.onGuide(() => undefined);
   expect(on).toHaveBeenCalledTimes(1);
   unsubscribe();

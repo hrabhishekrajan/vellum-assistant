@@ -10,7 +10,7 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 
-const TEST_DIR = process.env.VELLUM_WORKSPACE_DIR!;
+const TEST_DIR = process.env.MEMENTRA_WORKSPACE_DIR!;
 
 const noopLogger: Record<string, unknown> = new Proxy(
   {} as Record<string, unknown>,
@@ -68,10 +68,10 @@ describe("buildSystemPrompt — persona override", () => {
     expect(result).not.toContain(DEFAULT_SENTINEL);
   });
 
-  test("no override → trust-context-derived resolution (default persona, vellum channel)", () => {
+  test("no override → trust-context-derived resolution (default persona, mementra channel)", () => {
     // No trust context and no resolvable guardian contact in this test env,
     // so the user persona falls back to users/default.md and the channel
-    // section resolves channels/vellum.md (absent → omitted).
+    // section resolves channels/mementra.md (absent → omitted).
     const result = buildSystemPrompt({});
 
     expect(result).toContain(DEFAULT_SENTINEL);
@@ -163,7 +163,7 @@ describe("buildSystemPrompt — default persona trust-class guardrail", () => {
     // A guardian normally renders their own users/<slug>.md; if they ever fall
     // back to default.md, every section is gated off and nothing leaks.
     const result = buildSystemPrompt({
-      trustContext: { sourceChannel: "vellum", trustClass: "guardian" },
+      trustContext: { sourceChannel: "mementra", trustClass: "guardian" },
     });
 
     expect(result).not.toContain(GUARDRAIL);
@@ -240,7 +240,7 @@ describe("buildSystemPrompt — default persona trust-class guardrail", () => {
       "utf-8",
     );
     const result = buildSystemPrompt({
-      trustContext: { sourceChannel: "vellum", trustClass: "guardian" },
+      trustContext: { sourceChannel: "mementra", trustClass: "guardian" },
       personaOverride: { userSlug: "owner" },
     });
 

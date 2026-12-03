@@ -1,3 +1,3 @@
-export const VELLUM_COMMUNITY_URL = "https://vellum.ai/community";
+export const MEMENTRA_COMMUNITY_URL = "https://mementra.ai/community";
 
-export const VELLUM_DOWNLOADS_URL = "https://www.vellum.ai/downloads";
+export const MEMENTRA_DOWNLOADS_URL = "https://www.mementra.ai/downloads";

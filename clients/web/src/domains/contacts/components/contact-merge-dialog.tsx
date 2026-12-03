@@ -1,11 +1,11 @@
 import { ArrowLeft, GitMerge, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
-import { Button } from "@vellumai/design-library/components/button";
-import { Input } from "@vellumai/design-library/components/input";
-import { Modal } from "@vellumai/design-library/components/modal";
-import { PanelItem } from "@vellumai/design-library/components/panel-item";
-import { Typography } from "@vellumai/design-library/components/typography";
+import { Button } from "@mementra/design-library/components/button";
+import { Input } from "@mementra/design-library/components/input";
+import { Modal } from "@mementra/design-library/components/modal";
+import { PanelItem } from "@mementra/design-library/components/panel-item";
+import { Typography } from "@mementra/design-library/components/typography";
 
 import { channelTypeLabel } from "@/domains/contacts/channel-type-labels";
 import type { ContactPayload } from "@/domains/contacts/types";
@@ -303,7 +303,7 @@ export function formatSurvivorName(contact: ContactPayload): string {
   if (contact.role === "guardian") {
     if (
       !contact.displayName ||
-      contact.displayName.startsWith("vellum-principal-")
+      contact.displayName.startsWith("mementra-principal-")
     ) {
       return translate("survivorName.you", { ns: "contacts" });
     }

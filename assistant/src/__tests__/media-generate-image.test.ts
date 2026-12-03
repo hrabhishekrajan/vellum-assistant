@@ -41,7 +41,7 @@ let mockGenerateDelayMs = 0;
  */
 function seedImageGenService(
   overrides: {
-    provider?: "vellum" | "gemini" | "openai" | "openrouter";
+    provider?: "mementra" | "gemini" | "openai" | "openrouter";
     model?: string;
   } = {},
 ): void {
@@ -186,8 +186,8 @@ describe("image-studio skill script wrapper", () => {
     expect(result.content).toContain("No Gemini API key");
   });
 
-  test("provider vellum uses managed proxy credentials", async () => {
-    seedImageGenService({ provider: "vellum" });
+  test("provider mementra uses managed proxy credentials", async () => {
+    seedImageGenService({ provider: "mementra" });
     mockManagedBaseUrl = "https://platform.example.com/v1/runtime-proxy/gemini";
     mockManagedProxyContext = {
       enabled: true,
@@ -207,8 +207,8 @@ describe("image-studio skill script wrapper", () => {
     });
   });
 
-  test("provider vellum routes managed to the gemini proxy for gemini models", async () => {
-    seedImageGenService({ provider: "vellum" });
+  test("provider mementra routes managed to the gemini proxy for gemini models", async () => {
+    seedImageGenService({ provider: "mementra" });
     mockManagedProxyContext = {
       enabled: true,
       platformBaseUrl: "https://platform.example.com",
@@ -226,8 +226,8 @@ describe("image-studio skill script wrapper", () => {
     });
   });
 
-  test("provider vellum routes a gpt model to the openai proxy", async () => {
-    seedImageGenService({ provider: "vellum", model: "gpt-image-2" });
+  test("provider mementra routes a gpt model to the openai proxy", async () => {
+    seedImageGenService({ provider: "mementra", model: "gpt-image-2" });
     mockManagedProxyContext = {
       enabled: true,
       platformBaseUrl: "https://platform.example.com",
@@ -245,10 +245,10 @@ describe("image-studio skill script wrapper", () => {
     });
   });
 
-  test("provider vellum with no platform is a hard error, not a BYOK fallback", async () => {
-    // Billing rule: an explicit vellum choice never silently spends a stored
+  test("provider mementra with no platform is a hard error, not a BYOK fallback", async () => {
+    // Billing rule: an explicit mementra choice never silently spends a stored
     // provider key.
-    seedImageGenService({ provider: "vellum" });
+    seedImageGenService({ provider: "mementra" });
     mockGeminiKey = "gemini-key-should-not-be-used";
 
     const result = await run({ prompt: "a hippo" }, fakeContext);
@@ -258,8 +258,8 @@ describe("image-studio skill script wrapper", () => {
     expect(lastGenerateProvider).toBeNull();
   });
 
-  test("provider vellum returns error when managed proxy is unavailable", async () => {
-    seedImageGenService({ provider: "vellum" });
+  test("provider mementra returns error when managed proxy is unavailable", async () => {
+    seedImageGenService({ provider: "mementra" });
     mockGeminiKey = "direct-key"; // should be ignored in managed mode
     mockManagedBaseUrl = undefined;
 
@@ -494,8 +494,8 @@ describe("image-studio skill script wrapper", () => {
     );
   });
 
-  test("provider vellum credential error includes guidance not to change service config", async () => {
-    seedImageGenService({ provider: "vellum" });
+  test("provider mementra credential error includes guidance not to change service config", async () => {
+    seedImageGenService({ provider: "mementra" });
     mockManagedBaseUrl = undefined;
 
     const result = await run({ prompt: "a cat" }, fakeContext);
@@ -532,7 +532,7 @@ describe("image-studio skill script wrapper", () => {
     expect(result.isError).toBe(false);
     expect(result.content).toContain("Saved to media/generated/a-sunset.png");
     expect(result.content).toContain(
-      "![description](vellum://workspace/media/generated/a-sunset.png)",
+      "![description](mementra://workspace/media/generated/a-sunset.png)",
     );
     const saved = Bun.file(
       join(fakeContext.workingDir, "media/generated/a-sunset.png"),
@@ -602,7 +602,7 @@ describe("image-studio skill script wrapper", () => {
 
     expect(result.isError).toBe(false);
     expect(result.content).toContain("Could not save to the workspace");
-    expect(result.content).not.toContain("vellum://workspace/");
+    expect(result.content).not.toContain("mementra://workspace/");
     expect(readdirSync(outside)).toEqual([]);
   });
 
@@ -618,7 +618,7 @@ describe("image-studio skill script wrapper", () => {
     expect(result.content).toContain(
       "will be attached to your reply automatically",
     );
-    expect(result.content).not.toContain("vellum://workspace/");
+    expect(result.content).not.toContain("mementra://workspace/");
     expect(result.contentBlocks).toHaveLength(1);
   });
 

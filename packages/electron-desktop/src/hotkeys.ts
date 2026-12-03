@@ -1,7 +1,7 @@
 import { BrowserWindow } from "electron";
 import { z } from "zod";
 
-import type { HotkeyScope, ResolvedHotkey } from "@vellumai/ipc-contract";
+import type { HotkeyScope, ResolvedHotkey } from "@mementra/ipc-contract";
 
 import { isValidAccelerator } from "./accelerator";
 import {
@@ -10,7 +10,7 @@ import {
   onHotkeyOverridesChange,
   readHotkeyOverride,
   readHotkeyOverrides,
-  type VellumCommandKind,
+  type MementraCommandKind,
   writeHotkeyOverrides,
 } from "./commands";
 import type { IpcHandle } from "./ipc";
@@ -45,7 +45,7 @@ interface HotkeyCommand {
  * so conflict detection still sees their chords.
  */
 const HOTKEY_CATALOG: readonly HotkeyCommand[] = [
-  { key: "globalHotkey", label: "Open Vellum", scope: "global" },
+  { key: "globalHotkey", label: "Open Mementra", scope: "global" },
   { key: "quickInput", label: "Quick Input", scope: "global" },
   { key: "toggleVoice", label: "Talk", scope: "global" },
   { key: "newConversation", label: "New chat", scope: "menu" },
@@ -87,7 +87,7 @@ const RESERVED_COMMANDS: readonly HotkeyCommand[] = [
 const defaultAcceleratorFor = (command: HotkeyCommand): string =>
   command.scope === "global"
     ? (GLOBAL_SHORTCUT_DEFAULTS[command.key] ?? "")
-    : (DEFAULT_ACCELERATORS[command.key as VellumCommandKind] ?? "");
+    : (DEFAULT_ACCELERATORS[command.key as MementraCommandKind] ?? "");
 
 const resolveCommand = (
   command: HotkeyCommand,
@@ -151,7 +151,7 @@ const writeHotkey = (key: string, accelerator: string | null): void => {
 const broadcastCatalog = (): void => {
   const catalog = resolveHotkeyCatalog();
   for (const window of BrowserWindow.getAllWindows()) {
-    window.webContents.send("vellum:hotkeys:changed", catalog);
+    window.webContents.send("mementra:hotkeys:changed", catalog);
   }
 };
 
@@ -169,9 +169,9 @@ export const installHotkeysIpc = ({ handle, exclude = [] }: HotkeysIpc): void =>
   }
   excludedKeys = new Set(exclude);
 
-  handle("vellum:hotkeys:get", z.tuple([]), () => resolveHotkeyCatalog());
+  handle("mementra:hotkeys:get", z.tuple([]), () => resolveHotkeyCatalog());
   handle(
-    "vellum:hotkeys:set",
+    "mementra:hotkeys:set",
     z.tuple([z.string(), z.union([z.string(), z.null()])]),
     ([key, accelerator]) => {
       writeHotkey(key, accelerator);

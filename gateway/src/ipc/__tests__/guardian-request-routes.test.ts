@@ -25,7 +25,7 @@ import {
   GuardianRequestInScopeIpcResponseSchema,
   GuardianRequestListIpcResponseSchema,
   GuardianRequestSchema,
-} from "@vellumai/gateway-client";
+} from "@mementra/gateway-client";
 import { eq } from "drizzle-orm";
 
 import "../../__tests__/test-preload.js";
@@ -120,7 +120,7 @@ beforeEach(async () => {
   getGatewayDb().delete(guardianRequestDeliveries).run();
   getGatewayDb().delete(guardianRequests).run();
 
-  socketDir = mkdtempSync(join(tmpdir(), "vellum-ipc-test-"));
+  socketDir = mkdtempSync(join(tmpdir(), "mementra-ipc-test-"));
   prevEnv = process.env.GATEWAY_IPC_SOCKET_DIR;
   process.env.GATEWAY_IPC_SOCKET_DIR = socketDir;
   // Disable the watchdog so the test has a single deterministic listener.
@@ -232,7 +232,7 @@ describe("guardian_requests_create", () => {
     expect(getRequestRow(created.id)?.requestCode).toBe("ABC123");
   });
 
-  test("computes sourceType from sourceChannel: phone→voice, vellum→desktop, else channel", async () => {
+  test("computes sourceType from sourceChannel: phone→voice, mementra→desktop, else channel", async () => {
     const voice = await createRequest({
       kind: "pending_question",
       sourceChannel: "phone",
@@ -240,7 +240,7 @@ describe("guardian_requests_create", () => {
     });
     const desktop = await createRequest({
       kind: "tool_approval",
-      sourceChannel: "vellum",
+      sourceChannel: "mementra",
       toolName: "bash",
     });
     const bare = await createRequest({});
@@ -314,7 +314,7 @@ describe("guardian_requests_list", () => {
     });
     const desktop = await createRequest({
       kind: "tool_approval",
-      sourceChannel: "vellum",
+      sourceChannel: "mementra",
       toolName: "bash",
     });
     const channel = await createRequest({ sourceChannel: "telegram" });
@@ -607,7 +607,7 @@ describe("scope reads", () => {
     const cases: Array<[Record<string, unknown>, boolean]> = [
       [{ requestId: created.id, conversationId: "conv-src" }, true],
       // A channel delivery's paired conversation renders the same actionable
-      // in-app card as the vellum delivery's conversation, so it is in scope
+      // in-app card as the mementra delivery's conversation, so it is in scope
       // regardless of the delivery's channel.
       [{ requestId: created.id, conversationId: "conv-dst" }, true],
       [{ requestId: created.id, conversationId: "conv-nope" }, false],

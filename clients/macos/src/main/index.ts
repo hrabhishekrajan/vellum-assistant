@@ -3,39 +3,39 @@ import { app, net, Notification, protocol, session, shell } from "electron";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 
-import { installCsp } from "@vellumai/electron-desktop/csp";
-import { installCommandPaletteWindow } from "@vellumai/electron-desktop/command-palette-window";
-import { getDeviceId } from "@vellumai/electron-desktop/device-id";
-import { installDictationOverlay } from "@vellumai/electron-desktop/dictation-overlay-window";
+import { installCsp } from "@mementra/electron-desktop/csp";
+import { installCommandPaletteWindow } from "@mementra/electron-desktop/command-palette-window";
+import { getDeviceId } from "@mementra/electron-desktop/device-id";
+import { installDictationOverlay } from "@mementra/electron-desktop/dictation-overlay-window";
 import {
   forwardGatewayRequest,
   forwardPairedGatewayRequest,
   type GatewayForwardFetcher,
-} from "@vellumai/electron-desktop/gateway-forward";
-import { installPermissionHandler } from "@vellumai/electron-desktop/permissions";
-import { installPairedGatewayRequestGuard } from "@vellumai/electron-desktop/paired-gateway-request-guard";
+} from "@mementra/electron-desktop/gateway-forward";
+import { installPermissionHandler } from "@mementra/electron-desktop/permissions";
+import { installPairedGatewayRequestGuard } from "@mementra/electron-desktop/paired-gateway-request-guard";
 import {
   executePlatformForwardPlan,
   planPlatformForward,
-} from "@vellumai/electron-desktop/platform-forward";
-import { installPopoutWindows } from "@vellumai/electron-desktop/popout-window";
-import { installQuickInput } from "@vellumai/electron-desktop/quick-input-window";
-import { planAppProtocolAssetRequest } from "@vellumai/electron-utils/app-protocol";
+} from "@mementra/electron-desktop/platform-forward";
+import { installPopoutWindows } from "@mementra/electron-desktop/popout-window";
+import { installQuickInput } from "@mementra/electron-desktop/quick-input-window";
+import { planAppProtocolAssetRequest } from "@mementra/electron-utils/app-protocol";
 import {
   pairedGatewayTargetsFromLockfile,
   readAllowedGatewayPorts,
   readPairedGatewayTargets,
   resolveLocalConfigFromEnv,
   resolveLockfilePaths,
-} from "@vellumai/local-mode";
+} from "@mementra/local-mode";
 
 import { installAbout, openAboutWindow } from "./about.client";
 import { installAutoUpdate } from "./auto-update.client";
 import {
   BUNDLES_DIR_NAME,
-  VELLUMAPP_PROTOCOL,
-} from "@vellumai/electron-desktop/bundle-platform";
-import { registerVellumAppProtocol } from "@vellumai/electron-desktop/vellumapp-protocol";
+  MEMENTRAAPP_PROTOCOL,
+} from "@mementra/electron-desktop/bundle-platform";
+import { registerMementraAppProtocol } from "@mementra/electron-desktop/mementraapp-protocol";
 import { APP_HOST, APP_PROTOCOL } from "./app-config";
 import { resolveAllowedOrigin } from "./app-origin";
 import { writeCliLocator } from "./cli-installer";
@@ -49,20 +49,20 @@ import {
   installFileOpen,
   onFileOpen,
 } from "./file-open.client";
-import { installAvatarIpc } from "@vellumai/electron-desktop/avatar";
-import { installConnectivityProbe } from "@vellumai/electron-desktop/connectivity-probe";
-import { installDownloads } from "@vellumai/electron-desktop/downloads";
-import { installIdentityIpc } from "@vellumai/electron-desktop/identity";
+import { installAvatarIpc } from "@mementra/electron-desktop/avatar";
+import { installConnectivityProbe } from "@mementra/electron-desktop/connectivity-probe";
+import { installDownloads } from "@mementra/electron-desktop/downloads";
+import { installIdentityIpc } from "@mementra/electron-desktop/identity";
 import {
   configureNotifications,
   installNotifications,
-} from "@vellumai/electron-desktop/notifications";
-import { installPowerEvents } from "@vellumai/electron-desktop/power-events";
-import { configurePresenceRuntime } from "@vellumai/electron-desktop/presence-runtime";
+} from "@mementra/electron-desktop/notifications";
+import { installPowerEvents } from "@mementra/electron-desktop/power-events";
+import { configurePresenceRuntime } from "@mementra/electron-desktop/presence-runtime";
 import {
   installConnectivityIpc,
   installStatusIpc,
-} from "@vellumai/electron-desktop/status";
+} from "@mementra/electron-desktop/status";
 import "./auxiliary-windows.client";
 import { installDock } from "./dock";
 import { installShare } from "./share";
@@ -80,8 +80,8 @@ import {
 import { installGlobalShortcuts } from "./global-shortcuts.client";
 import { installHotkeyHelper } from "./hotkey-helper";
 import { installHotkeysIpc } from "./hotkeys.client";
-import { installImageContextMenu } from "@vellumai/electron-desktop/image-context-menu";
-import { installTextContextMenu } from "@vellumai/electron-desktop/text-context-menu";
+import { installImageContextMenu } from "@mementra/electron-desktop/image-context-menu";
+import { installTextContextMenu } from "@mementra/electron-desktop/text-context-menu";
 import {
   getPairedGuardianAccessToken,
   installLocalMode,
@@ -125,17 +125,17 @@ import { installTextInsertionIpc } from "./textInsertion";
 import { installTray } from "./tray.client";
 import { installWebContentsSecurity } from "./windows";
 
-// Dev-only: override the workspace `name` (`@vellumai/macos`) so the
-// menu bar's first submenu reads "Vellum Electron", and — more
+// Dev-only: override the workspace `name` (`@mementra/macos`) so the
+// menu bar's first submenu reads "Mementra Electron", and — more
 // importantly — so `app.getPath("userData")` resolves to
-// `~/Library/Application Support/Vellum Electron/`, cleanly separate
-// from the Swift `Vellum.app` / `Vellum Local.app` / `Vellum Dev.app`
+// `~/Library/Application Support/Mementra Electron/`, cleanly separate
+// from the Swift `Mementra.app` / `Mementra Local.app` / `Mementra Dev.app`
 // installs the developer may also be running.
 //
 // Caveat: `app.setName()` does NOT change the Dock / Cmd-Tab label —
 // those come from the running binary's `CFBundleName`. In dev the binary
 // is `node_modules/electron/dist/Electron.app`, whose `CFBundleName` is
-// stamped to "Vellum Electron" by `scripts/prepare-electron-dev-app.ts`
+// stamped to "Mementra Electron" by `scripts/prepare-electron-dev-app.ts`
 // (which also busts the macOS Dock display-name cache so the relabel
 // actually surfaces instead of the stale stock "Electron"). The userData
 // split is what prevents collision with Swift installs. Packaged builds
@@ -153,7 +153,7 @@ import { installWebContentsSecurity } from "./windows";
 // first IPC call, so this timing holds as long as `app.setName` runs
 // before `app.whenReady`.
 if (!app.isPackaged) {
-  app.setName("Vellum Electron");
+  app.setName("Mementra Electron");
 }
 const isDev = !app.isPackaged;
 
@@ -161,7 +161,7 @@ const isDev = !app.isPackaged;
 // Electron `safeStorage`. Without this, the first `safeStorage` call —
 // e.g. persisting the session token after sign-in via
 // `./session-token-store.client` makes Chromium prompt for the login
-// keychain password ("Vellum Electron Safe Storage"). Denying that
+// keychain password ("Mementra Electron Safe Storage"). Denying that
 // prompt surfaces as `keychain_password_mac.mm ... userCanceledErr
 // (-128)` and silently drops token persistence. `--use-mock-keychain`
 // routes os_crypt to an in-process mock backend: `safeStorage` stays
@@ -178,17 +178,17 @@ if (isDev) {
   app.commandLine.appendSwitch("use-mock-keychain");
 }
 
-// Packaged builds all share the same package.json `name` (`@vellumai/macos`),
+// Packaged builds all share the same package.json `name` (`@mementra/macos`),
 // so Electron resolves `app.getPath("userData")` to the same directory for
 // every environment. This causes `requestSingleInstanceLock()` collisions
 // when multiple environment builds (dev, staging, production) run side-by-side.
 // Append an environment suffix for non-production builds; production keeps the
 // original path for backwards compatibility.
-declare const __VELLUM_ENVIRONMENT__: string;
+declare const __MEMENTRA_ENVIRONMENT__: string;
 if (app.isPackaged) {
   const env =
-    typeof __VELLUM_ENVIRONMENT__ === "string"
-      ? __VELLUM_ENVIRONMENT__
+    typeof __MEMENTRA_ENVIRONMENT__ === "string"
+      ? __MEMENTRA_ENVIRONMENT__
       : "production";
   if (env !== "production") {
     const base = app.getPath("userData");
@@ -221,7 +221,7 @@ protocol.registerSchemesAsPrivileged([
     },
   },
   {
-    scheme: VELLUMAPP_PROTOCOL,
+    scheme: MEMENTRAAPP_PROTOCOL,
     privileges: {
       standard: true,
       secure: true,
@@ -234,13 +234,13 @@ protocol.registerSchemesAsPrivileged([
 
 // Deep-link plumbing — register at module top-level so the
 // `will-finish-launching` subscription captures URLs delivered AT
-// launch (the OS opens the app via a `vellum://` click → `open-url`
+// launch (the OS opens the app via a `mementra://` click → `open-url`
 // can fire before `whenReady`). Registering in `whenReady` misses
 // the launching URL — the #1 deep-link bug in Electron apps.
 installDeepLinks();
 installFileOpen();
 
-// Serve clients/web/dist/ as static files via `app://vellum.ai/...`. Route-like
+// Serve clients/web/dist/ as static files via `app://mementra.ai/...`. Route-like
 // paths (no file extension, or `.html`) fall back to index.html so React
 // Router can handle client-side routes on reload / deep-link; requests for
 // missing static assets return 404 so a stale or partial deploy surfaces as
@@ -293,7 +293,7 @@ const registerAppProtocol = (): void => {
 
     // Paired remote gateways ride the same-origin path too, via
     // `/assistant/__gateway-paired/{assistantId}/*`: the packaged app's CSP
-    // pins `connect-src` to Vellum origins, so the renderer cannot reach a
+    // pins `connect-src` to Mementra origins, so the renderer cannot reach a
     // paired gateway directly. The WebRequest guard admits only trusted app
     // frames, and the lockfile's paired entries allowlist the remote targets.
     const pairedProxied = await forwardPairedGatewayRequest(
@@ -333,12 +333,12 @@ const gatewayForwardFetcher: GatewayForwardFetcher = (url, init) =>
   net.fetch(url, init);
 
 const resolvedConfig = resolveLocalConfigFromEnv(process.env);
-handleSync("vellum:config:get", () => ({
+handleSync("mementra:config:get", () => ({
   webUrl: resolvedConfig.webUrl,
   platformUrl: resolvedConfig.platformUrl,
   disablePlatform:
     ["true", "1"].includes(
-      (process.env.VELLUM_DISABLE_PLATFORM ?? "").toLowerCase(),
+      (process.env.MEMENTRA_DISABLE_PLATFORM ?? "").toLowerCase(),
     ) || undefined,
   deviceId: getDeviceId(),
 }));
@@ -412,7 +412,7 @@ app
         resolveAllowedOrigin,
       });
     }
-    registerVellumAppProtocol(
+    registerMementraAppProtocol(
       path.join(app.getPath("userData"), BUNDLES_DIR_NAME),
     );
     installMacBundleWorkflow();
@@ -523,7 +523,7 @@ app
     // than being the first thing on screen at launch. Open from here on,
     // unless the user has hidden it from the tray, and on screen whenever the
     // app itself is not in front: it stands in for the app while the user is
-    // working somewhere else, and steps off while Vellum is the frontmost app
+    // working somewhere else, and steps off while Mementra is the frontmost app
     // with its window showing.
     //
     // A launch that has nobody signed in yet leaves it closed, and the window

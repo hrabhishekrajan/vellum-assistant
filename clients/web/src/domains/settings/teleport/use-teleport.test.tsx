@@ -32,7 +32,7 @@ import type { TeleportPhase } from "./teleport-types";
 
 const SOURCE = {
   assistantId: "ast-managed",
-  cloud: "vellum",
+  cloud: "mementra",
 } as unknown as LockfileAssistant;
 const BUNDLE_KEY = "uploads/org-abc/bundle.vbundle";
 const BUNDLE_URL =

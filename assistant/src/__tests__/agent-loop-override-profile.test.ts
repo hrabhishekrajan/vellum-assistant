@@ -124,7 +124,7 @@ describe("AgentLoop.run — overrideProfile plumbing", () => {
       requestId: "test-request",
       messages: [userMessage],
       onEvent: () => {},
-      trust: { sourceChannel: "vellum", trustClass: "unknown" },
+      trust: { sourceChannel: "mementra", trustClass: "unknown" },
       callSite: "mainAgent",
       overrideProfile: "fast",
     });
@@ -149,7 +149,7 @@ describe("AgentLoop.run — overrideProfile plumbing", () => {
       requestId: "test-request",
       messages: [userMessage],
       onEvent: () => {},
-      trust: { sourceChannel: "vellum", trustClass: "unknown" },
+      trust: { sourceChannel: "mementra", trustClass: "unknown" },
     });
 
     // Single send, no overrideProfile field at all.
@@ -175,7 +175,7 @@ describe("AgentLoop.run — overrideProfile plumbing", () => {
       requestId: "test-request",
       messages: [userMessage],
       onEvent: () => {},
-      trust: { sourceChannel: "vellum", trustClass: "unknown" },
+      trust: { sourceChannel: "mementra", trustClass: "unknown" },
       callSite: "mainAgent",
       overrideProfile: "does-not-exist",
     });
@@ -272,7 +272,7 @@ mock.module("../providers/registry.js", () => ({
   resolveProviderFromConnection: async () => anthropicStub,
 }));
 
-import { VELLUM_MANAGED_CONNECTION_NAME } from "../providers/vellum-model-routing.js";
+import { MEMENTRA_MANAGED_CONNECTION_NAME } from "../providers/mementra-model-routing.js";
 
 // Connection-aware resolver path: satisfy
 // `tryResolveProviderForConnectionName` lookups so resolveDefaultProvider
@@ -282,11 +282,11 @@ import { VELLUM_MANAGED_CONNECTION_NAME } from "../providers/vellum-model-routin
 // instead. Other names behave as personal anthropic connections.
 mock.module("../providers/inference/connections.js", () => ({
   getConnection: (_db: unknown, name: string) =>
-    name === VELLUM_MANAGED_CONNECTION_NAME
+    name === MEMENTRA_MANAGED_CONNECTION_NAME
       ? {
           id: 1,
           name,
-          provider: "vellum",
+          provider: "mementra",
           auth: { type: "platform" },
         }
       : {

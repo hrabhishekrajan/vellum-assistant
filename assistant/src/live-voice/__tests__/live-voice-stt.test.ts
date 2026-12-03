@@ -1594,7 +1594,7 @@ describe("LiveVoiceSession STT", () => {
 
   test("the pin gate follows the dialed provider, not the configured one", async () => {
     // A BYOK gemini config without credentials silently dials the managed
-    // vellum transcriber, which DOES honor the pin; the gate must follow
+    // mementra transcriber, which DOES honor the pin; the gate must follow
     // what was dialed, not what was configured.
     const originalRaw = loadRawConfig();
     const rawServices = (originalRaw.services ?? {}) as Record<string, unknown>;
@@ -1609,7 +1609,7 @@ describe("LiveVoiceSession STT", () => {
         },
       },
     });
-    const transcriber = new MockStreamingTranscriber("vellum");
+    const transcriber = new MockStreamingTranscriber("mementra");
     const startVoiceTurn = speakingVoiceTurnStarter();
     const { streamTtsAudio, ttsCalls } = recordingTtsStreamer();
     const { context } = createContext();

@@ -1,4 +1,4 @@
-import { resolveLockfilePaths } from "@vellumai/local-mode";
+import { resolveLockfilePaths } from "@mementra/local-mode";
 import {
   afterAll,
   afterEach,
@@ -67,11 +67,11 @@ import { recover } from "../commands/recover.js";
 
 const testDir = mkdtempSync(join(tmpdir(), "cli-recover-test-"));
 const originalArgv = [...process.argv];
-const originalLockfileDir = process.env.VELLUM_LOCKFILE_DIR;
+const originalLockfileDir = process.env.MEMENTRA_LOCKFILE_DIR;
 const originalXdgData = process.env.XDG_DATA_HOME;
 
 // Directories that getRetiredDir() will use when XDG_DATA_HOME is overridden
-const retiredDir = join(testDir, "vellum", "retired");
+const retiredDir = join(testDir, "mementra", "retired");
 
 function makeEntry(assistantId: string, instanceDir: string): AssistantEntry {
   return {
@@ -122,7 +122,7 @@ beforeEach(() => {
   homeSpy = spyOn(osModule, "homedir").mockReturnValue(join(testDir, "home"));
   mkdirSync(homedir(), { recursive: true });
   // Route lockfile and retired archives to the temp directory
-  process.env.VELLUM_LOCKFILE_DIR = testDir;
+  process.env.MEMENTRA_LOCKFILE_DIR = testDir;
   process.env.XDG_DATA_HOME = testDir;
   // Write an empty lockfile so saveAssistantEntry has a dir to write to
   mkdirSync(testDir, { recursive: true });
@@ -146,14 +146,14 @@ beforeEach(() => {
 afterEach(() => {
   homeSpy.mockRestore();
   process.argv = [...originalArgv];
-  process.env.VELLUM_LOCKFILE_DIR = originalLockfileDir;
+  process.env.MEMENTRA_LOCKFILE_DIR = originalLockfileDir;
   process.env.XDG_DATA_HOME = originalXdgData;
   consoleLogSpy.mockRestore();
   consoleErrorSpy.mockRestore();
   exitSpy.mockRestore();
-  // Clean up per-test artifacts inside testDir/vellum/
-  if (existsSync(join(testDir, "vellum"))) {
-    rmSync(join(testDir, "vellum"), { recursive: true, force: true });
+  // Clean up per-test artifacts inside testDir/mementra/
+  if (existsSync(join(testDir, "mementra"))) {
+    rmSync(join(testDir, "mementra"), { recursive: true, force: true });
   }
 });
 
@@ -162,9 +162,9 @@ afterAll(() => {
   rmSync(testDir, { recursive: true, force: true });
   process.argv = [...originalArgv];
   if (originalLockfileDir !== undefined) {
-    process.env.VELLUM_LOCKFILE_DIR = originalLockfileDir;
+    process.env.MEMENTRA_LOCKFILE_DIR = originalLockfileDir;
   } else {
-    delete process.env.VELLUM_LOCKFILE_DIR;
+    delete process.env.MEMENTRA_LOCKFILE_DIR;
   }
   if (originalXdgData !== undefined) {
     process.env.XDG_DATA_HOME = originalXdgData;
@@ -177,12 +177,12 @@ afterAll(() => {
 
 describe("recover --help", () => {
   test("prints usage, description, and examples then exits 0", async () => {
-    process.argv = ["bun", "vellum", "recover", "--help"];
+    process.argv = ["bun", "mementra", "recover", "--help"];
     await expect(recover()).rejects.toThrow("process.exit(0)");
     const output = consoleLogSpy.mock.calls.flat().join("\n");
-    expect(output).toContain("Usage: vellum recover <name>");
+    expect(output).toContain("Usage: mementra recover <name>");
     expect(output).toContain("Examples:");
-    expect(output).toContain("vellum recover");
+    expect(output).toContain("mementra recover");
   });
 });
 
@@ -192,15 +192,15 @@ describe("recover error cases", () => {
       test(`${named ? "named" : "default"} recovery ${failure} leaves destination and registry untouched and permits retry`, async () => {
         const name = `retry-${named}-${failure}`;
         const instanceDir = named
-          ? join(testDir, "vellum", "assistants", name)
+          ? join(testDir, "mementra", "assistants", name)
           : homedir();
-        const target = named ? instanceDir : join(instanceDir, ".vellum");
+        const target = named ? instanceDir : join(instanceDir, ".mementra");
         const entry = makeEntry(name, instanceDir);
         delete entry.resources!.signingKey;
         const { archivePath, metadataPath, extractedPath } =
           writeArchiveFixtures(name, entry);
         if (failure === "conflict") {
-          const staged = named ? join(extractedPath, ".vellum") : extractedPath;
+          const staged = named ? join(extractedPath, ".mementra") : extractedPath;
           for (const [dir, hex] of [
             ["protected", "ab"],
             ["workspace/deprecated", "cd"],
@@ -214,7 +214,7 @@ describe("recover error cases", () => {
         }
         const registry = resolveLockfilePaths(process.env)[0]!;
         const before = readFileSync(registry, "utf8");
-        process.argv = ["bun", "vellum", "recover", name];
+        process.argv = ["bun", "mementra", "recover", name];
         await expect(recover()).rejects.toThrow(`signing key ${failure}`);
         expect(existsSync(target)).toBe(false);
         expect(readFileSync(registry, "utf8")).toBe(before);
@@ -239,12 +239,12 @@ describe("recover error cases", () => {
       const name = `legacy-${named}`;
       const entry = makeEntry(
         name,
-        named ? join(testDir, "vellum", "assistants", name) : homedir(),
+        named ? join(testDir, "mementra", "assistants", name) : homedir(),
       );
       delete entry.resources!.signingKey;
       const { extractedPath } = writeArchiveFixtures(name, entry);
       const dir = join(
-        named ? join(extractedPath, ".vellum") : extractedPath,
+        named ? join(extractedPath, ".mementra") : extractedPath,
         "workspace",
         "deprecated",
       );
@@ -253,7 +253,7 @@ describe("recover error cases", () => {
         join(dir, "actor-token-signing-key"),
         Buffer.from("cd".repeat(32), "hex"),
       );
-      process.argv = ["bun", "vellum", "recover", name];
+      process.argv = ["bun", "mementra", "recover", name];
       await recover();
       expect(startGatewayMock).toHaveBeenCalledWith(
         false,
@@ -261,7 +261,7 @@ describe("recover error cases", () => {
         { signingKey: "cd".repeat(32), bootstrapSecret: "existing-bootstrap" },
       );
       rmSync(
-        named ? entry.resources!.instanceDir : join(homedir(), ".vellum"),
+        named ? entry.resources!.instanceDir : join(homedir(), ".mementra"),
         { recursive: true, force: true },
       );
     });
@@ -269,10 +269,10 @@ describe("recover error cases", () => {
 
   test("missing identity preserves the archive and starts no processes", async () => {
     const name = "missing-key";
-    const entry = makeEntry(name, join(testDir, "vellum", "assistants", name));
+    const entry = makeEntry(name, join(testDir, "mementra", "assistants", name));
     delete entry.resources!.signingKey;
     const { archivePath, metadataPath } = writeArchiveFixtures(name, entry);
-    process.argv = ["bun", "vellum", "recover", name];
+    process.argv = ["bun", "mementra", "recover", name];
     await expect(recover()).rejects.toThrow("signing key missing");
     expect(existsSync(archivePath)).toBe(true);
     expect(existsSync(metadataPath)).toBe(true);
@@ -281,13 +281,13 @@ describe("recover error cases", () => {
   });
 
   test("exits 1 when no name is given", async () => {
-    process.argv = ["bun", "vellum", "recover"];
+    process.argv = ["bun", "mementra", "recover"];
     await expect(recover()).rejects.toThrow("process.exit(1)");
     expect(consoleErrorSpy.mock.calls[0][0]).toContain("Usage:");
   });
 
   test("exits 1 when archive is missing", async () => {
-    process.argv = ["bun", "vellum", "recover", "ghost-assistant"];
+    process.argv = ["bun", "mementra", "recover", "ghost-assistant"];
     await expect(recover()).rejects.toThrow("process.exit(1)");
     expect(consoleErrorSpy.mock.calls[0][0]).toContain(
       "No retired archive found for 'ghost-assistant'",
@@ -308,33 +308,33 @@ describe("recover error cases", () => {
       join(retiredDir, `${name}.json`),
       JSON.stringify(entry, null, 2) + "\n",
     );
-    process.argv = ["bun", "vellum", "recover", name];
+    process.argv = ["bun", "mementra", "recover", name];
     await expect(recover()).rejects.toThrow("missing resource configuration");
   });
 
-  test("exits 1 when target .vellum/ already exists", async () => {
+  test("exits 1 when target .mementra/ already exists", async () => {
     const name = "already-exists";
     const instanceDir = join(testDir, name);
     const entry = makeEntry(name, instanceDir);
     writeArchiveFixtures(name, entry);
     // Pre-create the collision path that recover checks
-    mkdirSync(join(instanceDir, ".vellum"), { recursive: true });
-    process.argv = ["bun", "vellum", "recover", name];
+    mkdirSync(join(instanceDir, ".mementra"), { recursive: true });
+    process.argv = ["bun", "mementra", "recover", name];
     await expect(recover()).rejects.toThrow("process.exit(1)");
     expect(consoleErrorSpy.mock.calls[0][0]).toContain("already exists");
   });
 });
 
 describe("recover extraction path — default instance (instanceDir === homedir())", () => {
-  test("extracts to retiredDir and renames staging dir to instanceDir/.vellum", async () => {
+  test("extracts to retiredDir and renames staging dir to instanceDir/.mementra", async () => {
     const name = "default-instance";
     const entry = makeEntry(name, homedir());
     const { archivePath, extractedPath } = writeArchiveFixtures(name, entry);
 
-    const expectedTargetDir = join(homedir(), ".vellum");
+    const expectedTargetDir = join(homedir(), ".mementra");
 
     try {
-      process.argv = ["bun", "vellum", "recover", name];
+      process.argv = ["bun", "mementra", "recover", name];
       await recover();
 
       // exec must have been called with -C retiredDir, NOT -C homedir()
@@ -374,12 +374,12 @@ describe("recover extraction path — named instance (instanceDir !== homedir())
     const entry = makeEntry(name, instanceDir);
     const { archivePath, extractedPath } = writeArchiveFixtures(name, entry);
 
-    // Named instance: targetDir is instanceDir itself (not instanceDir/.vellum)
+    // Named instance: targetDir is instanceDir itself (not instanceDir/.mementra)
     const expectedTargetDir = instanceDir;
     // Parent dir must exist for renameSync
     mkdirSync(join(testDir, "custom-location"), { recursive: true });
 
-    process.argv = ["bun", "vellum", "recover", name];
+    process.argv = ["bun", "mementra", "recover", name];
     await recover();
 
     // exec must have been called with -C retiredDir
@@ -389,7 +389,7 @@ describe("recover extraction path — named instance (instanceDir !== homedir())
     const cIndex = args.indexOf("-C");
     expect(args[cIndex + 1]).toBe(retiredDir);
 
-    // Staging dir was renamed to instanceDir (not instanceDir/.vellum)
+    // Staging dir was renamed to instanceDir (not instanceDir/.mementra)
     expect(existsSync(extractedPath)).toBe(false);
     expect(existsSync(expectedTargetDir)).toBe(true);
 
@@ -413,7 +413,7 @@ describe("recover extraction path — named instance (instanceDir !== homedir())
     const entry = makeEntry(name, instanceDir);
     const { archivePath, extractedPath } = writeArchiveFixtures(name, entry);
 
-    process.argv = ["bun", "vellum", "recover", name];
+    process.argv = ["bun", "mementra", "recover", name];
     await recover();
 
     expect(existsSync(extractedPath)).toBe(false);

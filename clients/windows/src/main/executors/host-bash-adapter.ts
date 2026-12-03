@@ -8,12 +8,12 @@
  * interpreter.
  */
 
-import type { HostProxyExecutor } from "@vellumai/electron-desktop/host-proxy/router";
+import type { HostProxyExecutor } from "@mementra/electron-desktop/host-proxy/router";
 import {
   createHostShellExecutor,
   type HostShellSpec,
-} from "@vellumai/electron-desktop/host-proxy/executors/host-shell-executor";
-import { buildShellInvocation } from "@vellumai/environments/shell";
+} from "@mementra/electron-desktop/host-proxy/executors/host-shell-executor";
+import { buildShellInvocation } from "@mementra/environments/shell";
 
 /**
  * -NoProfile and -NonInteractive keep execution deterministic and prompt

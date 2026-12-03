@@ -2,7 +2,7 @@
  * File-based persistence for user-defined apps and their records.
  *
  * Directory layout:
- *   ~/.vellum/apps/
+ *   ~/.mementra/apps/
  *     <dirName>.json            # app definition
  *     <dirName>/
  *       records/
@@ -34,7 +34,7 @@ import {
   resolve,
 } from "node:path";
 
-import { bridgeEmojiAppIcon } from "@vellumai/app-icons";
+import { bridgeEmojiAppIcon } from "@mementra/app-icons";
 
 import { resolveConversationLineage } from "../daemon/conversation-lineage.js";
 import { rawAll } from "../persistence/raw-query.js";

@@ -25,7 +25,7 @@ import {
   type GuardianRequestStatus,
   type GuardianRequestWire,
   isGuardianRequestExpired,
-} from "@vellumai/gateway-client";
+} from "@mementra/gateway-client";
 
 import { getGatewayDb } from "./connection.js";
 import { guardianRequestDeliveries, guardianRequests } from "./schema.js";
@@ -75,11 +75,11 @@ function sourceTypeCondition(sourceType: string) {
     return eq(guardianRequests.sourceChannel, "phone");
   }
   if (sourceType === "desktop") {
-    return eq(guardianRequests.sourceChannel, "vellum");
+    return eq(guardianRequests.sourceChannel, "mementra");
   }
   return or(
     isNull(guardianRequests.sourceChannel),
-    notInArray(guardianRequests.sourceChannel, ["phone", "vellum"]),
+    notInArray(guardianRequests.sourceChannel, ["phone", "mementra"]),
   );
 }
 

@@ -118,19 +118,19 @@ describe("parsePluginIngressManifest", () => {
     expect(manifest.routes[0]!.signer).toBe("plugin");
   });
 
-  it("accepts a declared vellum signer", () => {
+  it("accepts a declared mementra signer", () => {
     const manifest = parsePluginIngressManifest({
       routes: [
         {
           path: "realtime",
           kind: "websocket",
-          signer: "vellum",
+          signer: "mementra",
           handshake: "signed-headers" as const,
           description: "platform-signed events",
         },
       ],
     });
-    expect(manifest.routes[0]!.signer).toBe("vellum");
+    expect(manifest.routes[0]!.signer).toBe("mementra");
   });
 
   it("defaults an undeclared handshake to the header scheme", () => {
@@ -243,8 +243,8 @@ describe("parsePluginIngressManifest", () => {
     expect(manifest.routes[0]!.verification).toBeUndefined();
   });
 
-  it("rejects verification combined with signer vellum", () => {
-    // A `vellum` route is served without a guardian approval, so a descriptor
+  it("rejects verification combined with signer mementra", () => {
+    // A `mementra` route is served without a guardian approval, so a descriptor
     // there would let a plugin open an unreviewed route it verifies itself.
     expect(() =>
       parsePluginIngressManifest({
@@ -252,7 +252,7 @@ describe("parsePluginIngressManifest", () => {
           {
             path: "hook",
             kind: "http",
-            signer: "vellum",
+            signer: "mementra",
             verification: {
               kind: "hmac",
               algorithm: "sha256",
@@ -264,7 +264,7 @@ describe("parsePluginIngressManifest", () => {
           },
         ],
       }),
-    ).toThrow(/cannot be combined with signer "vellum"/);
+    ).toThrow(/cannot be combined with signer "mementra"/);
   });
 
   it("rejects verification on a websocket route", () => {
@@ -303,8 +303,8 @@ describe("parsePluginIngressManifest", () => {
     expect(manifest.routes[0]!.inbound?.identity).toBe("opaque");
   });
 
-  it("rejects inbound delivery combined with signer vellum", () => {
-    // A `vellum` route is served without a guardian approval. Delivering
+  it("rejects inbound delivery combined with signer mementra", () => {
+    // A `mementra` route is served without a guardian approval. Delivering
     // messages is how a conversation starts, so a route that both skipped
     // approval and injected turns would be reach a plugin grants itself.
     expect(() =>
@@ -313,13 +313,13 @@ describe("parsePluginIngressManifest", () => {
           {
             path: "hook",
             kind: "http",
-            signer: "vellum",
+            signer: "mementra",
             inbound: {},
             description: "d",
           },
         ],
       }),
-    ).toThrow(/inbound delivery cannot be combined with signer "vellum"/);
+    ).toThrow(/inbound delivery cannot be combined with signer "mementra"/);
   });
 
   it("rejects inbound delivery on a websocket route", () => {
@@ -371,7 +371,7 @@ describe("parsePluginIngressManifest", () => {
             verification: {
               kind: "hmac",
               algorithm: "sha256",
-              secret: { field: "../vellum/webhook_secret" },
+              secret: { field: "../mementra/webhook_secret" },
               signature: { header: "X-Sig", encoding: "hex" },
               payload: ["body"],
             },

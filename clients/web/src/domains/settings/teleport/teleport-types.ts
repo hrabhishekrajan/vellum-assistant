@@ -5,7 +5,7 @@ import type { ElectronHostOS } from "@/runtime/platform-detection";
  * port of the macOS `TeleportSection.swift`.
  *
  * Teleport moves an assistant between hosting environments (local, Docker, or
- * the Vellum cloud platform) *without* retiring the source until the user
+ * the Mementra cloud platform) *without* retiring the source until the user
  * confirms the new one works. Everything in this file is side-effect-free so it
  * can be unit-tested without the gateway/platform transport.
  */
@@ -54,7 +54,7 @@ export class TeleportError extends Error {
 /** The lockfile `cloud` value reported for each hosting kind. */
 const LOCAL_CLOUD = "local";
 const DOCKER_CLOUD = "docker";
-const MANAGED_CLOUD = "vellum";
+const MANAGED_CLOUD = "mementra";
 
 /** Classify an assistant's hosting from its lockfile `cloud` string. */
 export function classifyHosting(cloud: string | undefined): AssistantHosting {

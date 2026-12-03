@@ -2,9 +2,9 @@ import { SkillsReferenceSlackContent } from "@/app/docs/_components/skills-refer
 import { createMetadata } from "@/lib/metadata";
 
 export const metadata = createMetadata({
-  title: "Slack - Vellum Docs",
+  title: "Slack - Mementra Docs",
   description:
-    "Slack skill for Vellum — scan channels, summarize threads, manage reactions, and configure privacy-aware integration.",
+    "Slack skill for Mementra — scan channels, summarize threads, manage reactions, and configure privacy-aware integration.",
   path: "/docs/skills-reference/slack",
 });
 

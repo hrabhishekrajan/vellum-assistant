@@ -2,7 +2,7 @@ import { normalizeHttpPublicBaseUrlWithoutTrailingSlash } from "./ingress.js";
 
 export const MCP_OAUTH_CALLBACK_PATH = "/webhooks/oauth/callback";
 export const MCP_OAUTH_CLIENT_METADATA_PATH = "/oauth/client-metadata.json";
-export const MCP_OAUTH_CLIENT_LOGO_URI = "https://www.vellum.ai/favicon.svg";
+export const MCP_OAUTH_CLIENT_LOGO_URI = "https://www.mementra.ai/favicon.svg";
 
 export interface McpOAuthClientMetadata {
   client_id?: string;
@@ -33,7 +33,7 @@ export function buildMcpOAuthClientMetadata(
     token_endpoint_auth_method: "none",
     grant_types: ["authorization_code", "refresh_token"],
     response_types: ["code"],
-    client_name: options.clientName ?? "Vellum Assistant",
+    client_name: options.clientName ?? "Mementra Assistant",
     logo_uri: MCP_OAUTH_CLIENT_LOGO_URI,
     ...(options.softwareId && { software_id: options.softwareId }),
     ...(options.softwareVersion && {

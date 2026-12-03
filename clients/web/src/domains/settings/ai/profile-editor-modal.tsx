@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import { Button } from "@vellumai/design-library/components/button";
-import { Modal } from "@vellumai/design-library/components/modal";
-import { Tag } from "@vellumai/design-library/components/tag";
+import { Button } from "@mementra/design-library/components/button";
+import { Modal } from "@mementra/design-library/components/modal";
+import { Tag } from "@mementra/design-library/components/tag";
 
 import { useTranslation } from "@/i18n";
 

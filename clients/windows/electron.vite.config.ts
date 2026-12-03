@@ -18,7 +18,7 @@ import { resolveShortBuildCommitSha } from "./scripts/build-metadata";
 // scripts/preload-externals.test.ts.
 const DEPS_TO_INLINE = [
   ...SHARED_DESKTOP_INLINE_DEPS,
-  "@vellumai/native-sidecar",
+  "@mementra/native-sidecar",
 ];
 
 // The installer shortcut and `app.setAppUserModelId` must agree, so the
@@ -28,18 +28,18 @@ const { appId } = createRequire(import.meta.url)(
 ) as { appId: string };
 
 const BUILD_DEFINES = {
-  __VELLUM_APP_USER_MODEL_ID__: JSON.stringify(appId),
-  __VELLUM_BUILD_SHA__: JSON.stringify(resolveShortBuildCommitSha()),
-  __VELLUM_ENVIRONMENT__: JSON.stringify(
-    process.env.VELLUM_ENVIRONMENT || "local",
+  __MEMENTRA_APP_USER_MODEL_ID__: JSON.stringify(appId),
+  __MEMENTRA_BUILD_SHA__: JSON.stringify(resolveShortBuildCommitSha()),
+  __MEMENTRA_ENVIRONMENT__: JSON.stringify(
+    process.env.MEMENTRA_ENVIRONMENT || "local",
   ),
-  __VELLUM_ENABLE_CHROME_DEVTOOLS__: JSON.stringify(
-    process.env.VELLUM_ENABLE_CHROME_DEVTOOLS === "true" ||
-      process.env.VELLUM_ENABLE_CHROME_DEVTOOLS === "1",
+  __MEMENTRA_ENABLE_CHROME_DEVTOOLS__: JSON.stringify(
+    process.env.MEMENTRA_ENABLE_CHROME_DEVTOOLS === "true" ||
+      process.env.MEMENTRA_ENABLE_CHROME_DEVTOOLS === "1",
   ),
   __SENTRY_DSN_WINDOWS__: JSON.stringify(process.env.SENTRY_DSN_WINDOWS || ""),
-  __VELLUM_ROOT_HOSTNAME__: JSON.stringify(
-    process.env.VITE_ROOT_HOSTNAME || ".vellum.ai",
+  __MEMENTRA_ROOT_HOSTNAME__: JSON.stringify(
+    process.env.VITE_ROOT_HOSTNAME || ".mementra.ai",
   ),
 };
 

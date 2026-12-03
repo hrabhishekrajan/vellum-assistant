@@ -27,7 +27,7 @@ mock.module("../persistence/llm-request-log-store.js", () => ({
 }));
 
 // ── Imports (after mocks) ─────────────────────────────────────────────────────
-import { REDACTED_SENTINEL_OPEN } from "@vellumai/service-contracts/redacted-credential";
+import { REDACTED_SENTINEL_OPEN } from "@mementra/service-contracts/redacted-credential";
 
 import type { ToolActivityMetadata } from "../api/events/tool-result.js";
 import type { ResolvedRevealCandidate } from "../daemon/chat-credential-redaction.js";
@@ -44,16 +44,16 @@ import {
 
 const webSearchActivity: ToolActivityMetadata = {
   webSearch: {
-    query: "vellum docs",
+    query: "mementra docs",
     provider: "anthropic-native",
     resultCount: 1,
     durationMs: 88,
     results: [
       {
         rank: 1,
-        title: "Vellum",
-        url: "https://vellum.ai",
-        domain: "vellum.ai",
+        title: "Mementra",
+        url: "https://mementra.ai",
+        domain: "mementra.ai",
       },
     ],
   },
@@ -93,7 +93,7 @@ describe("buildPersistedAssistantContent — native activityMetadata", () => {
         type: "server_tool_use",
         id: nativeId,
         name: "web_search",
-        input: { query: "vellum docs" },
+        input: { query: "mementra docs" },
       },
     ] as unknown as ContentBlock[];
 
@@ -114,7 +114,7 @@ describe("buildPersistedAssistantContent — native activityMetadata", () => {
         type: "server_tool_use",
         id: nativeId,
         name: "web_search",
-        input: { query: "vellum docs" },
+        input: { query: "mementra docs" },
       },
     ] as unknown as ContentBlock[];
 
@@ -136,7 +136,7 @@ describe("buildPersistedAssistantContent — native activityMetadata", () => {
         type: "tool_use",
         id: externalId,
         name: "web_search",
-        input: { query: "vellum docs" },
+        input: { query: "mementra docs" },
       },
     ] as unknown as ContentBlock[];
 
@@ -156,7 +156,7 @@ describe("buildPersistedAssistantContent — native activityMetadata", () => {
         type: "server_tool_use",
         id: nativeId,
         name: "web_search",
-        input: { query: "vellum docs" },
+        input: { query: "mementra docs" },
       },
     ] as unknown as ContentBlock[];
 
@@ -408,7 +408,7 @@ describe("buildPersistedAssistantContent: tool-delivered text", () => {
 });
 
 /**
- * A legacy `<vellum-attachment />` directive inside a delivered message.
+ * A legacy `<mementra-attachment />` directive inside a delivered message.
  *
  * `cleanAssistantContent` visits top-level text blocks, so a tag the model put
  * inside `send_user_message.message` survived into the persisted row and the
@@ -434,11 +434,11 @@ describe("buildPersistedAssistantContent: directives in a delivered message", ()
 
   test("strips the legacy tag from what the row persists", () => {
     const block = deliver(
-      'Here is the file:\n<vellum-attachment path="out.png" />',
+      'Here is the file:\n<mementra-attachment path="out.png" />',
     );
     const message = (block.input as Record<string, unknown>).message as string;
 
-    expect(message).not.toContain("<vellum-attachment");
+    expect(message).not.toContain("<mementra-attachment");
     expect(message).toContain("Here is the file:");
   });
 
@@ -448,12 +448,12 @@ describe("buildPersistedAssistantContent: directives in a delivered message", ()
     expect(block.input).toEqual({ message: "You have two meetings today." });
   });
 
-  test("a vellum:// link survives, since those stay in the text", () => {
+  test("a mementra:// link survives, since those stay in the text", () => {
     // Link directives are non-destructive: the file is attached AND the link
     // stays so the user can see what it points at.
-    const block = deliver("[report.pdf](vellum://workspace/report.pdf)");
+    const block = deliver("[report.pdf](mementra://workspace/report.pdf)");
     const input = block.input as Record<string, unknown>;
 
-    expect(input.message).toBe("[report.pdf](vellum://workspace/report.pdf)");
+    expect(input.message).toBe("[report.pdf](mementra://workspace/report.pdf)");
   });
 });

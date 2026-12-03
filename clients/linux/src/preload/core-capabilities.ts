@@ -2,9 +2,9 @@ import type { IpcRenderer, IpcRendererEvent } from "electron";
 
 import type {
   AppVersionInfo,
-  VellumBridge,
-  VellumCommand,
-} from "@vellumai/ipc-contract";
+  MementraBridge,
+  MementraCommand,
+} from "@mementra/ipc-contract";
 
 export const LINUX_CORE_CAPABILITIES = [
   "platform",
@@ -12,10 +12,10 @@ export const LINUX_CORE_CAPABILITIES = [
   "app",
   "commands",
   "mainWindow",
-] as const satisfies readonly (keyof VellumBridge)[];
+] as const satisfies readonly (keyof MementraBridge)[];
 
 export type LinuxCoreBridge = Pick<
-  VellumBridge,
+  MementraBridge,
   (typeof LINUX_CORE_CAPABILITIES)[number]
 >;
 
@@ -26,7 +26,7 @@ export type LinuxCoreBridge = Pick<
 export const LINUX_NOT_APPLICABLE_CAPABILITIES = [
   "companion",
   "voiceActivity",
-] as const satisfies readonly (keyof VellumBridge)[];
+] as const satisfies readonly (keyof MementraBridge)[];
 
 /** The always-present core every `./features/` module builds on. */
 export const createLinuxCoreBridge = (
@@ -36,27 +36,27 @@ export const createLinuxCoreBridge = (
   hostOS: "linux",
   app: {
     versionInfo: (): Promise<AppVersionInfo> =>
-      ipcRenderer.invoke("vellum:app:versionInfo") as Promise<AppVersionInfo>,
+      ipcRenderer.invoke("mementra:app:versionInfo") as Promise<AppVersionInfo>,
     openWebsite: (): Promise<void> =>
-      ipcRenderer.invoke("vellum:app:openWebsite") as Promise<void>,
+      ipcRenderer.invoke("mementra:app:openWebsite") as Promise<void>,
   },
   commands: {
     on: (callback) => {
-      const handler = (_event: IpcRendererEvent, command: VellumCommand) => {
+      const handler = (_event: IpcRendererEvent, command: MementraCommand) => {
         callback(command);
       };
-      ipcRenderer.on("vellum:command", handler);
+      ipcRenderer.on("mementra:command", handler);
       return () => {
-        ipcRenderer.off("vellum:command", handler);
+        ipcRenderer.off("mementra:command", handler);
       };
     },
   },
   mainWindow: {
     ensureVisible: (): Promise<void> =>
-      ipcRenderer.invoke("vellum:mainWindow:ensureVisible") as Promise<void>,
+      ipcRenderer.invoke("mementra:mainWindow:ensureVisible") as Promise<void>,
     setOnboarding: (active: boolean): Promise<void> =>
       ipcRenderer.invoke(
-        "vellum:mainWindow:setOnboarding",
+        "mementra:mainWindow:setOnboarding",
         active,
       ) as Promise<void>,
   },

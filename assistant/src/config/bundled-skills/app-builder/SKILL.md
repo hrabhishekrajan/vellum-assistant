@@ -3,7 +3,7 @@ name: app-builder
 description: Build and edit small, personal visual tools and artifacts — dashboards, trackers, calculators, data visualizations, charts, simple landing pages, and slide decks the user wants for THEMSELVES. This is the right skill whenever the user asks to "visualize this," "make a chart," or "build an artifact" for their own use, or to edit an app they already built here. Do NOT reach for a ui_show dynamic_page to fake an artifact — build a real persistent app here. A one-off diagram, chart, or explainer that just accompanies an answer belongs to the visualize skill (ui_show visual), not an app. NOT for complex, multi-user, or shippable products — those go to a real project folder with a coding agent (see Scope below).
 metadata:
   emoji: "🛠️"
-  vellum:
+  mementra:
     display-name: "App Builder"
     category: "development"
     includes: ["frontend-design"]
@@ -257,11 +257,11 @@ Then compile ONCE (`assistant apps refresh <name>` or `app_refresh(app_id)`) unl
 
 The point of these apps is to put **the user's own data and the assistant's capabilities** behind a real interface. Apps reach the assistant backend through custom routes.
 
-**Call routes with `window.vellum.fetch("/v1/x/...")` — never raw `fetch()`.** Raw fetch fails in the sandboxed origin. This is how an app reads and writes persistent records, runs server-side logic, and touches files.
+**Call routes with `window.mementra.fetch("/v1/x/...")` — never raw `fetch()`.** Raw fetch fails in the sandboxed origin. This is how an app reads and writes persistent records, runs server-side logic, and touches files.
 
 ```tsx
 async function loadRecords() {
-  const res = await window.vellum.fetch("/v1/x/my-route");
+  const res = await window.mementra.fetch("/v1/x/my-route");
   if (!res.ok) { notifyError("Couldn't load"); return []; } // your own toast/inline error
   return res.json();
 }
@@ -271,30 +271,30 @@ Always wrap calls in `try/catch`, check `res.ok` before parsing, and surface fai
 
 ```tsx
 useEffect(() => {
-  window.vellum.fetch("/v1/x/items")
+  window.mementra.fetch("/v1/x/items")
     .then(res => res.ok ? res.json() : Promise.reject(res.status))
     .then(setItems)
     .catch(() => notifyError("Couldn't load")); // your own toast/inline error
 }, []);
 ```
 
-**Bundled media — `window.vellum.asset(path)`.** For binary assets too big to inline (images, audio, short video, custom fonts), bundle the file under the app directory with `file_write` and load it at runtime via `window.vellum.asset("assets/intro.mp4")`, which resolves to a `blob:` URL the sandbox can use directly. Don't reach for giant base64 data-URIs.
+**Bundled media — `window.mementra.asset(path)`.** For binary assets too big to inline (images, audio, short video, custom fonts), bundle the file under the app directory with `file_write` and load it at runtime via `window.mementra.asset("assets/intro.mp4")`, which resolves to a `blob:` URL the sandbox can use directly. Don't reach for giant base64 data-URIs.
 
 ```tsx
 const [src, setSrc] = useState("");
 useEffect(() => {
-  window.vellum.asset("assets/intro.mp4").then(setSrc).catch(() => notifyError("Couldn't load media"));
+  window.mementra.asset("assets/intro.mp4").then(setSrc).catch(() => notifyError("Couldn't load media"));
 }, []);
 return src ? <video src={src} controls /> : null;
 ```
 
 Paths are validated server-side (no traversal, no `records/`); the file is served only from this app's own directory.
 
-**Live updates — `window.vellum.subscribe({ tags }, cb)`.** Instead of polling on a timer, subscribe to your own invalidation tags and refresh when the data actually changes. After a route mutates data it publishes a `sync_changed` event (`import { publishEvent } from "@vellumai/plugin-api"`, then `publishEvent({ …, message: { type: "sync_changed", tags: ["my-app:items"] } })`); the app subscribes to that tag and re-fetches when it fires. Returns an unsubscribe function — call it on cleanup. Only your own custom tags are delivered (host namespaces like `conversation:`/`assistant:` are never forwarded), and the payload is just the changed tags — re-fetch through `window.vellum.fetch` for the data.
+**Live updates — `window.mementra.subscribe({ tags }, cb)`.** Instead of polling on a timer, subscribe to your own invalidation tags and refresh when the data actually changes. After a route mutates data it publishes a `sync_changed` event (`import { publishEvent } from "@mementra/plugin-api"`, then `publishEvent({ …, message: { type: "sync_changed", tags: ["my-app:items"] } })`); the app subscribes to that tag and re-fetches when it fires. Returns an unsubscribe function — call it on cleanup. Only your own custom tags are delivered (host namespaces like `conversation:`/`assistant:` are never forwarded), and the payload is just the changed tags — re-fetch through `window.mementra.fetch` for the data.
 
 ```tsx
 useEffect(() => {
-  const off = window.vellum.subscribe({ tags: ["my-app:items"] }, () => {
+  const off = window.mementra.subscribe({ tags: ["my-app:items"] }, () => {
     void loadItems(); // re-fetch on change — no polling
   });
   return off;
@@ -308,9 +308,9 @@ useEffect(() => {
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 export const description = "Item CRUD — JSON file storage";        // optional, for `assistant routes list`
-const FILE = join(process.env.VELLUM_WORKSPACE_DIR!, "data", "items.json");
+const FILE = join(process.env.MEMENTRA_WORKSPACE_DIR!, "data", "items.json");
 const load = () => existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf-8")) : [];
-const save = (x:unknown[]) => { mkdirSync(join(process.env.VELLUM_WORKSPACE_DIR!,"data"),{recursive:true}); writeFileSync(FILE, JSON.stringify(x,null,2)); };
+const save = (x:unknown[]) => { mkdirSync(join(process.env.MEMENTRA_WORKSPACE_DIR!,"data"),{recursive:true}); writeFileSync(FILE, JSON.stringify(x,null,2)); };
 
 export function GET(): Response { return Response.json(load()); }
 export async function POST(req: Request): Promise<Response> {
@@ -320,7 +320,7 @@ export async function POST(req: Request): Promise<Response> {
 }
 ```
 
-To reach daemon capabilities, import from `@vellumai/plugin-api` — `publishEvent({...})` to push real-time events to connected clients (UI updates, navigation, notifications), or `runConversationTurn({...})` to post an inbound event into a conversation as a real assistant turn. (An older `context` second argument still works in-process but is deprecated — prefer these imports.) Full guide + copyable examples (Focus Timer, Habit Tracker, Expense Tracker): `{baseDir}/references/CUSTOM_ROUTES.md`, `{baseDir}/references/examples/`.
+To reach daemon capabilities, import from `@mementra/plugin-api` — `publishEvent({...})` to push real-time events to connected clients (UI updates, navigation, notifications), or `runConversationTurn({...})` to post an inbound event into a conversation as a real assistant turn. (An older `context` second argument still works in-process but is deprecated — prefer these imports.) Full guide + copyable examples (Focus Timer, Habit Tracker, Expense Tracker): `{baseDir}/references/CUSTOM_ROUTES.md`, `{baseDir}/references/examples/`.
 
 **Persistence options:** `localStorage` for ephemeral UI state (filters, view modes, drafts); custom routes for persistent records and server-side logic.
 
@@ -336,11 +336,11 @@ To reach daemon capabilities, import from `@vellumai/plugin-api` — `publishEve
 
 ### Keep the assistant aware
 
-Wire `window.vellum.sendAction()` during the build so the app can pull the assistant in. The host handles two actions: **`relay_prompt`** (`{ prompt, conversation }`) sends a message to the assistant as if the user typed it — the way to get an explanation, summary, or follow-up from inside the app (`conversation: "new"` starts a fresh chat instead of the open one); **`set_view`** (`{ view }`) arranges the app and chat (`"split"` / `"full"` / `"chat"`). These two are the whole app→host surface — relay anything you want the assistant to act on as a self-contained prompt. Patterns in `{baseDir}/references/INTERACTION_HOOKS.md`.
+Wire `window.mementra.sendAction()` during the build so the app can pull the assistant in. The host handles two actions: **`relay_prompt`** (`{ prompt, conversation }`) sends a message to the assistant as if the user typed it — the way to get an explanation, summary, or follow-up from inside the app (`conversation: "new"` starts a fresh chat instead of the open one); **`set_view`** (`{ view }`) arranges the app and chat (`"split"` / `"full"` / `"chat"`). These two are the whole app→host surface — relay anything you want the assistant to act on as a self-contained prompt. Patterns in `{baseDir}/references/INTERACTION_HOOKS.md`.
 
 ### Actionable UI
 
-For triage/bulk-action UIs: render selectable items + action buttons → the user selects and clicks → relay the choice as a prompt with `window.vellum.sendAction("relay_prompt", { prompt: ... })`, listing the selected items in the text, so the assistant can run the tools and report back. Render your own confirmation for destructive actions.
+For triage/bulk-action UIs: render selectable items + action buttons → the user selects and clicks → relay the choice as a prompt with `window.mementra.sendAction("relay_prompt", { prompt: ... })`, listing the selected items in the text, so the assistant can run the tools and report back. Render your own confirmation for destructive actions.
 
 ---
 

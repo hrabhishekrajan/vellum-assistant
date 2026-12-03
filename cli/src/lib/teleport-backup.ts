@@ -1,5 +1,5 @@
 /**
- * Platform (cloud="vellum") half of the pre-teleport safety backup.
+ * Platform (cloud="mementra") half of the pre-teleport safety backup.
  *
  * A platform source is snapshotted through Django's user-facing backup
  * endpoint, which cuts a PVC VolumeSnapshot via vembda. The POST returns as
@@ -10,7 +10,7 @@
  *
  * Local and docker sources are backed up host-side by `backup-ops` instead,
  * so the restore point survives the source's retirement. Policy shared with
- * the web teleport lives in `@vellumai/local-mode/teleport-backup-policy`.
+ * the web teleport lives in `@mementra/local-mode/teleport-backup-policy`.
  */
 
 import {
@@ -19,7 +19,7 @@ import {
   managedBackupIsReady,
   readyManagedBackupCreatedAts,
   type ManagedBackupEntry,
-} from "@vellumai/local-mode/teleport-backup-policy";
+} from "@mementra/local-mode/teleport-backup-policy";
 
 import type { AssistantEntry } from "./assistant-config.js";
 import { loopbackSafeFetch } from "./loopback-fetch.js";

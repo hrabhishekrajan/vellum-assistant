@@ -16,8 +16,8 @@ import type {
   LatencyBreakdown,
   LLMCallSummary,
   LLMRequestLogEntry,
-} from "@vellumai/assistant-api";
-import { Card } from "@vellumai/design-library";
+} from "@mementra/assistant-api";
+import { Card } from "@mementra/design-library";
 
 interface OverviewTabProps {
   entry: LLMRequestLogEntry;

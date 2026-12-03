@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Button } from "@vellumai/design-library/components/button";
-import { Input } from "@vellumai/design-library/components/input";
+import { Button } from "@mementra/design-library/components/button";
+import { Input } from "@mementra/design-library/components/input";
 
 import { DetailCard } from "@/components/detail-card";
 import { ContactChannelsSection } from "@/domains/contacts/components/contact-channels-section";
@@ -48,7 +48,7 @@ function GuardianDetailViewInner({
   onGenerateInviteLink,
 }: GuardianDetailViewProps) {
   const { t } = useTranslation("contacts");
-  const principalId = contact.displayName.startsWith("vellum-principal-");
+  const principalId = contact.displayName.startsWith("mementra-principal-");
   const initialName = principalId ? "" : contact.displayName;
   const [name, setName] = useState(initialName);
   const [notes, setNotes] = useState(contact.notes ?? "");

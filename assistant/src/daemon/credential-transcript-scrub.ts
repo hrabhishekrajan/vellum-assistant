@@ -31,7 +31,7 @@
 import {
   neutralizeRedactedSentinels,
   SENTINEL_REDACTION_VERSION,
-} from "@vellumai/service-contracts/redacted-credential";
+} from "@mementra/service-contracts/redacted-credential";
 import { and, eq, gte, or, sql } from "drizzle-orm";
 
 import { updateMessageContent } from "../persistence/conversation-crud.js";
@@ -117,7 +117,7 @@ export async function scrubStoredCredentialFromTranscripts(
 }
 
 /**
- * The vellum platform identity ids and base URL are stored through the
+ * The mementra platform identity ids and base URL are stored through the
  * credential routes but are not secrets — they are UUIDs/URLs that
  * legitimately appear in conversation text, so scrubbing them would redact
  * benign transcript content. Both credential write paths
@@ -129,7 +129,7 @@ export function isNonSecretPlatformField(
   field: string,
 ): boolean {
   return (
-    service === "vellum" &&
+    service === "mementra" &&
     (field === "platform_assistant_id" ||
       field === "platform_organization_id" ||
       field === "platform_user_id" ||

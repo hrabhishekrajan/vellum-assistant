@@ -11,20 +11,20 @@ import {
   acceleratorOption,
   dispatchToFocused,
   onHotkeyOverridesChange,
-  type VellumCommand,
-} from "@vellumai/electron-desktop/commands";
-import { areChromeDevToolsEnabled } from "@vellumai/electron-desktop/devtools";
-import type { IpcHandle } from "@vellumai/electron-desktop/ipc";
+  type MementraCommand,
+} from "@mementra/electron-desktop/commands";
+import { areChromeDevToolsEnabled } from "@mementra/electron-desktop/devtools";
+import type { IpcHandle } from "@mementra/electron-desktop/ipc";
 import {
   onSettingChange,
   readSetting,
-} from "@vellumai/electron-desktop/settings";
-import { readOnboardingActive } from "@vellumai/electron-desktop/window-state";
+} from "@mementra/electron-desktop/settings";
+import { readOnboardingActive } from "@mementra/electron-desktop/window-state";
 import {
   MENU_POPUP,
   MENU_SET_PLATFORM_SESSION,
   MENU_TITLES,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 
 import { onOnboardingChange } from "./main-window";
 
@@ -43,7 +43,7 @@ const isDeveloperMenuEnabled = (): boolean =>
 
 const commandItem = (
   label: string,
-  command: VellumCommand,
+  command: MementraCommand,
   enabled?: boolean,
 ): MenuItemConstructorOptions => ({
   label,
@@ -79,7 +79,7 @@ export const buildLinuxMenu = ({
       ...(app.isPackaged
         ? [
             {
-              label: "Install vellum Command...",
+              label: "Install mementra Command...",
               enabled: installCli !== undefined,
               click: installCli,
             },
@@ -168,9 +168,9 @@ export const buildLinuxMenu = ({
         : []),
       commandItem("Send Feedback...", { kind: "shareFeedback" }),
       {
-        label: "Vellum Documentation",
+        label: "Mementra Documentation",
         click: () => {
-          void shell.openExternal("https://www.vellum.ai/docs");
+          void shell.openExternal("https://www.mementra.ai/docs");
         },
       },
       { type: "separator" },

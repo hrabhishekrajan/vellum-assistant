@@ -21,7 +21,7 @@ let skillsDir: string;
 function freshWorkspace(): void {
   workspaceDir = join(
     tmpdir(),
-    `vellum-migration-026-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    `mementra-migration-026-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
   );
   skillsDir = join(workspaceDir, "skills");
   mkdirSync(skillsDir, { recursive: true });
@@ -207,10 +207,10 @@ describe("026-backfill-install-meta migration", () => {
     expect(meta!.contentHash).toMatch(/^v2:[0-9a-f]{64}$/);
   });
 
-  // ─── Case 2: version with no origin (vellum or clawhub) ───────────────
+  // ─── Case 2: version with no origin (mementra or clawhub) ───────────────
 
-  test("infers vellum origin from version.json with version and no origin", () => {
-    createSkillDir("vellum-skill", {
+  test("infers mementra origin from version.json with version and no origin", () => {
+    createSkillDir("mementra-skill", {
       versionJson: {
         version: "v1:abc123",
         installedAt: "2025-01-20T08:00:00.000Z",
@@ -219,9 +219,9 @@ describe("026-backfill-install-meta migration", () => {
 
     backfillInstallMetaMigration.run(workspaceDir);
 
-    const meta = readInstallMeta("vellum-skill");
+    const meta = readInstallMeta("mementra-skill");
     expect(meta).not.toBeNull();
-    expect(meta!.origin).toBe("vellum");
+    expect(meta!.origin).toBe("mementra");
     expect(meta!.version).toBe("v1:abc123");
     expect(meta!.installedAt).toBe("2025-01-20T08:00:00.000Z");
     expect(meta!.installedBy).toBeUndefined();
@@ -443,7 +443,7 @@ describe("026-backfill-install-meta migration", () => {
     const metaC = readInstallMeta("skill-c");
 
     expect(metaA).not.toBeNull();
-    expect(metaA!.origin).toBe("vellum");
+    expect(metaA!.origin).toBe("mementra");
 
     expect(metaB).not.toBeNull();
     expect(metaB!.origin).toBe("skillssh");

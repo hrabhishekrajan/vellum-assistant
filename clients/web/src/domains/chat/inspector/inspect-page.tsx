@@ -37,11 +37,11 @@ import type {
   ConversationTextBlock,
   LlmContextResponse,
   LLMRequestLogEntry,
-} from "@vellumai/assistant-api";
-import { Button } from "@vellumai/design-library";
-import { toast } from "@vellumai/design-library/components/toast";
-import { Tabs } from "@vellumai/design-library/components/tabs";
-import { Toggle } from "@vellumai/design-library/components/toggle";
+} from "@mementra/assistant-api";
+import { Button } from "@mementra/design-library";
+import { toast } from "@mementra/design-library/components/toast";
+import { Tabs } from "@mementra/design-library/components/tabs";
+import { Toggle } from "@mementra/design-library/components/toggle";
 
 import { CallRail } from "./components/call-rail";
 import {

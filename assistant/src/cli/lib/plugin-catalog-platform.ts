@@ -1,5 +1,5 @@
 /**
- * Fetch the installable plugin catalog from the Vellum platform.
+ * Fetch the installable plugin catalog from the Mementra platform.
  *
  * The platform serves a flattened view of the curated marketplace at
  * `GET {PLATFORM}/v1/plugins/`. Rows are normalized to {@link MarketplaceEntry}
@@ -69,7 +69,7 @@ export async function fetchPluginCatalogFromPlatform(
   try {
     res = await deps.fetch(url, {
       signal: AbortSignal.timeout(10_000),
-      headers: { "User-Agent": "vellum-assistant-cli" },
+      headers: { "User-Agent": "mementra-assistant-cli" },
     });
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);

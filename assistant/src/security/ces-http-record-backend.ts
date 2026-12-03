@@ -8,8 +8,8 @@
 import {
   type CesHttpCredentialClient,
   createCesHttpCredentialClient,
-} from "@vellumai/ces-client/http-credentials";
-import type { CredentialRecord } from "@vellumai/service-contracts/credential-rpc";
+} from "@mementra/ces-client/http-credentials";
+import type { CredentialRecord } from "@mementra/service-contracts/credential-rpc";
 
 import { getIsContainerized } from "../config/env-registry.js";
 import { getLogger } from "../util/logger.js";

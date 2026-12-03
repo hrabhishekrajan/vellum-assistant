@@ -30,19 +30,19 @@ import { useClientFeatureFlagStore } from "@/stores/client-feature-flag-store";
 export interface ChannelSidecar {
   /**
    * The thread to offer, or `null` when there is nothing worth opening (flag
-   * off, ordinary Vellum conversation, or a binding with neither rows nor a
+   * off, ordinary Mementra conversation, or a binding with neither rows nor a
    * link). The header renders its channel-thread control on non-null and
    * falls back to the source-link pill otherwise.
    */
   target: ChannelSidecarTarget | null;
   /**
    * The external-channel lane, oldest first. Empty with the flag off, on an
-   * ordinary Vellum conversation, or on a channel whose rows the client
+   * ordinary Mementra conversation, or on a channel whose rows the client
    * cannot attribute.
    */
   entries: ChannelTranscriptEntry[];
   /**
-   * The Vellum lane. Returned by reference from `messages` whenever nothing
+   * The Mementra lane. Returned by reference from `messages` whenever nothing
    * moved, so conversations the sidecar does not touch see no new array.
    *
    * The partition applies whenever the flag is on and the conversation is
@@ -50,7 +50,7 @@ export interface ChannelSidecar {
    * for attributable rows, so they do not also sit in the lane waiting for
    * someone to open it.
    */
-  vellumMessages: DisplayMessage[];
+  mementraMessages: DisplayMessage[];
 }
 
 /**
@@ -85,9 +85,9 @@ export function useChannelSidecar({
 
   const derived = useMemo(() => {
     if (!flagEnabled) {
-      return { target: null, entries: [], vellumMessages: messages };
+      return { target: null, entries: [], mementraMessages: messages };
     }
-    const { vellumMessages, entries } = partitionChannelTranscript({
+    const { mementraMessages, entries } = partitionChannelTranscript({
       messages,
       conversation,
     });
@@ -100,7 +100,7 @@ export function useChannelSidecar({
     return {
       target: hasChannelSidecarContent(target, entries) ? target : null,
       entries,
-      vellumMessages,
+      mementraMessages,
     };
   }, [flagEnabled, messages, conversation, conversationId, sourceHref]);
 
@@ -137,7 +137,7 @@ export function useChannelSidecar({
     () => ({
       target,
       entries: derived.entries,
-      vellumMessages: derived.vellumMessages,
+      mementraMessages: derived.mementraMessages,
     }),
     [target, derived],
   );

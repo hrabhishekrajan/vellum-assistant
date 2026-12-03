@@ -49,7 +49,7 @@ describe("clearUserScopedStorage", () => {
   });
 
   test("clears sessionStorage entirely", () => {
-    sessionStorage.setItem("vellum:edit-chat:asst-1:app-1", "conv-xyz");
+    sessionStorage.setItem("mementra:edit-chat:asst-1:app-1", "conv-xyz");
     sessionStorage.setItem("arbitrary-session-key", "data");
 
     clearUserScopedStorage();
@@ -139,43 +139,43 @@ describe("clearUserScopedStorage", () => {
     useComposerStore.getState().loadAssistantDrafts("assistant-1");
     useComposerStore.getState().restoreDraftIfEmpty("conv-1");
     expect(useComposerStore.getState().input).toBe("");
-    expect(localStorage.getItem("vellum:chatDrafts:assistant-1")).toBeNull();
+    expect(localStorage.getItem("mementra:chatDrafts:assistant-1")).toBeNull();
     expect(useTurnStore.getState().phase).toBe("idle");
     expect(useInteractionStore.getState().pendingAcpConnect).toBeNull();
     expect(useConversationStore.getState().pendingDraftProfiles.size).toBe(0);
     expect(useConversationStore.getState().pendingDraftPlugins.size).toBe(0);
   });
 
-  test("removes all vellum: prefixed keys from localStorage", () => {
-    localStorage.setItem("vellum:pinnedApps", "[]");
-    localStorage.setItem("vellum:lastViewedConversation:asst-1", "conv-1");
-    localStorage.setItem("vellum:sidebar-open-categories:asst-1", "{}");
-    localStorage.setItem("vellum:sidebar-open-custom-groups:asst-1", "{}");
-    localStorage.setItem("vellum:selectedAssistantId", "asst-1");
-    localStorage.setItem("vellum:nudge-prefs", "{}");
-    localStorage.setItem("vellum:chatDrafts:asst-1", '{"text":"hi"}');
-    localStorage.setItem("vellum:ctxwindow:asst-1", "4096");
-    localStorage.setItem("vellum:dismissed-surfaces:asst-1", "[]");
-    localStorage.setItem("vellum:ff:some-flag", "true");
-    localStorage.setItem("vellum:onboarding:tosAccepted", "true");
-    localStorage.setItem("vellum:onboarding:aiDataConsent", "true");
-    localStorage.setItem("vellum:onboarding:completed", "true");
-    localStorage.setItem("vellum:onboarding:selectedVersion", "v1.0");
-    localStorage.setItem("vellum:integrations:bannerDismissed", "true");
-    localStorage.setItem("vellum:voice:activationKey", "Space");
+  test("removes all mementra: prefixed keys from localStorage", () => {
+    localStorage.setItem("mementra:pinnedApps", "[]");
+    localStorage.setItem("mementra:lastViewedConversation:asst-1", "conv-1");
+    localStorage.setItem("mementra:sidebar-open-categories:asst-1", "{}");
+    localStorage.setItem("mementra:sidebar-open-custom-groups:asst-1", "{}");
+    localStorage.setItem("mementra:selectedAssistantId", "asst-1");
+    localStorage.setItem("mementra:nudge-prefs", "{}");
+    localStorage.setItem("mementra:chatDrafts:asst-1", '{"text":"hi"}');
+    localStorage.setItem("mementra:ctxwindow:asst-1", "4096");
+    localStorage.setItem("mementra:dismissed-surfaces:asst-1", "[]");
+    localStorage.setItem("mementra:ff:some-flag", "true");
+    localStorage.setItem("mementra:onboarding:tosAccepted", "true");
+    localStorage.setItem("mementra:onboarding:aiDataConsent", "true");
+    localStorage.setItem("mementra:onboarding:completed", "true");
+    localStorage.setItem("mementra:onboarding:selectedVersion", "v1.0");
+    localStorage.setItem("mementra:integrations:bannerDismissed", "true");
+    localStorage.setItem("mementra:voice:activationKey", "Space");
     // eslint-disable-next-line no-restricted-syntax -- test: verifying cleanup of user-scoped storage keys
-    localStorage.setItem("vellum:voice:ttsApiKey:openai", "test-value");
+    localStorage.setItem("mementra:voice:ttsApiKey:openai", "test-value");
     // eslint-disable-next-line no-restricted-syntax -- test: verifying cleanup of user-scoped storage keys
-    localStorage.setItem("vellum:voice:sttApiKey:openai", "test-value");
+    localStorage.setItem("mementra:voice:sttApiKey:openai", "test-value");
     // eslint-disable-next-line no-restricted-syntax -- test: verifying cleanup of user-scoped storage keys
-    localStorage.setItem("vellum:gw:token", "jwt-token");
-    localStorage.setItem("vellum:local:lockfile", "{}");
-    localStorage.setItem("vellum:ai:imageGenMode", "enabled");
-    localStorage.setItem("vellum:debug:impersonateAssistantVersion", "0.8.6");
-    localStorage.setItem("vellum:sidebar:collapsed", "true");
-    localStorage.setItem("vellum:sidebar:width", "300");
-    localStorage.setItem("vellum:diskPressureDismissed:asst-1", "true");
-    localStorage.setItem("vellum:skills:tipDismissed", "true");
+    localStorage.setItem("mementra:gw:token", "jwt-token");
+    localStorage.setItem("mementra:local:lockfile", "{}");
+    localStorage.setItem("mementra:ai:imageGenMode", "enabled");
+    localStorage.setItem("mementra:debug:impersonateAssistantVersion", "0.8.6");
+    localStorage.setItem("mementra:sidebar:collapsed", "true");
+    localStorage.setItem("mementra:sidebar:width", "300");
+    localStorage.setItem("mementra:diskPressureDismissed:asst-1", "true");
+    localStorage.setItem("mementra:skills:tipDismissed", "true");
 
     clearUserScopedStorage();
 
@@ -208,9 +208,9 @@ describe("clearUserScopedStorage", () => {
     expect(localStorage.getItem("device:last_user_id")).toBe("user-123");
   });
 
-  test("automatically clears future vellum: keys without needing explicit registration", () => {
-    localStorage.setItem("vellum:some-future-feature:asst-1", "data");
-    localStorage.setItem("vellum:another-feature", "value");
+  test("automatically clears future mementra: keys without needing explicit registration", () => {
+    localStorage.setItem("mementra:some-future-feature:asst-1", "data");
+    localStorage.setItem("mementra:another-feature", "value");
 
     clearUserScopedStorage();
 
@@ -239,12 +239,12 @@ describe("clearUserScopedStorage", () => {
     expect(localStorage.getItem("some-other-sdk")).toBe("data");
   });
 
-  test("removes vellum: keys while preserving device: and third-party keys", () => {
+  test("removes mementra: keys while preserving device: and third-party keys", () => {
     localStorage.setItem("device:theme", "dark");
     localStorage.setItem("device:share_analytics", "true");
-    localStorage.setItem("vellum:pinnedApps", "[]");
-    localStorage.setItem("vellum:ff:my-flag", "true");
-    localStorage.setItem("vellum:onboarding:completed", "true");
+    localStorage.setItem("mementra:pinnedApps", "[]");
+    localStorage.setItem("mementra:ff:my-flag", "true");
+    localStorage.setItem("mementra:onboarding:completed", "true");
     localStorage.setItem("_ga", "GA1.2.123456");
 
     clearUserScopedStorage();
@@ -252,9 +252,9 @@ describe("clearUserScopedStorage", () => {
     expect(localStorage.getItem("device:theme")).toBe("dark");
     expect(localStorage.getItem("device:share_analytics")).toBe("true");
     expect(localStorage.getItem("_ga")).toBe("GA1.2.123456");
-    expect(localStorage.getItem("vellum:pinnedApps")).toBeNull();
-    expect(localStorage.getItem("vellum:ff:my-flag")).toBeNull();
-    expect(localStorage.getItem("vellum:onboarding:completed")).toBeNull();
+    expect(localStorage.getItem("mementra:pinnedApps")).toBeNull();
+    expect(localStorage.getItem("mementra:ff:my-flag")).toBeNull();
+    expect(localStorage.getItem("mementra:onboarding:completed")).toBeNull();
   });
 
   test("preserves active app. nudge keys on logout", () => {
@@ -284,10 +284,10 @@ describe("clearUserScopedStorage", () => {
     localStorage.setItem("local:lockfile", "{}");
     localStorage.setItem("integrations.bannerDismissed", "true");
     localStorage.setItem(
-      "vellumDebug.flags.impersonateAssistantVersion",
+      "mementraDebug.flags.impersonateAssistantVersion",
       "0.8.6",
     );
-    localStorage.setItem("vellum_image_gen_mode", "enabled");
+    localStorage.setItem("mementra_image_gen_mode", "enabled");
 
     clearUserScopedStorage();
 
@@ -299,32 +299,32 @@ describe("clearUserScopedStorage", () => {
     expect(localStorage.getItem("local:lockfile")).toBeNull();
     expect(localStorage.getItem("integrations.bannerDismissed")).toBeNull();
     expect(
-      localStorage.getItem("vellumDebug.flags.impersonateAssistantVersion"),
+      localStorage.getItem("mementraDebug.flags.impersonateAssistantVersion"),
     ).toBeNull();
-    expect(localStorage.getItem("vellum_image_gen_mode")).toBeNull();
+    expect(localStorage.getItem("mementra_image_gen_mode")).toBeNull();
   });
 
   test("preserves legacy device-level keys from cleanup", () => {
-    localStorage.setItem("vellum_theme", "dark");
-    localStorage.setItem("vellum_share_analytics", "true");
-    localStorage.setItem("vellum_share_diagnostics", "false");
-    localStorage.setItem("vellum_biometric_enabled", "false");
-    localStorage.setItem("vellum_llm_log_retention", "dontRetain");
-    localStorage.setItem("vellum_timezone", "America/New_York");
-    localStorage.setItem("vellum_media_embeds_enabled", "false");
-    localStorage.setItem("vellum_media_embed_domains", '["youtube.com"]');
+    localStorage.setItem("mementra_theme", "dark");
+    localStorage.setItem("mementra_share_analytics", "true");
+    localStorage.setItem("mementra_share_diagnostics", "false");
+    localStorage.setItem("mementra_biometric_enabled", "false");
+    localStorage.setItem("mementra_llm_log_retention", "dontRetain");
+    localStorage.setItem("mementra_timezone", "America/New_York");
+    localStorage.setItem("mementra_media_embeds_enabled", "false");
+    localStorage.setItem("mementra_media_embed_domains", '["youtube.com"]');
     localStorage.setItem("onboarding.lastUserId", "user-123");
 
     clearUserScopedStorage();
 
-    expect(localStorage.getItem("vellum_theme")).toBe("dark");
-    expect(localStorage.getItem("vellum_share_analytics")).toBe("true");
-    expect(localStorage.getItem("vellum_share_diagnostics")).toBe("false");
-    expect(localStorage.getItem("vellum_biometric_enabled")).toBe("false");
-    expect(localStorage.getItem("vellum_llm_log_retention")).toBe("dontRetain");
-    expect(localStorage.getItem("vellum_timezone")).toBe("America/New_York");
-    expect(localStorage.getItem("vellum_media_embeds_enabled")).toBe("false");
-    expect(localStorage.getItem("vellum_media_embed_domains")).toBe(
+    expect(localStorage.getItem("mementra_theme")).toBe("dark");
+    expect(localStorage.getItem("mementra_share_analytics")).toBe("true");
+    expect(localStorage.getItem("mementra_share_diagnostics")).toBe("false");
+    expect(localStorage.getItem("mementra_biometric_enabled")).toBe("false");
+    expect(localStorage.getItem("mementra_llm_log_retention")).toBe("dontRetain");
+    expect(localStorage.getItem("mementra_timezone")).toBe("America/New_York");
+    expect(localStorage.getItem("mementra_media_embeds_enabled")).toBe("false");
+    expect(localStorage.getItem("mementra_media_embed_domains")).toBe(
       '["youtube.com"]',
     );
     expect(localStorage.getItem("onboarding.lastUserId")).toBe("user-123");

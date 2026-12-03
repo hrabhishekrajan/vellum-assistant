@@ -59,49 +59,49 @@ function readRow(
 }
 
 describe("migration 361: normalize managed connection rows", () => {
-  test("rewrites a platform-auth row with a concrete provider to provider vellum", () => {
+  test("rewrites a platform-auth row with a concrete provider to provider mementra", () => {
     const { sqlite, db } = createTestDb();
     insertRow(sqlite, "managed-openai", "openai", '{"type":"platform"}');
 
     migrateNormalizeManagedConnectionRows(db);
 
     const row = readRow(sqlite, "managed-openai");
-    expect(row.provider).toBe("vellum");
+    expect(row.provider).toBe("mementra");
     expect(JSON.parse(row.auth)).toEqual({ type: "platform" });
   });
 
-  test("heals a stuck legacy canonical row (name vellum, concrete provider, platform auth)", () => {
+  test("heals a stuck legacy canonical row (name mementra, concrete provider, platform auth)", () => {
     const { sqlite, db } = createTestDb();
-    insertRow(sqlite, "vellum", "anthropic", '{"type":"platform"}');
+    insertRow(sqlite, "mementra", "anthropic", '{"type":"platform"}');
 
     migrateNormalizeManagedConnectionRows(db);
 
-    expect(readRow(sqlite, "vellum").provider).toBe("vellum");
+    expect(readRow(sqlite, "mementra").provider).toBe("mementra");
   });
 
-  test("rewrites a vellum-provider row with non-platform auth to platform auth", () => {
+  test("rewrites a mementra-provider row with non-platform auth to platform auth", () => {
     const { sqlite, db } = createTestDb();
     insertRow(
       sqlite,
-      "keyed-vellum",
-      "vellum",
+      "keyed-mementra",
+      "mementra",
       '{"type":"api_key","credential":"vault/x"}',
     );
-    insertRow(sqlite, "none-vellum", "vellum", '{"type":"none"}');
+    insertRow(sqlite, "none-mementra", "mementra", '{"type":"none"}');
 
     migrateNormalizeManagedConnectionRows(db);
 
-    expect(JSON.parse(readRow(sqlite, "keyed-vellum").auth)).toEqual({
+    expect(JSON.parse(readRow(sqlite, "keyed-mementra").auth)).toEqual({
       type: "platform",
     });
-    expect(JSON.parse(readRow(sqlite, "none-vellum").auth)).toEqual({
+    expect(JSON.parse(readRow(sqlite, "none-mementra").auth)).toEqual({
       type: "platform",
     });
   });
 
   test("leaves consistent rows untouched", () => {
     const { sqlite, db } = createTestDb();
-    insertRow(sqlite, "vellum", "vellum", '{"type":"platform"}');
+    insertRow(sqlite, "mementra", "mementra", '{"type":"platform"}');
     insertRow(
       sqlite,
       "anthropic-key",
@@ -126,21 +126,21 @@ describe("migration 361: normalize managed connection rows", () => {
     const { sqlite, db } = createTestDb();
     insertRow(
       sqlite,
-      "vellum",
+      "mementra",
       "anthropic",
       '{"type":"api_key","credential":"vault/anthropic"}',
     );
 
     migrateNormalizeManagedConnectionRows(db);
 
-    const row = readRow(sqlite, "vellum");
+    const row = readRow(sqlite, "mementra");
     expect(row.provider).toBe("anthropic");
     expect(JSON.parse(row.auth).type).toBe("api_key");
   });
 
   test("leaves a row with unparseable auth untouched", () => {
     const { sqlite, db } = createTestDb();
-    insertRow(sqlite, "broken", "vellum", "not json");
+    insertRow(sqlite, "broken", "mementra", "not json");
 
     migrateNormalizeManagedConnectionRows(db);
 
@@ -150,7 +150,7 @@ describe("migration 361: normalize managed connection rows", () => {
   test("is idempotent", () => {
     const { sqlite, db } = createTestDb();
     insertRow(sqlite, "managed-openai", "openai", '{"type":"platform"}');
-    insertRow(sqlite, "keyed-vellum", "vellum", '{"type":"api_key"}');
+    insertRow(sqlite, "keyed-mementra", "mementra", '{"type":"api_key"}');
 
     migrateNormalizeManagedConnectionRows(db);
     const afterFirst = readRows(sqlite);

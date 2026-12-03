@@ -1,4 +1,4 @@
-import { Button } from "@vellumai/design-library";
+import { Button } from "@mementra/design-library";
 import { useEffect, useState } from "react";
 
 import { useTranslation } from "@/i18n";

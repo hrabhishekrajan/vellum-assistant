@@ -3,22 +3,22 @@ import { app, session, shell, type Event } from "electron";
 import type {
   CapabilityModule,
   DesktopCapabilityRegistry,
-} from "@vellumai/electron-desktop/capability-registry";
-import { resolveAuthCallbackScheme } from "@vellumai/electron-desktop/deep-links";
+} from "@mementra/electron-desktop/capability-registry";
+import { resolveAuthCallbackScheme } from "@mementra/electron-desktop/deep-links";
 import {
   configureNativeAuth,
   installNativeAuth,
-} from "@vellumai/electron-desktop/native-auth";
+} from "@mementra/electron-desktop/native-auth";
 import {
   clearSessionToken,
   getSessionToken,
   saveSessionToken,
   setSessionTokenLogger,
-} from "@vellumai/electron-desktop/session-token-store";
+} from "@mementra/electron-desktop/session-token-store";
 import {
   resolveEnvironmentName,
   resolveLocalConfigFromEnv,
-} from "@vellumai/local-mode";
+} from "@mementra/local-mode";
 
 import { startLinuxAuthCallback } from "../auth-callback";
 import { handle, handleSync } from "../ipc.client";

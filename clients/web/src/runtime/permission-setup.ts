@@ -4,12 +4,12 @@ import type {
   PermissionGuideState,
   PermissionSourceRect,
   SystemPermissionStateItem,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 
 import { isElectron } from "@/runtime/is-electron";
 
 const setup = () =>
-  isElectron() ? window.vellum?.permissions?.setup : undefined;
+  isElectron() ? window.mementra?.permissions?.setup : undefined;
 
 export const supportsPermissionSetup = (): boolean => setup() !== undefined;
 export const cancelPermissionGuide = (): void => {

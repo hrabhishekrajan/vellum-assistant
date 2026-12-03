@@ -1,7 +1,7 @@
 import {
   getModelsForProvider,
   MODELS_BY_PROVIDER,
-  VELLUM_SERVED_PROVIDERS,
+  MEMENTRA_SERVED_PROVIDERS,
 } from "@/assistant/llm-model-catalog";
 import type {
   ConfigGetResponse,
@@ -56,9 +56,9 @@ interface CreditRouteEntry {
 }
 
 /**
- * Whether an entry's turns spend managed Vellum credits, mirroring the
+ * Whether an entry's turns spend managed Mementra credits, mirroring the
  * daemon's dispatch rules (`effectiveConnectionAuth` in
- * assistant/src/providers/inference/auth.ts): the `vellum` provider IS the
+ * assistant/src/providers/inference/auth.ts): the `mementra` provider IS the
  * managed route, a bound connection bills by its own auth type, and an
  * unbound entry falls back to a connection of its provider. `null` when the
  * question can't be settled from the loaded data (e.g. the bound connection
@@ -68,22 +68,22 @@ function entryBurnsManagedCredits(
   entry: CreditRouteEntry,
   connections: readonly ProviderConnection[],
 ): boolean | null {
-  if (entry.provider === "vellum") {
+  if (entry.provider === "mementra") {
     return true;
   }
   if (entry.provider_connection) {
     // The canonical connection name is managed regardless of the stored row:
-    // the daemon ignores a user-owned row claiming "vellum" and resolves the
+    // the daemon ignores a user-owned row claiming "mementra" and resolves the
     // route through platform auth anyway (`isManagedConnectionRoute` in
     // assistant/src/providers/connection-resolution.ts).
-    if (entry.provider_connection === "vellum") {
+    if (entry.provider_connection === "mementra") {
       return true;
     }
     const bound = connections.find((c) => c.name === entry.provider_connection);
     if (!bound) {
       return null;
     }
-    return bound.provider === "vellum" || bound.auth.type === "platform";
+    return bound.provider === "mementra" || bound.auth.type === "platform";
   }
   if (!entry.provider) {
     return null;
@@ -122,7 +122,7 @@ function classifyEntry(
   return burns;
 }
 
-const MANAGED_ROUTABLE = new Set<string>(VELLUM_SERVED_PROVIDERS);
+const MANAGED_ROUTABLE = new Set<string>(MEMENTRA_SERVED_PROVIDERS);
 
 /** The provider whose catalog owns a model id, mirroring the daemon's lookup. */
 function catalogProviderForModel(model: string): string | undefined {
@@ -141,7 +141,7 @@ function catalogProviderForModel(model: string): string | undefined {
  * explicit tweak provider replaces the winner's while keeping its binding; a
  * tweak model the winner's provider does not serve stamps the model's
  * catalog owner and drops the binding (the provider-agnostic managed
- * connection survives); and a vellum winner re-gains the managed connection
+ * connection survives); and a mementra winner re-gains the managed connection
  * under a concrete managed-routable provider. The shipped mainAgent
  * call-site default carries only a profile intent, so the workspace entry is
  * the only route-affecting tweak source.
@@ -183,12 +183,12 @@ function composedMainAgentRoute(
       const implied = catalogProviderForModel(tweakModel);
       if (implied && implied !== entry.provider) {
         const managedConnectionSurvives =
-          entry.provider_connection === "vellum" &&
+          entry.provider_connection === "mementra" &&
           MANAGED_ROUTABLE.has(implied);
         route = {
           provider: implied,
           ...(managedConnectionSurvives
-            ? { provider_connection: "vellum" }
+            ? { provider_connection: "mementra" }
             : {}),
         };
         altered = true;
@@ -196,20 +196,20 @@ function composedMainAgentRoute(
     }
   }
   if (
-    entry.provider === "vellum" &&
+    entry.provider === "mementra" &&
     route.provider &&
-    route.provider !== "vellum" &&
+    route.provider !== "mementra" &&
     !route.provider_connection &&
     MANAGED_ROUTABLE.has(route.provider)
   ) {
-    route = { ...route, provider_connection: "vellum" };
+    route = { ...route, provider_connection: "mementra" };
     altered = true;
   }
   return { route, altered };
 }
 
 /**
- * Whether the assistant's default chat route spends managed Vellum credits.
+ * Whether the assistant's default chat route spends managed Mementra credits.
  *
  * Mirrors the daemon's `mainAgent` single-winner selection
  * (`selectWinningProfile` in assistant/src/config/llm-resolver.ts): the
@@ -335,7 +335,7 @@ function defaultProviderRouteEntry(
 /**
  * The route a stale (unusable) managed default stub actually resolves to:
  * the pure catalog body through `llm.defaultProvider`'s column, or the
- * catalog's own vellum column (managed) when no default provider is set.
+ * catalog's own mementra column (managed) when no default provider is set.
  */
 function classifyStaleDefaultStub(evidence: ChatRouteEvidence): boolean | null {
   const entry = defaultProviderRouteEntry(evidence);

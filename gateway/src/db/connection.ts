@@ -3,7 +3,7 @@ import { drizzle } from "drizzle-orm/bun-sqlite";
 import { existsSync, mkdirSync, renameSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, sep } from "node:path";
-import { canonicalizePathThroughExistingParent } from "@vellumai/environments/test-path-guard";
+import { canonicalizePathThroughExistingParent } from "@mementra/environments/test-path-guard";
 
 import { getGatewaySecurityDir, getLegacyRootDir } from "../paths.js";
 import * as schema from "./schema.js";
@@ -79,7 +79,7 @@ let db: GatewayDb | null = null;
 function assertTestDbIsIsolated(): void {
   if (
     process.env.NODE_ENV !== "test" ||
-    process.env.VELLUM_ALLOW_REAL_GATEWAY_SECURITY_IN_TESTS === "1"
+    process.env.MEMENTRA_ALLOW_REAL_GATEWAY_SECURITY_IN_TESTS === "1"
   ) {
     return;
   }
@@ -98,8 +98,8 @@ function assertTestDbIsIsolated(): void {
   const resolvedSecurityDir =
     canonicalizePathThroughExistingParent(securityDir);
   const realSecurityDir = canonicalizePathThroughExistingParent(
-    process.env.VELLUM_TEST_REAL_GATEWAY_SECURITY_DIR?.trim() ||
-      join(homedir(), ".vellum", "protected"),
+    process.env.MEMENTRA_TEST_REAL_GATEWAY_SECURITY_DIR?.trim() ||
+      join(homedir(), ".mementra", "protected"),
   );
   if (
     resolvedSecurityDir === realSecurityDir ||
@@ -117,7 +117,7 @@ function assertTestDbIsIsolated(): void {
 
 /**
  * One-time migration: move gateway.sqlite from the legacy path
- * (~/.vellum/data/gateway.sqlite) to the new PVC-backed path
+ * (~/.mementra/data/gateway.sqlite) to the new PVC-backed path
  * ({gatewaySecurityDir}/gateway.sqlite). Idempotent — skips if
  * the new path already exists or the old path doesn't.
  */

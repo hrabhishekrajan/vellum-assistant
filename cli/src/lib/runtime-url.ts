@@ -10,8 +10,8 @@ import type { AssistantEntry } from "./assistant-config.js";
  * - For local/docker assistants, `runtimeUrl` is the loopback gateway and
  *   the runtime serves `/v1/migrations/<subpath>` directly. The CLI hits
  *   that path with guardian-token bearer auth.
- * - For platform-managed (cloud="vellum") assistants, `runtimeUrl` is the
- *   platform host (e.g. `https://platform.vellum.ai`). The platform's
+ * - For platform-managed (cloud="mementra") assistants, `runtimeUrl` is the
+ *   platform host (e.g. `https://platform.mementra.ai`). The platform's
  *   `MigrationViewSet` does NOT expose `export-to-gcs` or arbitrary runtime
  *   migration paths under `/v1/migrations/...`. The wildcard runtime proxy
  *   at `/v1/assistants/<id>/<path:rest>` is what forwards arbitrary runtime
@@ -26,7 +26,7 @@ export function resolveRuntimeMigrationUrl(
   entry: Pick<AssistantEntry, "cloud" | "runtimeUrl" | "assistantId">,
   subpath: string,
 ): string {
-  if (entry.cloud === "vellum") {
+  if (entry.cloud === "mementra") {
     return `${entry.runtimeUrl}/v1/assistants/${entry.assistantId}/migrations/${subpath}`;
   }
   return `${entry.runtimeUrl}/v1/migrations/${subpath}`;
@@ -38,7 +38,7 @@ export function resolveRuntimeMigrationUrl(
  *
  * - For local/docker assistants, `runtimeUrl` is the loopback gateway and
  *   the runtime serves `/v1/<subpath>` directly.
- * - For platform-managed (cloud="vellum") assistants the path is rewritten
+ * - For platform-managed (cloud="mementra") assistants the path is rewritten
  *   to the wildcard runtime proxy:
  *   `{platformUrl}/v1/assistants/<assistantId>/<subpath>`.
  *
@@ -48,7 +48,7 @@ export function resolveRuntimeUrl(
   entry: Pick<AssistantEntry, "cloud" | "runtimeUrl" | "assistantId">,
   subpath: string,
 ): string {
-  if (entry.cloud === "vellum") {
+  if (entry.cloud === "mementra") {
     return `${entry.runtimeUrl}/v1/assistants/${entry.assistantId}/${subpath}`;
   }
   return `${entry.runtimeUrl}/v1/${subpath}`;
@@ -97,7 +97,7 @@ function maybeSwapToLocalhost(url: string): string {
 /**
  * Canonical form of a runtime/base URL used throughout the CLI: trailing
  * slashes stripped, then localhost-swapped. This is exactly the transform
- * `vellum client` applies to the runtime URL it hands the TUI, so comparing two
+ * `mementra client` applies to the runtime URL it hands the TUI, so comparing two
  * URLs after passing both through this function is a like-for-like comparison.
  */
 export function normalizeRuntimeUrl(url: string): string {
@@ -108,7 +108,7 @@ export function normalizeRuntimeUrl(url: string): string {
  * SECURITY: decide whether a guardian-token refresh may be sent to
  * `candidateUrl`, and to which URL it should actually go.
  *
- * `vellum client` lets `--url`/`-u` override the runtime URL while still reusing
+ * `mementra client` lets `--url`/`-u` override the runtime URL while still reusing
  * the selected entry's stored guardian token, so a victim pointed at an
  * attacker-controlled (or poisoned/redirected) URL must NOT cause us to POST the
  * long-lived refreshToken + deviceId there. Refresh is permitted only when
@@ -120,7 +120,7 @@ export function normalizeRuntimeUrl(url: string): string {
  * trusted origin even if a caller forgets to use this return value. The matched
  * URL is preferred over always returning `runtimeUrl` so the refresh stays on
  * the same interface the session is using: e.g. a local entry may persist both a
- * loopback `localUrl` (which `vellum client` defaults to) and an externally
+ * loopback `localUrl` (which `mementra client` defaults to) and an externally
  * discovered `runtimeUrl`, and refreshing the loopback session against the
  * external address could be unreachable or needlessly cross the public
  * interface. Returns `null` when the candidate is untrusted (caller must skip

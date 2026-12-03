@@ -28,12 +28,12 @@
  * mint again rather than reuse what resolution returned.
  */
 
-import { velayHostForPlatformHost } from "@vellumai/service-contracts/ingress";
+import { velayHostForPlatformHost } from "@mementra/service-contracts/ingress";
 
 import { authHeaders } from "../platform-client.js";
 
 /** Production velay, when the platform host implies nothing more specific. */
-const DEFAULT_VELAY_HOST = "velay.vellum.ai";
+const DEFAULT_VELAY_HOST = "velay.mementra.ai";
 
 /** Give up on the mint rather than hang the session behind a stalled platform. */
 const MINT_TIMEOUT_MS = 10_000;
@@ -51,16 +51,16 @@ export class VelayWsTokenError extends Error {
 /**
  * The velay host serving a given platform base URL.
  *
- * `VELLUM_VELAY_HOST` wins when set, which is how a local `vel up` stack is
+ * `MEMENTRA_VELAY_HOST` wins when set, which is how a local `vel up` stack is
  * reached: its velay is a loopback port that no naming convention predicts.
  * Otherwise the deployment convention maps the platform host onto its sibling
- * (`platform.vellum.ai` to `velay.vellum.ai`, `dev-platform.vellum.ai` to
- * `velay-dev.vellum.ai`). A host outside that convention, including localhost,
+ * (`platform.mementra.ai` to `velay.mementra.ai`, `dev-platform.mementra.ai` to
+ * `velay-dev.mementra.ai`). A host outside that convention, including localhost,
  * yields the production default, because guessing a velay for it would be
  * worse than dialing the one host that certainly exists.
  */
 export function velayHostForPlatformUrl(platformUrl: string): string {
-  const override = process.env.VELLUM_VELAY_HOST?.trim();
+  const override = process.env.MEMENTRA_VELAY_HOST?.trim();
   if (override) {
     return override;
   }
@@ -142,7 +142,7 @@ export async function mintVelayWsToken(args: {
   sessionToken: string;
 }): Promise<string> {
   const url = `${args.platformUrl.replace(/\/+$/, "")}/v1/auth/live-voice-token/`;
-  // `authHeaders` resolves `Vellum-Organization-Id`, which the endpoint needs
+  // `authHeaders` resolves `Mementra-Organization-Id`, which the endpoint needs
   // to scope the token, and which is cached per token so a session does not
   // pay for an extra round trip.
   const headers = await authHeaders(args.sessionToken, args.platformUrl);
@@ -158,7 +158,7 @@ export async function mintVelayWsToken(args: {
   } catch (err) {
     throw new VelayWsTokenError(
       0,
-      `Could not reach the Vellum platform to authorize the voice session: ${
+      `Could not reach the Mementra platform to authorize the voice session: ${
         err instanceof Error ? err.message : String(err)
       }`,
     );
@@ -178,7 +178,7 @@ export async function mintVelayWsToken(args: {
   if (!token) {
     throw new VelayWsTokenError(
       response.status,
-      "The Vellum platform returned no voice session token.",
+      "The Mementra platform returned no voice session token.",
     );
   }
   return token;
@@ -187,13 +187,13 @@ export async function mintVelayWsToken(args: {
 /** Turn a mint rejection into something the user can act on. */
 function describeMintFailure(status: number): string {
   if (status === 401) {
-    return "Not signed in to the Vellum platform. Run 'vellum login' and try again.";
+    return "Not signed in to the Mementra platform. Run 'mementra login' and try again.";
   }
   if (status === 403) {
     return "This account cannot open a voice session on that assistant. Check that it belongs to the organization you are signed in to.";
   }
   if (status === 404) {
-    return "The Vellum platform does not offer voice session tokens. It may be running an older release.";
+    return "The Mementra platform does not offer voice session tokens. It may be running an older release.";
   }
-  return `The Vellum platform refused to authorize the voice session (HTTP ${status}).`;
+  return `The Mementra platform refused to authorize the voice session (HTTP ${status}).`;
 }

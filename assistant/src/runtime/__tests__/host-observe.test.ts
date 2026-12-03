@@ -64,8 +64,8 @@ const hostCuResultRoute = ROUTES.find(
 async function postResult(
   body: Record<string, unknown>,
   headers: Record<string, string> = {
-    "x-vellum-client-id": "mac-1",
-    "x-vellum-actor-principal-id": ACTOR,
+    "x-mementra-client-id": "mac-1",
+    "x-mementra-actor-principal-id": ACTOR,
   },
 ): Promise<void> {
   await hostCuResultRoute?.handler({ body, headers });
@@ -372,8 +372,8 @@ describe("observeHostScreen", () => {
         postResult(
           { requestId, axTree: "Window [1]" },
           {
-            "x-vellum-client-id": "mac-1",
-            "x-vellum-actor-principal-id": OTHER_ACTOR,
+            "x-mementra-client-id": "mac-1",
+            "x-mementra-actor-principal-id": OTHER_ACTOR,
           },
         ),
       ).rejects.toThrow();

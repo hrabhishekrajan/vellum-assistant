@@ -20,9 +20,9 @@ function getRawDb(): Database {
  *
  * The asymmetry under test: `origin_channel` is deliberately NULL at insert so
  * an inbound message can claim the conversation for its channel, and migration
- * 288 settles the unclaimed ones to 'vellum' at daemon startup. So NULL means
+ * 288 settles the unclaimed ones to 'mementra' at daemon startup. So NULL means
  * "not yet attributed", and between one boot and the next it is what most rows
- * carry. Reading `vellum` strictly would leave every one of them in no section
+ * carry. Reading `mementra` strictly would leave every one of them in no section
  * at all: not native, not any channel.
  */
 describe("listConversations originChannel filter", () => {
@@ -45,43 +45,43 @@ describe("listConversations originChannel filter", () => {
     >[0]).map((c) => c.id);
   }
 
-  test("vellum matches rows that were never attributed", () => {
+  test("mementra matches rows that were never attributed", () => {
     createConversation({ id: "conv-unattributed", source: "user" });
     stamp("conv-unattributed", null);
 
-    expect(listedIds("vellum")).toEqual(["conv-unattributed"]);
+    expect(listedIds("mementra")).toEqual(["conv-unattributed"]);
   });
 
-  test("vellum matches rows explicitly stamped vellum", () => {
+  test("mementra matches rows explicitly stamped mementra", () => {
     createConversation({ id: "conv-native", source: "user" });
-    stamp("conv-native", "vellum");
+    stamp("conv-native", "mementra");
 
-    expect(listedIds("vellum")).toEqual(["conv-native"]);
+    expect(listedIds("mementra")).toEqual(["conv-native"]);
   });
 
   /* The whole point: an unattributed row and a stamped native row are the same
      section. Asserting both are returned together, rather than each alone,
      is what fails if the predicate goes back to a strict equality. */
-  test("vellum returns unattributed and stamped rows together", () => {
+  test("mementra returns unattributed and stamped rows together", () => {
     createConversation({ id: "conv-native", source: "user" });
-    stamp("conv-native", "vellum");
+    stamp("conv-native", "mementra");
     createConversation({ id: "conv-unattributed", source: "user" });
     stamp("conv-unattributed", null);
 
-    expect(listedIds("vellum").sort()).toEqual([
+    expect(listedIds("mementra").sort()).toEqual([
       "conv-native",
       "conv-unattributed",
     ]);
   });
 
-  test("vellum does not claim a row belonging to a channel", () => {
+  test("mementra does not claim a row belonging to a channel", () => {
     createConversation({ id: "conv-slack", source: "user" });
     stamp("conv-slack", "slack");
 
-    expect(listedIds("vellum")).toEqual([]);
+    expect(listedIds("mementra")).toEqual([]);
   });
 
-  /* Only `vellum` is tolerant. A row is claimed for a channel by that channel
+  /* Only `mementra` is tolerant. A row is claimed for a channel by that channel
      alone, so there is no ambiguity for the others to absorb - and a tolerant
      `slack` would pull every unattributed row into the Slack card. */
   test("a channel matches exactly and never absorbs unattributed rows", () => {

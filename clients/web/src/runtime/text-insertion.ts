@@ -1,4 +1,4 @@
-import type { TextInsertionResult as BridgeTextInsertionResult } from "@vellumai/ipc-contract";
+import type { TextInsertionResult as BridgeTextInsertionResult } from "@mementra/ipc-contract";
 
 import { isElectron } from "@/runtime/is-electron";
 import { openSystemPermissionSettings } from "@/runtime/system-permissions";
@@ -9,12 +9,12 @@ export type TextInsertionResult =
 export async function insertTextIntoFrontApp(
   text: string,
 ): Promise<TextInsertionResult> {
-  if (!isElectron() || !window.vellum?.text?.insertIntoFrontApp) {
+  if (!isElectron() || !window.mementra?.text?.insertIntoFrontApp) {
     return { status: "unavailable" };
   }
 
   try {
-    return await window.vellum.text.insertIntoFrontApp(text);
+    return await window.mementra.text.insertIntoFrontApp(text);
   } catch (err) {
     console.warn("insertTextIntoFrontApp failed", err);
     return { status: "blocked" };
@@ -22,11 +22,11 @@ export async function insertTextIntoFrontApp(
 }
 
 /**
- * Undo the last edit in the application in front, for putting Vellum's
+ * Undo the last edit in the application in front, for putting Mementra's
  * dictation in the place of one another app pasted. Unavailable off Electron.
  */
 export async function undoInFrontApp(): Promise<TextInsertionResult> {
-  const undo = window.vellum?.text?.undoInFrontApp;
+  const undo = window.mementra?.text?.undoInFrontApp;
   if (!isElectron() || typeof undo !== "function") {
     return { status: "unavailable" };
   }
@@ -41,11 +41,11 @@ export async function openTextInsertionSettings(): Promise<void> {
   } catch {
     // Fall through to the legacy bridge below.
   }
-  if (!isElectron() || !window.vellum?.text?.openAutomationSettings) {
+  if (!isElectron() || !window.mementra?.text?.openAutomationSettings) {
     return;
   }
   try {
-    await window.vellum.text.openAutomationSettings();
+    await window.mementra.text.openAutomationSettings();
   } catch (err) {
     console.warn("openTextInsertionSettings failed", err);
   }

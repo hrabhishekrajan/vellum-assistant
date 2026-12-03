@@ -3,7 +3,7 @@
  *
  * The sync trust resolver (`resolveActorTrust`) reads the IO-free guardian-
  * delivery cache snapshot (`peekCachedGuardianDelivery`) keyed per channel
- * filter. On a cold process only `vellum` is warmed at daemon startup, so
+ * filter. On a cold process only `mementra` is warmed at daemon startup, so
  * other channel keys stay empty until some async read warms that exact key —
  * a cold snapshot classifies `unknown`, and gateway-side binding writes don't
  * invalidate the daemon cache, so only `getGuardianDeliveryFresh` bypasses a
@@ -118,9 +118,9 @@ describe("guardian-delivery cache cold→warm transition for sync trust", () => 
     expect(warm.trustClass).toBe("guardian");
   });
 
-  test("startup vellum-only warm leaves the phone key cold", async () => {
-    // Daemon startup warms only `vellum`; that must not populate the `phone` key.
-    await getGuardianDelivery({ channelTypes: ["vellum"] });
+  test("startup mementra-only warm leaves the phone key cold", async () => {
+    // Daemon startup warms only `mementra`; that must not populate the `phone` key.
+    await getGuardianDelivery({ channelTypes: ["mementra"] });
     expect(
       peekCachedGuardianDelivery({ channelTypes: ["phone"] }),
     ).toBeUndefined();

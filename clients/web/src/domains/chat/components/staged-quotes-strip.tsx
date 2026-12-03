@@ -18,12 +18,12 @@ import {
   Card,
   ScrollShadow,
   Typography,
-} from "@vellumai/design-library";
+} from "@mementra/design-library";
 import {
   quoteBlockquoteAccentClassName,
   quoteBlockquoteClassName,
   quoteBlockquoteContentClassName,
-} from "@vellumai/design-library/components/markdown-message";
+} from "@mementra/design-library/components/markdown-message";
 
 import {
   type StagedQuote,

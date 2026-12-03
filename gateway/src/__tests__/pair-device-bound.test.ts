@@ -49,7 +49,7 @@ function makePairRequest(body?: Record<string, unknown>): Request {
       host: "localhost:7830",
       "content-type": "application/json",
       origin: PROD_ORIGIN,
-      "x-vellum-interface-id": "chrome-extension",
+      "x-mementra-interface-id": "chrome-extension",
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -73,7 +73,7 @@ beforeEach(async () => {
   await initGatewayDb();
 
   // pair.ts → resolveLocalGuardianPrincipalId() reads the gateway DB for the
-  // vellum active guardian principal; seed one so device-bound mints carry it.
+  // mementra active guardian principal; seed one so device-bound mints carry it.
   const now = Date.now();
   getGatewayDb()
     .insert(contacts)
@@ -91,8 +91,8 @@ beforeEach(async () => {
     .values({
       id: `ch-${GUARDIAN_ID}`,
       contactId: GUARDIAN_ID,
-      type: "vellum",
-      address: "guardian-vellum",
+      type: "mementra",
+      address: "guardian-mementra",
       isPrimary: false,
       status: "active",
       policy: "allow",
@@ -225,7 +225,7 @@ describe("/v1/pair device-bound minting", () => {
 });
 
 describe("/v1/pair cli interface", () => {
-  // The cli interface (e.g. `vellum pair`) is loopback-gated like the rest of
+  // The cli interface (e.g. `mementra pair`) is loopback-gated like the rest of
   // /v1/pair, but is NOT a browser, so it carries no Origin header.
   function makeCliRequest(body?: Record<string, unknown>): Request {
     return new Request("http://localhost:7830/v1/pair", {
@@ -233,7 +233,7 @@ describe("/v1/pair cli interface", () => {
       headers: {
         host: "localhost:7830",
         "content-type": "application/json",
-        "x-vellum-interface-id": "cli",
+        "x-mementra-interface-id": "cli",
       },
       body: body ? JSON.stringify(body) : undefined,
     });
@@ -274,8 +274,8 @@ describe("/v1/pair cli interface", () => {
   });
 
   test("rejects a cli request carrying an Origin header (WebView exfiltration vector)", async () => {
-    // A browser/WebView page (e.g. a dynamic surface at *.vellum.local) always
-    // sends an Origin; a real `vellum pair` never does. Such a request would
+    // A browser/WebView page (e.g. a dynamic surface at *.mementra.local) always
+    // sends an Origin; a real `mementra pair` never does. Such a request would
     // otherwise pass the loopback guards (it runs on the same machine) and mint
     // a broadly-scoped token the page could read back via the WebView CORS
     // allowance — so it must be refused, minting nothing.
@@ -284,8 +284,8 @@ describe("/v1/pair cli interface", () => {
       headers: {
         host: "localhost:7830",
         "content-type": "application/json",
-        "x-vellum-interface-id": "cli",
-        origin: "https://app.vellum.local",
+        "x-mementra-interface-id": "cli",
+        origin: "https://app.mementra.local",
       },
       body: JSON.stringify({ deviceId: "device-cli", platform: "webview" }),
     });

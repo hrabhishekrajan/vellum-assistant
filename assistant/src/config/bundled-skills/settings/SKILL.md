@@ -1,10 +1,10 @@
 ---
 name: settings
 description: Manage assistant voice and system settings
-compatibility: "Designed for Vellum personal assistants"
+compatibility: "Designed for Mementra personal assistants"
 metadata:
   emoji: "\u2699\uFE0F"
-  vellum:
+  mementra:
     display-name: "Settings"
     category: "system"
     activation-hints:

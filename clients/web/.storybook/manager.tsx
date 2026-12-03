@@ -9,13 +9,13 @@ import {
   STORYBOOKS,
   resolveStorybookUrl,
   siblingOf,
-} from "@vellumai/design-library/storybook-links";
+} from "@mementra/design-library/storybook-links";
 
 const lightManagerTheme = create({
   base: "light",
 
-  brandTitle: "Vellum Web",
-  brandUrl: "https://github.com/vellum-ai/vellum-assistant",
+  brandTitle: "Mementra Web",
+  brandUrl: "https://github.com/mementra-ai/mementra-assistant",
   appBorderRadius: 8,
 
   appBg: "#F6F5F4",
@@ -46,7 +46,7 @@ addons.setConfig({
 
 const SIBLING = siblingOf("web");
 
-addons.add("vellum/sibling-storybook", {
+addons.add("mementra/sibling-storybook", {
   type: types.TOOL,
   title: STORYBOOKS[SIBLING].label,
   render: () => (

@@ -1,16 +1,16 @@
 import path from "node:path";
 
-import { getLockfileData, resolveLockfilePaths } from "@vellumai/local-mode";
+import { getLockfileData, resolveLockfilePaths } from "@mementra/local-mode";
 import { app, nativeImage, type NativeImage } from "electron";
 import { z } from "zod";
 
-import { onAvatarChange } from "@vellumai/electron-desktop/avatar";
-import { avatarBitmap } from "@vellumai/electron-desktop/avatar-image";
+import { onAvatarChange } from "@mementra/electron-desktop/avatar";
+import { avatarBitmap } from "@mementra/electron-desktop/avatar-image";
 import {
   applyAlphaMask,
   compositeCentered,
   roundedRectCoverage,
-} from "@vellumai/electron-desktop/image-mask";
+} from "@mementra/electron-desktop/image-mask";
 import { on } from "./ipc";
 import {
   current as currentMainWindow,
@@ -28,7 +28,7 @@ import {
  * The Dock icon is the assistant avatar clipped to a rounded square
  * ("squircle"), inset with ~10% padding inside a 512px canvas to match the
  * macOS icon grid. The renderer publishes the avatar over
- * `vellum:icon:setAvatar`; this module masks and applies it via
+ * `mementra:icon:setAvatar`; this module masks and applies it via
  * `app.dock.setIcon`. With no avatar the bundled app icon shows through
  * naturally.
  *
@@ -76,7 +76,7 @@ export const formatBadge = (count: number): string => {
 const POLICY_DEBOUNCE_MS = 100;
 
 // When the user is signed out and no windows are visible, drop the
-// Dock icon and run menu-bar-only — same accessory-mode UX Swift Vellum
+// Dock icon and run menu-bar-only — same accessory-mode UX Swift Mementra
 // exposes. Safe to flip on now that `installTray` provides an
 // always-available entry point back to the app (the Dock icon used to
 // be the only one). Kept as a module-level constant rather than a
@@ -271,7 +271,7 @@ export const installDock = (): void => {
   // Renderer publishes the unread count whenever it changes. The schema
   // guarantees a finite number (`z.number()` rejects NaN/Infinity), so
   // the only remaining clamp is to a non-negative integer for display.
-  on("vellum:dock:setBadge", z.tuple([z.number()]), ([count]) => {
+  on("mementra:dock:setBadge", z.tuple([z.number()]), ([count]) => {
     state.badgeCount = Math.max(0, Math.floor(count));
     applyBadge();
   });

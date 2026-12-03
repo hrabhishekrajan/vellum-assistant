@@ -5,8 +5,8 @@
  * {@link resolveLiveVoiceWsUrl}:
  *
  * - **Cloud** — streams audio to the platform environment's velay (prod
- *   `velay.vellum.ai`, staging `velay-staging.vellum.ai`, …), which is
- *   cross-origin from the `platform.vellum.ai` SPA. A same-origin cookie WS
+ *   `velay.mementra.ai`, staging `velay-staging.mementra.ai`, …), which is
+ *   cross-origin from the `platform.mementra.ai` SPA. A same-origin cookie WS
  *   upgrade is NOT viable: velay does no user auth, and the channel gateway
  *   only accepts a local actor edge JWT. So the browser first mints a
  *   short-lived, org+assistant-scoped WS token from the platform and passes it
@@ -24,7 +24,7 @@
  *
  *   POST /v1/auth/live-voice-token/
  *     Auth:     Django SessionAuthentication — session cookie + CSRF
- *               (`X-CSRFToken`) + `Vellum-Organization-Id`, all attached
+ *               (`X-CSRFToken`) + `Mementra-Organization-Id`, all attached
  *               automatically by the platform HeyAPI client interceptor.
  *               Do NOT hand-roll an `Authorization` header.
  *     Request:  { assistantId: string }
@@ -35,13 +35,13 @@
  *
  * We call the generated platform SDK function `authLiveVoiceTokenCreate`, which
  * routes through the platform `client` — that interceptor attaches the session
- * cookie + CSRF + `Vellum-Organization-Id`.
+ * cookie + CSRF + `Mementra-Organization-Id`.
  *
  * This module is the route-agnostic gateway WS transport shared by live voice,
  * watch (`domains/chat/watch`), and the assistant desktop (`domains/chat/desktop`).
  */
 
-import { velayHostForPlatformHost } from "@vellumai/service-contracts/ingress";
+import { velayHostForPlatformHost } from "@mementra/service-contracts/ingress";
 
 import { authLiveVoiceTokenCreate } from "@/generated/api/sdk.gen";
 import type { LiveVoiceTokenResponse } from "@/generated/api/types.gen";
@@ -56,7 +56,7 @@ import { assertHasResponse } from "@/utils/api-errors";
  * Production velay host (no scheme). Fallback when neither the
  * `VITE_VELAY_HOST` override nor the platform-host derivation applies.
  */
-const DEFAULT_VELAY_HOST = "velay.vellum.ai";
+const DEFAULT_VELAY_HOST = "velay.mementra.ai";
 
 const LIVE_VOICE_ROUTE = "/v1/live-voice";
 
@@ -87,7 +87,7 @@ function isVelayWsToken(value: unknown): value is LiveVoiceTokenResponse {
  * Mint a short-lived, user+org+assistant-scoped velay WS token.
  *
  * POSTs `/v1/auth/live-voice-token/` through the credentialed platform client
- * so the session cookie, CSRF token, and `Vellum-Organization-Id` ride along
+ * so the session cookie, CSRF token, and `Mementra-Organization-Id` ride along
  * automatically (see the module doc comment for the contract).
  *
  * Named for velay rather than for live voice because the token is not a

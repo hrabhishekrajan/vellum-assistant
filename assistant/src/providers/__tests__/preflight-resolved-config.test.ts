@@ -125,45 +125,45 @@ describe("preflightResolvedConfig", () => {
     expect(err?.reason).toBe("provider_mismatch");
   });
 
-  test("a vellum identity preflights through the sentinel row with the derived upstream", async () => {
-    connectionsByName["vellum"] = {
-      name: "vellum",
-      provider: "vellum",
+  test("a mementra identity preflights through the sentinel row with the derived upstream", async () => {
+    connectionsByName["mementra"] = {
+      name: "mementra",
+      provider: "mementra",
       auth: { type: "platform" },
     };
     platformLoggedIn = true;
     await expect(
       preflightResolvedConfig(
-        resolved({ provider: "vellum", provider_connection: "" }),
+        resolved({ provider: "mementra", provider_connection: "" }),
         {},
       ),
     ).resolves.toBeUndefined();
   });
 
-  test("a vellum identity without a platform login throws platform_unauthenticated", async () => {
-    connectionsByName["vellum"] = {
-      name: "vellum",
-      provider: "vellum",
+  test("a mementra identity without a platform login throws platform_unauthenticated", async () => {
+    connectionsByName["mementra"] = {
+      name: "mementra",
+      provider: "mementra",
       auth: { type: "platform" },
     };
     platformLoggedIn = false;
     const err = await preflightError(
-      resolved({ provider: "vellum", provider_connection: "" }),
+      resolved({ provider: "mementra", provider_connection: "" }),
     );
     expect(err?.reason).toBe("platform_unauthenticated");
   });
 
-  test("a user-owned row claiming the vellum name preflights the platform", async () => {
+  test("a user-owned row claiming the mementra name preflights the platform", async () => {
     // Dispatch ignores that row, so its credential is irrelevant to the
     // verdict: signed in passes, signed out is the platform's own failure.
-    connectionsByName["vellum"] = {
-      name: "vellum",
+    connectionsByName["mementra"] = {
+      name: "mementra",
       provider: "openai",
       auth: { type: "api_key", credential: "credential/openai/api_key" },
     };
     secureKeys["credential/openai/api_key"] = "sk-openai";
     const collided = resolved({
-      provider: "vellum",
+      provider: "mementra",
       provider_connection: "",
       model: "gpt-5.6-luna",
     });
@@ -178,10 +178,10 @@ describe("preflightResolvedConfig", () => {
     expect(err?.reason).toBe("platform_unauthenticated");
   });
 
-  test("an unroutable vellum model throws unroutable_managed_model", async () => {
+  test("an unroutable mementra model throws unroutable_managed_model", async () => {
     const err = await preflightError(
       resolved({
-        provider: "vellum",
+        provider: "mementra",
         provider_connection: "",
         model: "not-a-real-model",
       }),
@@ -295,37 +295,37 @@ describe("preflightResolvedConfig", () => {
     expect(err?.reason).toBe("model_incompatible");
   });
 
-  test("the vellum managed connection serves managed-routable providers when logged in", async () => {
+  test("the mementra managed connection serves managed-routable providers when logged in", async () => {
     connectionsByName = {
-      vellum: {
-        name: "vellum",
-        provider: "vellum",
+      mementra: {
+        name: "mementra",
+        provider: "mementra",
         auth: { type: "platform" },
       },
     };
     platformLoggedIn = true;
     expect(
-      await preflightError(resolved({ provider_connection: "vellum" })),
+      await preflightError(resolved({ provider_connection: "mementra" })),
     ).toBeUndefined();
 
     platformLoggedIn = false;
     const err = await preflightError(
-      resolved({ provider_connection: "vellum" }),
+      resolved({ provider_connection: "mementra" }),
     );
     expect(err?.reason).toBe("platform_unauthenticated");
   });
 
-  test("the vellum managed connection rejects non-managed-routable providers", async () => {
+  test("the mementra managed connection rejects non-managed-routable providers", async () => {
     connectionsByName = {
-      vellum: {
-        name: "vellum",
-        provider: "vellum",
+      mementra: {
+        name: "mementra",
+        provider: "mementra",
         auth: { type: "platform" },
       },
     };
     platformLoggedIn = true;
     const err = await preflightError(
-      resolved({ provider: "openrouter", provider_connection: "vellum" }),
+      resolved({ provider: "openrouter", provider_connection: "mementra" }),
     );
     expect(err?.reason).toBe("provider_mismatch");
   });
@@ -366,15 +366,15 @@ describe("preflightResolvedConfig", () => {
 describe("preflightResolvedConfig platform-managed credential messaging", () => {
   const platformManaged = () => {
     connectionsByName = {
-      vellum: {
-        name: "vellum",
-        provider: "vellum",
+      mementra: {
+        name: "mementra",
+        provider: "mementra",
         auth: { type: "platform" },
       },
     };
     process.env.IS_PLATFORM = "true";
   };
-  const managedRoute = () => resolved({ provider_connection: "vellum" });
+  const managedRoute = () => resolved({ provider_connection: "mementra" });
 
   test("store unreachable surfaces a retriable message with no login text", async () => {
     platformManaged();
@@ -402,9 +402,9 @@ describe("preflightResolvedConfig platform-managed credential messaging", () => 
 
   test("non-platform install keeps the log-in-or-switch wording", async () => {
     connectionsByName = {
-      vellum: {
-        name: "vellum",
-        provider: "vellum",
+      mementra: {
+        name: "mementra",
+        provider: "mementra",
         auth: { type: "platform" },
       },
     };

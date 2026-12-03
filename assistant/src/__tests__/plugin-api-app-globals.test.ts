@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "bun:test";
 
 /**
- * Guards the app-side ambient global (`window.vellum`) that
- * `@vellumai/plugin-api` ships so plugin apps don't hand-declare it.
+ * Guards the app-side ambient global (`window.mementra`) that
+ * `@mementra/plugin-api` ships so plugin apps don't hand-declare it.
  *
  * Two things must hold: the declaration augments `Window` with the bridge's
  * `fetch` (the only member exposed for now), and the publish build actually
@@ -18,13 +18,13 @@ const BUILD_SCRIPT = new URL(
 );
 
 describe("plugin-api app-side globals", () => {
-  test("augments Window with the window.vellum bridge fetch", () => {
+  test("augments Window with the window.mementra bridge fetch", () => {
     const src = readFileSync(APP_GLOBALS, "utf8");
 
     // Augments the DOM `Window` with the bridge.
     expect(src).toContain("declare global");
     expect(src).toContain("interface Window");
-    expect(src).toContain("vellum: VellumAppBridge");
+    expect(src).toContain("mementra: MementraAppBridge");
 
     // `fetch` is the only exposed member for now.
     expect(src).toContain("fetch(");

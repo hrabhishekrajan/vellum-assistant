@@ -1,5 +1,5 @@
 /**
- * Export one app as a `.vellum` bundle and raise a toast either way.
+ * Export one app as a `.mementra` bundle and raise a toast either way.
  *
  * Every surface that offers Share does the same two things: hand the app to
  * {@link shareApp}, then report the outcome. The copy is the caller's, because
@@ -11,7 +11,7 @@
  * detail page).
  */
 
-import { toast } from "@vellumai/design-library";
+import { toast } from "@mementra/design-library";
 
 import { captureError } from "@/lib/sentry/capture-error";
 import type { AppSummary } from "@/types/app-types";
@@ -31,7 +31,7 @@ export async function shareAppWithToast(
 ): Promise<void> {
   try {
     await shareApp(assistantId, app.id, app.name);
-    toast.success(exported, { description: `${app.name}.vellum` });
+    toast.success(exported, { description: `${app.name}.mementra` });
   } catch (err) {
     captureError(err, { context: "shareAppWithToast" });
     toast.error(failed, {

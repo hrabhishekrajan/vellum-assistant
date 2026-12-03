@@ -27,7 +27,7 @@ import {
   SegmentControl,
   ShortcutKeys,
   acceleratorToAriaKeyShortcuts,
-} from "@vellumai/design-library";
+} from "@mementra/design-library";
 
 import {
   isDispatchableProfile,

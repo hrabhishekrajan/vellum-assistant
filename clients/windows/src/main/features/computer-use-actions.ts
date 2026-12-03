@@ -13,11 +13,11 @@ import {
   capabilityToken,
   type CapabilityModule,
   type DesktopCapabilityRegistry,
-} from "@vellumai/electron-desktop/capability-registry";
-import { createCuHelperProxyExecutor } from "@vellumai/electron-desktop/host-proxy/cu-executor";
-import type { CuHelperClient } from "@vellumai/electron-desktop/host-proxy/helper-proxy-executor";
-import type { HostProxyExecutor } from "@vellumai/electron-desktop/host-proxy/router";
-import { NativeSidecarClient } from "@vellumai/native-sidecar/supervisor";
+} from "@mementra/electron-desktop/capability-registry";
+import { createCuHelperProxyExecutor } from "@mementra/electron-desktop/host-proxy/cu-executor";
+import type { CuHelperClient } from "@mementra/electron-desktop/host-proxy/helper-proxy-executor";
+import type { HostProxyExecutor } from "@mementra/electron-desktop/host-proxy/router";
+import { NativeSidecarClient } from "@mementra/native-sidecar/supervisor";
 
 import log from "../logger";
 
@@ -41,7 +41,7 @@ export const getWindowsHelperPath = (): string => {
     ? process.resourcesPath
     : join(app.getAppPath(), "resources");
   const arch = process.arch === "arm64" ? "arm64" : "x64";
-  return join(root, "native-helper", arch, "Vellum.WindowsHelper.exe");
+  return join(root, "native-helper", arch, "Mementra.WindowsHelper.exe");
 };
 
 let sharedHelper: NativeSidecarClient | null = null;
@@ -54,7 +54,7 @@ export const getSharedCuHelper = (): NativeSidecarClient => {
     logger: log,
     responseTimeoutMs: CU_HELPER_TIMEOUT_MS,
     spawnEnv: {
-      VELLUM_HOST_PID: String(process.pid),
+      MEMENTRA_HOST_PID: String(process.pid),
     },
   });
   return sharedHelper;

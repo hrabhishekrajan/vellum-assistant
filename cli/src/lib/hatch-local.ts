@@ -119,7 +119,7 @@ function installCLISymlink(): void {
   if (!cliBinary || !existsSync(cliBinary)) return;
 
   // Preferred location — works on most Macs where /usr/local/bin exists
-  const preferredPath = "/usr/local/bin/vellum";
+  const preferredPath = "/usr/local/bin/mementra";
   if (trySymlink(cliBinary, preferredPath)) {
     console.log(`   Symlinked ${preferredPath} → ${cliBinary}`);
     return;
@@ -128,7 +128,7 @@ function installCLISymlink(): void {
   // Fallback — use ~/.local/bin which is user-writable and doesn't need root.
   // On some Macs /usr/local doesn't exist and creating it requires admin privileges.
   const localBinDir = join(homedir(), ".local", "bin");
-  const fallbackPath = join(localBinDir, "vellum");
+  const fallbackPath = join(localBinDir, "mementra");
   if (trySymlink(cliBinary, fallbackPath)) {
     console.log(`   Symlinked ${fallbackPath} → ${cliBinary}`);
     ensureLocalBinInShellProfile(localBinDir);
@@ -136,7 +136,7 @@ function installCLISymlink(): void {
   }
 
   console.log(
-    `   ⚠ Could not create symlink for vellum CLI (tried ${preferredPath} and ${fallbackPath})`,
+    `   ⚠ Could not create symlink for mementra CLI (tried ${preferredPath} and ${fallbackPath})`,
   );
 }
 
@@ -179,7 +179,7 @@ export async function hatchLocal(
     : undefined;
   const instanceName = generateInstanceName(
     species,
-    name ?? process.env.VELLUM_ASSISTANT_NAME,
+    name ?? process.env.MEMENTRA_ASSISTANT_NAME,
   );
 
   const { resources, runtimeUrl, loopbackUrl, bootstrapSecret } =
@@ -190,7 +190,7 @@ export async function hatchLocal(
       if (existing && (!existing.cloud || existing.cloud === "local")) {
         throw new Error(
           `An assistant named "${instanceName}" is already hatched.\n` +
-            `Run \`vellum wake\` to restart it, or \`vellum retire ${instanceName}\` to remove it first.`,
+            `Run \`mementra wake\` to restart it, or \`mementra retire ${instanceName}\` to remove it first.`,
         );
       }
 
@@ -198,7 +198,7 @@ export async function hatchLocal(
 
       const logsDir = join(
         resources.instanceDir,
-        ".vellum",
+        ".mementra",
         "workspace",
         "data",
         "logs",
@@ -230,12 +230,12 @@ export async function hatchLocal(
       if (
         !apiKeyCheck.hasKey &&
         !pickedProvider &&
-        !process.env.VELLUM_DESKTOP_APP
+        !process.env.MEMENTRA_DESKTOP_APP
       ) {
         reporter.warn(
           "Warning: No LLM provider API key is configured. The assistant will fail when you try to send a message.",
         );
-        reporter.warn("  To fix, export your key before running vellum hatch:");
+        reporter.warn("  To fix, export your key before running mementra hatch:");
         reporter.warn("  export ANTHROPIC_API_KEY=<your-key>");
         reporter.warn("");
       }
@@ -340,14 +340,14 @@ export async function hatchLocal(
     }
   }
 
-  if (process.env.VELLUM_DESKTOP_APP) {
+  if (process.env.MEMENTRA_DESKTOP_APP) {
     installCLISymlink();
   }
 
   if (provider !== undefined && provider !== null && !guardianAccessToken) {
     reporter.error(
       `⚠️  Provider credential setup skipped because the guardian token was not leased.\n` +
-        `   The assistant is still hatched. Run \`vellum setup --provider ${provider}\` after fixing the connection.`,
+        `   The assistant is still hatched. Run \`mementra setup --provider ${provider}\` after fixing the connection.`,
     );
   } else if (provider !== undefined) {
     reporter.log("");

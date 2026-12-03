@@ -10,7 +10,7 @@
  */
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
-import type { PostCompactContext } from "@vellumai/plugin-api";
+import type { PostCompactContext } from "@mementra/plugin-api";
 
 import type { AgentEvent } from "../agent/loop.js";
 import { AgentLoop } from "../agent/loop.js";
@@ -112,7 +112,7 @@ function fakeCompaction(
     manager.maybeCompact = (async () =>
       result) as unknown as typeof manager.maybeCompact;
   }
-  return { trust: { sourceChannel: "vellum", trustClass: "unknown" } };
+  return { trust: { sourceChannel: "mementra", trustClass: "unknown" } };
 }
 
 type StartEvent = Extract<AgentEvent, { type: "context_compacting" }>;

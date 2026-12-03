@@ -33,12 +33,12 @@ import { type InitContext, type Plugin } from "../plugins/types.js";
 import { APP_VERSION } from "../version.js";
 
 // Redirect plugin storage directory creation into a per-process temp tree so
-// the test doesn't touch the developer's real ~/.vellum.
+// the test doesn't touch the developer's real ~/.mementra.
 const TEST_WORKSPACE_DIR = join(
   tmpdir(),
-  `vellum-plugin-bootstrap-test-${process.pid}`,
+  `mementra-plugin-bootstrap-test-${process.pid}`,
 );
-process.env.VELLUM_WORKSPACE_DIR = TEST_WORKSPACE_DIR;
+process.env.MEMENTRA_WORKSPACE_DIR = TEST_WORKSPACE_DIR;
 
 /**
  * Test helper. Accepts the new `hooks` bag and ALSO legacy top-level
@@ -118,7 +118,7 @@ describe("plugin bootstrap", () => {
 
   test("version mismatch: external plugin loader rejects when peerDependency unsatisfied", async () => {
     // Host-compat negotiation lives in the external-plugin loader against
-    // `peerDependencies["@vellumai/plugin-api"]`. The registry no longer
+    // `peerDependencies["@mementra/plugin-api"]`. The registry no longer
     // re-validates a manifest-level `requires` block — the loader is the
     // single authoritative point. End-to-end coverage of the loader path
     // lives in `external-plugin-loader.test.ts`; this test asserts the

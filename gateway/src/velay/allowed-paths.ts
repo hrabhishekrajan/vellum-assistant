@@ -3,7 +3,7 @@
  * {@link VELAY_ALLOWED_PATHS_HEADER} HTTP header. Velay parses the JSON-encoded
  * regex array on the platform side
  * ({@link
- *   https://github.com/vellum-ai/vellum-assistant-platform/blob/main/velay/internal/velay/protocol.go
+ *   https://github.com/mementra-ai/mementra-assistant-platform/blob/main/velay/internal/velay/protocol.go
  *   `RegistrationAllowedPathsHeader`})
  * and enforces it for every inbound HTTP and WebSocket proxy request routed
  * to this tunnel.
@@ -94,7 +94,7 @@ export const VELAY_STATIC_ALLOWED_PATHS: readonly string[] = Object.freeze([
  * path allowlist to Velay. Mirrors `RegistrationAllowedPathsHeader` on the
  * platform side.
  */
-export const VELAY_ALLOWED_PATHS_HEADER = "X-Vellum-Velay-Allowed-Paths";
+export const VELAY_ALLOWED_PATHS_HEADER = "X-Mementra-Velay-Allowed-Paths";
 
 /** Encoded header value advertised while `velay-webhooks` is off. */
 export const VELAY_ALLOWED_PATHS_HEADER_VALUE =

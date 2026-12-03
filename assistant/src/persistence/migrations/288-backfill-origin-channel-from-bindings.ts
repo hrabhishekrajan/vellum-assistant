@@ -7,9 +7,9 @@ import { type DrizzleDb, getSqliteFrom } from "../db-connection.js";
  * conversations that have a channel binding but NULL origin_channel (created
  * before origin_channel was consistently set on first inbound message).
  *
- * Step 2: Set remaining NULL rows to 'vellum'. These are native/local
+ * Step 2: Set remaining NULL rows to 'mementra'. These are native/local
  * conversations created before the mechanism existed — they have no external
- * binding and were always implicitly vellum-channel conversations.
+ * binding and were always implicitly mementra-channel conversations.
  */
 export function migrateBackfillOriginChannelFromBindings(
   database: DrizzleDb,
@@ -34,10 +34,10 @@ export function migrateBackfillOriginChannelFromBindings(
     )
     .run();
 
-  // Step 2: Remaining NULL rows are native/local — set to 'vellum'
+  // Step 2: Remaining NULL rows are native/local — set to 'mementra'
   raw
     .query(
-      /*sql*/ `UPDATE conversations SET origin_channel = 'vellum' WHERE origin_channel IS NULL`,
+      /*sql*/ `UPDATE conversations SET origin_channel = 'mementra' WHERE origin_channel IS NULL`,
     )
     .run();
 }

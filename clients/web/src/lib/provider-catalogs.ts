@@ -5,7 +5,7 @@
  * corresponding settings card to populate dropdowns, display credential
  * guides, and gate feature availability.
  */
-import type { ElectronHostOS } from "@vellumai/ipc-contract";
+import type { ElectronHostOS } from "@mementra/ipc-contract";
 
 // ---------------------------------------------------------------------------
 // Shared types
@@ -32,21 +32,21 @@ export interface TTSProvider {
 
 export const TTS_PROVIDERS: readonly TTSProvider[] = [
   {
-    id: "vellum",
-    displayName: "Vellum",
+    id: "mementra",
+    displayName: "Mementra",
     subtitle:
-      "Text-to-speech through your Vellum account — billed to Vellum credits, no separate API key needed.",
+      "Text-to-speech through your Mementra account — billed to Mementra credits, no separate API key needed.",
     // Deliberately false in the static fallback: this entry stands in for
     // daemons whose live catalog is unavailable or predates managed voice
-    // selection, and those daemons ignore `providers.vellum.model` writes.
+    // selection, and those daemons ignore `providers.mementra.model` writes.
     // New daemons advertise true via the live catalog fetch.
     supportsVoiceSelection: false,
-    apiKeyPlaceholder: "Connected via your Vellum account",
+    apiKeyPlaceholder: "Connected via your Mementra account",
     credentialsGuide: {
       description:
-        "Connect this assistant to your Vellum account; managed speech uses that connection instead of a provider API key.",
-      url: "https://platform.vellum.ai/",
-      linkLabel: "Open Vellum Platform",
+        "Connect this assistant to your Mementra account; managed speech uses that connection instead of a provider API key.",
+      url: "https://platform.mementra.ai/",
+      linkLabel: "Open Mementra Platform",
     },
   },
   {
@@ -147,10 +147,10 @@ export const MACOS_NATIVE_STT_PROVIDER_ID = "macos-native";
 
 export const STT_PROVIDERS: readonly STTProvider[] = [
   {
-    id: "vellum",
-    displayName: "Vellum",
+    id: "mementra",
+    displayName: "Mementra",
     subtitle:
-      "Transcription through your Vellum account — billed to Vellum credits, no separate API key needed.",
+      "Transcription through your Mementra account — billed to Mementra credits, no separate API key needed.",
   },
   {
     id: "deepgram",
@@ -249,20 +249,20 @@ export const IMAGE_GEN_MODEL_DISPLAY_NAMES: Record<string, string> = {
 };
 
 /**
- * Image-generation providers offered by the settings card. `vellum` is the
- * managed option (no API key; billed to the Vellum account); `gemini`,
+ * Image-generation providers offered by the settings card. `mementra` is the
+ * managed option (no API key; billed to the Mementra account); `gemini`,
  * `openai`, and `openrouter` use the user's key. OpenRouter has no static
  * model list: its catalog is live.
  */
 export const IMAGE_GEN_PROVIDERS = [
-  "vellum",
+  "mementra",
   "gemini",
   "openai",
   "openrouter",
 ] as const;
 
 export const IMAGE_GEN_PROVIDER_DISPLAY_NAMES: Record<string, string> = {
-  vellum: "Vellum",
+  mementra: "Mementra",
   gemini: "Gemini",
   openai: "OpenAI",
   openrouter: "OpenRouter",
@@ -272,7 +272,7 @@ export const DEFAULT_OPENROUTER_IMAGE_MODEL =
   "google/gemini-3.1-flash-image-preview";
 
 /**
- * Models selectable under a provider. Vellum spans both backends (the daemon
+ * Models selectable under a provider. Mementra spans both backends (the daemon
  * derives the managed proxy from the model prefix); BYOK providers list only
  * the models their key can serve.
  */
@@ -280,7 +280,7 @@ export function imageGenModelsForProvider(provider: string): string[] {
   if (provider === "openrouter") {
     return [];
   }
-  if (provider === "vellum") {
+  if (provider === "mementra") {
     return [...AVAILABLE_IMAGE_GEN_MODELS];
   }
   return AVAILABLE_IMAGE_GEN_MODELS.filter(

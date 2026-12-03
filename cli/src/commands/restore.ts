@@ -13,7 +13,7 @@ import {
 import {
   type ImportFailure,
   parseImportFailure,
-} from "@vellumai/service-contracts/migration-import";
+} from "@mementra/service-contracts/migration-import";
 import {
   loadGuardianToken,
   leaseGuardianToken,
@@ -32,7 +32,7 @@ import { loopbackSafeFetch } from "../lib/loopback-fetch.js";
 
 function printUsage(): void {
   console.log(
-    "Usage: vellum restore <name> --from <path> [--version <version>] [--dry-run]",
+    "Usage: mementra restore <name> --from <path> [--version <version>] [--dry-run]",
   );
   console.log("");
   console.log("Restore data from a .vbundle backup into an assistant.");
@@ -53,11 +53,11 @@ function printUsage(): void {
   );
   console.log("");
   console.log("Examples:");
-  console.log("  vellum restore my-assistant --from backup.vbundle");
+  console.log("  mementra restore my-assistant --from backup.vbundle");
   console.log(
-    "  vellum restore my-assistant --from backup.vbundle --version v1.2.3",
+    "  mementra restore my-assistant --from backup.vbundle --version v1.2.3",
   );
-  console.log("  vellum restore my-assistant --from backup.vbundle --dry-run");
+  console.log("  mementra restore my-assistant --from backup.vbundle --dry-run");
 }
 
 function parseArgs(argv: string[]): {
@@ -131,7 +131,7 @@ async function getAccessToken(
       console.error(
         `Error: Could not connect to assistant '${displayName}'. Is it running?`,
       );
-      console.error(`Try: vellum wake ${displayName}`);
+      console.error(`Try: mementra wake ${displayName}`);
       process.exit(1);
     }
     throw err;
@@ -199,7 +199,7 @@ interface ImportResponse {
 }
 
 // ---------------------------------------------------------------------------
-// Platform (Vellum-hosted) restore via Django migration import
+// Platform (Mementra-hosted) restore via Django migration import
 // ---------------------------------------------------------------------------
 
 async function restorePlatform(
@@ -211,7 +211,7 @@ async function restorePlatform(
   // Step 1 — Authenticate
   const token = readPlatformToken();
   if (!token) {
-    console.error("Not logged in. Run 'vellum login' first.");
+    console.error("Not logged in. Run 'mementra login' first.");
     process.exit(1);
   }
 
@@ -234,7 +234,7 @@ async function restorePlatform(
   if (opts.dryRun) {
     if (opts.version) {
       console.error(
-        "Dry-run is not supported with --version. Use `vellum restore --from <path> --dry-run` for data-only preflight.",
+        "Dry-run is not supported with --version. Use `mementra restore --from <path> --dry-run` for data-only preflight.",
       );
       process.exit(1);
     }
@@ -260,7 +260,7 @@ async function restorePlatform(
       preflightResult.statusCode === 401 ||
       preflightResult.statusCode === 403
     ) {
-      console.error("Authentication failed. Run 'vellum login' to refresh.");
+      console.error("Authentication failed. Run 'mementra login' to refresh.");
       process.exit(1);
     }
 
@@ -284,7 +284,7 @@ async function restorePlatform(
       preflightResult.statusCode === 504
     ) {
       console.error(
-        `Assistant is unreachable. Try 'vellum wake ${name}' first.`,
+        `Assistant is unreachable. Try 'mementra wake ${name}' first.`,
       );
       process.exit(1);
     }
@@ -365,7 +365,7 @@ async function restorePlatform(
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       if (msg.includes("401") || msg.includes("403")) {
-        console.error("Authentication failed. Run 'vellum login' to refresh.");
+        console.error("Authentication failed. Run 'mementra login' to refresh.");
         process.exit(1);
       }
       console.error(`Error: Rollback failed — ${msg}`);
@@ -396,7 +396,7 @@ async function restorePlatform(
   }
 
   if (importResult.statusCode === 401 || importResult.statusCode === 403) {
-    console.error("Authentication failed. Run 'vellum login' to refresh.");
+    console.error("Authentication failed. Run 'mementra login' to refresh.");
     process.exit(1);
   }
 
@@ -419,7 +419,7 @@ async function restorePlatform(
     importResult.statusCode === 503 ||
     importResult.statusCode === 504
   ) {
-    console.error(`Assistant is unreachable. Try 'vellum wake ${name}' first.`);
+    console.error(`Assistant is unreachable. Try 'mementra wake ${name}' first.`);
     process.exit(1);
   }
 
@@ -550,7 +550,7 @@ export async function restore(): Promise<void> {
   // --dry-run is not supported with --version
   if (version && dryRun) {
     console.error(
-      "Dry-run is not supported with --version. Use `vellum restore --from <path> --dry-run` for data-only preflight.",
+      "Dry-run is not supported with --version. Use `mementra restore --from <path> --dry-run` for data-only preflight.",
     );
     process.exit(1);
   }
@@ -566,7 +566,7 @@ export async function restore(): Promise<void> {
   const entry = findAssistantByName(name);
   if (!entry) {
     console.error(`Error: No assistant found with name '${name}'.`);
-    console.error("Run 'vellum ps' to see available assistants.");
+    console.error("Run 'mementra ps' to see available assistants.");
     process.exit(1);
   }
 
@@ -590,7 +590,7 @@ export async function restore(): Promise<void> {
     process.exit(1);
   }
 
-  if (cloud === "vellum") {
+  if (cloud === "mementra") {
     const bundleData = readFileSync(fromPath);
     await restorePlatform(entry, name, bundleData, { version, dryRun });
     return;
@@ -687,7 +687,7 @@ async function runLocalRestore(opts: {
         console.error(
           `Error: Could not connect to assistant '${name}'. Is it running?`,
         );
-        console.error(`Try: vellum wake ${name}`);
+        console.error(`Try: mementra wake ${name}`);
         process.exit(1);
       }
       throw err;
@@ -807,7 +807,7 @@ async function runLocalRestore(opts: {
         console.error(
           `Error: Could not connect to assistant '${name}'. Is it running?`,
         );
-        console.error(`Try: vellum wake ${name}`);
+        console.error(`Try: mementra wake ${name}`);
         process.exit(1);
       }
       throw err;
@@ -846,7 +846,7 @@ async function runLocalRestore(opts: {
         console.warn(
           "\n⚠️  The assistant is in a failed-migrations state; the restored data takes effect after a restart:",
         );
-        console.warn(`   vellum sleep ${name} && vellum wake ${name}`);
+        console.warn(`   mementra sleep ${name} && mementra wake ${name}`);
       }
     } catch {
       // Best-effort advisory — never fail a completed restore over it.

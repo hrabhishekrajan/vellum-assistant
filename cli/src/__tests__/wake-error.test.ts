@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { resolveLockfilePaths } from "@vellumai/local-mode";
+import { resolveLockfilePaths } from "@mementra/local-mode";
 import {
   mkdirSync,
   mkdtempSync,
@@ -17,8 +17,8 @@ test("CLI wake emits actionable structured identity error and exits 1 without mu
       ...process.env,
       HOME: root,
       USERPROFILE: root,
-      VELLUM_ENVIRONMENT: "local",
-      VELLUM_LOCKFILE_DIR: root,
+      MEMENTRA_ENVIRONMENT: "local",
+      MEMENTRA_LOCKFILE_DIR: root,
       XDG_CONFIG_HOME: join(root, "config"),
       XDG_DATA_HOME: join(root, "data"),
     };
@@ -68,7 +68,7 @@ test("CLI wake emits actionable structured identity error and exits 1 without mu
     expect(payload.error).toBe("AUTH_IDENTITY_UNAVAILABLE");
     expect(payload.detail).toBe("missing");
     expect(payload.message).toContain(
-      'vellum wake "example" --repair-guardian',
+      'mementra wake "example" --repair-guardian',
     );
     expect(payload.message).toContain("all clients to authenticate again");
     expect(readFileSync(registry, "utf8")).toBe(original);

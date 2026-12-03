@@ -13,7 +13,7 @@ import {
   unpackBundle,
   type BundleScanData,
 } from "./bundle-manager";
-import { resolveRelativePath } from "@vellumai/electron-utils/app-protocol";
+import { resolveRelativePath } from "@mementra/electron-utils/app-protocol";
 
 let tmpDir: string;
 
@@ -42,7 +42,7 @@ async function createTestZip(
     zip.file(name, content);
   }
   const buf = await zip.generateAsync({ type: "nodebuffer" });
-  const zipPath = path.join(tmpDir, "test.vellum");
+  const zipPath = path.join(tmpDir, "test.mementra");
   await fs.writeFile(zipPath, buf);
   return zipPath;
 }

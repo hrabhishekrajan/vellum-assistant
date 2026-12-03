@@ -54,7 +54,7 @@ interface SelfHostedPlatformRegistration {
   organizationId: string | null;
 }
 
-const PLATFORM_TOKEN_ENV = "VELLUM_PLATFORM_TOKEN";
+const PLATFORM_TOKEN_ENV = "MEMENTRA_PLATFORM_TOKEN";
 
 function readPlatformRetireToken(): string | null {
   const envToken = process.env[PLATFORM_TOKEN_ENV]?.trim();
@@ -147,7 +147,7 @@ async function readSelfHostedPlatformRegistration(
   const gatewayUrl = entry.localUrl ?? entry.runtimeUrl;
   const platformAssistant = await readGatewayCredential(
     gatewayUrl,
-    "vellum:platform_assistant_id",
+    "mementra:platform_assistant_id",
     entry.bearerToken,
   );
   if (platformAssistant.unreachable) {
@@ -170,12 +170,12 @@ async function readSelfHostedPlatformRegistration(
   const [platformBaseUrl, organizationId] = await Promise.all([
     readGatewayCredential(
       gatewayUrl,
-      "vellum:platform_base_url",
+      "mementra:platform_base_url",
       entry.bearerToken,
     ),
     readGatewayCredential(
       gatewayUrl,
-      "vellum:platform_organization_id",
+      "mementra:platform_organization_id",
       entry.bearerToken,
     ),
   ]);
@@ -230,9 +230,9 @@ async function retireCustom(entry: AssistantEntry): Promise<void> {
   console.log(`\u{1F5D1}\ufe0f  Retiring custom instance on ${sshHost}...\n`);
 
   const remoteCmd = [
-    "bunx vellum sleep 2>/dev/null || true",
+    "bunx mementra sleep 2>/dev/null || true",
     "pkill -f gateway 2>/dev/null || true",
-    "rm -rf ~/.vellum",
+    "rm -rf ~/.mementra",
   ].join(" && ");
 
   try {
@@ -257,7 +257,7 @@ async function retireCustom(entry: AssistantEntry): Promise<void> {
   console.log(`\u2705 Custom instance retired.`);
 }
 
-async function retireVellum(
+async function retireMementra(
   assistantId: string,
   runtimeUrl?: string,
 ): Promise<void> {
@@ -266,7 +266,7 @@ async function retireVellum(
   const token = readPlatformRetireToken();
   if (!token) {
     console.error(
-      "Error: Not logged in. Run `vellum login --token <token>` first.",
+      "Error: Not logged in. Run `mementra login --token <token>` first.",
     );
     process.exit(1);
   }
@@ -352,10 +352,10 @@ function teeConsoleToLogFile(fd: number | "ignore"): void {
 }
 
 export async function retire(): Promise<void> {
-  if (process.env.VELLUM_DESKTOP_APP) {
+  if (process.env.MEMENTRA_DESKTOP_APP) {
     resetLogFile("retire.log");
   }
-  const logFd = process.env.VELLUM_DESKTOP_APP
+  const logFd = process.env.MEMENTRA_DESKTOP_APP
     ? openLogFile("retire.log")
     : "ignore";
   teeConsoleToLogFile(logFd);
@@ -371,7 +371,7 @@ async function retireInner(): Promise<void> {
   const args = process.argv.slice(3);
   if (args.includes("--help") || args.includes("-h")) {
     console.log(
-      "Usage: vellum retire <name-or-id> [--source <source>] [--yes]",
+      "Usage: mementra retire <name-or-id> [--source <source>] [--yes]",
     );
     console.log("");
     console.log("Delete an assistant instance and archive its data.");
@@ -398,7 +398,7 @@ async function retireInner(): Promise<void> {
   if (!name) {
     console.error("Error: Assistant name or ID is required.");
     console.error(
-      "Usage: vellum retire <name-or-id> [--source <source>] [--yes]",
+      "Usage: mementra retire <name-or-id> [--source <source>] [--yes]",
     );
     process.exit(1);
   }
@@ -406,7 +406,7 @@ async function retireInner(): Promise<void> {
   const lookup = lookupAssistantByIdentifier(name);
   if (lookup.status !== "found") {
     console.error(formatAssistantLookupError(name, lookup));
-    console.error("Run 'vellum hatch' first, or check the instance name.");
+    console.error("Run 'mementra hatch' first, or check the instance name.");
     process.exit(1);
   }
 
@@ -419,9 +419,9 @@ async function retireInner(): Promise<void> {
     // A remote assistant paired from another machine. Retiring tears the
     // assistant down — that can only happen on its host machine, never from a
     // paired machine, which holds nothing but a pairing record. (Removing that
-    // local record is `vellum unpair`'s job, not retire's.)
+    // local record is `mementra unpair`'s job, not retire's.)
     console.error(
-      `Error: '${assistantId}' is a remote assistant paired from another machine — it can't be retired from here. Retiring tears down the assistant, which can only be done on its host machine. To remove the local pairing record on this machine, run \`vellum unpair ${assistantId}\`.`,
+      `Error: '${assistantId}' is a remote assistant paired from another machine — it can't be retired from here. Retiring tears down the assistant, which can only be done on its host machine. To remove the local pairing record on this machine, run \`mementra unpair ${assistantId}\`.`,
     );
     process.exit(1);
   }
@@ -482,8 +482,8 @@ async function retireInner(): Promise<void> {
     await retireLocal(assistantId, entry);
   } else if (cloud === "custom") {
     await retireCustom(entry);
-  } else if (cloud === "vellum") {
-    await retireVellum(assistantId, entry.runtimeUrl);
+  } else if (cloud === "mementra") {
+    await retireMementra(assistantId, entry.runtimeUrl);
   } else {
     console.error(`Error: Unknown cloud type '${cloud}'.`);
     process.exit(1);
@@ -493,7 +493,7 @@ async function retireInner(): Promise<void> {
   console.log(`Removed ${formatAssistantReference(entry)} from config.`);
 
   // When no assistants remain, remove the dock-display-name sentinel so
-  // the dock label falls back to "Vellum" instead of using the
+  // the dock label falls back to "Mementra" instead of using the
   // retired assistant's name.
   if (loadAllAssistants().length === 0) {
     const dockLabelFile = join(

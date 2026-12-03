@@ -51,12 +51,12 @@ env.VITE_SENTRY_DSN_WINDOWS = "https://windows@example.com/windows";
 
 const { initSentry } = await import("@/lib/sentry/sentry-init");
 
-// The Electron host is read off `window.vellum.hostOS`; without it the
+// The Electron host is read off `window.mementra.hostOS`; without it the
 // resolver falls back to `navigator.platform`, which happy-dom reports
 // differently per machine.
 const setElectronHost = (hostOS: "macos" | "windows"): void => {
   electron = true;
-  window.vellum = { hostOS } as never;
+  window.mementra = { hostOS } as never;
 };
 
 beforeEach(() => {
@@ -64,7 +64,7 @@ beforeEach(() => {
   nativePlatform = false;
   electron = false;
   capacitorPlatform = "web";
-  delete (window as { vellum?: unknown }).vellum;
+  delete (window as { mementra?: unknown }).mementra;
   delete env.VITE_CHANNEL;
 });
 

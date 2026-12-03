@@ -267,9 +267,9 @@ export const TtsXaiProviderConfigSchema = z
 export type TtsXaiProviderConfig = z.infer<typeof TtsXaiProviderConfigSchema>;
 
 /**
- * Vellum managed provider configuration under `services.tts.providers`.
+ * Mementra managed provider configuration under `services.tts.providers`.
  */
-const TtsVellumProviderConfigSchema = z
+const TtsMementraProviderConfigSchema = z
   .object({
     model: z
       .string()
@@ -278,17 +278,17 @@ const TtsVellumProviderConfigSchema = z
         "Managed TTS voice model (e.g. aura-2-thalia-en). Unset means the platform's default voice. The platform rejects voices it does not offer.",
       ),
     languageVoices: languageVoicesSchema(
-      "vellum",
+      "mementra",
       "values are managed TTS voice models (e.g. aura-2-thalia-en) and must " +
         "be voices offered by the platform rate card: an unpriced model is " +
         "rejected by the relay (missing_price), the same contract as " +
-        "services.tts.providers.vellum.model.",
+        "services.tts.providers.mementra.model.",
     ),
   })
-  .describe("Vellum managed provider configuration under services.tts");
+  .describe("Mementra managed provider configuration under services.tts");
 
-export type TtsVellumProviderConfig = z.infer<
-  typeof TtsVellumProviderConfigSchema
+export type TtsMementraProviderConfig = z.infer<
+  typeof TtsMementraProviderConfigSchema
 >;
 
 const TtsProvidersSchema = z.object({
@@ -302,8 +302,8 @@ const TtsProvidersSchema = z.object({
     TtsDeepgramProviderConfigSchema.parse({}),
   ),
   xai: TtsXaiProviderConfigSchema.default(TtsXaiProviderConfigSchema.parse({})),
-  vellum: TtsVellumProviderConfigSchema.default(
-    TtsVellumProviderConfigSchema.parse({}),
+  mementra: TtsMementraProviderConfigSchema.default(
+    TtsMementraProviderConfigSchema.parse({}),
   ),
 });
 export type TtsProviders = z.infer<typeof TtsProvidersSchema>;
@@ -339,8 +339,8 @@ for (const id of schemaKeys) {
 /**
  * Canonical TTS service configuration.
  *
- * `provider` is the only axis: `"vellum"` synthesizes through the platform,
- * billed to Vellum credits; any other provider uses the user's own API key.
+ * `provider` is the only axis: `"mementra"` synthesizes through the platform,
+ * billed to Mementra credits; any other provider uses the user's own API key.
  */
 export const TtsServiceSchema = z
   .object({

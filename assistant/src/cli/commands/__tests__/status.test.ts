@@ -53,7 +53,7 @@ mock.module("node:fs", () => ({
 }));
 
 mock.module("../../../util/platform.js", () => ({
-  getWorkspaceDirDisplay: () => "~/.vellum/workspace",
+  getWorkspaceDirDisplay: () => "~/.mementra/workspace",
 }));
 
 // Fixed installed CLI version so drift-vs-match is deterministic.

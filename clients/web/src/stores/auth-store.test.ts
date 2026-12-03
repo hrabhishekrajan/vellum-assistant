@@ -227,7 +227,7 @@ mock.module("@/lib/local-mode", () => ({
   isLocalClient: () => mockIsLocalClient,
   isRemoteGatewayMode: () => mockIsRemoteGatewayMode,
   isLocalAssistant: (a: { cloud?: string }) => a.cloud === "local",
-  isPlatformAssistant: (a: { cloud?: string }) => a.cloud === "vellum",
+  isPlatformAssistant: (a: { cloud?: string }) => a.cloud === "mementra",
   isPairedAssistant: (a: { cloud?: string }) => a.cloud === "paired",
   getPlatformAssistants: () => mockPlatformAssistants,
   getLocalAssistants: () => [],
@@ -411,7 +411,7 @@ mock.module("@/assistant/lifecycle-service", () => ({
   },
 }));
 
-// `@/assistant/api` transitively pulls in `@vellumai/assistant-api`
+// `@/assistant/api` transitively pulls in `@mementra/assistant-api`
 // exports that are currently missing on main. Mock the call sites
 // `auth-store` actually uses; the real module load would crash
 // before any test runs.
@@ -462,7 +462,7 @@ beforeEach(() => {
   getSessionFailStatus = 401;
   getSessionGates = null;
   mockElectronSessionToken = null;
-  localStorage.removeItem("vellum:auth:userSnapshot");
+  localStorage.removeItem("mementra:auth:userSnapshot");
   localStorage.removeItem("device:share_diagnostics");
   localStorage.removeItem("device:diagnostics_reporting");
   mockIsGatewayAuth = false;
@@ -652,7 +652,7 @@ describe("auth store onboarding flag reconciliation", () => {
     mockIsLocalClient = true;
     mockIsGatewayAuth = false;
     mockGatewayToken = null;
-    mockPlatformAssistants = [{ assistantId: "managed-1", cloud: "vellum" }];
+    mockPlatformAssistants = [{ assistantId: "managed-1", cloud: "mementra" }];
     sessionUser = null;
     useAuthStore.setState({
       sessionStatus: "authenticated",
@@ -1562,7 +1562,7 @@ describe("auth store onboarding flag reconciliation", () => {
   test("initSession fetches server consent for local-mode platform sessions", async () => {
     mockIsLocalClient = true;
     sessionUser = { id: "user-1", email: "user@example.com" };
-    mockPlatformAssistants = [{ assistantId: "p1", cloud: "vellum" }];
+    mockPlatformAssistants = [{ assistantId: "p1", cloud: "mementra" }];
     mockFetchConsentResult = {
       tos_accepted_version: "2026-06-08",
       tos_accepted_at: "2026-06-08T00:00:00Z",
@@ -2107,7 +2107,7 @@ describe("explicit logout supersedes an in-flight refresh", () => {
     expect(useAuthStore.getState().platformSession).toBe("absent");
     // The abandoned transition also carries `persistUserSnapshot`, which would
     // leave the departed account restorable on the next offline boot.
-    expect(localStorage.getItem("vellum:auth:userSnapshot")).toBeNull();
+    expect(localStorage.getItem("mementra:auth:userSnapshot")).toBeNull();
   });
 
   test("a refresh that starts midway through a logout is superseded too", async () => {
@@ -2275,7 +2275,7 @@ describe("platform probe conclusive rejection (half-dead session)", () => {
     // A rejected session must not install a platform user, persist a
     // restorable snapshot, or bootstrap the platform identity.
     expect(useAuthStore.getState().user?.kind).toBe("local");
-    expect(localStorage.getItem("vellum:auth:userSnapshot")).toBeNull();
+    expect(localStorage.getItem("mementra:auth:userSnapshot")).toBeNull();
     expect(bootstrapLocalAssistantPlatformIdentityMock).not.toHaveBeenCalled();
     // The evidence check short-circuits before the assistants call and sync.
     expect(listAssistantsMock).not.toHaveBeenCalled();
@@ -2288,7 +2288,7 @@ describe("platform probe conclusive rejection (half-dead session)", () => {
     // the rejection: restoreOfflineSession would otherwise resurrect the
     // rejected account as "present" on a later offline boot.
     localStorage.setItem(
-      "vellum:auth:userSnapshot",
+      "mementra:auth:userSnapshot",
       JSON.stringify({ id: "user-1", email: "user@example.com" }),
     );
     mockOrgFetchOutcome = { ok: false, kind: "rejected", status: 403 };
@@ -2297,7 +2297,7 @@ describe("platform probe conclusive rejection (half-dead session)", () => {
     await whenPlatformSessionSettled();
 
     expect(useAuthStore.getState().platformSession).toBe("absent");
-    expect(localStorage.getItem("vellum:auth:userSnapshot")).toBeNull();
+    expect(localStorage.getItem("mementra:auth:userSnapshot")).toBeNull();
   });
 
   test("an assistants-list session rejection settles the session absent", async () => {
@@ -2312,7 +2312,7 @@ describe("platform probe conclusive rejection (half-dead session)", () => {
     expect(bootstrapLocalAssistantPlatformIdentityMock).not.toHaveBeenCalled();
     expect(syncPlatformAssistantsToLockfileMock).not.toHaveBeenCalled();
     // The org fetch succeeded, so the rejected account's org state must be
-    // cleared here or its Vellum-Organization-Id keeps stamping requests.
+    // cleared here or its Mementra-Organization-Id keeps stamping requests.
     expect(clearOrganizationMock).toHaveBeenCalled();
   });
 
@@ -2459,7 +2459,7 @@ describe("session-rejection evidence at sibling confirmation sites", () => {
     expect(useAuthStore.getState().platformSession).toBe("absent");
     expect(useAuthStore.getState().user?.kind).toBe("local");
     // No snapshot may be re-persisted for the rejected session.
-    expect(localStorage.getItem("vellum:auth:userSnapshot")).toBeNull();
+    expect(localStorage.getItem("mementra:auth:userSnapshot")).toBeNull();
     expect(syncPlatformAssistantsToLockfileMock).not.toHaveBeenCalled();
     // Nor may the rejected account's user-scoped consent state be installed.
     expect(fetchConsentMock).not.toHaveBeenCalled();
@@ -2488,7 +2488,7 @@ describe("session-rejection evidence at sibling confirmation sites", () => {
     // assistant is unreachable without a platform session, so login wins.
     mockIsLocalClient = true;
     mockIsGatewayAuth = false;
-    mockPlatformAssistants = [{ assistantId: "managed-1", cloud: "vellum" }];
+    mockPlatformAssistants = [{ assistantId: "managed-1", cloud: "mementra" }];
     sessionUser = { id: "user-1", email: "user@example.com" };
     mockOrgFetchOutcome = { ok: false, kind: "rejected", status: 403 };
     useAuthStore.setState({
@@ -2499,7 +2499,7 @@ describe("session-rejection evidence at sibling confirmation sites", () => {
     await expect(useAuthStore.getState().refreshSession()).resolves.toBe(false);
 
     expect(useAuthStore.getState().sessionStatus).toBe("unauthenticated");
-    expect(localStorage.getItem("vellum:auth:userSnapshot")).toBeNull();
+    expect(localStorage.getItem("mementra:auth:userSnapshot")).toBeNull();
   });
 
   test("a resume refresh does not flip a probe-settled absent session back to present", async () => {
@@ -2517,7 +2517,7 @@ describe("session-rejection evidence at sibling confirmation sites", () => {
 
     expect(useAuthStore.getState().platformSession).toBe("absent");
     expect(useAuthStore.getState().user?.kind).toBe("local");
-    expect(localStorage.getItem("vellum:auth:userSnapshot")).toBeNull();
+    expect(localStorage.getItem("mementra:auth:userSnapshot")).toBeNull();
   });
 
   test("a transport-failed sync on refresh keeps the platform confirmation", async () => {
@@ -2529,7 +2529,7 @@ describe("session-rejection evidence at sibling confirmation sites", () => {
 
     expect(useAuthStore.getState().platformSession).toBe("present");
     expect(useAuthStore.getState().user?.kind).toBe("platform");
-    expect(localStorage.getItem("vellum:auth:userSnapshot")).not.toBeNull();
+    expect(localStorage.getItem("mementra:auth:userSnapshot")).not.toBeNull();
   });
 
   test("a non-rejection org failure on refresh keeps the platform confirmation", async () => {
@@ -2545,10 +2545,10 @@ describe("session-rejection evidence at sibling confirmation sites", () => {
 
   test("initSession with platform assistants routes a rejected session to login", async () => {
     mockIsLocalClient = true;
-    mockPlatformAssistants = [{ assistantId: "p1", cloud: "vellum" }];
+    mockPlatformAssistants = [{ assistantId: "p1", cloud: "mementra" }];
     sessionUser = { id: "user-1", email: "user@example.com" };
     localStorage.setItem(
-      "vellum:auth:userSnapshot",
+      "mementra:auth:userSnapshot",
       JSON.stringify({ id: "user-1", email: "user@example.com" }),
     );
     mockOrgFetchOutcome = { ok: false, kind: "rejected", status: 403 };
@@ -2558,7 +2558,7 @@ describe("session-rejection evidence at sibling confirmation sites", () => {
     expect(useAuthStore.getState().sessionStatus).toBe("unauthenticated");
     expect(useAuthStore.getState().user).toBeNull();
     expect(useAuthStore.getState().platformSession).toBe("absent");
-    expect(localStorage.getItem("vellum:auth:userSnapshot")).toBeNull();
+    expect(localStorage.getItem("mementra:auth:userSnapshot")).toBeNull();
     expect(syncPlatformAssistantsToLockfileMock).not.toHaveBeenCalled();
     // Nor may the rejected account's user-scoped consent state be installed.
     expect(fetchConsentMock).not.toHaveBeenCalled();
@@ -2566,7 +2566,7 @@ describe("session-rejection evidence at sibling confirmation sites", () => {
 
   test("initSession with platform assistants routes an assistants-list rejection to login", async () => {
     mockIsLocalClient = true;
-    mockPlatformAssistants = [{ assistantId: "p1", cloud: "vellum" }];
+    mockPlatformAssistants = [{ assistantId: "p1", cloud: "mementra" }];
     sessionUser = { id: "user-1", email: "user@example.com" };
     mockListAssistantsResult = { ok: false, status: 410, error: {} };
 
@@ -2578,7 +2578,7 @@ describe("session-rejection evidence at sibling confirmation sites", () => {
 
   test("initSession with platform assistants keeps the session on a transport-failed sync", async () => {
     mockIsLocalClient = true;
-    mockPlatformAssistants = [{ assistantId: "p1", cloud: "vellum" }];
+    mockPlatformAssistants = [{ assistantId: "p1", cloud: "mementra" }];
     sessionUser = { id: "user-1", email: "user@example.com" };
     mockOrgFetchError = new TypeError("Failed to fetch");
 
@@ -2598,7 +2598,7 @@ describe("session-rejection evidence at sibling confirmation sites", () => {
     ).rejects.toThrow("Platform authentication required");
 
     expect(useAuthStore.getState().platformSession).not.toBe("present");
-    expect(localStorage.getItem("vellum:auth:userSnapshot")).toBeNull();
+    expect(localStorage.getItem("mementra:auth:userSnapshot")).toBeNull();
     // A failed connect leaves no side effects behind: the caller keeps its
     // current selection and consent state, not the rejected account's.
     expect(setSelectedAssistantMock).not.toHaveBeenCalled();
@@ -2929,7 +2929,7 @@ describe("paired selection in the gateway-auth session paths", () => {
 // invalidates the snapshot so a revoked session can't be resurrected.
 // ---------------------------------------------------------------------------
 
-const SNAPSHOT_KEY = "vellum:auth:userSnapshot";
+const SNAPSHOT_KEY = "mementra:auth:userSnapshot";
 
 function seedSnapshot(): void {
   localStorage.setItem(
@@ -3050,7 +3050,7 @@ describe("offline session restore (LUM-2412)", () => {
 
   test("local-mode platform-assistants boot also restores from cache on transport failure", async () => {
     mockIsLocalClient = true;
-    mockPlatformAssistants = [{ assistantId: "p1", cloud: "vellum" }];
+    mockPlatformAssistants = [{ assistantId: "p1", cloud: "mementra" }];
     getSessionThrows = true;
     mockElectronSessionToken = "tok-1";
     seedSnapshot();

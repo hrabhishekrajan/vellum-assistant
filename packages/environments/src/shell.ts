@@ -16,10 +16,10 @@ const WINDOWS_UTF8_PREAMBLE =
   "$global:LASTEXITCODE = 0;";
 
 const WINDOWS_EXIT_STATUS_SUFFIX = `
-$__vellumCommandSucceeded = $?
-$__vellumNativeExitCode = $LASTEXITCODE
-if (-not $__vellumCommandSucceeded) {
-  if ($__vellumNativeExitCode -ne 0) { exit $__vellumNativeExitCode }
+$__mementraCommandSucceeded = $?
+$__mementraNativeExitCode = $LASTEXITCODE
+if (-not $__mementraCommandSucceeded) {
+  if ($__mementraNativeExitCode -ne 0) { exit $__mementraNativeExitCode }
   exit 1
 }
 exit 0`;

@@ -1,5 +1,5 @@
 /**
- * Tests for `vellum unpair <name>`: forget a paired (cloud:"paired") assistant
+ * Tests for `mementra unpair <name>`: forget a paired (cloud:"paired") assistant
  * by removing its lockfile entry + guardian token. Refuses non-paired entries.
  */
 import {
@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const testDir = mkdtempSync(join(tmpdir(), "unpair-test-"));
-const ORIGINAL_LOCKFILE_DIR = process.env.VELLUM_LOCKFILE_DIR;
+const ORIGINAL_LOCKFILE_DIR = process.env.MEMENTRA_LOCKFILE_DIR;
 const ORIGINAL_CONFIG_HOME = process.env.XDG_CONFIG_HOME;
 const ORIGINAL_ARGV = [...process.argv];
 
@@ -70,17 +70,17 @@ async function runUnpair(): Promise<{ exited: boolean; errors: string }> {
   return { exited, errors: errors.join("\n") };
 }
 
-describe("vellum unpair", () => {
+describe("mementra unpair", () => {
   beforeEach(() => {
-    process.env.VELLUM_LOCKFILE_DIR = testDir;
+    process.env.MEMENTRA_LOCKFILE_DIR = testDir;
     process.env.XDG_CONFIG_HOME = testDir;
   });
 
   afterEach(() => {
     process.argv = [...ORIGINAL_ARGV];
     if (ORIGINAL_LOCKFILE_DIR === undefined)
-      delete process.env.VELLUM_LOCKFILE_DIR;
-    else process.env.VELLUM_LOCKFILE_DIR = ORIGINAL_LOCKFILE_DIR;
+      delete process.env.MEMENTRA_LOCKFILE_DIR;
+    else process.env.MEMENTRA_LOCKFILE_DIR = ORIGINAL_LOCKFILE_DIR;
     if (ORIGINAL_CONFIG_HOME === undefined) delete process.env.XDG_CONFIG_HOME;
     else process.env.XDG_CONFIG_HOME = ORIGINAL_CONFIG_HOME;
   });
@@ -96,14 +96,14 @@ describe("vellum unpair", () => {
       runtimeUrl: "http://10.0.0.9:7830",
       cloud: "paired",
       paired: true,
-      species: "vellum",
+      species: "mementra",
     });
     seedToken("px");
     expect(findAssistantByName("px")).not.toBeNull();
     expect(loadGuardianToken("px")).not.toBeNull();
 
     // Non-interactive test env → use --yes to bypass the confirmation prompt.
-    process.argv = ["bun", "vellum", "unpair", "px", "--yes"];
+    process.argv = ["bun", "mementra", "unpair", "px", "--yes"];
     const { exited } = await runUnpair();
 
     expect(exited).toBe(false);
@@ -118,11 +118,11 @@ describe("vellum unpair", () => {
       runtimeUrl: "http://10.0.0.9:7830",
       cloud: "paired",
       paired: true,
-      species: "vellum",
+      species: "mementra",
     });
     seedToken("py");
 
-    process.argv = ["bun", "vellum", "unpair", "py"]; // no --yes
+    process.argv = ["bun", "mementra", "unpair", "py"]; // no --yes
     const { exited, errors } = await runUnpair();
 
     expect(exited).toBe(true);
@@ -138,19 +138,19 @@ describe("vellum unpair", () => {
       name: "Desk",
       runtimeUrl: "http://127.0.0.1:7830",
       cloud: "local",
-      species: "vellum",
+      species: "mementra",
     });
 
-    process.argv = ["bun", "vellum", "unpair", "desk"];
+    process.argv = ["bun", "mementra", "unpair", "desk"];
     const { exited, errors } = await runUnpair();
 
     expect(exited).toBe(true);
-    expect(errors).toContain("vellum retire");
+    expect(errors).toContain("mementra retire");
     expect(findAssistantByName("desk")).not.toBeNull(); // untouched
   });
 
   test("errors on an unknown name", async () => {
-    process.argv = ["bun", "vellum", "unpair", "nope"];
+    process.argv = ["bun", "mementra", "unpair", "nope"];
     const { exited } = await runUnpair();
     expect(exited).toBe(true);
   });

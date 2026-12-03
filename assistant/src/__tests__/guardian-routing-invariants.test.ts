@@ -178,7 +178,7 @@ describe("routing invariant: all decision paths reference applyGuardianDecision"
       path: "runtime/routes/guardian-action-routes.ts",
       symbols: ["processGuardianDecision"],
     },
-    // Surface action route handler (Vellum in-app card buttons) — intercepts
+    // Surface action route handler (Mementra in-app card buttons) — intercepts
     // apr:* action IDs and routes through processGuardianDecision
     {
       path: "runtime/routes/surface-action-routes.ts",
@@ -1701,7 +1701,7 @@ describe("routing invariant: invite handoff bypass for access requests", () => {
 
     const result = await routeGuardianReply({
       messageText: "C0D3A5 approve",
-      actor: trustedActor({ channel: "vellum" }),
+      actor: trustedActor({ channel: "mementra" }),
       conversationId: "conv-guardian-conversation",
       pendingScope: { mode: "scoped", requestIds: [req.id] },
       approvalConversationGenerator: undefined,
@@ -1739,7 +1739,7 @@ describe("routing invariant: invite handoff bypass for access requests", () => {
 
     const result = await routeGuardianReply({
       messageText: "please approve this request",
-      actor: trustedActor({ channel: "vellum" }),
+      actor: trustedActor({ channel: "mementra" }),
       conversationId: "conv-guardian-conversation",
       pendingScope: { mode: "scoped", requestIds: [req.id] },
       approvalConversationGenerator: approvalConversationGenerator as any,
@@ -2037,21 +2037,21 @@ describe("routing invariant: surface action apr:* buttons route through canonica
   test("parseCallbackData extracts requestId and action from apr: action IDs", () => {
     const result = parseCallbackData(
       "apr:access-req-test-slack-U123-1700000000:approve_once",
-      "vellum",
+      "mementra",
     );
     expect(result).not.toBeNull();
     expect(result!.requestId).toBe("access-req-test-slack-U123-1700000000");
     expect(result!.action).toBe("approve_once");
-    expect(result!.source).toBe("vellum_surface");
+    expect(result!.source).toBe("mementra_surface");
   });
 
-  test("parseCallbackData returns vellum_surface source for vellum channel", () => {
-    const result = parseCallbackData("apr:req-1:reject", "vellum");
+  test("parseCallbackData returns mementra_surface source for mementra channel", () => {
+    const result = parseCallbackData("apr:req-1:reject", "mementra");
     expect(result).not.toBeNull();
-    expect(result!.source).toBe("vellum_surface");
+    expect(result!.source).toBe("mementra_surface");
   });
 
-  test("processGuardianDecision approves access_request from vellum surface", async () => {
+  test("processGuardianDecision approves access_request from mementra surface", async () => {
     const requestId = `access-req-test-slack-U123-${Date.now()}`;
     sim.seedRequest({
       id: requestId,
@@ -2070,7 +2070,7 @@ describe("routing invariant: surface action apr:* buttons route through canonica
     const result = await processGuardianDecision({
       requestId,
       action: "approve_once",
-      channel: "vellum",
+      channel: "mementra",
       actorContext: {
         actorPrincipalId: TEST_PRINCIPAL_ID,
         guardianPrincipalId: TEST_PRINCIPAL_ID,
@@ -2086,7 +2086,7 @@ describe("routing invariant: surface action apr:* buttons route through canonica
     expect(resolved!.status).toBe("approved");
   });
 
-  test("processGuardianDecision denies access_request from vellum surface", async () => {
+  test("processGuardianDecision denies access_request from mementra surface", async () => {
     const requestId = `access-req-test-slack-U789-${Date.now()}`;
     sim.seedRequest({
       id: requestId,
@@ -2105,7 +2105,7 @@ describe("routing invariant: surface action apr:* buttons route through canonica
     const result = await processGuardianDecision({
       requestId,
       action: "reject",
-      channel: "vellum",
+      channel: "mementra",
       actorContext: {
         actorPrincipalId: TEST_PRINCIPAL_ID,
         guardianPrincipalId: TEST_PRINCIPAL_ID,
@@ -2140,7 +2140,7 @@ describe("routing invariant: surface action apr:* buttons route through canonica
     const result = await processGuardianDecision({
       requestId,
       action: "approve_once",
-      channel: "vellum",
+      channel: "mementra",
       actorContext: {
         actorPrincipalId: "wrong-principal",
         guardianPrincipalId: "wrong-principal",

@@ -5,7 +5,7 @@ import {
   COMPANION_SIZES,
   type CompanionSize,
   type CompanionSizeAxis,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 
 /**
  * Menu wording for each companion size.

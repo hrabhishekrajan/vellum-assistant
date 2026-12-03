@@ -12,12 +12,12 @@ import type {
   ChannelDeliveryResult,
   MessageAudience,
   StreamOp,
-} from "@vellumai/gateway-client";
+} from "@mementra/gateway-client";
 import {
   classifyReactionEmojiSpelling,
   type ReactionEmojiIdentity,
-} from "@vellumai/service-contracts/reactions";
-import { slackEmojiCharacter } from "@vellumai/slack-text";
+} from "@mementra/service-contracts/reactions";
+import { slackEmojiCharacter } from "@mementra/slack-text";
 
 import type { AssistantActivityPhase } from "../../../api/index.js";
 import { getAttachmentContent } from "../../../persistence/attachments-store.js";

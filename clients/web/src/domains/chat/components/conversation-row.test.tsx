@@ -25,7 +25,7 @@ describe("buildMenuProps", () => {
     );
     expect(channel.isReadonly).toBe(true);
 
-    const native = buildMenuProps(makeCtx(), conv({ originChannel: "vellum" }));
+    const native = buildMenuProps(makeCtx(), conv({ originChannel: "mementra" }));
     expect(native.isReadonly).toBe(false);
   });
 

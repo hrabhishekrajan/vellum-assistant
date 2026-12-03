@@ -3,8 +3,8 @@ import { useState } from "react";
 
 import { formatDiskPressureUsage } from "@/assistant/disk-pressure";
 import { useTranslation } from "@/i18n";
-import type { DiskPressureStatus } from "@vellumai/assistant-api";
-import { Button, Checkbox, Modal, Notice } from "@vellumai/design-library";
+import type { DiskPressureStatus } from "@mementra/assistant-api";
+import { Button, Checkbox, Modal, Notice } from "@mementra/design-library";
 
 export type DiskPressureBannerMode =
   "warning" | "acknowledgement-required" | "cleanup";

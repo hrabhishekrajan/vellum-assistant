@@ -3,13 +3,13 @@ import { useMemo } from "react";
 
 import { useQuery } from "@tanstack/react-query";
 
-import { Button } from "@vellumai/design-library/components/button";
-import { Skeleton } from "@vellumai/design-library/components/skeleton";
-import { Typography } from "@vellumai/design-library/components/typography";
+import { Button } from "@mementra/design-library/components/button";
+import { Skeleton } from "@mementra/design-library/components/skeleton";
+import { Typography } from "@mementra/design-library/components/typography";
 
 import { LanguageModelSection } from "@/domains/settings/ai/language-model-section";
 import { ProviderRow } from "@/domains/settings/ai/provider-row";
-import { VELLUM_CONNECTION_PROVIDER } from "@/domains/settings/ai/constants";
+import { MEMENTRA_CONNECTION_PROVIDER } from "@/domains/settings/ai/constants";
 import { useProviderActions } from "@/domains/settings/ai/use-provider-actions";
 import {
   configLlmDefaultproviderGetOptions,
@@ -33,7 +33,7 @@ interface ProvidersSectionProps {
 
 /**
  * The inline Providers list of the Language Model card (Figma
- * 7412:133535): the managed Vellum row first, then BYOK/custom
+ * 7412:133535): the managed Mementra row first, then BYOK/custom
  * connections. Rows open the sidepanel editor; the kebab carries Set as
  * default / Edit / Delete per row eligibility.
  */
@@ -72,12 +72,12 @@ export function ProvidersSection({
     onDeleted: onConnectionDeleted,
   });
 
-  // Managed Vellum row pinned first, matching the Figma order.
+  // Managed Mementra row pinned first, matching the Figma order.
   const connections = useMemo(() => {
     const fetched = data?.connections ?? [];
     return [
-      ...fetched.filter((c) => c.provider === VELLUM_CONNECTION_PROVIDER),
-      ...fetched.filter((c) => c.provider !== VELLUM_CONNECTION_PROVIDER),
+      ...fetched.filter((c) => c.provider === MEMENTRA_CONNECTION_PROVIDER),
+      ...fetched.filter((c) => c.provider !== MEMENTRA_CONNECTION_PROVIDER),
     ];
   }, [data]);
 

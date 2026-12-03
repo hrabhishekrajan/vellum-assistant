@@ -80,7 +80,7 @@ export interface CatalogSkill {
   metadata?: {
     icon?: string;
     emoji?: string;
-    vellum?: {
+    mementra?: {
       "display-name"?: string;
       "activation-hints"?: string[];
       "avoid-when"?: string[];
@@ -93,7 +93,7 @@ export interface CatalogSkill {
 
 /**
  * Resolve the directory containing a `catalog.json` and first-party skill
- * sources — either bundled next to a compiled binary (e.g. `Vellum.app`) or
+ * sources — either bundled next to a compiled binary (e.g. `Mementra.app`) or
  * in the dev repo.
  *
  * Both `getCatalog()` in `catalog-cache.ts` and `resolveCatalog()` below
@@ -124,7 +124,7 @@ export function getRepoSkillsDir(): string | undefined {
     return undefined;
   }
 
-  if (!process.env.VELLUM_DEV) {
+  if (!process.env.MEMENTRA_DEV) {
     return undefined;
   }
 
@@ -142,7 +142,7 @@ export function getRepoSkillsDir(): string | undefined {
  * Raw skill entry as returned by the platform `/v1/skills/` API. The platform
  * serializer flattens the skill's metadata into top-level fields
  * (`category`, `display_name`, `icon`) rather than the nested
- * `metadata.vellum.*` shape used by the local `catalog.json`. Both shapes are
+ * `metadata.mementra.*` shape used by the local `catalog.json`. Both shapes are
  * accepted here so the daemon has a single canonical representation downstream.
  */
 const CatalogPlatformsSchema = z
@@ -150,7 +150,7 @@ const CatalogPlatformsSchema = z
   .transform((platforms) =>
     platforms.filter((platform): platform is SkillPlatform => platform != null),
   );
-const CatalogVellumMetadataSchema = z
+const CatalogMementraMetadataSchema = z
   .object({
     "display-name": z.string().optional().catch(undefined),
     "activation-hints": z.array(z.string()).optional().catch(undefined),
@@ -164,7 +164,7 @@ const CatalogMetadataSchema = z
   .object({
     icon: z.string().optional().catch(undefined),
     emoji: z.string().optional().catch(undefined),
-    vellum: CatalogVellumMetadataSchema.optional().catch(undefined),
+    mementra: CatalogMementraMetadataSchema.optional().catch(undefined),
   })
   .passthrough();
 const RawCatalogEntrySchema = z.object({
@@ -194,9 +194,9 @@ function asStr(value: unknown): string | undefined {
  * Normalize a platform API entry into a canonical {@link CatalogSkill}.
  *
  * The platform flattens `category`, `display_name`, and `icon` to the top
- * level, so re-nest them under `metadata.vellum` to match the local catalog
- * shape that the rest of the daemon reads (`metadata.vellum.category`,
- * `metadata.vellum["display-name"]`). Existing nested values take precedence
+ * level, so re-nest them under `metadata.mementra` to match the local catalog
+ * shape that the rest of the daemon reads (`metadata.mementra.category`,
+ * `metadata.mementra["display-name"]`). Existing nested values take precedence
  * so a future API change to the nested shape keeps working.
  */
 function normalizeCatalogEntry(raw: unknown): CatalogSkill | null {
@@ -211,7 +211,7 @@ function normalizeCatalogEntry(raw: unknown): CatalogSkill | null {
     return null;
   }
 
-  const nested = entry.metadata?.vellum;
+  const nested = entry.metadata?.mementra;
   const category = nested?.category ?? asStr(entry.category);
   const displayName = nested?.["display-name"] ?? asStr(entry.display_name);
   const icon = asStr(entry.icon) ?? asStr(entry.metadata?.icon);
@@ -233,7 +233,7 @@ function normalizeCatalogEntry(raw: unknown): CatalogSkill | null {
     metadata: {
       ...entry.metadata,
       ...(icon ? { icon } : {}),
-      vellum: {
+      mementra: {
         ...nested,
         ...(displayName ? { "display-name": displayName } : {}),
         ...(category ? { category } : {}),
@@ -604,7 +604,7 @@ export async function installSkillLocally(
     assertStagedSkillRoot(skillId, stagedDir);
 
     writeInstallMeta(stagedDir, {
-      origin: "vellum",
+      origin: "mementra",
       installedAt: new Date().toISOString(),
       ...(catalogEntry.version ? { version: catalogEntry.version } : {}),
       ...(contactId ? { installedBy: contactId } : {}),

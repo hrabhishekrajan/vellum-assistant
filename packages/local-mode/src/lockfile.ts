@@ -386,7 +386,7 @@ export function replacePlatformAssistants(
       (assistant) =>
         typeof assistant?.assistantId !== "string" ||
         assistant.assistantId === "" ||
-        resolveCloud(assistant) !== "vellum" ||
+        resolveCloud(assistant) !== "mementra" ||
         assistant.paired === true,
     )
   ) {
@@ -405,7 +405,7 @@ export function replacePlatformAssistants(
     const syncedIds = new Set(platformAssistants.map((a) => a.assistantId));
     // Org-scoped sync preserves other orgs' platform entries; no org full-replaces.
     const preserved = existing.filter((a: Record<string, unknown>) => {
-      if (a?.cloud !== "vellum") return true;
+      if (a?.cloud !== "mementra") return true;
       if (syncedIds.has(a.assistantId)) return false;
       return organizationId != null && a.organizationId !== organizationId;
     });

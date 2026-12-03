@@ -89,9 +89,9 @@ describe("managed TTS provider resolution", () => {
       typeof resolveTtsConfig
     >[0];
 
-  test("resolves the vellum provider", () => {
-    const config = configWith({ provider: "vellum", providers: {} });
-    expect(resolveTtsConfig(config).provider).toBe("vellum");
+  test("resolves the mementra provider", () => {
+    const config = configWith({ provider: "mementra", providers: {} });
+    expect(resolveTtsConfig(config).provider).toBe("mementra");
   });
 
   test("resolves a BYOK provider", () => {

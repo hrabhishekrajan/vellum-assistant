@@ -88,7 +88,7 @@ function buildMockContext(
     trustContext:
       trustGuardianPrincipalId != null
         ? {
-            sourceChannel: "vellum",
+            sourceChannel: "mementra",
             trustClass: "guardian",
             guardianPrincipalId: trustGuardianPrincipalId,
           }
@@ -234,9 +234,9 @@ describe("surfaceProxyResolver — CU tool routing", () => {
 
       expect(result.isError).toBe(true);
       expect(result.content).toContain(
-        "The Vellum desktop app is needed to view or control your screen",
+        "The Mementra desktop app is needed to view or control your screen",
       );
-      expect(result.content).toContain("https://www.vellum.ai/downloads");
+      expect(result.content).toContain("https://www.mementra.ai/downloads");
     });
 
     test("returns error when proxy exists but client not connected", async () => {
@@ -250,9 +250,9 @@ describe("surfaceProxyResolver — CU tool routing", () => {
 
       expect(result.isError).toBe(true);
       expect(result.content).toContain(
-        "The Vellum desktop app is needed to view or control your screen",
+        "The Mementra desktop app is needed to view or control your screen",
       );
-      expect(result.content).toContain("https://www.vellum.ai/downloads");
+      expect(result.content).toContain("https://www.mementra.ai/downloads");
       proxyObj.dispose();
     });
 

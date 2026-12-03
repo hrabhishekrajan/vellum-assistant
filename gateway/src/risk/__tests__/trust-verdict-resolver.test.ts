@@ -378,7 +378,7 @@ describe("resolveTrustVerdict", () => {
   test("memberless sender whose address collides with the guardian's address on another channel type stays unknown", async () => {
     // ATL-958 regression: external identifiers are channel-local namespaces.
     // A telegram sender with NO telegram member row whose id happens to equal
-    // the guardian's vellum address is NOT the guardian — raw cross-channel
+    // the guardian's mementra address is NOT the guardian — raw cross-channel
     // address equality must never confer the class (it would grant
     // self-approval, unsandboxed shell, and memory access to a spoofable id).
     insertContact({
@@ -388,9 +388,9 @@ describe("resolveTrustVerdict", () => {
       principalId: "principal-1",
     });
     insertChannel({
-      id: "ch-guardian-vellum",
+      id: "ch-guardian-mementra",
       contactId: "c-guardian",
-      type: "vellum",
+      type: "mementra",
       address: "GUARDIAN_ID",
       status: "active",
     });
@@ -416,9 +416,9 @@ describe("resolveTrustVerdict", () => {
       principalId: "principal-1",
     });
     insertChannel({
-      id: "ch-guardian-vellum",
+      id: "ch-guardian-mementra",
       contactId: "c-guardian",
-      type: "vellum",
+      type: "mementra",
       address: "GUARDIAN_ANCHOR",
       status: "active",
     });
@@ -451,9 +451,9 @@ describe("resolveTrustVerdict", () => {
       principalId: "principal-1",
     });
     insertChannel({
-      id: "ch-guardian-vellum",
+      id: "ch-guardian-mementra",
       contactId: "c-guardian",
-      type: "vellum",
+      type: "mementra",
       address: "GUARDIAN_ANCHOR",
       status: "active",
     });
@@ -487,9 +487,9 @@ describe("resolveTrustVerdict", () => {
       role: "guardian",
     });
     insertChannel({
-      id: "ch-guardian-vellum",
+      id: "ch-guardian-mementra",
       contactId: "c-guardian",
-      type: "vellum",
+      type: "mementra",
       address: "GUARDIAN_ANCHOR",
       status: "active",
     });
@@ -518,15 +518,15 @@ describe("resolveTrustVerdict", () => {
       principalId: "principal-old",
     });
     insertChannel({
-      id: "ch-old-guardian-vellum",
+      id: "ch-old-guardian-mementra",
       contactId: "c-old-guardian",
-      type: "vellum",
+      type: "mementra",
       address: "OLD_GUARDIAN_ID",
       status: "revoked",
       policy: "deny",
     });
 
-    // Sender matches the revoked vellum address on telegram (no telegram
+    // Sender matches the revoked mementra address on telegram (no telegram
     // row): a memberless sender is a stranger — and even with a row, the
     // principal-level check requires an ACTIVE guardian channel → unknown.
     const verdict = await resolveTrustVerdict({
@@ -548,9 +548,9 @@ describe("resolveTrustVerdict", () => {
       principalId: "principal-1",
     });
     insertChannel({
-      id: "ch-guardian-vellum",
+      id: "ch-guardian-mementra",
       contactId: "c-guardian",
-      type: "vellum",
+      type: "mementra",
       address: "GUARDIAN_ANCHOR",
       status: "active",
     });

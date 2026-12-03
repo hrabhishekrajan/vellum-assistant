@@ -18,7 +18,7 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
 
 import type { StreamHandlerContext } from "@/domains/chat/utils/stream-handlers/types";
-import type { OpenPanelEvent, OpenUrlEvent } from "@vellumai/assistant-api";
+import type { OpenPanelEvent, OpenUrlEvent } from "@mementra/assistant-api";
 import { stubViewportAxes } from "@/hooks/viewport-axes.test-helper";
 import { stubBrowserAttention } from "@/runtime/window-attention.test-helper";
 import { createSseEventConsumer } from "@/domains/chat/streaming/sse-event-consumer";
@@ -92,22 +92,22 @@ const originalWindow = globalThis.window;
 let attention: ReturnType<typeof stubBrowserAttention>;
 
 function setMockWindow({
-  origin = "https://app.vellum.ai",
+  origin = "https://app.mementra.ai",
   open,
-  vellum,
+  mementra,
 }: {
   origin?: string;
   open?:
     | ((url?: string, target?: string, features?: string) => Window | null)
     | null;
-  vellum?: unknown;
+  mementra?: unknown;
 } = {}): void {
   Object.defineProperty(globalThis, "window", {
     configurable: true,
     value: {
       location: { origin },
       open,
-      vellum,
+      mementra,
     },
   });
 }
@@ -238,7 +238,7 @@ describe("handleOpenUrl", () => {
     const { ctx, push } = makeOpenUrlCtx();
 
     handleOpenUrl(
-      makeOpenUrlEvent("https://app.vellum.ai/settings?tab=x"),
+      makeOpenUrlEvent("https://app.mementra.ai/settings?tab=x"),
       ctx,
     );
 
@@ -330,7 +330,7 @@ describe("handleOpenUrl", () => {
     ]) {
       attention.set(state);
       handleOpenUrl(makeOpenUrlEvent(oauthUrl), ctx);
-      handleOpenUrl(makeOpenUrlEvent("https://app.vellum.ai/settings"), ctx);
+      handleOpenUrl(makeOpenUrlEvent("https://app.mementra.ai/settings"), ctx);
     }
 
     expect(open).not.toHaveBeenCalled();
@@ -355,7 +355,7 @@ describe("handleOpenUrl", () => {
   it("ignores settings URLs for another Electron host OS", () => {
     setMockWindow({
       open: null,
-      vellum: { platform: "electron", hostOS: "macos" },
+      mementra: { platform: "electron", hostOS: "macos" },
     });
     const { ctx, setError, setNotice } = makeOpenUrlCtx();
 

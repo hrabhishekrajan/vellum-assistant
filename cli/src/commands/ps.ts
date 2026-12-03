@@ -144,9 +144,9 @@ const SSH_OPTS = [
 ];
 
 const REMOTE_PS_CMD = [
-  // List vellum-related processes: daemon, gateway, qdrant, and any bun children
+  // List mementra-related processes: daemon, gateway, qdrant, and any bun children
   "ps ax -o pid=,ppid=,args=",
-  "| grep -E 'vellum|vellum-gateway|qdrant|openclaw'",
+  "| grep -E 'mementra|mementra-gateway|qdrant|openclaw'",
   "| grep -v grep",
 ].join(" ");
 
@@ -274,11 +274,11 @@ async function getLocalProcesses(entry: AssistantEntry): Promise<TableRow[]> {
     );
   }
   const resources = entry.resources;
-  const vellumDir = join(resources.instanceDir, ".vellum");
+  const mementraDir = join(resources.instanceDir, ".mementra");
 
   const assistantSpec: ProcessSpec = {
     name: "assistant",
-    pgrepName: "vellum-daemon",
+    pgrepName: "mementra-daemon",
     port: resources.daemonPort,
     pidFile: getDaemonPidPath(resources),
   };
@@ -287,20 +287,20 @@ async function getLocalProcesses(entry: AssistantEntry): Promise<TableRow[]> {
       name: "├─ qdrant",
       pgrepName: "qdrant",
       port: resources.qdrantPort,
-      pidFile: join(vellumDir, "workspace", "data", "qdrant", "qdrant.pid"),
+      pidFile: join(mementraDir, "workspace", "data", "qdrant", "qdrant.pid"),
     },
     {
       name: "└─ embed-worker",
       pgrepName: "embed-worker",
       port: 0,
-      pidFile: join(vellumDir, "workspace", "embed-worker.pid"),
+      pidFile: join(mementraDir, "workspace", "embed-worker.pid"),
     },
   ];
   const gatewaySpec: ProcessSpec = {
     name: "gateway",
-    pgrepName: "vellum-gateway",
+    pgrepName: "mementra-gateway",
     port: resources.gatewayPort,
-    pidFile: join(vellumDir, "gateway.pid"),
+    pidFile: join(mementraDir, "gateway.pid"),
   };
 
   const allSpecs = [assistantSpec, ...subSpecs, gatewaySpec];
@@ -396,7 +396,7 @@ async function showAssistantProcesses(entry: AssistantEntry): Promise<void> {
     return;
   }
 
-  if (cloud === "vellum") {
+  if (cloud === "mementra") {
     console.log(`  Platform ID: ${entry.assistantId}\n`);
 
     const psData = await fetchManagedPs(entry.runtimeUrl, entry.assistantId);
@@ -406,7 +406,7 @@ async function showAssistantProcesses(entry: AssistantEntry): Promise<void> {
         {
           name: "assistant",
           status: withStatusEmoji("unreachable"),
-          info: "could not reach platform API — run `vellum login`",
+          info: "could not reach platform API — run `mementra login`",
         },
       ];
       printTable(rows);
@@ -482,7 +482,7 @@ async function showAssistantProcesses(entry: AssistantEntry): Promise<void> {
   const procs = parseRemotePs(output);
 
   if (procs.length === 0) {
-    console.log("No vellum processes found on the remote instance.");
+    console.log("No mementra processes found on the remote instance.");
     return;
   }
 
@@ -538,7 +538,7 @@ async function getAssistantListHealth(
       : { status: "unknown", detail: "no runtime URL" };
   }
 
-  if (entry.cloud === "vellum") {
+  if (entry.cloud === "mementra") {
     return checkManagedHealth(entry.runtimeUrl, entry.assistantId);
   }
 
@@ -570,8 +570,8 @@ export async function listAllAssistants(verbose: boolean): Promise<void> {
   const { name: envName, source: envSource } = resolveEnvironmentSource();
   const sourceLabels: Record<typeof envSource, string> = {
     flag: "--environment flag",
-    env: "VELLUM_ENVIRONMENT",
-    config: "~/.config/vellum/environment",
+    env: "MEMENTRA_ENVIRONMENT",
+    config: "~/.config/mementra/environment",
     default: "default",
   };
   console.log(`Environment: ${envName} (${sourceLabels[envSource]})`);
@@ -629,7 +629,7 @@ export async function listAllAssistants(verbose: boolean): Promise<void> {
       }));
       printTable(rows);
       console.log(
-        `\nHint: Run \`vellum clean\` to clean up orphaned processes.`,
+        `\nHint: Run \`mementra clean\` to clean up orphaned processes.`,
       );
     }
 
@@ -654,7 +654,7 @@ export async function listAllAssistants(verbose: boolean): Promise<void> {
 export async function ps(): Promise<void> {
   const args = process.argv.slice(3);
   if (args.includes("--help") || args.includes("-h")) {
-    console.log("Usage: vellum ps [<name-or-id>] [--verbose]");
+    console.log("Usage: mementra ps [<name-or-id>] [--verbose]");
     console.log("");
     console.log(
       "List all assistants, or show processes for a specific assistant.",

@@ -4,21 +4,21 @@ import {
   createHostProxyClientHeaders,
   installHostProxyBridge as installSharedHostProxyBridge,
   type HostProxyRuntime,
-} from "@vellumai/electron-desktop/host-proxy/router";
-import { getDeviceId } from "@vellumai/electron-desktop/device-id";
+} from "@mementra/electron-desktop/host-proxy/router";
+import { getDeviceId } from "@mementra/electron-desktop/device-id";
 import {
   getGuardianAccessToken,
   resolveConfigDir,
   resolveEnvironmentName,
   type CliInvocation,
-} from "@vellumai/local-mode";
+} from "@mementra/local-mode";
 
 import { app } from "electron";
 
-import { HostBrowserExecutor } from "@vellumai/electron-desktop/host-proxy/executors/host-browser-executor";
-import { hostFileExecutor } from "@vellumai/electron-desktop/host-proxy/executors/host-file-executor";
-import { hostTransferExecutor } from "@vellumai/electron-desktop/host-proxy/executors/host-transfer-executor";
-import { createHostUiSnapshotExecutor } from "@vellumai/electron-desktop/host-proxy/executors/host-ui-snapshot-executor";
+import { HostBrowserExecutor } from "@mementra/electron-desktop/host-proxy/executors/host-browser-executor";
+import { hostFileExecutor } from "@mementra/electron-desktop/host-proxy/executors/host-file-executor";
+import { hostTransferExecutor } from "@mementra/electron-desktop/host-proxy/executors/host-transfer-executor";
+import { createHostUiSnapshotExecutor } from "@mementra/electron-desktop/host-proxy/executors/host-ui-snapshot-executor";
 
 import { getDevRendererBase, RENDERER_BASE_PROD } from "./app-config";
 import { showCompanionCoachmarks } from "./companion-window";
@@ -61,7 +61,7 @@ export const installHostProxyBridge = (
         configDir,
         invocation,
         true,
-        { VELLUM_ENVIRONMENT: resolveEnvironmentName(process.env) },
+        { MEMENTRA_ENVIRONMENT: resolveEnvironmentName(process.env) },
       );
       if (!result.ok) {
         log.warn("[host-proxy-router] failed to obtain guardian token", {

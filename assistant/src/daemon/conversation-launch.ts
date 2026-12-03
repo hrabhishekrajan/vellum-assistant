@@ -85,7 +85,7 @@ export async function launchConversation(
   );
 
   processMessageInBackground(conversationId, params.seedPrompt, {
-    sourceChannel: "vellum",
+    sourceChannel: "mementra",
     sourceInterface: "cli",
   }).catch((err) => {
     log.error(

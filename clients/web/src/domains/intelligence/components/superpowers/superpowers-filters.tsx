@@ -33,7 +33,7 @@ import {
   Input,
   PanelItem,
   Popover,
-} from "@vellumai/design-library";
+} from "@mementra/design-library";
 
 interface FilterOption {
   value: SuperpowerFilter;
@@ -52,11 +52,11 @@ type TranslateFilterLabel = (
     | "superpowersFilters.filterLabel.assistantMemory",
 ) => string;
 
-/** `vellum`, `clawhub`, and `skills.sh` are brand/product names, never translated. */
+/** `mementra`, `clawhub`, and `skills.sh` are brand/product names, never translated. */
 function filterLabel(value: SuperpowerFilter, t: TranslateFilterLabel): string {
   switch (value) {
-    case "vellum":
-      return "Vellum";
+    case "mementra":
+      return "Mementra";
     case "clawhub":
       return "Clawhub";
     case "skillssh":
@@ -103,7 +103,7 @@ function useFilterOptions(): {
       { value: "plugins", label: filterLabel("plugins", t), icon: Puzzle },
     ],
     originFilters: [
-      { value: "vellum", label: filterLabel("vellum", t), icon: Box },
+      { value: "mementra", label: filterLabel("mementra", t), icon: Box },
       { value: "clawhub", label: filterLabel("clawhub", t), icon: Globe },
       { value: "skillssh", label: filterLabel("skillssh", t), icon: Terminal },
       { value: "custom", label: filterLabel("custom", t), icon: User },

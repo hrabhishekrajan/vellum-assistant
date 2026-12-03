@@ -105,7 +105,7 @@ const XAI_STT_LANGUAGES: readonly string[] = DEEPGRAM_MULTI_LANGUAGE_CODES;
  */
 const XAI_STT_LANGUAGE_ERROR = `the configured STT provider is xai, which supports: ${XAI_STT_LANGUAGES.join(
   ", ",
-)}. Multilingual (multi) and the extended language codes are Deepgram/managed (vellum) only; switch stt_provider to use them`;
+)}. Multilingual (multi) and the extended language codes are Deepgram/managed (mementra) only; switch stt_provider to use them`;
 
 /**
  * STT providers that auto-detect the spoken language natively and take no
@@ -270,7 +270,7 @@ function validateSetting(
           };
         }
       } else if (!/^[a-zA-Z0-9._-]+$/.test(trimmed)) {
-        // Managed (vellum) / deepgram voices are Deepgram Aura model ids and
+        // Managed (mementra) / deepgram voices are Deepgram Aura model ids and
         // the other providers' voice references are also hyphenated.
         return {
           ok: false,
@@ -369,8 +369,8 @@ function validateSetting(
  * Remove a legacy `mode` key from a raw `services.<svc>` block. The schema
  * no longer has the field, but the settings cards still write it (for
  * compatibility with older daemons) and read `mode: "managed"` as the
- * Vellum marker — left stale after a provider switch here, the cards would
- * render Vellum while the daemon routes the newly chosen provider.
+ * Mementra marker — left stale after a provider switch here, the cards would
+ * render Mementra while the daemon routes the newly chosen provider.
  */
 function deleteLegacySpeechMode(
   raw: Record<string, unknown>,
@@ -454,16 +454,16 @@ export async function run(
 
   // Managed speech has more than one STT id, so the gate reads the catalog
   // rather than a literal: without this, setting a managed provider other
-  // than "vellum" on a disconnected assistant persists happily and then
+  // than "mementra" on a disconnected assistant persists happily and then
   // resolves no transcriber at all.
   const wantsManagedSpeech =
     (setting === "stt_provider" &&
       isManagedSttProvider(validation.coerced as SttProviderId)) ||
-    (setting === "tts_provider" && validation.coerced === "vellum");
+    (setting === "tts_provider" && validation.coerced === "mementra");
   if (wantsManagedSpeech && !(await managedSpeechAvailable())) {
     return {
       content:
-        "Error: managed speech requires a Vellum platform connection. Run 'assistant platform connect' first.",
+        "Error: managed speech requires a Mementra platform connection. Run 'assistant platform connect' first.",
       isError: true,
     };
   }
@@ -479,7 +479,7 @@ export async function run(
       : FRIENDLY_NAMES[setting as VoiceSettingName];
 
   // The `ttsVoiceId` UserDefaults key is an ElevenLabs concept on the desktop
-  // client. A managed (vellum) or other-provider voice lives only in daemon
+  // client. A managed (mementra) or other-provider voice lives only in daemon
   // config and hot-applies per turn — broadcasting its id under the ElevenLabs
   // key would pollute the client's ElevenLabs voice, so skip the broadcast.
   const skipClientBroadcast =
@@ -602,7 +602,7 @@ export async function run(
       ? ` Note: the configured STT provider (${activeSttProviderId}) auto-detects the spoken language natively and ignores this setting.`
       : "";
   const pickerNote =
-    setting === "tts_voice_id" && activeTtsProviderId === "vellum"
+    setting === "tts_voice_id" && activeTtsProviderId === "mementra"
       ? ` ${MANAGED_VOICE_PICKER_HINT}`
       : "";
   return {

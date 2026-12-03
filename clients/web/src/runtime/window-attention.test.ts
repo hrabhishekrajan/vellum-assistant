@@ -7,7 +7,7 @@
 
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
-import type { WindowAttentionPayload } from "@vellumai/ipc-contract";
+import type { WindowAttentionPayload } from "@mementra/ipc-contract";
 
 import {
   canHandleForegroundDirective,
@@ -41,7 +41,7 @@ function setVisibilityState(state: "visible" | "hidden"): void {
 
 /** Stand in for the preload bridge's window-attention subscriber. */
 function installBridge(): void {
-  window.vellum = {
+  window.mementra = {
     platform: "electron",
     notifications: {
       onWindowAttention: (
@@ -53,12 +53,12 @@ function installBridge(): void {
         };
       },
     },
-  } as unknown as Window["vellum"];
+  } as unknown as Window["mementra"];
 }
 
 /** An Electron host whose preload predates the attention channel. */
 function installBridgeWithoutAttention(): void {
-  window.vellum = { platform: "electron" } as unknown as Window["vellum"];
+  window.mementra = { platform: "electron" } as unknown as Window["mementra"];
 }
 
 /** Push a payload the way main broadcasts one, shape unchecked. */
@@ -76,7 +76,7 @@ afterEach(() => {
   document.hasFocus = originalHasFocus;
   unsubscribe?.();
   unsubscribe = null;
-  delete window.vellum;
+  delete window.mementra;
   if (realVisibilityState) {
     Object.defineProperty(document, "visibilityState", realVisibilityState);
   } else {
@@ -135,7 +135,7 @@ describe("isWindowAttended", () => {
 
     unsubscribe();
     unsubscribe = null;
-    delete window.vellum;
+    delete window.mementra;
 
     expect(isWindowAttended()).toBe(true);
   });
@@ -174,7 +174,7 @@ describe("isVisibleToUser", () => {
   });
 
   test("reads the host's window report under Electron, not the DOM", () => {
-    // Vellum windows disable the Page Visibility API, so the DOM reads
+    // Mementra windows disable the Page Visibility API, so the DOM reads
     // visible wherever the window actually is.
     setVisibilityState("visible");
     installBridge();

@@ -16,8 +16,8 @@
  * Done is the only exit, and it waits out an in-flight write.
  */
 
-import { Modal } from "@vellumai/design-library/components/modal";
-import { Button } from "@vellumai/design-library/components/button";
+import { Modal } from "@mementra/design-library/components/modal";
+import { Button } from "@mementra/design-library/components/button";
 
 import { useManagedVoiceSelection } from "@/components/speech/use-managed-voice-selection";
 import { VoiceList } from "@/components/speech/voice-list";

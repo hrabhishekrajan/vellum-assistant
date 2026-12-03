@@ -27,13 +27,13 @@ afterEach(() => {
 });
 
 describe("seedAdmissionPolicyDefaults", () => {
-  test("seeds enforced channels with their defaults (vellum → guardian_only, rest → trusted_contacts)", () => {
+  test("seeds enforced channels with their defaults (mementra → guardian_only, rest → trusted_contacts)", () => {
     seedAdmissionPolicyDefaults(store);
 
     const byChannel = new Map(
       store.list().map((r) => [r.channelType, r.policy]),
     );
-    expect(byChannel.get("vellum")).toBe("guardian_only");
+    expect(byChannel.get("mementra")).toBe("guardian_only");
     expect(byChannel.get("slack")).toBe("trusted_contacts");
     expect(byChannel.get("telegram")).toBe("trusted_contacts");
     expect(byChannel.get("whatsapp")).toBe("trusted_contacts");
@@ -79,13 +79,13 @@ describe("seedAdmissionPolicyDefaults", () => {
     expect(store.get("discord")).toBe("strangers");
   });
 
-  test("seeds vellum-shared as a known channel at a guardian_only floor", () => {
+  test("seeds mementra-shared as a known channel at a guardian_only floor", () => {
     seedAdmissionPolicyDefaults(store);
     initAdmissionPolicyCache(store);
 
-    expect(isChannelId("vellum-shared")).toBe(true);
-    expect(store.get("vellum-shared")).toBe("guardian_only");
-    expect(getAdmissionPolicyCache().get("vellum-shared")).toBe(
+    expect(isChannelId("mementra-shared")).toBe(true);
+    expect(store.get("mementra-shared")).toBe("guardian_only");
+    expect(getAdmissionPolicyCache().get("mementra-shared")).toBe(
       "guardian_only",
     );
   });
@@ -94,13 +94,13 @@ describe("seedAdmissionPolicyDefaults", () => {
     // A legacy/stale row on a now-hidden channel must not strand the channel
     // at a floor the user can no longer see or reset in the UI.
     store.set("whatsapp", "no_one", "legacy kill switch");
-    store.set("vellum", "any_contact", "legacy widened vellum");
-    store.set("vellum-shared", "strangers", "legacy widened vellum-shared");
+    store.set("mementra", "any_contact", "legacy widened mementra");
+    store.set("mementra-shared", "strangers", "legacy widened mementra-shared");
 
     seedAdmissionPolicyDefaults(store);
 
     expect(store.get("whatsapp")).toBe("trusted_contacts");
-    expect(store.get("vellum")).toBe("guardian_only");
-    expect(store.get("vellum-shared")).toBe("guardian_only");
+    expect(store.get("mementra")).toBe("guardian_only");
+    expect(store.get("mementra-shared")).toBe("guardian_only");
   });
 });

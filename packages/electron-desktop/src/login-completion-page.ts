@@ -13,14 +13,14 @@ const errorSvg = `<svg class="icon" viewBox="0 0 56 56" fill="none" xmlns="http:
 export function renderLoginCompletionPage(success: boolean): string {
   const title = success ? "You're all set" : "Sign-in failed";
   const subtitle = success
-    ? "You can close this tab and return to Vellum."
-    : "You can close this tab and try again from Vellum.";
+    ? "You can close this tab and return to Mementra."
+    : "You can close this tab and try again from Mementra.";
 
   return `<!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vellum — ${title}</title>
+<title>Mementra — ${title}</title>
 <style>
 :root {
   --surface: #F5F3EB;

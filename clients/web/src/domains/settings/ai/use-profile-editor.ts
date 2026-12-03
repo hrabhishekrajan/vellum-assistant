@@ -8,20 +8,20 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { validateInferenceProfileConfig } from "@vellumai/assistant-api";
+import { validateInferenceProfileConfig } from "@mementra/assistant-api";
 
 import { t } from "@/i18n";
 
 import {
   getManagedUpstreamForModel,
   getModelsForProvider,
-  parseVellumRoutedModel,
+  parseMementraRoutedModel,
   type LlmCatalogModel,
 } from "@/assistant/llm-model-catalog";
 import {
   CHATGPT_CONNECTION_PROVIDER,
   OPENAI_COMPATIBLE_PROVIDER,
-  VELLUM_CONNECTION_PROVIDER,
+  MEMENTRA_CONNECTION_PROVIDER,
 } from "@/domains/settings/ai/constants";
 import { resolveModelDisplayName } from "@/assistant/model-display";
 import { connectionServesProvider } from "@/domains/settings/ai/provider-availability";
@@ -59,7 +59,7 @@ import type {
 } from "@/generated/daemon/types.gen";
 import { assistantSupportsEntryProviderBinding } from "@/lib/backwards-compat/entry-provider-binding";
 import { resolveSupportsProfileInputModalities } from "@/lib/backwards-compat/profile-input-modalities";
-import { assistantSupportsVellumProviderProfiles } from "@/lib/backwards-compat/vellum-profile-provider";
+import { assistantSupportsMementraProviderProfiles } from "@/lib/backwards-compat/mementra-profile-provider";
 import { badRequestMessage } from "@/utils/api-errors";
 
 /**
@@ -237,10 +237,10 @@ export function useProfileEditor({
     initialValues?.description ?? "",
   );
   const [key, setKey] = useState(mode === "create" ? "" : (profileName ?? ""));
-  // "vellum" is a picker-level value: profiles bound to the Vellum-managed
-  // connection present (and edit) as provider "Vellum"; the wire-shape
+  // "mementra" is a picker-level value: profiles bound to the Mementra-managed
+  // connection present (and edit) as provider "Mementra"; the wire-shape
   // upstream is derived from the model at save time. The form opens on the
-  // stored upstream and only promotes to Vellum once the loaded connections
+  // stored upstream and only promotes to Mementra once the loaded connections
   // prove the bound row is the managed sentinel (see the effect below).
   // A stored "chatgpt" provider (migration 144 output, the picker, or the
   // API) opens as the ChatGPT selection.
@@ -332,14 +332,14 @@ export function useProfileEditor({
       : THINKING_LEVEL_INHERIT,
   );
 
-  // Derived: selected model from catalog. A saved Vellum model may be a
+  // Derived: selected model from catalog. A saved Mementra model may be a
   // routed `<provider>/<model>` string; parse it once - the native id feeds
   // every catalog lookup and the save path, the prefix feeds upstream
   // derivation.
   const routedModel = useMemo(
     () =>
-      provider === VELLUM_CONNECTION_PROVIDER
-        ? parseVellumRoutedModel(model)
+      provider === MEMENTRA_CONNECTION_PROVIDER
+        ? parseMementraRoutedModel(model)
         : null,
     [provider, model],
   );
@@ -368,7 +368,7 @@ export function useProfileEditor({
   const visibility = useMemo(
     () =>
       resolveProfileParamVisibility(
-        provider === VELLUM_CONNECTION_PROVIDER
+        provider === MEMENTRA_CONNECTION_PROVIDER
           ? (routedModel?.provider ??
               getManagedUpstreamForModel(model) ??
               initialValues?.provider ??
@@ -446,11 +446,11 @@ export function useProfileEditor({
   // One-time helper note shown after an inline provider create succeeds.
   const [newProviderNote, setNewProviderNote] = useState(false);
 
-  // Promote a vellum-bound profile into Vellum picker mode once the loaded
+  // Promote a mementra-bound profile into Mementra picker mode once the loaded
   // connections prove the bound row is the managed sentinel. Skipped once the
   // user changes the provider themselves.
   useEffect(() => {
-    if (initialValues?.provider_connection !== VELLUM_CONNECTION_PROVIDER) {
+    if (initialValues?.provider_connection !== MEMENTRA_CONNECTION_PROVIDER) {
       return;
     }
     if (provider !== (initialValues?.provider ?? "")) {
@@ -459,8 +459,8 @@ export function useProfileEditor({
     const boundRow = connections?.find(
       (c) => c.name === initialValues.provider_connection,
     );
-    if (boundRow?.provider === VELLUM_CONNECTION_PROVIDER) {
-      setProvider(VELLUM_CONNECTION_PROVIDER);
+    if (boundRow?.provider === MEMENTRA_CONNECTION_PROVIDER) {
+      setProvider(MEMENTRA_CONNECTION_PROVIDER);
     }
   }, [connections, provider, initialValues]);
 
@@ -478,7 +478,7 @@ export function useProfileEditor({
     // name must not pin or re-vendor the profile on open.
     if (
       CONNECTION_PROVIDERS.includes(stored as ConnectionProvider) ||
-      stored === VELLUM_CONNECTION_PROVIDER ||
+      stored === MEMENTRA_CONNECTION_PROVIDER ||
       stored === CHATGPT_CONNECTION_PROVIDER
     ) {
       return;
@@ -486,7 +486,7 @@ export function useProfileEditor({
     const row = connections?.find((c) => c.name === stored);
     if (
       !row ||
-      row.provider === VELLUM_CONNECTION_PROVIDER ||
+      row.provider === MEMENTRA_CONNECTION_PROVIDER ||
       row.provider === CHATGPT_CONNECTION_PROVIDER
     ) {
       return;
@@ -627,10 +627,10 @@ export function useProfileEditor({
   // provider + connection, collapse the sub-form, surface the helper note,
   // and invalidate the connections query so pickers pick up the row.
   function handleProviderCreated(connection: ProviderConnection) {
-    // The create form can't produce a vellum connection; bail before touching
+    // The create form can't produce a mementra connection; bail before touching
     // any state so the sub-form can't get stuck.
     const newProvider = connection.provider;
-    if (newProvider === "vellum") {
+    if (newProvider === "mementra") {
       return;
     }
     setLocallyCreatedConnections((prev) =>
@@ -746,22 +746,22 @@ export function useProfileEditor({
           ? availableConnectionsForProvider[0].name
           : providerConnection;
       const effectiveBinding = connectionNotFound ? "" : resolvedBinding;
-      // The Vellum picker entry's wire shape is version-gated. Daemons at the
+      // The Mementra picker entry's wire shape is version-gated. Daemons at the
       // gate's MIN_VERSION store the routing identity directly
-      // (`provider: "vellum"` + native model, no binding); older daemons get
+      // (`provider: "mementra"` + native model, no binding); older daemons get
       // the legacy shape: the model's managed upstream as `provider`, bound
-      // to the provider-agnostic vellum connection.
+      // to the provider-agnostic mementra connection.
       // The chatgpt identity needs no version gate: the picker offers it
       // only when the daemon returned a provider "chatgpt" row, which only
       // daemons that understand the identity payload do.
       const writesIdentityPayload =
         provider === CHATGPT_CONNECTION_PROVIDER ||
-        (provider === VELLUM_CONNECTION_PROVIDER &&
-          (await assistantSupportsVellumProviderProfiles(assistantId)));
+        (provider === MEMENTRA_CONNECTION_PROVIDER &&
+          (await assistantSupportsMementraProviderProfiles(assistantId)));
       const wireProvider =
-        provider === VELLUM_CONNECTION_PROVIDER
+        provider === MEMENTRA_CONNECTION_PROVIDER
           ? writesIdentityPayload
-            ? VELLUM_CONNECTION_PROVIDER
+            ? MEMENTRA_CONNECTION_PROVIDER
             : (routedModel?.provider ??
               getManagedUpstreamForModel(model) ??
               initialValues?.provider ??
@@ -776,7 +776,7 @@ export function useProfileEditor({
       // row among siblings and always for openai-compatible endpoints, the
       // bare vendor id meaning the kind's default entry otherwise) and
       // never a provider_connection. Identity-bound rows keep their
-      // existing payloads: rewriting a vellum/chatgpt binding as an entry
+      // existing payloads: rewriting a mementra/chatgpt binding as an entry
       // name would change what the daemon bills the request to.
       const boundRow =
         effectiveBinding !== ""
@@ -789,16 +789,16 @@ export function useProfileEditor({
       // the row: all of those keep the legacy shape so the pin survives.
       const bindingInexpressibleAsEntryName =
         boundRow !== undefined &&
-        (boundRow.provider === VELLUM_CONNECTION_PROVIDER ||
+        (boundRow.provider === MEMENTRA_CONNECTION_PROVIDER ||
           boundRow.provider === CHATGPT_CONNECTION_PROVIDER ||
-          boundRow.name === VELLUM_CONNECTION_PROVIDER ||
+          boundRow.name === MEMENTRA_CONNECTION_PROVIDER ||
           boundRow.name === CHATGPT_CONNECTION_PROVIDER ||
           CONNECTION_PROVIDERS.includes(boundRow.name as ConnectionProvider));
       let entryWireProvider = wireProvider;
       if (
         !writesIdentityPayload &&
         provider !== "" &&
-        provider !== VELLUM_CONNECTION_PROVIDER &&
+        provider !== MEMENTRA_CONNECTION_PROVIDER &&
         !bindingInexpressibleAsEntryName &&
         (await assistantSupportsEntryProviderBinding(assistantId))
       ) {

@@ -13,7 +13,7 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import {
   PERSONALITY_AXIS_IDS,
   PERSONALITY_SLIDER_DEFAULT,
-} from "@vellumai/assistant-api";
+} from "@mementra/assistant-api";
 
 const fetchPersonalitySliders = mock(async () => {
   return Object.fromEntries(
@@ -46,13 +46,13 @@ mock.module("@/assistant/use-active-assistant-id", () => ({
   useActiveAssistantId: () => "asst-test",
 }));
 
-let vellumHostedInference = true;
+let mementraHostedInference = true;
 let hasHydrated = true;
 
 mock.module("@/stores/assistant-feature-flag-store", () => {
   const store = () => null;
   store.use = {
-    vellumHostedInference: () => vellumHostedInference,
+    mementraHostedInference: () => mementraHostedInference,
     hasHydrated: () => hasHydrated,
   };
   return { useAssistantFeatureFlagStore: store };
@@ -85,7 +85,7 @@ function renderPage() {
 describe("SettingsPersonalityPage", () => {
   beforeEach(() => {
     mock.clearAllMocks();
-    vellumHostedInference = true;
+    mementraHostedInference = true;
     hasHydrated = true;
     fetchPersonalitySliders.mockImplementation(async () => {
       return Object.fromEntries(
@@ -149,7 +149,7 @@ describe("SettingsPersonalityPage", () => {
   });
 
   test("redirects to General when hosted inference is off", () => {
-    vellumHostedInference = false;
+    mementraHostedInference = false;
     renderPage();
     expect(screen.getByText("General settings")).not.toBeNull();
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull();

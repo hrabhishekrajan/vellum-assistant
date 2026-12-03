@@ -75,10 +75,10 @@ describe("search-provider-catalog", () => {
     expect(SEARCH_PROVIDER_FALLBACK_ORDER).toEqual(sorted);
   });
 
-  test("vellum is a managed provider outside the BYOK fallback chain", () => {
-    expect(getSearchProvider("vellum")?.kind).toBe("managed");
-    expect(BYOK_SEARCH_PROVIDERS.map((p) => p.id)).not.toContain("vellum");
-    expect(SEARCH_PROVIDER_FALLBACK_ORDER).not.toContain("vellum");
+  test("mementra is a managed provider outside the BYOK fallback chain", () => {
+    expect(getSearchProvider("mementra")?.kind).toBe("managed");
+    expect(BYOK_SEARCH_PROVIDERS.map((p) => p.id)).not.toContain("mementra");
+    expect(SEARCH_PROVIDER_FALLBACK_ORDER).not.toContain("mementra");
   });
 
   test("getSearchProvider returns the matching entry", () => {

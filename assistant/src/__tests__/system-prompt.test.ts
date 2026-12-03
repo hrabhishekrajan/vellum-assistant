@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
 // Mock platform to use a temp directory
-const TEST_DIR = process.env.VELLUM_WORKSPACE_DIR!;
+const TEST_DIR = process.env.MEMENTRA_WORKSPACE_DIR!;
 
 import { mock } from "bun:test";
 
@@ -122,22 +122,22 @@ describe("buildSystemPrompt", () => {
   test("uses IDENTITY.md when it exists", () => {
     writeFileSync(
       join(TEST_DIR, "IDENTITY.md"),
-      "# My Identity\n\nI am Vellum.",
+      "# My Identity\n\nI am Mementra.",
     );
     const result = buildSystemPrompt();
     // IDENTITY.md renders as the `08-identity` workspace-backed section.
-    expect(result).toContain("# My Identity\n\nI am Vellum.");
+    expect(result).toContain("# My Identity\n\nI am Mementra.");
   });
 
   test("composes IDENTITY.md + SOUL.md when both exist", () => {
-    writeFileSync(join(TEST_DIR, "IDENTITY.md"), "# Identity\n\nI am Vellum.");
+    writeFileSync(join(TEST_DIR, "IDENTITY.md"), "# Identity\n\nI am Mementra.");
     writeFileSync(join(TEST_DIR, "SOUL.md"), "# Soul\n\nBe thoughtful.");
     const result = buildSystemPrompt();
     // IDENTITY renders before SOUL (sections `08-identity` then
     // `09-soul`).
-    expect(result).toContain("# Identity\n\nI am Vellum.");
+    expect(result).toContain("# Identity\n\nI am Mementra.");
     expect(result).toContain("# Soul\n\nBe thoughtful.");
-    const identityIdx = result.indexOf("# Identity\n\nI am Vellum.");
+    const identityIdx = result.indexOf("# Identity\n\nI am Mementra.");
     const soulIdx = result.indexOf("# Soul\n\nBe thoughtful.");
     expect(identityIdx).toBeLessThan(soulIdx);
   });
@@ -164,7 +164,7 @@ describe("buildSystemPrompt", () => {
   });
 
   test("side-chain prompt options still include IDENTITY.md and SOUL.md", () => {
-    writeFileSync(join(TEST_DIR, "IDENTITY.md"), "# Identity\n\nI am Vellum.");
+    writeFileSync(join(TEST_DIR, "IDENTITY.md"), "# Identity\n\nI am Mementra.");
     writeFileSync(join(TEST_DIR, "SOUL.md"), "# Soul\n\nBe thoughtful.");
 
     const result = buildSystemPrompt({
@@ -172,17 +172,17 @@ describe("buildSystemPrompt", () => {
       excludeCustomPrefix: true,
     });
 
-    expect(result).toContain("# Identity\n\nI am Vellum.");
+    expect(result).toContain("# Identity\n\nI am Mementra.");
     expect(result).toContain("# Soul\n\nBe thoughtful.");
   });
 
   test("ignores empty SOUL.md", () => {
     writeFileSync(join(TEST_DIR, "SOUL.md"), "   \n  \n  ");
-    writeFileSync(join(TEST_DIR, "IDENTITY.md"), "# Identity\n\nI am Vellum.");
+    writeFileSync(join(TEST_DIR, "IDENTITY.md"), "# Identity\n\nI am Mementra.");
     const result = buildSystemPrompt();
     // IDENTITY renders but SOUL is gated off by the renderer's
     // empty-body check; no SOUL content should appear.
-    expect(result).toContain("# Identity\n\nI am Vellum.");
+    expect(result).toContain("# Identity\n\nI am Mementra.");
     expect(result).not.toContain("   \n  \n  ");
   });
 
@@ -368,15 +368,15 @@ describe("buildSystemPrompt", () => {
 
   test("includes channel persona from channels/<channelSlug>.md", () => {
     // Channel persona flows through the `11-channel-persona` section.
-    // Default channel is "vellum" when no channelCapabilities passed.
+    // Default channel is "mementra" when no channelCapabilities passed.
     mkdirSync(join(TEST_DIR, "channels"), { recursive: true });
     writeFileSync(
-      join(TEST_DIR, "channels", "vellum.md"),
-      "# Channel persona\n\nThis is the Vellum channel.",
+      join(TEST_DIR, "channels", "mementra.md"),
+      "# Channel persona\n\nThis is the Mementra channel.",
     );
     const result = buildSystemPrompt();
     expect(result).toContain("# Channel persona");
-    expect(result).toContain("This is the Vellum channel.");
+    expect(result).toContain("This is the Mementra channel.");
   });
 
   test("includes VOICE.md as the 12-voice section with prepended heading", () => {
@@ -577,12 +577,12 @@ describe("buildSystemPrompt", () => {
   test("strips comment lines starting with _ from prompt files", () => {
     writeFileSync(
       join(TEST_DIR, "IDENTITY.md"),
-      "# Identity\n_ This is a comment\nI am Vellum.\n_ Another comment",
+      "# Identity\n_ This is a comment\nI am Mementra.\n_ Another comment",
     );
     const result = buildSystemPrompt();
     // IDENTITY.md renders in the static prefix via the 08-identity section,
     // so we assert against the full prompt rather than basePrompt.
-    expect(result).toContain("# Identity\nI am Vellum.");
+    expect(result).toContain("# Identity\nI am Mementra.");
     expect(result).not.toContain("_ This is a comment");
     expect(result).not.toContain("_ Another comment");
   });
@@ -602,12 +602,12 @@ describe("buildSystemPrompt", () => {
 
   test("file with only comment lines is treated as empty", () => {
     writeFileSync(join(TEST_DIR, "SOUL.md"), "_ All comments\n_ Nothing else");
-    writeFileSync(join(TEST_DIR, "IDENTITY.md"), "# Identity\n\nI am Vellum.");
+    writeFileSync(join(TEST_DIR, "IDENTITY.md"), "# Identity\n\nI am Mementra.");
     const result = buildSystemPrompt();
     // Comment-only SOUL.md gets stripped down to "" by
     // `stripCommentLines` and is then gated off by the renderer's
     // empty-body check; only IDENTITY contributes content here.
-    expect(result).toContain("# Identity\n\nI am Vellum.");
+    expect(result).toContain("# Identity\n\nI am Mementra.");
     expect(result).not.toContain("_ All comments");
     expect(result).not.toContain("_ Nothing else");
   });
@@ -714,13 +714,13 @@ describe("buildSystemPrompt", () => {
     test("workspace file content still appears after prefix", () => {
       mkdirSync(SYSTEM_PROMPTS_DIR, { recursive: true });
       writeFileSync(PREFIX_FILE, PREFIX_FRONTMATTER + "Custom prefix\n");
-      writeFileSync(join(TEST_DIR, "IDENTITY.md"), "I am Vellum.");
+      writeFileSync(join(TEST_DIR, "IDENTITY.md"), "I am Mementra.");
       const result = buildSystemPrompt();
       expect(result.startsWith("Custom prefix")).toBe(true);
       // IDENTITY.md renders via 08-identity in the static prefix after
       // the 00-prefix slot.
       const prefixIdx = result.indexOf("Custom prefix");
-      const identityIdx = result.indexOf("I am Vellum.");
+      const identityIdx = result.indexOf("I am Mementra.");
       expect(prefixIdx).toBeGreaterThan(-1);
       expect(identityIdx).toBeGreaterThan(prefixIdx);
     });
@@ -1136,11 +1136,11 @@ describe("buildSystemPrompt", () => {
         mkdirSync(SYSTEM_PROMPTS_DIR, { recursive: true });
         writeFileSync(
           ATTACHMENT_FILE,
-          "## Sending Files to the User\n\nUse the `<vellum-attachment />` tag.\n",
+          "## Sending Files to the User\n\nUse the `<mementra-attachment />` tag.\n",
         );
         const result = buildSystemPrompt();
         expect(result).toContain("## Sending Files to the User");
-        expect(result).toContain("Use the `<vellum-attachment />` tag.");
+        expect(result).toContain("Use the `<mementra-attachment />` tag.");
         expect(result).toContain("## Sending Files to the User");
       });
 
@@ -1168,7 +1168,7 @@ describe("buildSystemPrompt", () => {
         mkdirSync(SYSTEM_PROMPTS_DIR, { recursive: true });
         const result = buildSystemPrompt();
         expect(result).toContain("## Sending Files to the User");
-        expect(result).toContain("vellum://");
+        expect(result).toContain("mementra://");
       });
     });
 

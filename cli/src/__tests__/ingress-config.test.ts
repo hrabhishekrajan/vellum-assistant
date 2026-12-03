@@ -3,14 +3,14 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-// Real assistant-config reads the lockfile from VELLUM_LOCKFILE_DIR.
+// Real assistant-config reads the lockfile from MEMENTRA_LOCKFILE_DIR.
 const testDir = mkdtempSync(join(tmpdir(), "ingress-config-test-"));
-process.env.VELLUM_LOCKFILE_DIR = testDir;
+process.env.MEMENTRA_LOCKFILE_DIR = testDir;
 
 import {
   parseTunnelRecord,
   TUNNEL_PROVIDERS,
-} from "@vellumai/service-contracts/ingress";
+} from "@mementra/service-contracts/ingress";
 
 import type { AssistantEntry } from "../lib/assistant-config.js";
 import {
@@ -23,14 +23,14 @@ import {
 
 function writeLockfile(entry: Record<string, unknown>): void {
   writeFileSync(
-    join(testDir, ".vellum.lock.json"),
+    join(testDir, ".mementra.lock.json"),
     JSON.stringify({ assistants: [entry], activeAssistant: "ingress-test" }),
   );
 }
 
 function readLockfileEntry(): Record<string, unknown> {
   const data = JSON.parse(
-    readFileSync(join(testDir, ".vellum.lock.json"), "utf-8"),
+    readFileSync(join(testDir, ".mementra.lock.json"), "utf-8"),
   ) as { assistants: Record<string, unknown>[] };
   return data.assistants[0];
 }
@@ -202,7 +202,7 @@ describe("last-tunnel record", () => {
 
   test("every provider the CLI writes is one the shared parser accepts", () => {
     // The daemon reads these records through parseTunnelRecord, so what
-    // `vellum tunnel` writes has to survive that parse for every provider.
+    // `mementra tunnel` writes has to survive that parse for every provider.
     for (const provider of TUNNEL_PROVIDERS) {
       const ws = makeWorkspace();
       saveIngressUrl(ws, `https://${provider}.test`, undefined, provider);

@@ -3,16 +3,16 @@ import { autoUpdater } from "electron-updater";
 import {
   configureAutoUpdate,
   resolveUpdateFeedUrl,
-} from "@vellumai/electron-desktop/auto-update";
+} from "@mementra/electron-desktop/auto-update";
 
 import { handle } from "./ipc";
 import log from "./logger";
 
-declare const __VELLUM_ENVIRONMENT__: string;
+declare const __MEMENTRA_ENVIRONMENT__: string;
 
 const ENVIRONMENT: string =
-  typeof __VELLUM_ENVIRONMENT__ === "string"
-    ? __VELLUM_ENVIRONMENT__
+  typeof __MEMENTRA_ENVIRONMENT__ === "string"
+    ? __MEMENTRA_ENVIRONMENT__
     : "production";
 
 configureAutoUpdate({
@@ -28,4 +28,4 @@ export {
   installAutoUpdate,
   type UpdateState,
   type UpdateStatus,
-} from "@vellumai/electron-desktop/auto-update";
+} from "@mementra/electron-desktop/auto-update";

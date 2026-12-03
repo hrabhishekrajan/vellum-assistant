@@ -1,11 +1,11 @@
 import { Link2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { Button } from "@vellumai/design-library/components/button";
-import { Input } from "@vellumai/design-library/components/input";
-import { Modal } from "@vellumai/design-library/components/modal";
-import { Notice } from "@vellumai/design-library/components/notice";
-import type { PublicBaseUrlRejection } from "@vellumai/service-contracts/remote-web-pairing";
+import { Button } from "@mementra/design-library/components/button";
+import { Input } from "@mementra/design-library/components/input";
+import { Modal } from "@mementra/design-library/components/modal";
+import { Notice } from "@mementra/design-library/components/notice";
+import type { PublicBaseUrlRejection } from "@mementra/service-contracts/remote-web-pairing";
 
 import {
   cancelAssistantPairing,

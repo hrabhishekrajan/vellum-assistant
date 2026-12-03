@@ -13,7 +13,7 @@
 import { useState } from "react";
 
 import { AppIconPreview } from "@/components/avatar/app-icon-preview";
-import { APP_ICON_GROUNDS } from "@/components/ios-widget-previews/vellum-app-icon-mark";
+import { APP_ICON_GROUNDS } from "@/components/ios-widget-previews/mementra-app-icon-mark";
 import { AppIconModal } from "@/domains/settings/components/app-icon-modal";
 import { useAppIconSync, type AppIconSync } from "@/hooks/use-app-icon-sync";
 import { useAssistantAvatar } from "@/hooks/use-assistant-avatar";
@@ -29,7 +29,7 @@ import {
   traitsForAppIconName,
 } from "@/utils/avatar-app-icon";
 import { useBundledAvatarComponents } from "@/utils/use-bundled-avatar-components";
-import { Button } from "@vellumai/design-library/components/button";
+import { Button } from "@mementra/design-library/components/button";
 
 /** Size of the row's thumbnail, sitting beside a single-line control. */
 const ROW_PREVIEW_SIZE = 32;
@@ -46,7 +46,7 @@ interface IconGround {
 }
 
 /**
- * Vellum Dev draws its icon on pink on both platforms.
+ * Mementra Dev draws its icon on pink on both platforms.
  *
  * `clients/ios/App/App/AppIcon-Dev.icon` declares its fill as the Display P3
  * conversion of the sRGB hex {@link APP_ICON_GROUNDS} carries, and
@@ -59,7 +59,7 @@ const DEV_GROUND: IconGround = {
   srgb: APP_ICON_GROUNDS.dev,
 };
 
-/** Vellum Staging's yellow, read the same way off the same pair of shells. */
+/** Mementra Staging's yellow, read the same way off the same pair of shells. */
 const STAGING_GROUND: IconGround = {
   displayP3: "color(display-p3 0.89313 0.79283 0.2841)",
   srgb: APP_ICON_GROUNDS.staging,

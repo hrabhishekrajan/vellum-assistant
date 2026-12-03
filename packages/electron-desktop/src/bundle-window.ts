@@ -1,20 +1,20 @@
 /**
- * Sandboxed renderer window for `.vellum` bundles.
+ * Sandboxed renderer window for `.mementra` bundles.
  *
  * Each bundle gets its own `BrowserWindow` backed by a dedicated
  * `persist:bundle-{uuid}` session partition. Cookies, localStorage, and
  * cache are isolated per bundle. The window intentionally omits the main
- * preload script so there is no `window.vellum` bridge; the renderer runs
+ * preload script so there is no `window.mementra` bridge; the renderer runs
  * in full sandbox mode with only the web-platform APIs available.
  *
- * Navigation is restricted to the bundle's own `vellumapp://{uuid}/`
+ * Navigation is restricted to the bundle's own `mementraapp://{uuid}/`
  * origin, and `window.open` is blocked outright, so a bundle cannot
  * reach another bundle's content or escape into arbitrary web pages.
  */
 import { BrowserWindow, session } from "electron";
 
-import { getBundlePlatform, VELLUMAPP_PROTOCOL } from "./bundle-platform";
-import { createVellumAppHandler } from "./vellumapp-protocol";
+import { getBundlePlatform, MEMENTRAAPP_PROTOCOL } from "./bundle-platform";
+import { createMementraAppHandler } from "./mementraapp-protocol";
 import { hardenedWebPreferences } from "./windows";
 
 const openBundleWindows = new Map<string, BrowserWindow>();
@@ -37,8 +37,8 @@ export const openBundleWindow = (
   platform.denyAllPermissions(bundleSession);
 
   bundleSession.protocol.handle(
-    VELLUMAPP_PROTOCOL,
-    createVellumAppHandler(platform.bundlesRoot()),
+    MEMENTRAAPP_PROTOCOL,
+    createMementraAppHandler(platform.bundlesRoot()),
   );
 
   const win = new BrowserWindow({
@@ -52,7 +52,7 @@ export const openBundleWindow = (
     },
   });
 
-  const allowedPrefix = `${VELLUMAPP_PROTOCOL}://${uuid}/`;
+  const allowedPrefix = `${MEMENTRAAPP_PROTOCOL}://${uuid}/`;
 
   win.webContents.on("will-navigate", (event, url) => {
     if (!url.startsWith(allowedPrefix)) {
@@ -62,7 +62,7 @@ export const openBundleWindow = (
 
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
 
-  void win.loadURL(`${VELLUMAPP_PROTOCOL}://${uuid}/${entry}`);
+  void win.loadURL(`${MEMENTRAAPP_PROTOCOL}://${uuid}/${entry}`);
 
   openBundleWindows.set(uuid, win);
   win.on("closed", () => {

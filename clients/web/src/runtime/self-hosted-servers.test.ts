@@ -111,7 +111,7 @@ const {
   nativeRememberedOriginsProvider,
   nativeSwitchToOrigin,
   nativeSwitchToOriginPath,
-  nativeVellumCloudOrigin,
+  nativeMementraCloudOrigin,
 } = await import("@/runtime/self-hosted-servers");
 
 const {
@@ -150,7 +150,7 @@ describe("nativeRememberedOriginsProvider load", () => {
         { url: "HTTPS://Other.Example/" },
       ],
       activeUrl: "https://host.example/assistant-1",
-      bakedUrl: "https://app.vellum.ai",
+      bakedUrl: "https://app.mementra.ai",
     };
 
     expect(await nativeRememberedOriginsProvider().load()).toEqual([
@@ -408,7 +408,7 @@ describe("nativeSwitchToOrigin", () => {
   });
 
   test("returning to the baked origin drops the snapshot as well", async () => {
-    // The way back to Vellum Cloud is an origin swap like any other, and it
+    // The way back to Mementra Cloud is an origin swap like any other, and it
     // is the one the assistant chooser and the pair page take.
     await nativeSwitchToOrigin(null);
 
@@ -439,25 +439,25 @@ describe("nativeSwitchToOrigin", () => {
   });
 });
 
-describe("nativeVellumCloudOrigin", () => {
+describe("nativeMementraCloudOrigin", () => {
   test("reports the baked origin while a self-hosted origin is active", async () => {
     listResult = {
       servers: [],
       activeUrl: "https://host.example",
-      bakedUrl: "https://app.vellum.ai/",
+      bakedUrl: "https://app.mementra.ai/",
     };
 
-    expect(await nativeVellumCloudOrigin()).toBe("https://app.vellum.ai");
+    expect(await nativeMementraCloudOrigin()).toBe("https://app.mementra.ai");
   });
 
   test("reports nothing when the shell already serves the baked origin", async () => {
     listResult = {
       servers: [],
       activeUrl: null,
-      bakedUrl: "https://app.vellum.ai",
+      bakedUrl: "https://app.mementra.ai",
     };
 
-    expect(await nativeVellumCloudOrigin()).toBeNull();
+    expect(await nativeMementraCloudOrigin()).toBeNull();
   });
 
   test("reports nothing when the baked origin is unreadable", async () => {
@@ -467,21 +467,21 @@ describe("nativeVellumCloudOrigin", () => {
       bakedUrl: null,
     };
 
-    expect(await nativeVellumCloudOrigin()).toBeNull();
+    expect(await nativeMementraCloudOrigin()).toBeNull();
   });
 
   test("reports nothing on an older shell or off native mobile", async () => {
     bridgeRejects = true;
-    expect(await nativeVellumCloudOrigin()).toBeNull();
+    expect(await nativeMementraCloudOrigin()).toBeNull();
 
     bridgeRejects = false;
     isNativeMobileValue = false;
     listResult = {
       servers: [],
       activeUrl: "https://host.example",
-      bakedUrl: "https://app.vellum.ai",
+      bakedUrl: "https://app.mementra.ai",
     };
-    expect(await nativeVellumCloudOrigin()).toBeNull();
+    expect(await nativeMementraCloudOrigin()).toBeNull();
     expect(listMock).toHaveBeenCalledTimes(1);
   });
 });
@@ -507,7 +507,7 @@ describe("installNativeRememberedOrigins", () => {
     listResult = {
       servers: [{ url: "https://host.example", name: "Homelab" }],
       activeUrl: "https://host.example",
-      bakedUrl: "https://app.vellum.ai",
+      bakedUrl: "https://app.mementra.ai",
     };
 
     installNativeRememberedOrigins();

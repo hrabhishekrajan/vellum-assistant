@@ -43,13 +43,13 @@ The `id` and `key` fields in `feature-flag-registry.json` **must match** and bot
    bun run meta/sync-bundled-copies.ts
    ```
 
-3. **Create the flag via Terraform in `vellum-assistant-platform`** so it exists on the platform for remote sync.
+3. **Create the flag via Terraform in `mementra-assistant-platform`** so it exists on the platform for remote sync.
 
    If the Terraform PR is not in the same change, add one short row to
    `PENDING_PLATFORM_PRS.md`: flag key, and a one-line note (open PR number,
    or "not opened"). Do not write essays in that file. Delete the row the
    moment the key exists in
-   `vellum-assistant-platform/terraform/gcp/env/prod/vellum-assistant/main.tf`.
+   `mementra-assistant-platform/terraform/gcp/env/prod/mementra-assistant/main.tf`.
    Do not list flags that are already provisioned, missing from the
    registry, or only living on an unmerged feature branch.
 
@@ -72,15 +72,15 @@ The `id` and `key` fields in `feature-flag-registry.json` **must match** and bot
 
    Assert the key is absent from all four catalogs `feature-flag-catalog.ts` exports, as the sample does. A subset can silently miss the flag's own scope-and-type pair, so an assistant-scoped string flag checked against only the two boolean catalogs and the client string one still passes once the key comes back.
 
-4. Delete the flag's row from `meta/feature-flags/PENDING_PLATFORM_PRS.md` if one remains, and sweep the other rows for cross-references naming the retired key. A replacement flag's row often cites the key it supersedes. Read the row's Status column before deleting it: a pending row can track an already-open provisioning PR in `vellum-assistant-platform` rather than unstarted work. Close that PR, or update it to drop the retired key, as part of the retirement. Deleting the row alone leaves the PR free to merge later and create a live LaunchDarkly flag with no reader and nothing left tracking its cleanup.
+4. Delete the flag's row from `meta/feature-flags/PENDING_PLATFORM_PRS.md` if one remains, and sweep the other rows for cross-references naming the retired key. A replacement flag's row often cites the key it supersedes. Read the row's Status column before deleting it: a pending row can track an already-open provisioning PR in `mementra-assistant-platform` rather than unstarted work. Close that PR, or update it to drop the retired key, as part of the retirement. Deleting the row alone leaves the PR free to merge later and create a live LaunchDarkly flag with no reader and nothing left tracking its cleanup.
 
-5. **Archive the LaunchDarkly flag in a separate follow-up PR** in `vellum-assistant-platform`. The app-code PR of steps 1 through 4 goes first, and the archival PR is opened as part of the same retirement: an app-side removal whose archival never follows leaves an orphaned live flag with nothing reading it.
+5. **Archive the LaunchDarkly flag in a separate follow-up PR** in `mementra-assistant-platform`. The app-code PR of steps 1 through 4 goes first, and the archival PR is opened as part of the same retirement: an app-side removal whose archival never follows leaves an orphaned live flag with nothing reading it.
 
    **Merge the archival PR only once every shipped reader has stopped reading the flag.** Archiving stops LaunchDarkly serving the targeted value, so any build still reading the key silently falls back to its bundled registry default. A flag whose only reader is the hosted web bundle is the simplest case: the app-code PR merging and its web deploy going live is the whole gate. Packaged desktop builds serve `clients/web/dist` from disk, and assistant code resolves remote flags itself rather than through the web bundle, so either one keeps reading the key until the release carrying the removal reaches users. Gate the archival on that rollout instead of on the web deploy.
 
    **A flag that was never provisioned is the exception.** A dark-shipped flag whose only platform record is the `PENDING_PLATFORM_PRS.md` row deleted in step 4 has no Terraform entry to archive. Retirement ends at step 4 once that row is gone and any provisioning PR it links is closed. Do not create the flag on the platform just to archive it.
 
-   Archive, never delete: removing the entry destroys the LaunchDarkly flag and its history. See the "Feature Flags (LaunchDarkly)" section of `../vellum-assistant-platform/AGENTS.md` for the Terraform mechanics.
+   Archive, never delete: removing the entry destroys the LaunchDarkly flag and its history. See the "Feature Flags (LaunchDarkly)" section of `../mementra-assistant-platform/AGENTS.md` for the Terraform mechanics.
 
 ## Creating a Feature Gate
 

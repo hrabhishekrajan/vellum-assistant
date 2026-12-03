@@ -1,5 +1,5 @@
 import { LIVE_VOICE_AUDIO_FORMAT_PARAMS } from "@/domains/chat/voice/live-voice/protocol";
-import type { WatchCaptureTarget } from "@vellumai/ipc-contract";
+import type { WatchCaptureTarget } from "@mementra/ipc-contract";
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 
 import type {
@@ -678,7 +678,7 @@ describe("a watch session on a managed assistant", () => {
     expect(mintCalls).toEqual([ASSISTANT_ID]);
     const url = new URL(socket().url);
     expect(url.protocol).toBe("wss:");
-    expect(url.host).toBe("velay.vellum.ai");
+    expect(url.host).toBe("velay.mementra.ai");
     // The `/<assistantId>` prefix is what selects the tunnel; velay strips it
     // to recover the upstream path it matches its allowlist against.
     expect(url.pathname).toBe(`/${ASSISTANT_ID}/v1/watch/stream`);

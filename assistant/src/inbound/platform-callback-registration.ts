@@ -10,7 +10,7 @@
  * connect` or the ensure-registration bootstrap).
  *
  * The platform endpoint is:
- *   POST {VELLUM_PLATFORM_URL}/v1/internal/gateway/callback-routes/register/
+ *   POST {MEMENTRA_PLATFORM_URL}/v1/internal/gateway/callback-routes/register/
  *
  * It accepts { assistant_id, callback_path, type } and returns a stable
  * callback_url that external services should use. Self-hosted assistants
@@ -57,8 +57,8 @@ export async function resolvePlatformCallbackRegistrationContext(): Promise<Plat
   const platform = getIsPlatform();
   const [storedBaseUrlRaw, storedAssistantApiKey, assistantId] =
     await Promise.all([
-      getSecureKeyAsync(credentialKey("vellum", "platform_base_url")),
-      getSecureKeyResultAsync(credentialKey("vellum", "assistant_api_key")),
+      getSecureKeyAsync(credentialKey("mementra", "platform_base_url")),
+      getSecureKeyResultAsync(credentialKey("mementra", "assistant_api_key")),
       resolvePlatformAssistantId(),
     ]);
 

@@ -8,7 +8,7 @@
  *
  * Three host paths:
  *
- *   1. **Electron** — routes through `window.vellum.notifications.show()`
+ *   1. **Electron** — routes through `window.mementra.notifications.show()`
  *      which IPC-invokes `electron.Notification` in the main process.
  *      Supports macOS action buttons (View, Approve/Reject, Open) that
  *      the Web Notification API cannot provide.
@@ -32,7 +32,7 @@ import type {
   NotificationDeliveryResult,
   NotificationIdentity,
   ShowNotificationPayload,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 
 import { notificationintentresultPost } from "@/generated/daemon/sdk.gen";
 import type { NotificationintentresultPostData } from "@/generated/daemon/types.gen";
@@ -185,7 +185,7 @@ export function isNotificationsSupported(): boolean {
     return false;
   }
   if (isElectron()) {
-    return !!window.vellum?.notifications;
+    return !!window.mementra?.notifications;
   }
   if (isNativePlatform()) {
     return true;
@@ -390,9 +390,9 @@ async function registerTapListeners(): Promise<void> {
   // Converts the richer `NotificationActionEvent` into the common
   // `NotificationTapPayload` so the same `tapHandler` is invoked
   // regardless of platform. The listener is permanent (app lifetime).
-  if (isElectron() && window.vellum?.notifications) {
+  if (isElectron() && window.mementra?.notifications) {
     try {
-      await window.vellum.notifications.onAction((event) => {
+      await window.mementra.notifications.onAction((event) => {
         dispatchNotificationTap({
           conversationId: event.conversationId,
           sourceEventName: `electron:${event.category}:${event.kind}`,
@@ -519,8 +519,8 @@ function nativeDeliveryFailure(
  *
  * Daemon-side notification emitters set `deepLinkMetadata.conversationId`
  * explicitly in `broadcaster.ts` (the only production construction site
- * for vellum-channel deep links). The web client receives notifications
- * only on the vellum channel, so `conversationId` is always present in
+ * for mementra-channel deep links). The web client receives notifications
+ * only on the mementra channel, so `conversationId` is always present in
  * `deepLinkMetadata` for any notification that reaches this code path.
  */
 export function extractConversationId(
@@ -784,11 +784,11 @@ export async function postLocalNotification(
   // `electron.Notification` (supports macOS action buttons). Permission
   // is handled by the main process — we skip the renderer permission
   // dance entirely.
-  if (electronHost && window.vellum?.notifications) {
+  if (electronHost && window.mementra?.notifications) {
     let success = true;
     let errorMessage: string | undefined;
     try {
-      const result = await window.vellum.notifications.show({
+      const result = await window.mementra.notifications.show({
         category: "notificationIntent",
         title: args.title,
         body: args.body,
@@ -1181,7 +1181,7 @@ export function postForegroundRemotePush(
   void postLocalNotification({
     // A data-only push carries no notification block, so the copy the OS
     // would have rendered lives in `data`.
-    title: text(notification.title) ?? text(data.title) ?? "Vellum",
+    title: text(notification.title) ?? text(data.title) ?? "Mementra",
     body: text(notification.body) ?? text(data.body) ?? "",
     sourceEventName,
     assistantName: text(data.sender_name),

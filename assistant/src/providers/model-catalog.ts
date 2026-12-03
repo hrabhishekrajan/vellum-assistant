@@ -54,7 +54,7 @@ export interface CatalogModel {
    * When true, the model predates adaptive thinking and rejects
    * `thinking: { type: "adaptive" }` (Anthropic 400s such calls). It only
    * supports the legacy `{ type: "enabled", budget_tokens }` form, which
-   * Vellum never sends. The daemon drops an enabled thinking config for these
+   * Mementra never sends. The daemon drops an enabled thinking config for these
    * models before dispatching to the Anthropic wire. Mutually exclusive with
    * `adaptiveThinkingOnly`.
    */
@@ -94,7 +94,7 @@ export interface CatalogModel {
   pricing?: CatalogModelPricing;
   /**
    * Upper bound for `reasoning_effort` accepted by this model's upstream API.
-   * Used by providers (e.g. Fireworks) to clamp Vellum's `xhigh`/`max` tiers
+   * Used by providers (e.g. Fireworks) to clamp Mementra's `xhigh`/`max` tiers
    * down to whatever the model documents. Omit to inherit the provider
    * default.
    */
@@ -163,10 +163,10 @@ export interface ProviderCatalogEntry {
     linkLabel: string;
   };
   /**
-   * Whether this provider supports the `platform` auth type (Vellum-managed
+   * Whether this provider supports the `platform` auth type (Mementra-managed
    * keys routed through the platform proxy). Derived from
    * `PLATFORM_PROVIDER_META` at catalog build time so the two stay in lock
-   * step. Clients use this field to hide the "Platform (managed by Vellum)"
+   * step. Clients use this field to hide the "Platform (managed by Mementra)"
    * option from the auth-type dropdown for providers like Fireworks or
    * OpenRouter where managed keys are not available.
    */
@@ -1871,7 +1871,7 @@ const RAW_PROVIDER_CATALOG: ProviderCatalogEntry[] = [
         supportsVision: true,
         supportsToolUse: true,
         // xAI's Grok 4.5 API accepts only low|medium|high reasoning effort;
-        // clamp Vellum's xhigh/max tiers down so inherited efforts don't 4xx.
+        // clamp Mementra's xhigh/max tiers down so inherited efforts don't 4xx.
         maxEffort: "high",
         pricing: {
           inputPer1mTokens: 2,
@@ -2858,14 +2858,14 @@ const RAW_PROVIDER_CATALOG: ProviderCatalogEntry[] = [
     apiKeyPlaceholder: "Your TypeSafe API key",
   },
   {
-    id: "vellum",
-    displayName: "Vellum",
+    id: "mementra",
+    displayName: "Mementra",
     subtitle:
-      "Models served on Vellum GPU nodes through the managed connection.",
+      "Models served on Mementra GPU nodes through the managed connection.",
     setupMode: "api-key",
     setupHint:
-      "Uses the assistant API key through the Vellum managed connection. These models cannot use a bring-your-own key.",
-    featureFlag: "vellum-hosted-inference",
+      "Uses the assistant API key through the Mementra managed connection. These models cannot use a bring-your-own key.",
+    featureFlag: "mementra-hosted-inference",
     models: [
       {
         id: "qwen/qwen3-8b",
@@ -2877,7 +2877,7 @@ const RAW_PROVIDER_CATALOG: ProviderCatalogEntry[] = [
         supportsVision: false,
         supportsToolUse: true,
         pricing: { inputPer1mTokens: 0.3, outputPer1mTokens: 0.3 },
-        featureFlag: "vellum-hosted-inference",
+        featureFlag: "mementra-hosted-inference",
       },
     ],
     defaultModel: "qwen/qwen3-8b",
@@ -2901,7 +2901,7 @@ export const PROVIDER_CATALOG: ProviderCatalogEntry[] =
  * imported here without a cycle.
  */
 const ROUTING_IDENTITY_PROVIDER_IDS: ReadonlySet<string> = new Set([
-  "vellum",
+  "mementra",
   "chatgpt",
 ]);
 
@@ -2917,9 +2917,9 @@ export function catalogModelSupportsText(
   if (typeof provider !== "string" || typeof modelId !== "string") {
     return true;
   }
-  // A routing identity ("vellum", "chatgpt") owns no catalog models of the
+  // A routing identity ("mementra", "chatgpt") owns no catalog models of the
   // upstream it dispatches to, so judge the model by its catalog owner: a
-  // managed Jev profile is `vellum` + `jev-latest`, and `jev-latest` opts out
+  // managed Jev profile is `mementra` + `jev-latest`, and `jev-latest` opts out
   // of text under `typesafe`.
   const catalogProvider = ROUTING_IDENTITY_PROVIDER_IDS.has(provider)
     ? (getCatalogProviderForModel(modelId) ?? provider)
@@ -2974,7 +2974,7 @@ export const PROMPT_CACHE_BREAKPOINT_MODEL_IDS: ReadonlySet<string> = new Set(
  * Per-model `reasoning_effort` ceilings for a provider, keyed by model ID and
  * derived from each model's `maxEffort`. Providers whose per-model APIs accept
  * a narrower effort range than the provider default (e.g. Fireworks, OpenRouter)
- * consult this in `resolveMaxReasoningEffort` to clamp Vellum's xhigh/max tiers
+ * consult this in `resolveMaxReasoningEffort` to clamp Mementra's xhigh/max tiers
  * down. Models without `maxEffort` are absent and inherit the provider default.
  */
 export function modelEffortCeilings(

@@ -33,11 +33,11 @@ import { captureError } from "@/lib/sentry/capture-error";
 import { useAssistantIdentityStore } from "@/stores/assistant-identity-store";
 import { extractErrorMessage } from "@/utils/api-errors";
 import { routes } from "@/utils/routes";
-import { Button } from "@vellumai/design-library/components/button";
-import { ConfirmDialog } from "@vellumai/design-library/components/confirm-dialog";
-import { Input } from "@vellumai/design-library/components/input";
-import { Notice } from "@vellumai/design-library/components/notice";
-import { toast } from "@vellumai/design-library/components/toast";
+import { Button } from "@mementra/design-library/components/button";
+import { ConfirmDialog } from "@mementra/design-library/components/confirm-dialog";
+import { Input } from "@mementra/design-library/components/input";
+import { Notice } from "@mementra/design-library/components/notice";
+import { toast } from "@mementra/design-library/components/toast";
 
 import { Trans, useTranslation } from "@/i18n";
 

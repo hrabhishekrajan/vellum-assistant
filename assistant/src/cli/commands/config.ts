@@ -40,13 +40,13 @@ const SERVICE_MODE_PATH_RE = /^services\.[^.]+\.mode$/;
  */
 const REMOVED_MODE_PATHS: Record<string, string> = {
   "services.web-search.mode":
-    "services.web-search.mode does not exist; web search is configured by provider alone. For managed search run `config set services.web-search.provider vellum`.",
+    "services.web-search.mode does not exist; web search is configured by provider alone. For managed search run `config set services.web-search.provider mementra`.",
   "services.image-generation.mode":
-    "services.image-generation.mode does not exist; image generation is configured by provider alone. For managed image generation run `config set services.image-generation.provider vellum`.",
+    "services.image-generation.mode does not exist; image generation is configured by provider alone. For managed image generation run `config set services.image-generation.provider mementra`.",
 };
 
-/** Provider paths whose "vellum" value requires a platform connection. */
-const VELLUM_PROVIDER_PATHS = new Set([
+/** Provider paths whose "mementra" value requires a platform connection. */
+const MEMENTRA_PROVIDER_PATHS = new Set([
   "services.web-search.provider",
   "services.image-generation.provider",
 ]);
@@ -96,11 +96,11 @@ export function registerConfigCommand(program: Command): void {
           }
 
           // Managed services authenticate via the platform connection:
-          // mode "managed" for mode-based services, provider "vellum" for
+          // mode "managed" for mode-based services, provider "mementra" for
           // web search.
           const requiresPlatform =
             (SERVICE_MODE_PATH_RE.test(key) && parsed === "managed") ||
-            (VELLUM_PROVIDER_PATHS.has(key) && parsed === "vellum");
+            (MEMENTRA_PROVIDER_PATHS.has(key) && parsed === "mementra");
           if (requiresPlatform) {
             const { requirePlatformConnection } =
               await import("./oauth/shared.js");

@@ -2,7 +2,7 @@ const HEADER_SIZE = 33;
 const connectionIdDecoder = new TextDecoder();
 const connectionIdPattern = /^[0-9a-f]{32}$/;
 
-export const VELAY_BINARY_WEBSOCKET_HEADER = "X-Vellum-Velay-Binary-WebSocket";
+export const VELAY_BINARY_WEBSOCKET_HEADER = "X-Mementra-Velay-Binary-WebSocket";
 
 export interface VelayBinaryWebSocketFrame {
   type: "websocket_binary";

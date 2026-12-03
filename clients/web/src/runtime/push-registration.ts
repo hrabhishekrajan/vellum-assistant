@@ -3,7 +3,7 @@
  * mobile apps.
  *
  * The daemon's `platform` notification channel POSTs background notifications
- * (reminders, activity completions, etc.) to the Vellum platform's
+ * (reminders, activity completions, etc.) to the Mementra platform's
  * `/v1/assistants/{id}/push/dispatch/` endpoint, which fans them out to every
  * native device token registered for the bound user. This module is the missing
  * client half: it asks the OS for an APNs or FCM token via
@@ -114,7 +114,7 @@ function parseRegisteredToken(raw: string): RegisteredToken | null {
  * reload (dropping `lastRegistered`) before `usePushRegistration` re-runs, and
  * `/logout` is a standalone route outside `RootLayout` — so logout could fire
  * with empty module state and skip the platform DELETE, leaving a signed-out
- * device still receiving remote pushes. The `vellum:` (user) scope is cleared
+ * device still receiving remote pushes. The `mementra:` (user) scope is cleared
  * by the logout storage sweep, and we also remove it explicitly after delete.
  *
  * The stored value is a device push-routing registration (native destination
@@ -123,7 +123,7 @@ function parseRegisteredToken(raw: string): RegisteredToken | null {
  * here (unlike session tokens, which must stay in HttpOnly cookies).
  */
 const persistedRegistration = createStorageAccessor<RegisteredToken | null>({
-  key: "vellum:push_registration",
+  key: "mementra:push_registration",
   scope: "user",
   parse: parseRegisteredToken,
   serialize: JSON.stringify,

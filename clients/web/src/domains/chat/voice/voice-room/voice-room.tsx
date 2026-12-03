@@ -136,7 +136,7 @@ import {
   PortalContainerProvider,
   Tooltip,
   cn,
-} from "@vellumai/design-library";
+} from "@mementra/design-library";
 
 import {
   endLiveVoiceSession,

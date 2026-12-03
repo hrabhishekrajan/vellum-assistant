@@ -103,12 +103,12 @@ describe("selection chain", () => {
     expect(resolved.provider_connection).toBe("anthropic-personal");
   });
 
-  test("a null defaultProvider falls back to the vellum catalog bodies", () => {
+  test("a null defaultProvider falls back to the mementra catalog bodies", () => {
     const llm = LLMSchema.parse({});
     const resolved = resolveCallSiteConfig("conversationSummarization", llm);
-    const vellumBody = CODE_DEFAULT_PROFILE_ENTRIES["cost-optimized"];
-    expect(resolved.model).toBe(vellumBody.model as string);
-    expect(resolved.provider_connection).toBe(vellumBody.provider_connection);
+    const mementraBody = CODE_DEFAULT_PROFILE_ENTRIES["cost-optimized"];
+    expect(resolved.model).toBe(mementraBody.model as string);
+    expect(resolved.provider_connection).toBe(mementraBody.provider_connection);
   });
 });
 
@@ -231,7 +231,7 @@ describe("shipped call-site tuning", () => {
       LLMSchema.parse({}),
     );
 
-    expect(resolved.provider).toBe("vellum");
+    expect(resolved.provider).toBe("mementra");
     expect(resolved.provider_connection).toBeUndefined();
     expect(resolved.model).toBe("jev-latest");
   });
@@ -434,7 +434,7 @@ describe("composition", () => {
     expect(resolved.provider_connection).toBeUndefined();
   });
 
-  test("a provider-pinning tweak over the vellum default keeps the managed routing", () => {
+  test("a provider-pinning tweak over the mementra default keeps the managed routing", () => {
     const llm = LLMSchema.parse({
       callSites: {
         conversationSummarization: {
@@ -442,27 +442,27 @@ describe("composition", () => {
           model: "claude-opus-4-6",
         },
       },
-      defaultProvider: { provider: "vellum" },
+      defaultProvider: { provider: "mementra" },
     });
     const resolved = resolveCallSiteConfig("conversationSummarization", llm);
     // The tweak wins the fields it sets; the identity winner contributes its
     // routing through the provider-agnostic managed connection.
     expect(resolved.provider).toBe("anthropic");
     expect(resolved.model).toBe("claude-opus-4-6");
-    expect(resolved.provider_connection).toBe("vellum");
+    expect(resolved.provider_connection).toBe("mementra");
   });
 
-  test("a model-only tweak on the vellum default keeps the identity provider", () => {
+  test("a model-only tweak on the mementra default keeps the identity provider", () => {
     const llm = LLMSchema.parse({
       callSites: {
         conversationSummarization: { model: "claude-haiku-4-5-20251001" },
       },
-      defaultProvider: { provider: "vellum" },
+      defaultProvider: { provider: "mementra" },
     });
     const resolved = resolveCallSiteConfig("conversationSummarization", llm);
-    // provider "vellum" + the tweaked model is the complete dispatch shape:
+    // provider "mementra" + the tweaked model is the complete dispatch shape:
     // the upstream derives from the model, no connection stamp needed.
-    expect(resolved.provider).toBe("vellum");
+    expect(resolved.provider).toBe("mementra");
     expect(resolved.provider_connection).toBeUndefined();
   });
 
@@ -548,7 +548,7 @@ describe("resolveDefaultProfileKey", () => {
 });
 
 describe("explicit default-profile references resolve through the default provider", () => {
-  // Regressed failure mode: the vellum column's model ids dispatched to
+  // Regressed failure mode: the mementra column's model ids dispatched to
   // BYOK connections.
   const managedStubs = {
     balanced: { source: "managed" as const },
@@ -584,17 +584,17 @@ describe("explicit default-profile references resolve through the default provid
     );
   });
 
-  test("a vellum default provider keeps the vellum bodies", () => {
+  test("a mementra default provider keeps the mementra bodies", () => {
     const llm = LLMSchema.parse({
       profiles: managedStubs,
-      defaultProvider: { provider: "vellum" },
+      defaultProvider: { provider: "mementra" },
     });
     const pinned = resolveCallSiteConfig("mainAgent", llm, {
       overrideProfile: "cost-optimized",
     });
-    const vellumBody = CODE_DEFAULT_PROFILE_ENTRIES["cost-optimized"];
-    expect(pinned.model).toBe(vellumBody.model as string);
-    expect(pinned.provider_connection).toBe(vellumBody.provider_connection);
+    const mementraBody = CODE_DEFAULT_PROFILE_ENTRIES["cost-optimized"];
+    expect(pinned.model).toBe(mementraBody.model as string);
+    expect(pinned.provider_connection).toBe(mementraBody.provider_connection);
   });
 
   test("a mix arm naming a default key expands through the default provider", () => {

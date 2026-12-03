@@ -41,9 +41,9 @@ import {
   ContextMenu,
   Menu,
   actionMenuDestructiveClasses,
-} from "@vellumai/design-library";
-import { Button } from "@vellumai/design-library/components/button";
-import { cn } from "@vellumai/design-library/utils/cn";
+} from "@mementra/design-library";
+import { Button } from "@mementra/design-library/components/button";
+import { cn } from "@mementra/design-library/utils/cn";
 
 /**
  * Hover-revealed "more" menu for a conversation row. Renders an ellipsis

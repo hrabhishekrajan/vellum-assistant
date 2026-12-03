@@ -378,7 +378,7 @@ function withCesEnv(url: string, token: string, run: () => Promise<void>) {
 }
 
 describe("readCredentialResult", () => {
-  const account = credentialKey("vellum", "platform_user_id");
+  const account = credentialKey("mementra", "platform_user_id");
 
   test("CES 5xx does not fall through to keys.enc", async () => {
     writeEncryptedStore({ [account]: "stale-keys-enc-value" });
@@ -518,7 +518,7 @@ describe("ALL_CREDENTIAL_SPECS registration", () => {
     expect(services).toContain("whatsapp");
     expect(services).toContain("slack_channel");
     expect(services).toContain("discord_channel");
-    expect(services).toContain("vellum");
+    expect(services).toContain("mementra");
   });
 
   test("the discord spec requires exactly the token the wiring reads", () => {

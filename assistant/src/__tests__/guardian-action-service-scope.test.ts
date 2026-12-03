@@ -3,12 +3,12 @@
  * (`processGuardianDecision` step 2).
  *
  * A guardian request projects an actionable card into every conversation a
- * delivery was paired with: the vellum card's pinned conversation AND each
+ * delivery was paired with: the mementra card's pinned conversation AND each
  * channel card's paired conversation (the decision engine injects the same
  * seed blocks into every channel's copy). Taps from any of those
  * conversations are legitimate; taps from unrelated conversations are not.
  * The scope check must therefore accept any recorded delivery destination
- * conversation regardless of the delivery's channel: narrowing to vellum
+ * conversation regardless of the delivery's channel: narrowing to mementra
  * rows silently no-opped every tap on a channel card's in-app projection
  * (LUM-3489's "one request, two independent tasks" confusion).
  */
@@ -51,7 +51,7 @@ function seedRequestWithProjections() {
   });
   bridgeState.seedDelivery({
     requestId: req.id,
-    destinationChannel: "vellum",
+    destinationChannel: "mementra",
     destinationConversationId: "conv-thread",
   });
   bridgeState.seedDelivery({
@@ -69,7 +69,7 @@ async function decideFrom(requestId: string, conversationId: string) {
     requestId,
     action: "approve_once",
     conversationId,
-    channel: "vellum",
+    channel: "mementra",
     actorContext: {
       actorPrincipalId: PRINCIPAL_ID,
       guardianPrincipalId: PRINCIPAL_ID,

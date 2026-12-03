@@ -1,23 +1,23 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { Button } from "@vellumai/design-library/components/button";
-import { Input } from "@vellumai/design-library/components/input";
-import { Radio, RadioGroup } from "@vellumai/design-library/components/radio";
-import { ScrollShadow } from "@vellumai/design-library/components/scroll-shadow";
+import { Button } from "@mementra/design-library/components/button";
+import { Input } from "@mementra/design-library/components/input";
+import { Radio, RadioGroup } from "@mementra/design-library/components/radio";
+import { ScrollShadow } from "@mementra/design-library/components/scroll-shadow";
 import {
   SearchableSelect,
   SEARCHABLE_SELECT_MENU_MIN_REACH,
   SEARCHABLE_SELECT_MENU_REACH,
   type SearchableSelectOption,
-} from "@vellumai/design-library/components/searchable-select";
-import { Tag } from "@vellumai/design-library/components/tag";
-import { Typography } from "@vellumai/design-library/components/typography";
+} from "@mementra/design-library/components/searchable-select";
+import { Tag } from "@mementra/design-library/components/tag";
+import { Typography } from "@mementra/design-library/components/typography";
 
 import { PROVIDER_DISPLAY_NAMES } from "@/assistant/llm-model-catalog";
 import { ChatgptOAuthSection } from "@/domains/settings/ai/chatgpt-oauth-section";
 import {
   CHATGPT_CONNECTION_PROVIDER,
-  VELLUM_CONNECTION_PROVIDER,
+  MEMENTRA_CONNECTION_PROVIDER,
 } from "@/domains/settings/ai/constants";
 import {
   collapseSectionRows,
@@ -130,7 +130,7 @@ export function ProfileCreateModelFirst({
   const { t } = useTranslation("settings");
   const activeAssistantIsSelfHosted = useActiveAssistantIsSelfHosted();
   const hostedInference =
-    useAssistantFeatureFlagStore.use.vellumHostedInference();
+    useAssistantFeatureFlagStore.use.mementraHostedInference();
   const defaultEntryMetaLabel = t("aiProviderPicker.defaultEntryMeta");
 
   const resolverInput = useMemo<ModelFirstInput>(
@@ -709,7 +709,7 @@ function ProviderStep({
 
 /**
  * The row's annotation as this flow says it. The shared picker encoding calls
- * the Vellum route "Managed", which is what the provider-first picker and the
+ * the Mementra route "Managed", which is what the provider-first picker and the
  * Providers section keep saying; a person choosing a model first is being
  * pointed at a route rather than told how it is run, so here the same row
  * reads "Recommended". Every other annotation passes through untouched.
@@ -718,7 +718,7 @@ function candidateMeta(
   candidate: ProviderCandidate,
   t: TFunction<"settings">,
 ): string | undefined {
-  if (candidate.meta && candidate.provider === VELLUM_CONNECTION_PROVIDER) {
+  if (candidate.meta && candidate.provider === MEMENTRA_CONNECTION_PROVIDER) {
     return t("profileCreateModelFirst.recommendedMeta");
   }
   return candidate.meta;

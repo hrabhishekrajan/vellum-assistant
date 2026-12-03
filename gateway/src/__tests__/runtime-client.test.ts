@@ -333,7 +333,7 @@ describe("resolvePublicHttpBaseUrl", () => {
 
   test("prefers the config publicBaseUrl and strips its trailing slash", async () => {
     const result = await resolvePublicHttpBaseUrl(
-      makeConfig({ velayBaseUrl: "https://velay-dev.vellum.ai" }),
+      makeConfig({ velayBaseUrl: "https://velay-dev.mementra.ai" }),
       fakeConfigFile("https://assistant.example.com/"),
       getId("assistant-123"),
     );
@@ -343,7 +343,7 @@ describe("resolvePublicHttpBaseUrl", () => {
   test("does not read the platform assistant id when the config URL resolves", async () => {
     const platformIdGetter = getId("assistant-123");
     await resolvePublicHttpBaseUrl(
-      makeConfig({ velayBaseUrl: "https://velay-dev.vellum.ai" }),
+      makeConfig({ velayBaseUrl: "https://velay-dev.mementra.ai" }),
       fakeConfigFile("https://assistant.example.com"),
       platformIdGetter,
     );
@@ -353,20 +353,20 @@ describe("resolvePublicHttpBaseUrl", () => {
 
   test("falls back to velayBaseUrl + platform assistant id when config is empty", async () => {
     const result = await resolvePublicHttpBaseUrl(
-      makeConfig({ velayBaseUrl: "https://velay-dev.vellum.ai" }),
+      makeConfig({ velayBaseUrl: "https://velay-dev.mementra.ai" }),
       fakeConfigFile(undefined),
       getId("assistant-123"),
     );
-    expect(result).toBe("https://velay-dev.vellum.ai/assistant-123");
+    expect(result).toBe("https://velay-dev.mementra.ai/assistant-123");
   });
 
   test("strips a trailing slash on velayBaseUrl before joining the assistant id", async () => {
     const result = await resolvePublicHttpBaseUrl(
-      makeConfig({ velayBaseUrl: "https://velay-dev.vellum.ai/" }),
+      makeConfig({ velayBaseUrl: "https://velay-dev.mementra.ai/" }),
       fakeConfigFile(undefined),
       getId("assistant-123"),
     );
-    expect(result).toBe("https://velay-dev.vellum.ai/assistant-123");
+    expect(result).toBe("https://velay-dev.mementra.ai/assistant-123");
   });
 
   test("returns undefined when neither the config URL nor the velay fallback resolve", async () => {
@@ -376,7 +376,7 @@ describe("resolvePublicHttpBaseUrl", () => {
     // velayBaseUrl present but no platform assistant id → no fallback.
     expect(
       await resolvePublicHttpBaseUrl(
-        makeConfig({ velayBaseUrl: "https://velay-dev.vellum.ai" }),
+        makeConfig({ velayBaseUrl: "https://velay-dev.mementra.ai" }),
         fakeConfigFile(undefined),
         getId(undefined),
       ),

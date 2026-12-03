@@ -128,17 +128,17 @@ function resetState(): void {
   db.run("DELETE FROM contact_channels");
   db.run("DELETE FROM contacts");
   gatewayGuardians = [];
-  // Seed the vellum guardian binding (gateway does this at startup in
+  // Seed the mementra guardian binding (gateway does this at startup in
   // production). The gateway list is the source of truth for guardian
   // resolution; the DB write mirrors it for any local INFO reads.
   seedGatewayGuardian({
-    channelType: "vellum",
+    channelType: "mementra",
     address: "guardian-principal",
     principalId: "guardian-principal",
     displayName: "guardian-principal",
   });
   createGuardianBinding({
-    channel: "vellum",
+    channel: "mementra",
     guardianExternalUserId: "guardian-principal",
     guardianDeliveryChatId: "local",
     guardianPrincipalId: "guardian-principal",

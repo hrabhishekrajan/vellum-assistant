@@ -7,7 +7,7 @@
  * the email against the API response. For BYO providers without one
  * (Resend), it validates that the stored API key is functional (proving
  * account ownership) and trusts the provided email. For platform-managed
- * email (type "vellum"), the route's edge-scoped auth is sufficient.
+ * email (type "mementra"), the route's edge-scoped auth is sufficient.
  *
  * On success, creates a guardian email channel binding directly in both
  * the assistant and gateway databases (dual-write).
@@ -25,7 +25,7 @@ import { credentialKey } from "../../credential-key.js";
 import { getLogger } from "../../logger.js";
 import { validateMailgunEmail } from "./mailgun-identity.js";
 import { validateResendEmail } from "./resend-identity.js";
-import { validateVellumEmail } from "./vellum-identity.js";
+import { validateMementraEmail } from "./mementra-identity.js";
 
 const log = getLogger("inbound-register");
 
@@ -57,10 +57,10 @@ type EmailValidator = (
 const providerValidators: Record<string, EmailValidator> = {
   resend: validateResendEmail,
   mailgun: validateMailgunEmail,
-  vellum: validateVellumEmail,
+  mementra: validateMementraEmail,
 };
 
-const selfAuthenticatedProviders = new Set(["vellum"]);
+const selfAuthenticatedProviders = new Set(["mementra"]);
 
 // ---------------------------------------------------------------------------
 // Guardian lookup

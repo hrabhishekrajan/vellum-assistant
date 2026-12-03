@@ -1,8 +1,8 @@
 import { SlidersHorizontal } from "lucide-react";
 
 import { useTranslation } from "@/i18n";
-import { Button } from "@vellumai/design-library/components/button";
-import { Tag } from "@vellumai/design-library/components/tag";
+import { Button } from "@mementra/design-library/components/button";
+import { Tag } from "@mementra/design-library/components/tag";
 
 export interface CustomPlanRowProps {
   className?: string;

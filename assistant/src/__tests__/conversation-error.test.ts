@@ -24,7 +24,7 @@ import {
   ConfigError,
   ProviderError,
   ProviderNotConfiguredError,
-  VellumError,
+  MementraError,
 } from "../util/errors.js";
 
 describe("isUserCancellation", () => {
@@ -136,7 +136,7 @@ describe("classifyConversationError", () => {
 
       expect(result.code).toBe("MANAGED_USAGE_LIMIT");
       expect(result.retryable).toBe(true);
-      expect(result.userMessage).toContain("Vellum managed inference");
+      expect(result.userMessage).toContain("Mementra managed inference");
       expect(result.userMessage).toContain("not an AI provider outage");
       expect(result.errorCategory).toBe("managed_usage_limit");
     });
@@ -152,7 +152,7 @@ describe("classifyConversationError", () => {
       const result = classifyConversationError(err, baseCtx);
 
       expect(result.code).toBe("MANAGED_USAGE_LIMIT");
-      expect(result.userMessage).toContain("Vellum managed inference");
+      expect(result.userMessage).toContain("Mementra managed inference");
       expect(result.errorCategory).toBe("managed_usage_limit");
     });
 
@@ -207,7 +207,7 @@ describe("classifyConversationError", () => {
 
       const result = classifyConversationError(err, {
         ...baseCtx,
-        connectionName: "vellum",
+        connectionName: "mementra",
         profileName: "managed",
         isManagedRoute: true,
       });
@@ -237,7 +237,7 @@ describe("classifyConversationError", () => {
       });
 
       expect(result.code).toBe("MANAGED_USAGE_LIMIT");
-      expect(result.userMessage).toContain("Vellum managed inference");
+      expect(result.userMessage).toContain("Mementra managed inference");
       expect(result.errorCategory).toBe("managed_usage_limit");
     });
 
@@ -267,7 +267,7 @@ describe("classifyConversationError", () => {
       expect(result.profileName).toBe("direct");
     });
 
-    it("still recognizes a rewrapped Vellum quota body", () => {
+    it("still recognizes a rewrapped Mementra quota body", () => {
       const result = classifyConversationError(
         new Error('429 {"code":"daily_quota_exceeded"}'),
         baseCtx,
@@ -866,7 +866,7 @@ describe("classifyConversationError", () => {
 
       expect(result.code).toBe("MANAGED_KEY_INVALID");
       expect(result.userMessage).toBe(
-        "Vellum's managed inference credential was rejected. This isn't a personal provider API key — Vellum provisions this one, so there's nothing to update in Settings.",
+        "Mementra's managed inference credential was rejected. This isn't a personal provider API key — Mementra provisions this one, so there's nothing to update in Settings.",
       );
       expect(result.retryable).toBe(false);
       expect(result.errorCategory).toBe("managed_key_invalid");
@@ -879,14 +879,14 @@ describe("classifyConversationError", () => {
         "anthropic",
         400,
       );
-      err.attachRouteAttribution({ credentialSource: "vellum-managed" });
+      err.attachRouteAttribution({ credentialSource: "mementra-managed" });
 
       const result = classifyConversationError(err, baseCtx);
 
       expect(result.code).toBe("MANAGED_KEY_INVALID");
       expect(result.errorCategory).toBe("managed_key_invalid");
       expect(result.userMessage).toBe(
-        "Vellum's managed inference credential was rejected. This isn't a personal provider API key — Vellum provisions this one, so there's nothing to update in Settings.",
+        "Mementra's managed inference credential was rejected. This isn't a personal provider API key — Mementra provisions this one, so there's nothing to update in Settings.",
       );
     });
 
@@ -947,15 +947,15 @@ describe("classifyConversationError", () => {
       providerRoutingSources.anthropic = "user-key";
       const err = new ProviderError("Unauthorized", "anthropic", 401);
       err.attachRouteAttribution({
-        credentialSource: "vellum-managed",
-        connectionName: "vellum",
+        credentialSource: "mementra-managed",
+        connectionName: "mementra",
       });
 
       const result = classifyConversationError(err, baseCtx);
 
       expect(result.code).toBe("MANAGED_KEY_INVALID");
       expect(result.userMessage).toBe(
-        "Vellum's managed inference credential was rejected. This isn't a personal provider API key — Vellum provisions this one, so there's nothing to update in Settings.",
+        "Mementra's managed inference credential was rejected. This isn't a personal provider API key — Mementra provisions this one, so there's nothing to update in Settings.",
       );
     });
 
@@ -1734,9 +1734,9 @@ describe("ConnectionResolutionError classification", () => {
     expect(result.userMessage).toContain("Restart the assistant");
   });
 
-  it("classifies adapter_unavailable for a Vellum-hosted GPU model", () => {
+  it("classifies adapter_unavailable for a Mementra-hosted GPU model", () => {
     const err = new ConnectionResolutionError(
-      "vellum",
+      "mementra",
       "adapter_unavailable",
       "no adapter",
       { model: "qwen/qwen3-8b", profileName: "steer" },
@@ -1744,7 +1744,7 @@ describe("ConnectionResolutionError classification", () => {
     const result = classifyConversationError(err, errCtx);
     expect(result.code).toBe("PROVIDER_NOT_CONFIGURED");
     expect(result.userMessage).toContain("qwen/qwen3-8b");
-    expect(result.userMessage).toContain("Vellum GPU route");
+    expect(result.userMessage).toContain("Mementra GPU route");
     expect(result.userMessage).toContain('profile "steer"');
     expect(result.userMessage).toContain(
       "was not sent through another provider",
@@ -1767,7 +1767,7 @@ describe("ConnectionResolutionError classification", () => {
 
   it("classifies platform_unauthenticated with a log-in fix on a non-platform install", () => {
     const err = new ConnectionResolutionError(
-      "vellum",
+      "mementra",
       "platform_unauthenticated",
       "not logged in",
     );
@@ -1778,7 +1778,7 @@ describe("ConnectionResolutionError classification", () => {
 
   it("classifies platform_unauthenticated as a re-provision hint on a platform-managed assistant", () => {
     const err = new ConnectionResolutionError(
-      "vellum",
+      "mementra",
       "platform_unauthenticated",
       "unavailable",
     );
@@ -1792,9 +1792,9 @@ describe("ConnectionResolutionError classification", () => {
     }
   });
 
-  it("is a structured VellumError (ConfigError) for logging/monitoring", () => {
+  it("is a structured MementraError (ConfigError) for logging/monitoring", () => {
     const err = new ConnectionResolutionError("x", "not_found", "m");
-    expect(err).toBeInstanceOf(VellumError);
+    expect(err).toBeInstanceOf(MementraError);
     expect(err).toBeInstanceOf(ConfigError);
     expect(err.name).toBe("ConnectionResolutionError");
   });

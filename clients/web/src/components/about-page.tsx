@@ -8,8 +8,8 @@ import {
 import { isElectron } from "@/runtime/is-electron";
 import { useDesktopAppPlatform } from "@/runtime/desktop-app-platform";
 import { useTranslation } from "@/i18n";
-import { cn } from "@vellumai/design-library/utils/cn";
-import { textLinkVariants } from "@vellumai/design-library/components/text-link";
+import { cn } from "@mementra/design-library/utils/cn";
+import { textLinkVariants } from "@mementra/design-library/components/text-link";
 
 /**
  * Branded About page rendered inside the Electron About BrowserWindow
@@ -18,7 +18,7 @@ import { textLinkVariants } from "@vellumai/design-library/components/text-link"
  * the layout assumes that frame and centers content vertically.
  *
  * Version + commit SHA + copyright come from the Electron host via the
- * `window.vellum.app.versionInfo()` bridge. Off-Electron (e.g. someone
+ * `window.mementra.app.versionInfo()` bridge. Off-Electron (e.g. someone
  * navigates to /assistant/about on the web build), the host wrapper
  * returns `null` and the page renders a generic web fallback rather
  * than crashing.
@@ -83,9 +83,9 @@ export function AboutPage() {
 }
 
 const FALLBACK: AppVersionInfo = {
-  appName: "Vellum",
+  appName: "Mementra",
   version: "—",
   commitSha: "—",
-  copyright: `© ${new Date().getFullYear()} Vellum`,
-  website: "https://vellum.ai",
+  copyright: `© ${new Date().getFullYear()} Mementra`,
+  website: "https://mementra.ai",
 };

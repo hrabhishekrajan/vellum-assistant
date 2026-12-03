@@ -9,14 +9,14 @@ import {
   waitForDaemonReady,
 } from "./http-client.js";
 
-const VELLUM_COMMAND_PATTERN =
-  /vellum-daemon|vellum-cli|vellum-gateway|credential-executor|@vellumai|[\\/]\.?vellum[\\/]|[\\/]daemon[\\/]main|[\\/]\.vellum[\\/].*qdrant[\\/]bin[\\/]qdrant/;
+const MEMENTRA_COMMAND_PATTERN =
+  /mementra-daemon|mementra-cli|mementra-gateway|credential-executor|@mementra|[\\/]\.?mementra[\\/]|[\\/]daemon[\\/]main|[\\/]\.mementra[\\/].*qdrant[\\/]bin[\\/]qdrant/;
 
-export const isVellumCommandLine = (command: string): boolean =>
-  VELLUM_COMMAND_PATTERN.test(command);
+export const isMementraCommandLine = (command: string): boolean =>
+  MEMENTRA_COMMAND_PATTERN.test(command);
 
 /**
- * Verify that a PID belongs to a vellum-related process by inspecting its
+ * Verify that a PID belongs to a mementra-related process by inspecting its
  * command line via `ps`. Prevents killing unrelated processes when a PID file
  * is stale and the OS has reused the PID.
  */
@@ -94,21 +94,21 @@ export function readProcessCommandLine(
   }).trim();
 }
 
-export function isVellumWindowsProcess(
+export function isMementraWindowsProcess(
   imageName: string,
   commandLine = "",
 ): boolean {
   if (/^qdrant\.exe$/i.test(imageName)) {
-    return isVellumCommandLine(commandLine);
+    return isMementraCommandLine(commandLine);
   }
   if (
-    /^(?:vellum|vellum-cli|vellum-daemon|vellum-gateway|credential-executor)\.exe$/i.test(
+    /^(?:mementra|mementra-cli|mementra-daemon|mementra-gateway|credential-executor)\.exe$/i.test(
       imageName,
     )
   ) {
     return true;
   }
-  return /^bun\.exe$/i.test(imageName) && isVellumCommandLine(commandLine);
+  return /^bun\.exe$/i.test(imageName) && isMementraCommandLine(commandLine);
 }
 
 /**
@@ -126,7 +126,7 @@ export function readPosixCommandLine(pid: number): string | null {
   }
 }
 
-export function isVellumProcess(
+export function isMementraProcess(
   pid: number,
   hostPlatform: NodeJS.Platform = platform(),
 ): boolean {
@@ -136,10 +136,10 @@ export function isVellumProcess(
       const commandLine = /^(?:bun|qdrant)\.exe$/i.test(imageName)
         ? readProcessCommandLine(pid, hostPlatform)
         : "";
-      return isVellumWindowsProcess(imageName, commandLine);
+      return isMementraWindowsProcess(imageName, commandLine);
     }
     const output = readProcessCommandLine(pid, hostPlatform);
-    return isVellumCommandLine(output);
+    return isMementraCommandLine(output);
   } catch {
     return false;
   }
@@ -223,7 +223,7 @@ export type ProcessState =
  * matches the spawner's own `waitForDaemonReady` timeout so a concurrent
  * caller never kills a process the spawner is still waiting on) for it to
  * start answering health checks. If it remains unresponsive, verifies it
- * belongs to Vellum before killing it, then cleans up the PID file.
+ * belongs to Mementra before killing it, then cleans up the PID file.
  *
  * When callers pass the `"readyz"` readiness endpoint, this also CLASSIFIES
  * DB migration readiness with a single `/readyz` probe (read from the body —
@@ -254,8 +254,8 @@ export async function resolveProcessState(
       "healthz",
     );
     if (!becameHealthy) {
-      // Genuinely hung — kill if it belongs to Vellum, otherwise just clean up.
-      if (isVellumProcess(result.pid)) {
+      // Genuinely hung — kill if it belongs to Mementra, otherwise just clean up.
+      if (isMementraProcess(result.pid)) {
         console.log(
           `${label} process alive (pid ${result.pid}) but not responding — killing and restarting...`,
         );
@@ -265,7 +265,7 @@ export async function resolveProcessState(
         }
       } else {
         console.log(
-          `Stale PID file (pid ${result.pid} is not a Vellum process) — cleaning up...`,
+          `Stale PID file (pid ${result.pid} is not a Mementra process) — cleaning up...`,
         );
       }
       removeFiles(pidFile);
@@ -300,11 +300,11 @@ export async function resolveProcessState(
 /**
  * SIGKILL ceiling for stopping the assistant daemon.
  *
- * Defined in `@vellumai/local-mode` because the host wrappers that spawn these
+ * Defined in `@mementra/local-mode` because the host wrappers that spawn these
  * commands derive their own timeouts from it: a wrapper that expires first
  * kills the CLI before this ceiling is ever reached.
  */
-export { DAEMON_STOP_TIMEOUT_MS } from "@vellumai/local-mode";
+export { DAEMON_STOP_TIMEOUT_MS } from "@mementra/local-mode";
 
 /**
  * Stop a process by PID: SIGTERM, wait up to `timeoutMs`, then SIGKILL if still alive.
@@ -441,7 +441,7 @@ export async function stopProcessByPidFile(
     label: string,
     timeoutMs?: number,
   ) => Promise<boolean> = stopProcess,
-  ownsProcess: (pid: number) => boolean = isVellumProcess,
+  ownsProcess: (pid: number) => boolean = isMementraProcess,
 ): Promise<boolean> {
   const { alive, pid } = isProcessAlive(pidFile);
 
@@ -450,12 +450,12 @@ export async function stopProcessByPidFile(
     return false;
   }
 
-  // Verify the PID actually belongs to a vellum process before killing.
+  // Verify the PID actually belongs to a mementra process before killing.
   // If the PID file is stale and the OS reused the PID, skip the kill
   // and clean up the stale files instead.
   if (!ownsProcess(pid)) {
     console.log(
-      `PID ${pid} is not a vellum process — cleaning up stale ${label} PID file.`,
+      `PID ${pid} is not a mementra process — cleaning up stale ${label} PID file.`,
     );
     removeFiles(pidFile, extraCleanupFiles);
     return false;
@@ -469,8 +469,8 @@ export async function stopProcessByPidFile(
 }
 
 /**
- * Find and stop any vellum daemon processes that may not be tracked by a PID
- * file. Scans `ps` output for the `vellum-daemon` binary name.
+ * Find and stop any mementra daemon processes that may not be tracked by a PID
+ * file. Scans `ps` output for the `mementra-daemon` binary name.
  *
  * Returns true if at least one process was stopped.
  */
@@ -486,9 +486,9 @@ export async function stopOrphanedDaemonProcesses(
             ({ imageName, pid }) =>
               pid !== process.pid &&
               !excludePids.has(String(pid)) &&
-              (/^vellum-daemon\.exe$/i.test(imageName) ||
+              (/^mementra-daemon\.exe$/i.test(imageName) ||
                 (/^bun\.exe$/i.test(imageName) &&
-                  /vellum-daemon|[\\/]assistant[\\/]src[\\/](?:index|daemon[\\/]main)\.ts/i.test(
+                  /mementra-daemon|[\\/]assistant[\\/]src[\\/](?:index|daemon[\\/]main)\.ts/i.test(
                     readProcessCommandLine(pid, hostPlatform),
                   ))),
           )
@@ -525,7 +525,7 @@ export async function stopOrphanedDaemonProcesses(
     }
     const cmd = trimmed.slice(spaceIdx + 1);
 
-    if (cmd.includes("vellum-daemon")) {
+    if (cmd.includes("mementra-daemon")) {
       const result = await stopProcess(pid, "orphaned daemon");
       if (result) stopped = true;
     }

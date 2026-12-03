@@ -32,7 +32,7 @@ mock.module("@/domains/chat/voice/live-voice/connection", () => ({
       conversationId?: string;
     }) => {
       const { token } = await mintResult;
-      const url = new URL(`wss://velay.vellum.ai/${assistantId}/v1/live-voice`);
+      const url = new URL(`wss://velay.mementra.ai/${assistantId}/v1/live-voice`);
       url.searchParams.set("token", token);
       if (conversationId) {
         url.searchParams.set("conversationId", conversationId);
@@ -178,7 +178,7 @@ describe("connect", () => {
     });
     const url = new URL(ws.url);
     expect(url.protocol).toBe("wss:");
-    expect(url.host).toBe("velay.vellum.ai");
+    expect(url.host).toBe("velay.mementra.ai");
     expect(url.pathname).toBe("/assistant-1/v1/live-voice");
     expect(url.searchParams.get("token")).toBe("tok-abc");
     expect(url.searchParams.get("conversationId")).toBe("conv-xyz");

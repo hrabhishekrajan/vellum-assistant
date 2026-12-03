@@ -7,7 +7,7 @@ import {
 } from "electron";
 import { z } from "zod";
 
-import type { TextInsertionResult } from "@vellumai/ipc-contract";
+import type { TextInsertionResult } from "@mementra/ipc-contract";
 
 import { runAppleScript } from "./appleScriptExecutor";
 import {
@@ -243,7 +243,7 @@ export const typeIntoFrontAppWithDeps = async (
   deps: TextInsertionDeps,
 ): Promise<TextInsertionResult> => {
   if (deps.getFocusedWindow() !== null) {
-    return { status: "vellum-focused" };
+    return { status: "mementra-focused" };
   }
 
   // **Asked before the clipboard is touched.** A paste sent where nothing
@@ -258,14 +258,14 @@ export const typeIntoFrontAppWithDeps = async (
   }
 
   // **The application is not hidden to hand focus over.** Nothing here has it:
-  // the guard above returns when a Vellum window is focused, and the companion
+  // the guard above returns when a Mementra window is focused, and the companion
   // is a non-activating panel, so whatever the user was working in is still
   // frontmost and the keystroke reaches it.
   //
   // Hiding is also unusable on this path even where it would help, because it
   // is all or nothing: the companion goes off the screen with everything else,
   // and a window ordered back un-hides the whole application rather than
-  // itself, which pulls Vellum in front of the thing the words just went into.
+  // itself, which pulls Mementra in front of the thing the words just went into.
   const previousClipboard = deps.readClipboardSnapshot();
   deps.writeClipboardText(text);
 
@@ -284,7 +284,7 @@ export const typeIntoFrontApp = (text: string): Promise<TextInsertionResult> =>
 
 /**
  * Undo the last edit in the application in front, the way its Edit menu
- * would. The same keystroke path a paste takes, and the same guard: a Vellum
+ * would. The same keystroke path a paste takes, and the same guard: a Mementra
  * window in front means there is no other application to undo in.
  *
  * A paste is one undo step in every editor worth the name, which is what
@@ -298,7 +298,7 @@ export const undoInFrontAppWithDeps = async (
   >,
 ): Promise<TextInsertionResult> => {
   if (deps.getFocusedWindow() !== null) {
-    return { status: "vellum-focused" };
+    return { status: "mementra-focused" };
   }
   return sendShortcut(deps, "z", UNDO_SHORTCUT_SCRIPT, "undo");
 };
@@ -310,11 +310,11 @@ export const openAutomationSettings = (): Promise<void> =>
   shell.openExternal(AUTOMATION_SETTINGS_URL);
 
 export const installTextInsertionIpc = (): void => {
-  handle("vellum:text:insertIntoFrontApp", z.tuple([z.string()]), ([text]) =>
+  handle("mementra:text:insertIntoFrontApp", z.tuple([z.string()]), ([text]) =>
     typeIntoFrontApp(text),
   );
-  handle("vellum:text:openAutomationSettings", z.tuple([]), () =>
+  handle("mementra:text:openAutomationSettings", z.tuple([]), () =>
     openAutomationSettings(),
   );
-  handle("vellum:text:undoInFrontApp", z.tuple([]), () => undoInFrontApp());
+  handle("mementra:text:undoInFrontApp", z.tuple([]), () => undoInFrontApp());
 };

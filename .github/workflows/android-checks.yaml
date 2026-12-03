@@ -40,12 +40,12 @@ jobs:
 
       - name: Install web dependencies
         working-directory: clients/web
-        run: bun install --frozen-lockfile --filter=@vellumai/web
+        run: bun install --frozen-lockfile --filter=@mementra/web
 
       - name: Sync Android project
         working-directory: clients/web
         env:
-          VELLUM_ENVIRONMENT: ${{ matrix.environment }}
+          MEMENTRA_ENVIRONMENT: ${{ matrix.environment }}
         run: bun run android:sync
 
       - name: Run JVM tests

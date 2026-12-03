@@ -51,7 +51,7 @@ describe("resolveImageGenCredentials", () => {
       });
     });
 
-    test("returns errorHint mentioning 'log in to Vellum' when platform URL is missing", async () => {
+    test("returns errorHint mentioning 'log in to Mementra' when platform URL is missing", async () => {
       mockPlatformBaseUrl = "";
       mockAssistantApiKey = "sk-assistant-key";
 
@@ -62,7 +62,7 @@ describe("resolveImageGenCredentials", () => {
 
       expect(result.credentials).toBeUndefined();
       expect(result.errorHint).toBeDefined();
-      expect(result.errorHint).toContain("log in to Vellum");
+      expect(result.errorHint).toContain("log in to Mementra");
     });
 
     test("returns errorHint when assistant API key is empty (TOCTOU-safe)", async () => {
@@ -76,7 +76,7 @@ describe("resolveImageGenCredentials", () => {
 
       expect(result.credentials).toBeUndefined();
       expect(result.errorHint).toBeDefined();
-      expect(result.errorHint).toContain("log in to Vellum");
+      expect(result.errorHint).toContain("log in to Mementra");
     });
   });
 
@@ -168,25 +168,25 @@ describe("resolveImageGenCredentials", () => {
 });
 
 describe("resolveImageGenRouting", () => {
-  test("provider vellum is managed with a gemini backend for gemini models", () => {
+  test("provider mementra is managed with a gemini backend for gemini models", () => {
     expect(
       resolveImageGenRouting({
-        provider: "vellum",
+        provider: "mementra",
         model: "gemini-3.1-flash-image-preview",
       }),
     ).toEqual({ backendProvider: "gemini", managed: true });
   });
 
-  test("provider vellum derives an openai backend from a gpt model", () => {
+  test("provider mementra derives an openai backend from a gpt model", () => {
     expect(
-      resolveImageGenRouting({ provider: "vellum", model: "gpt-image-2" }),
+      resolveImageGenRouting({ provider: "mementra", model: "gpt-image-2" }),
     ).toEqual({ backendProvider: "openai", managed: true });
   });
 
-  test("a model override wins over the stored model under vellum", () => {
+  test("a model override wins over the stored model under mementra", () => {
     expect(
       resolveImageGenRouting(
-        { provider: "vellum", model: "gemini-3.1-flash-image-preview" },
+        { provider: "mementra", model: "gemini-3.1-flash-image-preview" },
         "gpt-image-2",
       ),
     ).toEqual({ backendProvider: "openai", managed: true });
@@ -222,14 +222,14 @@ describe("resolveImageGenRouting", () => {
     ).toEqual({ backendProvider: "openrouter", managed: false });
   });
 
-  test("vellum with an unavailable platform is a hard error, not a BYOK fallback", async () => {
-    // Billing rule: an explicit vellum choice never silently spends a stored
+  test("mementra with an unavailable platform is a hard error, not a BYOK fallback", async () => {
+    // Billing rule: an explicit mementra choice never silently spends a stored
     // provider key.
     mockProviderKey = "gemini-key-should-not-be-used";
     mockPlatformBaseUrl = "";
 
     const routing = resolveImageGenRouting({
-      provider: "vellum",
+      provider: "mementra",
       model: "gemini-3.1-flash-image-preview",
     });
     const result = await resolveImageGenCredentials({

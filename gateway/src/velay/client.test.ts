@@ -89,7 +89,7 @@ const WS_CLOSED = WebSocket.CLOSED;
 
 function makeCredentials(values: Record<string, string | undefined>) {
   const assistantId =
-    values[credentialKey("vellum", "platform_assistant_id")]?.trim();
+    values[credentialKey("mementra", "platform_assistant_id")]?.trim();
   if (assistantId) {
     applyPlatformIdentityIds({
       assistantId,
@@ -224,8 +224,8 @@ function makeClient(
     credentials:
       overrides.credentials ??
       makeCredentials({
-        [credentialKey("vellum", "assistant_api_key")]: "api-key-123",
-        [credentialKey("vellum", "platform_assistant_id")]: "asst-123",
+        [credentialKey("mementra", "assistant_api_key")]: "api-key-123",
+        [credentialKey("mementra", "platform_assistant_id")]: "asst-123",
       }),
     configFile: overrides.configFile ?? makeConfigFileCache({ count: 0 }),
     webSocketConstructor: makeFakeWebSocketConstructor(sockets),
@@ -270,7 +270,7 @@ async function flushPromises(): Promise<void> {
 }
 
 const originalAssistantApiKey = process.env.ASSISTANT_API_KEY;
-const originalPlatformUrl = process.env.VELLUM_PLATFORM_URL;
+const originalPlatformUrl = process.env.MEMENTRA_PLATFORM_URL;
 const originalPlatformAssistantId = process.env.PLATFORM_ASSISTANT_ID;
 const originalPlatformOrgId = process.env.PLATFORM_ORGANIZATION_ID;
 const originalPlatformUserId = process.env.PLATFORM_USER_ID;
@@ -291,7 +291,7 @@ beforeEach(() => {
   webhookRouteReads = 0;
   fetchImplFn = async () => new Response("not found", { status: 404 });
   delete process.env.ASSISTANT_API_KEY;
-  delete process.env.VELLUM_PLATFORM_URL;
+  delete process.env.MEMENTRA_PLATFORM_URL;
   delete process.env.PLATFORM_ASSISTANT_ID;
   delete process.env.PLATFORM_ORGANIZATION_ID;
   delete process.env.PLATFORM_USER_ID;
@@ -301,7 +301,7 @@ beforeEach(() => {
 afterEach(() => {
   rmSync(workspaceDir, { recursive: true, force: true });
   restoreEnv("ASSISTANT_API_KEY", originalAssistantApiKey);
-  restoreEnv("VELLUM_PLATFORM_URL", originalPlatformUrl);
+  restoreEnv("MEMENTRA_PLATFORM_URL", originalPlatformUrl);
   restoreEnv("PLATFORM_ASSISTANT_ID", originalPlatformAssistantId);
   restoreEnv("PLATFORM_ORGANIZATION_ID", originalPlatformOrgId);
   restoreEnv("PLATFORM_USER_ID", originalPlatformUserId);
@@ -356,7 +356,7 @@ describe("VelayTunnelClient", () => {
       sockets,
       reconnectDelays,
       credentials: makeCredentials({
-        [credentialKey("vellum", "platform_assistant_id")]: "asst-123",
+        [credentialKey("mementra", "platform_assistant_id")]: "asst-123",
       }),
     });
 
@@ -378,7 +378,7 @@ describe("VelayTunnelClient", () => {
       sockets,
       reconnectDelays,
       credentials: makeCredentials({
-        [credentialKey("vellum", "assistant_api_key")]: "api-key-123",
+        [credentialKey("mementra", "assistant_api_key")]: "api-key-123",
       }),
     });
 
@@ -428,8 +428,8 @@ describe("VelayTunnelClient", () => {
       protocols: [VELAY_TUNNEL_SUBPROTOCOL],
       headers: {
         Authorization: "Api-Key api-key-123",
-        "X-Vellum-Velay-Binary-WebSocket": "1",
-        "X-Vellum-Velay-Allowed-Paths": VELAY_ALLOWED_PATHS_HEADER_VALUE,
+        "X-Mementra-Velay-Binary-WebSocket": "1",
+        "X-Mementra-Velay-Allowed-Paths": VELAY_ALLOWED_PATHS_HEADER_VALUE,
       },
     });
 
@@ -629,7 +629,7 @@ describe("VelayTunnelClient", () => {
   test("awaits validate before rejecting a mismatched registration", async () => {
     const sockets: FakeWebSocket[] = [];
     process.env.ASSISTANT_API_KEY = "api-key-123";
-    process.env.VELLUM_PLATFORM_URL = "https://platform.example.com";
+    process.env.MEMENTRA_PLATFORM_URL = "https://platform.example.com";
     fetchImplFn = async () =>
       new Response(
         JSON.stringify({
@@ -645,7 +645,7 @@ describe("VelayTunnelClient", () => {
     const client = makeClient({
       sockets,
       credentials: makeCredentials({
-        [credentialKey("vellum", "assistant_api_key")]: "api-key-123",
+        [credentialKey("mementra", "assistant_api_key")]: "api-key-123",
       }),
     });
 
@@ -681,8 +681,8 @@ describe("VelayTunnelClient", () => {
       velayBaseUrl: "http://velay.example.test",
       gatewayLoopbackBaseUrl: "http://127.0.0.1:7830",
       credentials: makeCredentials({
-        [credentialKey("vellum", "assistant_api_key")]: "api-key-123",
-        [credentialKey("vellum", "platform_assistant_id")]: "asst-123",
+        [credentialKey("mementra", "assistant_api_key")]: "api-key-123",
+        [credentialKey("mementra", "platform_assistant_id")]: "asst-123",
       }),
       configFile: makeConfigFileCache({ count: 0 }),
       webSocketConstructor: makeFakeWebSocketConstructor(sockets),
@@ -752,12 +752,12 @@ describe("VelayTunnelClient", () => {
     expect(sockets).toHaveLength(0);
     expect(reconnectDelays).toEqual([10]);
 
-    credentialValues[credentialKey("vellum", "assistant_api_key")] =
+    credentialValues[credentialKey("mementra", "assistant_api_key")] =
       "api-key-123";
-    credentialValues[credentialKey("vellum", "platform_assistant_id")] =
+    credentialValues[credentialKey("mementra", "platform_assistant_id")] =
       "asst-123";
 
-    client.refreshCredentials("vellum credentials changed");
+    client.refreshCredentials("mementra credentials changed");
     await flushPromises();
 
     expect(sockets).toHaveLength(1);
@@ -765,8 +765,8 @@ describe("VelayTunnelClient", () => {
       protocols: [VELAY_TUNNEL_SUBPROTOCOL],
       headers: {
         Authorization: "Api-Key api-key-123",
-        "X-Vellum-Velay-Binary-WebSocket": "1",
-        "X-Vellum-Velay-Allowed-Paths": VELAY_ALLOWED_PATHS_HEADER_VALUE,
+        "X-Mementra-Velay-Binary-WebSocket": "1",
+        "X-Mementra-Velay-Allowed-Paths": VELAY_ALLOWED_PATHS_HEADER_VALUE,
       },
     });
     expect(reconnectDelays).toEqual([10]);
@@ -775,9 +775,9 @@ describe("VelayTunnelClient", () => {
   test("refreshCredentials retries immediately when credentials change during active connect", async () => {
     const sockets: FakeWebSocket[] = [];
     const reconnectDelays: number[] = [];
-    const apiKeyCredential = credentialKey("vellum", "assistant_api_key");
+    const apiKeyCredential = credentialKey("mementra", "assistant_api_key");
     const assistantIdCredential = credentialKey(
-      "vellum",
+      "mementra",
       "platform_assistant_id",
     );
     let resolveFirstApiKeyRead: (value: string | undefined) => void = () => {};
@@ -817,7 +817,7 @@ describe("VelayTunnelClient", () => {
     expect(sockets).toHaveLength(0);
     expect(reconnectDelays).toEqual([]);
 
-    client.refreshCredentials("vellum credentials changed");
+    client.refreshCredentials("mementra credentials changed");
     useFreshCredentials = true;
     resolveFirstApiKeyRead(undefined);
     await flushPromises();
@@ -827,8 +827,8 @@ describe("VelayTunnelClient", () => {
       protocols: [VELAY_TUNNEL_SUBPROTOCOL],
       headers: {
         Authorization: "Api-Key api-key-123",
-        "X-Vellum-Velay-Binary-WebSocket": "1",
-        "X-Vellum-Velay-Allowed-Paths": VELAY_ALLOWED_PATHS_HEADER_VALUE,
+        "X-Mementra-Velay-Binary-WebSocket": "1",
+        "X-Mementra-Velay-Allowed-Paths": VELAY_ALLOWED_PATHS_HEADER_VALUE,
       },
     });
     expect(reconnectDelays).toEqual([]);
@@ -1288,8 +1288,8 @@ describe("VelayTunnelClient", () => {
       velayBaseUrl: "http://velay.example.test",
       gatewayLoopbackBaseUrl: "http://127.0.0.1:7830",
       credentials: makeCredentials({
-        [credentialKey("vellum", "assistant_api_key")]: "api-key-123",
-        [credentialKey("vellum", "platform_assistant_id")]: "asst-123",
+        [credentialKey("mementra", "assistant_api_key")]: "api-key-123",
+        [credentialKey("mementra", "platform_assistant_id")]: "asst-123",
       }),
       configFile: makeConfigFileCache({ count: 0 }),
       webSocketConstructor: makeFakeWebSocketConstructor(sockets),
@@ -1326,8 +1326,8 @@ describe("VelayTunnelClient", () => {
       velayBaseUrl: "http://velay.example.test",
       gatewayLoopbackBaseUrl: "http://127.0.0.1:7830",
       credentials: makeCredentials({
-        [credentialKey("vellum", "assistant_api_key")]: "api-key-123",
-        [credentialKey("vellum", "platform_assistant_id")]: "asst-123",
+        [credentialKey("mementra", "assistant_api_key")]: "api-key-123",
+        [credentialKey("mementra", "platform_assistant_id")]: "asst-123",
       }),
       configFile: makeConfigFileCache({ count: 0 }),
       webSocketConstructor: makeFakeWebSocketConstructor(sockets),
@@ -1363,8 +1363,8 @@ describe("VelayTunnelClient", () => {
       velayBaseUrl: "http://velay.example.test",
       gatewayLoopbackBaseUrl: "http://127.0.0.1:7830",
       credentials: makeCredentials({
-        [credentialKey("vellum", "assistant_api_key")]: "api-key-123",
-        [credentialKey("vellum", "platform_assistant_id")]: "asst-123",
+        [credentialKey("mementra", "assistant_api_key")]: "api-key-123",
+        [credentialKey("mementra", "platform_assistant_id")]: "asst-123",
       }),
       configFile: makeConfigFileCache({ count: 0 }),
       webSocketConstructor: makeFakeWebSocketConstructor(sockets),
@@ -1404,8 +1404,8 @@ describe("VelayTunnelClient", () => {
       velayBaseUrl: "http://velay.example.test",
       gatewayLoopbackBaseUrl: "http://127.0.0.1:7830",
       credentials: makeCredentials({
-        [credentialKey("vellum", "assistant_api_key")]: "api-key-123",
-        [credentialKey("vellum", "platform_assistant_id")]: "asst-123",
+        [credentialKey("mementra", "assistant_api_key")]: "api-key-123",
+        [credentialKey("mementra", "platform_assistant_id")]: "asst-123",
       }),
       configFile: makeConfigFileCache({ count: 0 }),
       webSocketConstructor: makeFakeWebSocketConstructor(sockets),
@@ -1447,8 +1447,8 @@ describe("VelayTunnelClient", () => {
       velayBaseUrl: "http://velay.example.test",
       gatewayLoopbackBaseUrl: "http://127.0.0.1:7830",
       credentials: makeCredentials({
-        [credentialKey("vellum", "assistant_api_key")]: "api-key-123",
-        [credentialKey("vellum", "platform_assistant_id")]: "asst-123",
+        [credentialKey("mementra", "assistant_api_key")]: "api-key-123",
+        [credentialKey("mementra", "platform_assistant_id")]: "asst-123",
       }),
       configFile: makeConfigFileCache({ count: 0 }),
       webSocketConstructor: makeFakeWebSocketConstructor(sockets),
@@ -1694,7 +1694,7 @@ describe("advertised path rules", () => {
 
   function headerValue(socket: FakeWebSocket): unknown {
     return (socket.options as { headers: Record<string, string> } | undefined)
-      ?.headers["X-Vellum-Velay-Allowed-Paths"];
+      ?.headers["X-Mementra-Velay-Allowed-Paths"];
   }
 
   test("advertises the registered routes on connect while the flag is on", async () => {

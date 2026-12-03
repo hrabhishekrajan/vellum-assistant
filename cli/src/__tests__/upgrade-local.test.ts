@@ -110,7 +110,7 @@ const generateLocalSigningKeyMock = mock<typeof local.generateLocalSigningKey>(
 const ensureLocalRuntimeMock = mock<typeof local.ensureLocalRuntime>(
   (resources, version) => ({
     version,
-    installDir: join(resources.instanceDir, ".vellum", "runtime", version),
+    installDir: join(resources.instanceDir, ".mementra", "runtime", version),
   }),
 );
 const startLocalDaemonMock = mock<typeof local.startLocalDaemon>(
@@ -190,8 +190,8 @@ let consoleErrorSpy: ReturnType<typeof spyOn>;
 let exitSpy: ReturnType<typeof spyOn>;
 
 function makeLocalEntry(): AssistantEntry {
-  tempDir = mkdtempSync(join(tmpdir(), "vellum-upgrade-local-test-"));
-  mkdirSync(join(tempDir, ".vellum"), { recursive: true });
+  tempDir = mkdtempSync(join(tmpdir(), "mementra-upgrade-local-test-"));
+  mkdirSync(join(tempDir, ".mementra"), { recursive: true });
   return {
     assistantId: "local-assistant",
     runtimeUrl: "http://lan.local:7830",
@@ -214,7 +214,7 @@ beforeEach(() => {
   tempDir = "";
   process.argv = [
     "bun",
-    "vellum",
+    "mementra",
     "upgrade",
     "local-assistant",
     "--version",
@@ -255,7 +255,7 @@ beforeEach(() => {
   ensureLocalRuntimeMock.mockReset();
   ensureLocalRuntimeMock.mockImplementation((resources, version) => ({
     version,
-    installDir: join(resources.instanceDir, ".vellum", "runtime", version),
+    installDir: join(resources.instanceDir, ".mementra", "runtime", version),
   }));
   startLocalDaemonMock.mockReset();
   startLocalDaemonMock.mockResolvedValue(undefined);
@@ -307,7 +307,7 @@ afterAll(() => {
   mock.module("../lib/upgrade-lifecycle.js", () => realUpgradeLifecycle);
 });
 
-describe("vellum upgrade local", () => {
+describe("mementra upgrade local", () => {
   test("missing identity refuses without backup, installation, restart or repair", async () => {
     const entry = findAssistantByNameMock("local-assistant")!;
     delete entry.resources!.signingKey;
@@ -435,7 +435,7 @@ describe("vellum upgrade local", () => {
     );
     expect(maybeStartNgrokTunnelMock).toHaveBeenCalledWith(
       7830,
-      join(tempDir, ".vellum", "workspace"),
+      join(tempDir, ".mementra", "workspace"),
       "local-assistant",
     );
     expect(waitForReadyMock).toHaveBeenCalledWith("http://127.0.0.1:7830");
@@ -470,11 +470,11 @@ describe("vellum upgrade local", () => {
 // resolves to its assistant; an ambiguous display name is an error listing
 // the matching IDs. That precedence lives in, and is tested directly against,
 // `lookupAssistantByIdentifier` (see assistant-config.test.ts). These tests
-// only check `vellum upgrade`'s wiring: each one stubs the exact result
+// only check `mementra upgrade`'s wiring: each one stubs the exact result
 // (found/ambiguous) the shared helper would return for a given argument, and
 // asserts the command acts on it correctly, without reimplementing the
 // lookup rules themselves.
-describe("vellum upgrade assistant targeting", () => {
+describe("mementra upgrade assistant targeting", () => {
   function makeQuillEntry(
     overrides: Partial<AssistantEntry> = {},
   ): AssistantEntry {
@@ -489,7 +489,7 @@ describe("vellum upgrade assistant targeting", () => {
   function argvFor(...positional: string[]): string[] {
     return [
       "bun",
-      "vellum",
+      "mementra",
       "upgrade",
       ...positional,
       "--version",
@@ -538,7 +538,7 @@ describe("vellum upgrade assistant targeting", () => {
   test("an exact assistant-ID argument resolves via the shared helper's found result", async () => {
     // `lookupAssistantByIdentifier` owns ID-wins-over-name precedence
     // (covered in assistant-config.test.ts); this only checks that
-    // `vellum upgrade` passes the raw argument through unmodified and acts
+    // `mementra upgrade` passes the raw argument through unmodified and acts
     // on whatever entry the shared helper resolves.
     const target = makeQuillEntry({ assistantId: "quill-uuid" });
     process.argv = argvFor("quill-uuid");

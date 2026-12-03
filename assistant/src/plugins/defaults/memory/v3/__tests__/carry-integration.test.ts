@@ -58,7 +58,7 @@ import type {
   Message,
   Provider,
   ProviderResponse,
-} from "@vellumai/plugin-api";
+} from "@mementra/plugin-api";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 
 import { setConfig } from "../../../../../__tests__/helpers/set-config.js";
@@ -103,7 +103,7 @@ import {
 
 let carryMockActive = false;
 
-const realPluginApi = await import("@vellumai/plugin-api");
+const realPluginApi = await import("@mementra/plugin-api");
 const realFlags = {
   ...(await import("../../../../../config/assistant-feature-flags.js")),
 };
@@ -118,7 +118,7 @@ const realConversationRegistry = {
 };
 
 let providerStub: Provider | null = null;
-mock.module("@vellumai/plugin-api", () => ({
+mock.module("@mementra/plugin-api", () => ({
   ...realPluginApi,
   getConfiguredProvider: async (
     ...args: Parameters<typeof realPluginApi.getConfiguredProvider>
@@ -698,7 +698,7 @@ async function runTurn(
     conversationId: convId,
     turnIndex,
     trust: {
-      sourceChannel: "vellum" as const,
+      sourceChannel: "mementra" as const,
       trustClass: "guardian" as const,
     },
   };
@@ -828,7 +828,7 @@ async function reinjectTurn(
     conversationId: convId,
     turnIndex,
     trust: {
-      sourceChannel: "vellum" as const,
+      sourceChannel: "mementra" as const,
       trustClass: "guardian" as const,
     },
   };
@@ -942,7 +942,7 @@ async function retryTurn(
     conversationId: convId,
     turnIndex: retryTurnIndex,
     trust: {
-      sourceChannel: "vellum" as const,
+      sourceChannel: "mementra" as const,
       trustClass: "guardian" as const,
     },
   };

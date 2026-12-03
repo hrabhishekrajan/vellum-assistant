@@ -2,9 +2,9 @@
 # Regenerate: cd assistant && bun run generate:openapi
 openapi: 3.1.0
 info:
-  title: Vellum Assistant API
+  title: Mementra Assistant API
   version: 0.12.10
-  description: Auto-generated OpenAPI specification for the Vellum Assistant runtime HTTP server.
+  description: Auto-generated OpenAPI specification for the Mementra Assistant runtime HTTP server.
 servers:
   - url: http://127.0.0.1:7821
     description: Local assistant (default port)
@@ -4841,7 +4841,7 @@ paths:
                     enum:
                       - telegram
                       - phone
-                      - vellum
+                      - mementra
                       - whatsapp
                       - slack
                       - email
@@ -4849,7 +4849,7 @@ paths:
                       - a2a
                       - discord
                       - plugin
-                      - vellum-shared
+                      - mementra-shared
                   assistantId:
                     type: string
                   hasPendingChallenge:
@@ -5272,7 +5272,7 @@ paths:
                           enum:
                             - telegram
                             - phone
-                            - vellum
+                            - mementra
                             - whatsapp
                             - slack
                             - email
@@ -5280,7 +5280,7 @@ paths:
                             - a2a
                             - discord
                             - plugin
-                            - vellum-shared
+                            - mementra-shared
                         ready:
                           type: boolean
                         setupStatus:
@@ -5397,7 +5397,7 @@ paths:
                   enum:
                     - telegram
                     - phone
-                    - vellum
+                    - mementra
                     - whatsapp
                     - slack
                     - email
@@ -5405,7 +5405,7 @@ paths:
                     - a2a
                     - discord
                     - plugin
-                    - vellum-shared
+                    - mementra-shared
                 includeRemote:
                   description: Include remote checks (default true)
                   type: boolean
@@ -5429,7 +5429,7 @@ paths:
                           enum:
                             - telegram
                             - phone
-                            - vellum
+                            - mementra
                             - whatsapp
                             - slack
                             - email
@@ -5437,7 +5437,7 @@ paths:
                             - a2a
                             - discord
                             - plugin
-                            - vellum-shared
+                            - mementra-shared
                         ready:
                           type: boolean
                         setupStatus:
@@ -5563,7 +5563,7 @@ paths:
                   enum:
                     - telegram
                     - phone
-                    - vellum
+                    - mementra
                     - whatsapp
                     - slack
                     - email
@@ -5571,7 +5571,7 @@ paths:
                     - a2a
                     - discord
                     - plugin
-                    - vellum-shared
+                    - mementra-shared
                   description: Channel to send on
                 target:
                   type: object
@@ -5614,7 +5614,7 @@ paths:
                     enum:
                       - telegram
                       - phone
-                      - vellum
+                      - mementra
                       - whatsapp
                       - slack
                       - email
@@ -5622,7 +5622,7 @@ paths:
                       - a2a
                       - discord
                       - plugin
-                      - vellum-shared
+                      - mementra-shared
                   chatId:
                     type: string
                   threadId:
@@ -5767,7 +5767,7 @@ paths:
     post:
       operationId: clients_presence_post
       summary: Report desktop presence
-      description: Record the desktop presence state reported by the client identified by the X-Vellum-Client-Id header.
+      description: Record the desktop presence state reported by the client identified by the X-Mementra-Client-Id header.
       tags:
         - clients
       requestBody:
@@ -5806,7 +5806,7 @@ paths:
       summary: Report web tab visibility and focused conversation
       description:
         Record the visibility and focused conversation reported by the web client identified by the
-        X-Vellum-Client-Id header.
+        X-Mementra-Client-Id header.
       tags:
         - clients
       requestBody:
@@ -6118,7 +6118,7 @@ paths:
       summary: Get the default provider and its availability
       description:
         Returns `llm.defaultProvider`, the connection name it resolves to, and whether that connection is currently
-        usable (connection exists, credential stored, Vellum authenticated). Availability is informational — a broken
+        usable (connection exists, credential stored, Mementra authenticated). Availability is informational — a broken
         default is a valid persisted state that surfaces explainable errors at resolution time.
       tags:
         - config
@@ -6154,7 +6154,7 @@ paths:
                     - fireworks
                     - openrouter
                     - chatgpt
-                    - vellum
+                    - mementra
                     - together
                     - vercel-ai-gateway
                     - minimax
@@ -8201,7 +8201,7 @@ paths:
             enum:
               - telegram
               - phone
-              - vellum
+              - mementra
               - whatsapp
               - slack
               - email
@@ -8209,7 +8209,7 @@ paths:
               - a2a
               - discord
               - plugin
-              - vellum-shared
+              - mementra-shared
           description:
             Filter by origin channel. When provided, only conversations with this exact origin_channel value are
             returned. Omit to include all channels.
@@ -8366,7 +8366,7 @@ paths:
                               enum:
                                 - telegram
                                 - phone
-                                - vellum
+                                - mementra
                                 - whatsapp
                                 - slack
                                 - email
@@ -8374,7 +8374,7 @@ paths:
                                 - a2a
                                 - discord
                                 - plugin
-                                - vellum-shared
+                                - mementra-shared
                             - type: "null"
                         assistantAttention:
                           type: object
@@ -8504,8 +8504,8 @@ paths:
               properties:
                 conversationKey:
                   description:
-                    Optional external key. Echoed back in the response. Non-vellum channels (Telegram, WhatsApp) use this to
-                    scope to a logical channel thread; vellum-web clients can omit it and rely on the assistant-minted
+                    Optional external key. Echoed back in the response. Non-mementra channels (Telegram, WhatsApp) use this to
+                    scope to a logical channel thread; mementra-web clients can omit it and rely on the assistant-minted
                     `id`.
                   type: string
                 conversationType:
@@ -8737,7 +8737,7 @@ paths:
                             enum:
                               - telegram
                               - phone
-                              - vellum
+                              - mementra
                               - whatsapp
                               - slack
                               - email
@@ -8745,7 +8745,7 @@ paths:
                               - a2a
                               - discord
                               - plugin
-                              - vellum-shared
+                              - mementra-shared
                           - type: "null"
                       assistantAttention:
                         type: object
@@ -9952,7 +9952,7 @@ paths:
                             enum:
                               - telegram
                               - phone
-                              - vellum
+                              - mementra
                               - whatsapp
                               - slack
                               - email
@@ -9960,7 +9960,7 @@ paths:
                               - a2a
                               - discord
                               - plugin
-                              - vellum-shared
+                              - mementra-shared
                           - type: "null"
                       assistantAttention:
                         type: object
@@ -13657,7 +13657,7 @@ paths:
     post:
       operationId: email_register_post
       summary: Register an email address
-      description: Register a new email address on the Vellum platform for the current assistant.
+      description: Register a new email address on the Mementra platform for the current assistant.
       tags:
         - email
       requestBody:
@@ -13696,7 +13696,7 @@ paths:
     post:
       operationId: email_send_post
       summary: Send an email
-      description: Send an email from the assistant's registered email address via the Vellum runtime proxy.
+      description: Send an email from the assistant's registered email address via the Mementra runtime proxy.
       tags:
         - email
       requestBody:
@@ -13858,7 +13858,7 @@ paths:
           schema:
             type: string
           description:
-            Scope to a single conversation by an external key (non-vellum channels) or the web idempotency key.
+            Scope to a single conversation by an external key (non-mementra channels) or the web idempotency key.
             Materializes a row on first use. Ignored when conversationId is also provided.
         - name: lastSeenSeq
           in: query
@@ -16335,7 +16335,7 @@ paths:
                   - accepted
                 additionalProperties: false
         "400":
-          description: x-vellum-client-id header is missing for a targeted host app-control request.
+          description: x-mementra-client-id header is missing for a targeted host app-control request.
         "403":
           description:
             Submitting client does not match the targeted client, or the submitting actor's principal does not match
@@ -16385,7 +16385,7 @@ paths:
                   - accepted
                 additionalProperties: false
         "400":
-          description: x-vellum-client-id header is missing for a targeted host bash request.
+          description: x-mementra-client-id header is missing for a targeted host bash request.
         "403":
           description:
             Submitting client does not match the targeted client, or the submitting actor's principal does not match
@@ -16468,7 +16468,7 @@ paths:
                   - accepted
                 additionalProperties: false
         "400":
-          description: x-vellum-client-id header is missing for a targeted host browser request.
+          description: x-mementra-client-id header is missing for a targeted host browser request.
         "403":
           description:
             Submitting client does not match the targeted client, or the submitting actor's principal does not match
@@ -16579,7 +16579,7 @@ paths:
                   - accepted
                 additionalProperties: false
         "400":
-          description: x-vellum-client-id header is missing for a targeted host CU request.
+          description: x-mementra-client-id header is missing for a targeted host CU request.
         "403":
           description:
             Submitting client does not match the targeted client, or the submitting actor's principal does not match
@@ -16637,7 +16637,7 @@ paths:
                   - accepted
                 additionalProperties: false
         "400":
-          description: x-vellum-client-id header is missing for a targeted host file request.
+          description: x-mementra-client-id header is missing for a targeted host file request.
         "403":
           description:
             Submitting client does not match the targeted client, or the submitting actor's principal does not match
@@ -16685,7 +16685,7 @@ paths:
                   - accepted
                 additionalProperties: false
         "400":
-          description: x-vellum-client-id header is missing for a targeted host transfer request.
+          description: x-mementra-client-id header is missing for a targeted host transfer request.
         "403":
           description:
             Submitting client does not match the targeted client, or the submitting actor's principal does not match
@@ -16736,7 +16736,7 @@ paths:
                   - accepted
                 additionalProperties: false
         "400":
-          description: x-vellum-client-id header is missing for a targeted UI-snapshot request.
+          description: x-mementra-client-id header is missing for a targeted UI-snapshot request.
         "403":
           description:
             Submitting client does not match the targeted client, or the submitting actor's principal does not match
@@ -17122,7 +17122,7 @@ paths:
           description:
             "Filter by provider id. One of: anthropic, openai, gemini, ollama, fireworks, together, openrouter,
             vercel-ai-gateway, litellm, opencode, openai-compatible, minimax, atlascloud, baseten, ionet, poolside,
-            typesafe, vellum"
+            typesafe, mementra"
       responses:
         "200":
           description: Successful response
@@ -17395,7 +17395,7 @@ paths:
           description:
             "Filter by provider. One of: anthropic, openai, gemini, ollama, fireworks, together, openrouter,
             vercel-ai-gateway, litellm, opencode, openai-compatible, minimax, atlascloud, baseten, ionet, poolside,
-            typesafe, vellum, chatgpt"
+            typesafe, mementra, chatgpt"
       responses:
         "200":
           description: Successful response
@@ -17416,8 +17416,8 @@ paths:
       summary: Create a provider connection
       description:
         Create a new named provider connection. When auth is omitted it is derived from the provider (keyless
-        providers get none, vellum gets platform, everything else needs credential for api_key auth). An explicit auth
-        object must agree with the provider; platform auth belongs to vellum and only to vellum. Fails with 409 if a
+        providers get none, mementra gets platform, everything else needs credential for api_key auth). An explicit auth
+        object must agree with the provider; platform auth belongs to mementra and only to mementra. Fails with 409 if a
         connection with this name already exists.
       tags:
         - inference
@@ -17471,7 +17471,7 @@ paths:
       operationId: inference_providerconnections_by_name_delete
       summary: Delete a provider connection
       description:
-        Delete a provider connection. Fails with 400 for the Vellum-managed connection (vellum) which is re-seeded
+        Delete a provider connection. Fails with 400 for the Mementra-managed connection (mementra) which is re-seeded
         on boot. Fails with 409 if any profile or call-site references the connection.
       tags:
         - inference
@@ -17496,7 +17496,7 @@ paths:
                   - ok
                 additionalProperties: false
         "400":
-          description: Connection is a Vellum-managed connection and cannot be deleted
+          description: Connection is a Mementra-managed connection and cannot be deleted
         "404":
           description: Connection not found
         "409":
@@ -17528,8 +17528,8 @@ paths:
       description:
         Update an existing connection. Cannot rename or change the provider. Omitting auth keeps the stored auth;
         passing credential alone rotates the key via provider-derived api_key auth. An explicit auth object must agree
-        with the connection's provider; platform auth belongs to vellum and only to vellum. For the Vellum-managed
-        connection (vellum) the auth is locked to platform; label remains editable.
+        with the connection's provider; platform auth belongs to mementra and only to mementra. For the Mementra-managed
+        connection (mementra) the auth is locked to platform; label remains editable.
       tags:
         - inference
       parameters:
@@ -23344,10 +23344,10 @@ paths:
                   description: Ids of previously uploaded attachments to attach
                 sourceChannel:
                   type: string
-                  description: Originating channel id (e.g. "vellum")
+                  description: Originating channel id (e.g. "mementra")
                 interface:
                   type: string
-                  description: Originating interface id (e.g. "vellum")
+                  description: Originating interface id (e.g. "mementra")
                 conversationType:
                   type: string
                 slashCommand:
@@ -24264,7 +24264,7 @@ paths:
                   type: string
                 profile:
                   description:
-                    "Export profile. 'migration' (default) builds a teleport bundle. 'debug' builds a bundle for Vellum staff
+                    "Export profile. 'migration' (default) builds a teleport bundle. 'debug' builds a bundle for Mementra staff
                     to open on a debug clone: no credentials, plus the gateway's database and logs under gateway/."
                   type: string
                   enum:
@@ -24544,7 +24544,7 @@ paths:
       summary: Dry-run import analysis from a signed GCS URL
       description:
         Fetch a .vbundle archive from a signed GCS download URL and return a preflight report — what would change
-        if the bundle were imported — without writing anything to disk. Enables `vellum teleport --dry-run` against
+        if the bundle were imported — without writing anything to disk. Enables `mementra teleport --dry-run` against
         local and docker targets.
       tags:
         - migrations
@@ -25363,7 +25363,7 @@ paths:
                   type: string
                   enum:
                     - assistant_tool
-                    - vellum
+                    - mementra
                     - phone
                     - telegram
                     - whatsapp
@@ -25373,7 +25373,7 @@ paths:
                     - a2a
                     - discord
                     - plugin
-                    - vellum-shared
+                    - mementra-shared
                     - scheduler
                     - watcher
                 sourceContextId:
@@ -26999,7 +26999,7 @@ paths:
   /v1/platform/connect:
     post:
       operationId: platform_connect_post
-      summary: Connect to the Vellum Platform
+      summary: Connect to the Mementra Platform
       description:
         Checks whether the stored platform credentials still connect. Reports a stored key the platform rejects as
         credentialRejected, so the caller can direct the user to sign in again and replace it.
@@ -27156,7 +27156,7 @@ paths:
   /v1/platform/disconnect:
     post:
       operationId: platform_disconnect_post
-      summary: Disconnect from the Vellum Platform
+      summary: Disconnect from the Mementra Platform
       description: Deletes stored platform credentials and emits platform_disconnected signal to connected clients.
       tags:
         - platform
@@ -27490,7 +27490,7 @@ paths:
   /v1/platform/verify-credential:
     post:
       operationId: platform_verifycredential_post
-      summary: Verify the Vellum-managed credential against the platform
+      summary: Verify the Mementra-managed credential against the platform
       description:
         Asks the platform whether the stored assistant API key authenticates. POST because it performs a check; the
         result is returned, not stored.
@@ -27651,7 +27651,7 @@ paths:
                             - type: string
                             - type: "null"
                         icon:
-                          description: Author-declared emoji icon from the plugin's package.json vellum.icon; absent when none.
+                          description: Author-declared emoji icon from the plugin's package.json mementra.icon; absent when none.
                           type: string
                         hasIcon:
                           description:
@@ -27854,13 +27854,13 @@ paths:
                         additionalProperties: false
                       - type: "null"
                     description:
-                      Prebuilt client artifact from `package.json` `vellum.artifact`, or null when the plugin ships none or its
+                      Prebuilt client artifact from `package.json` `mementra.artifact`, or null when the plugin ships none or its
                       descriptor is incomplete (e.g. a placeholder sha256).
                   icon:
                     anyOf:
                       - type: string
                       - type: "null"
-                    description: Author-declared emoji icon from the plugin's `package.json` `vellum.icon`, or null when none.
+                    description: Author-declared emoji icon from the plugin's `package.json` `mementra.icon`, or null when none.
                   hasIcon:
                     type: boolean
                     description:
@@ -28723,7 +28723,7 @@ paths:
           schema:
             type: string
           description:
-            Accepted for backward compatibility. The catalog is resolved from the Vellum platform (or the bundled
+            Accepted for backward compatibility. The catalog is resolved from the Mementra platform (or the bundled
             manifest when platform features are disabled); this ref does not select a git revision — it is echoed back
             and used as the cache key. Defaults to the CLI's `DEFAULT_PLUGIN_REF` (typically `main`).
       responses:
@@ -29670,7 +29670,7 @@ paths:
       operationId: roadmap_get
       summary: List public roadmap items
       description:
-        Lists items from the public Vellum roadmap. Authenticated as the assistant when a platform API key is
+        Lists items from the public Mementra roadmap. Authenticated as the assistant when a platform API key is
         stored, which fills in viewerUpvoted; anonymous otherwise.
       tags:
         - roadmap
@@ -29958,7 +29958,7 @@ paths:
       summary: Update a roadmap item
       description:
         Updates the title or description of a roadmap item this assistant filed, while the item is still open.
-        Status and tags are set by Vellum staff.
+        Status and tags are set by Mementra staff.
       tags:
         - roadmap
       parameters:
@@ -32904,13 +32904,13 @@ paths:
             type: string
             enum:
               - catalog
-          description: Optional inclusion flag. Use 'catalog' to merge available Vellum catalog skills into the response.
+          description: Optional inclusion flag. Use 'catalog' to merge available Mementra catalog skills into the response.
         - name: origin
           in: query
           required: false
           schema:
             type: string
-          description: Filter by skill origin (e.g. 'vellum', 'clawhub', 'skillssh', 'custom', 'assistant-memory').
+          description: Filter by skill origin (e.g. 'mementra', 'clawhub', 'skillssh', 'custom', 'assistant-memory').
         - name: kind
           in: query
           required: false
@@ -32985,7 +32985,7 @@ paths:
                               additionalProperties: false
                             origin:
                               type: string
-                              const: vellum
+                              const: mementra
                           required:
                             - id
                             - name
@@ -33402,7 +33402,7 @@ paths:
                             additionalProperties: false
                           origin:
                             type: string
-                            const: vellum
+                            const: mementra
                         required:
                           - id
                           - name
@@ -33883,7 +33883,7 @@ paths:
                             additionalProperties: false
                           origin:
                             type: string
-                            const: vellum
+                            const: mementra
                         required:
                           - id
                           - name
@@ -34497,7 +34497,7 @@ paths:
                   type: boolean
                 catalogOnly:
                   description:
-                    When true, restrict to bundled and Vellum catalog skills only — do not fall through to community
+                    When true, restrict to bundled and Mementra catalog skills only — do not fall through to community
                     registries.
                   type: boolean
       responses:
@@ -34591,7 +34591,7 @@ paths:
                               additionalProperties: false
                             origin:
                               type: string
-                              const: vellum
+                              const: mementra
                           required:
                             - id
                             - name
@@ -36509,7 +36509,7 @@ paths:
         "200":
           description: Successful response
         "400":
-          description: x-vellum-client-id header is missing for a targeted transfer.
+          description: x-mementra-client-id header is missing for a targeted transfer.
         "403":
           description:
             Submitting client does not match the targeted client, or the submitting actor's principal does not match
@@ -36530,7 +36530,7 @@ paths:
         "200":
           description: Successful response
         "400":
-          description: x-vellum-client-id header is missing for a targeted transfer.
+          description: x-mementra-client-id header is missing for a targeted transfer.
         "403":
           description:
             Submitting client does not match the targeted client, or the submitting actor's principal does not match
@@ -36753,7 +36753,7 @@ paths:
       operationId: tts_managedvoices_get
       summary: List managed TTS voices
       description:
-        Return the voices offered by Vellum managed TTS, fetched live from the platform. Only currently-usable
+        Return the voices offered by Mementra managed TTS, fetched live from the platform. Only currently-usable
         voices are returned; defaultModel is always one of them (null when none are offered).
       tags:
         - tts
@@ -39581,7 +39581,7 @@ components:
         - ionet
         - poolside
         - typesafe
-        - vellum
+        - mementra
         - chatgpt
     Auth:
       oneOf:
@@ -39844,7 +39844,7 @@ components:
                     - fireworks
                     - openrouter
                     - chatgpt
-                    - vellum
+                    - mementra
                     - together
                     - vercel-ai-gateway
                     - minimax
@@ -40233,7 +40233,7 @@ components:
                 - fireworks
                 - openrouter
                 - chatgpt
-                - vellum
+                - mementra
                 - together
                 - vercel-ai-gateway
                 - minimax
@@ -40260,7 +40260,7 @@ components:
                 - missing_credential
                 - provider_mismatch
                 - unsupported_auth
-                - vellum_unauthenticated
+                - mementra_unauthenticated
                 - unknown
                 - missing_default
             message:
@@ -40495,7 +40495,7 @@ components:
             - missing_credential
             - provider_mismatch
             - unsupported_auth
-            - vellum_unauthenticated
+            - mementra_unauthenticated
             - unknown
         message:
           type: string

@@ -22,7 +22,7 @@ let workspaceDir: string;
 function freshWorkspace(): void {
   workspaceDir = join(
     tmpdir(),
-    `vellum-migration-146-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    `mementra-migration-146-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
   );
   mkdirSync(workspaceDir, { recursive: true });
 }
@@ -87,7 +87,7 @@ describe("146-repair-retired-fireworks-deepseek-flash-model-id migration", () =>
           malformed: STALE,
         },
         profiles: {
-          "cost-optimized": { provider: "vellum", model: STALE },
+          "cost-optimized": { provider: "mementra", model: STALE },
           legacy: { model: STALE },
         },
       },
@@ -104,15 +104,15 @@ describe("146-repair-retired-fireworks-deepseek-flash-model-id migration", () =>
     // fire on already-repaired leaves.
     expect(llm.callSites.heartbeat.model).toBe(`${STALE}-tuned`);
     expect(llm.callSites.malformed).toBe(STALE);
-    // Managed profiles stamped provider "vellum" carry Fireworks model IDs.
+    // Managed profiles stamped provider "mementra" carry Fireworks model IDs.
     expect(llm.profiles["cost-optimized"].model).toBe(REPLACEMENT);
     expect(llm.profiles.legacy.model).toBe(REPLACEMENT);
   });
 
-  test("repairs entry-bound fragments whose row kind is fireworks or vellum", () => {
+  test("repairs entry-bound fragments whose row kind is fireworks or mementra", () => {
     seedRows([
       { name: "my-fireworks", provider: "fireworks" },
-      { name: "managed-alt", provider: "vellum" },
+      { name: "managed-alt", provider: "mementra" },
     ]);
     writeConfig({
       llm: {

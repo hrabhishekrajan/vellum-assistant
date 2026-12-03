@@ -75,8 +75,8 @@ export function hasEvidenceOfPriorGuardian(): boolean {
  * Whether any `role='guardian'` contact row exists in the gateway DB.
  *
  * Side-effect-free (unlike {@link guardianIntegrityState}, it never fires the
- * missing-guardian reporter) and distinct from `findVellumGuardian`, which
- * additionally requires an ACTIVE vellum channel. Callers use this to tell a
+ * missing-guardian reporter) and distinct from `findMementraGuardian`, which
+ * additionally requires an ACTIVE mementra channel. Callers use this to tell a
  * genuinely absent guardian (true data loss) from one that still exists but
  * whose binding was deliberately revoked/blocked.
  */

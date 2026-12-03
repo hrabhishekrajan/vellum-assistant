@@ -16,7 +16,7 @@ import { PromptTab } from "./prompt-tab";
 import type {
   LLMContextSection,
   LLMRequestLogEntry,
-} from "@vellumai/assistant-api";
+} from "@mementra/assistant-api";
 
 function makeEntry(sections: LLMContextSection[]): LLMRequestLogEntry {
   return {

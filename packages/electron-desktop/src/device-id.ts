@@ -3,13 +3,13 @@
  *
  * Reads or creates a stable per-device UUID stored in device.json. The file
  * is shared with the daemon (TypeScript) and Swift client so all three
- * runtimes use the same identifier for X-Vellum-Client-Id headers.
+ * runtimes use the same identifier for X-Mementra-Client-Id headers.
  *
- * Path resolution mirrors VellumPaths.deviceIdFile (Swift) and
+ * Path resolution mirrors MementraPaths.deviceIdFile (Swift) and
  * assistant/src/util/device-id.ts (daemon):
- *   - Production:     ~/.vellum/device.json  (legacy shared path)
+ *   - Production:     ~/.mementra/device.json  (legacy shared path)
  *   - Non-production: <configDir>/device.json where configDir is
- *                     $XDG_CONFIG_HOME/vellum-<env>
+ *                     $XDG_CONFIG_HOME/mementra-<env>
  */
 
 import { randomUUID } from "node:crypto";
@@ -17,19 +17,19 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-import { resolveConfigDir, resolveEnvironmentName } from "@vellumai/local-mode";
+import { resolveConfigDir, resolveEnvironmentName } from "@mementra/local-mode";
 
 let cached: string | undefined;
 
 /**
  * Resolve the directory containing device.json. Production uses the legacy
- * ~/.vellum path (shared with the Swift client and daemon); non-production
- * uses resolveConfigDir from @vellumai/local-mode.
+ * ~/.mementra path (shared with the Swift client and daemon); non-production
+ * uses resolveConfigDir from @mementra/local-mode.
  */
 function resolveDeviceDir(): string {
   const env = resolveEnvironmentName(process.env);
   if (env === "production") {
-    return join(homedir(), ".vellum");
+    return join(homedir(), ".mementra");
   }
   return resolveConfigDir(process.env);
 }

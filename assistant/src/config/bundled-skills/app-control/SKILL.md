@@ -1,10 +1,10 @@
 ---
 name: app-control
 description: Drive a specific named macOS app via raw input bypassing the Accessibility tree
-compatibility: "Designed for Vellum personal assistants"
+compatibility: "Designed for Mementra personal assistants"
 metadata:
   emoji: "🎯"
-  vellum:
+  mementra:
     display-name: "App Control"
     category: "system"
     feature-flag: "app-control"

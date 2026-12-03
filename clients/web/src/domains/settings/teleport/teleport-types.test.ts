@@ -12,8 +12,8 @@ describe("classifyHosting", () => {
   it("maps known cloud values, case-insensitively", () => {
     expect(classifyHosting("local")).toBe("local");
     expect(classifyHosting("docker")).toBe("docker");
-    expect(classifyHosting("vellum")).toBe("managed");
-    expect(classifyHosting("Vellum")).toBe("managed");
+    expect(classifyHosting("mementra")).toBe("managed");
+    expect(classifyHosting("Mementra")).toBe("managed");
   });
 
   it("treats unknown or missing values as other", () => {
@@ -25,7 +25,7 @@ describe("classifyHosting", () => {
 
 describe("resolveDestination", () => {
   it("offers local for managed assistants", () => {
-    expect(resolveDestination("vellum")).toBe("local");
+    expect(resolveDestination("mementra")).toBe("local");
   });
 
   it("offers platform for local assistants", () => {

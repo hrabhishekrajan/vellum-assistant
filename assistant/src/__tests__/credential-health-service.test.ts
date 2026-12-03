@@ -128,7 +128,7 @@ mock.module("../security/token-manager.js", () => ({
 // a managed test scenario is exercised. The managed/your-own service mode is
 // seeded into the real workspace config via `seedGoogleOAuthMode` below.
 mock.module("../platform/client.js", () => ({
-  VellumPlatformClient: {
+  MementraPlatformClient: {
     create: async () => {
       if (!platformClientAvailable) {
         return null;
@@ -783,8 +783,8 @@ describe("credential-health-service", () => {
   });
 
   describe("managed assistant credential", () => {
-    const KEY = "credential/vellum/assistant_api_key";
-    const BASE_URL = "credential/vellum/platform_base_url";
+    const KEY = "credential/mementra/assistant_api_key";
+    const BASE_URL = "credential/mementra/platform_base_url";
 
     // Checked directly rather than through `checkAllCredentials`: the managed
     // credential is not enrolled in the heartbeat pass yet, because the alert

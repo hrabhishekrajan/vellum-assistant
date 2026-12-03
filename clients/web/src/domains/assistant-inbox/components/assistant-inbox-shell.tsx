@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { cn } from "@vellumai/design-library";
+import { cn } from "@mementra/design-library";
 
 export interface AssistantInboxShellProps {
   children: ReactNode;

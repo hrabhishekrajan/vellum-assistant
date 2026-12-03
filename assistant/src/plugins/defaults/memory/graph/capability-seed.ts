@@ -5,7 +5,7 @@
 // semantic retrieval.
 // ---------------------------------------------------------------------------
 
-import { CLI_COMMAND_HELP, safeStringSlice } from "@vellumai/plugin-api";
+import { CLI_COMMAND_HELP, safeStringSlice } from "@mementra/plugin-api";
 import { and, eq, like, sql } from "drizzle-orm";
 
 import { isAssistantFeatureFlagEnabled } from "../../../../config/assistant-feature-flags.js";
@@ -53,15 +53,15 @@ function fromSkillSummary(entry: SkillSummary): SkillCapabilityInput {
 
 /**
  * Project a remote-catalog entry to its capability fields. Display name and
- * hints live inside the entry's nested vellum metadata.
+ * hints live inside the entry's nested mementra metadata.
  */
 function fromCatalogSkill(entry: RemoteCatalogSkill): SkillCapabilityInput {
   return {
     id: entry.id,
-    displayName: entry.metadata?.vellum?.["display-name"] ?? entry.name,
+    displayName: entry.metadata?.mementra?.["display-name"] ?? entry.name,
     description: entry.description,
-    activationHints: entry.metadata?.vellum?.["activation-hints"],
-    avoidWhen: entry.metadata?.vellum?.["avoid-when"],
+    activationHints: entry.metadata?.mementra?.["activation-hints"],
+    avoidWhen: entry.metadata?.mementra?.["avoid-when"],
   };
 }
 
@@ -161,7 +161,7 @@ export function seedSkillGraphNodes(): void {
       }
     } else {
       for (const entry of cachedCatalog) {
-        const flagKey = entry.metadata?.vellum?.["feature-flag"];
+        const flagKey = entry.metadata?.mementra?.["feature-flag"];
         if (flagKey && !isAssistantFeatureFlagEnabled(flagKey, config)) {
           continue;
         }
@@ -220,7 +220,7 @@ export async function seedUninstalledCatalogSkillMemories(): Promise<void> {
         continue;
       }
 
-      const flagKey = entry.metadata?.vellum?.["feature-flag"];
+      const flagKey = entry.metadata?.mementra?.["feature-flag"];
       if (flagKey && !isAssistantFeatureFlagEnabled(flagKey, config)) {
         continue;
       }

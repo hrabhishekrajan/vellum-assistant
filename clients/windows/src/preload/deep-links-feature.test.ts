@@ -1,6 +1,6 @@
 import { beforeEach, expect, mock, test } from "bun:test";
 
-import type { VellumBridge } from "@vellumai/ipc-contract";
+import type { MementraBridge } from "@mementra/ipc-contract";
 
 const invoke = mock(() => Promise.resolve());
 const on = mock(() => undefined);
@@ -12,7 +12,7 @@ mock.module("electron", () => ({
 }));
 
 const { BridgeCapabilityRegistry } =
-  await import("@vellumai/electron-desktop/capability-registry");
+  await import("@mementra/electron-desktop/capability-registry");
 const { default: deepLinksFeature } = await import("./features/deep-links");
 
 beforeEach(() => {
@@ -23,7 +23,7 @@ beforeEach(() => {
 });
 
 test("contributes deep-link delivery and launch-at-login IPC", async () => {
-  const registry = new BridgeCapabilityRegistry<VellumBridge>({});
+  const registry = new BridgeCapabilityRegistry<MementraBridge>({});
   deepLinksFeature.install(registry);
   const bridge = registry.build();
   const callback = mock(() => undefined);
@@ -33,10 +33,10 @@ test("contributes deep-link delivery and launch-at-login IPC", async () => {
   await bridge.launchAtLogin?.get();
   await bridge.launchAtLogin?.set(true);
 
-  expect(invoke).toHaveBeenCalledWith("vellum:deepLinks:drain");
-  expect(send).toHaveBeenCalledWith("vellum:deepLinks:subscribe");
-  expect(invoke).toHaveBeenCalledWith("vellum:launchAtLogin:get");
-  expect(invoke).toHaveBeenCalledWith("vellum:launchAtLogin:set", true);
+  expect(invoke).toHaveBeenCalledWith("mementra:deepLinks:drain");
+  expect(send).toHaveBeenCalledWith("mementra:deepLinks:subscribe");
+  expect(invoke).toHaveBeenCalledWith("mementra:launchAtLogin:get");
+  expect(invoke).toHaveBeenCalledWith("mementra:launchAtLogin:set", true);
 
   const calls = on.mock.calls as unknown as Array<
     [string, (event: unknown, link: { kind: "send"; message: string }) => void]
@@ -50,8 +50,8 @@ test("contributes deep-link delivery and launch-at-login IPC", async () => {
 
   unsubscribe?.();
   expect(off).toHaveBeenCalledWith(
-    "vellum:deepLinks:event",
+    "mementra:deepLinks:event",
     expect.any(Function),
   );
-  expect(send).toHaveBeenCalledWith("vellum:deepLinks:unsubscribe");
+  expect(send).toHaveBeenCalledWith("mementra:deepLinks:unsubscribe");
 });

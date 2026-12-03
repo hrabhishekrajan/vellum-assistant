@@ -287,7 +287,7 @@ describe("dispatch routes through provider_connection (Phase 1: connection-only)
 });
 
 // ---------------------------------------------------------------------------
-// Routing identities ("vellum"/"chatgpt") — resolution-unit coverage plus
+// Routing identities ("mementra"/"chatgpt") — resolution-unit coverage plus
 // config-driven dispatch through the real loader.
 // ---------------------------------------------------------------------------
 
@@ -300,14 +300,14 @@ describe("routing identities", () => {
     setConfig("llm", {});
   });
 
-  test("a stored vellum profile dispatches end-to-end through the real config loader", async () => {
+  test("a stored mementra profile dispatches end-to-end through the real config loader", async () => {
     registerConnection(
-      { name: "vellum", provider: "vellum", auth: { type: "platform" } },
+      { name: "mementra", provider: "mementra", auth: { type: "platform" } },
       { name: "anthropic", tag: "managed-stub" },
     );
     setLlmConfig({
       profiles: {
-        managed: { provider: "vellum", model: "claude-opus-4-8" },
+        managed: { provider: "mementra", model: "claude-opus-4-8" },
       },
     });
 
@@ -317,18 +317,18 @@ describe("routing identities", () => {
 
     expect(result).not.toBeNull();
     expect(resolveProviderCalls.length).toBe(1);
-    expect(resolveProviderCalls[0]?.name).toBe("vellum");
+    expect(resolveProviderCalls[0]?.name).toBe("mementra");
     expect(resolveProviderOpts[0]?.providerOverride).toBe("anthropic");
   });
 
-  test("a stored vellum GPU profile dispatches through the vellum adapter", async () => {
+  test("a stored mementra GPU profile dispatches through the mementra adapter", async () => {
     registerConnection(
-      { name: "vellum", provider: "vellum", auth: { type: "platform" } },
-      { name: "vellum", tag: "gpu-stub" },
+      { name: "mementra", provider: "mementra", auth: { type: "platform" } },
+      { name: "mementra", tag: "gpu-stub" },
     );
     setLlmConfig({
       profiles: {
-        gpu: { provider: "vellum", model: "qwen/qwen3-8b" },
+        gpu: { provider: "mementra", model: "qwen/qwen3-8b" },
       },
     });
 
@@ -337,8 +337,8 @@ describe("routing identities", () => {
     });
 
     expect(result).not.toBeNull();
-    expect(resolveProviderCalls[0]?.name).toBe("vellum");
-    expect(resolveProviderOpts[0]?.providerOverride).toBe("vellum");
+    expect(resolveProviderCalls[0]?.name).toBe("mementra");
+    expect(resolveProviderOpts[0]?.providerOverride).toBe("mementra");
   });
 
   test("a stored chatgpt profile dispatches end-to-end through the real config loader", async () => {
@@ -368,26 +368,26 @@ describe("routing identities", () => {
     expect(resolveProviderCalls[0]?.name).toBe("chatgpt-subscription");
   });
 
-  test("resolveRoutingIdentity derives the vellum upstream from the model", () => {
-    expect(resolveRoutingIdentity("vellum", "claude-opus-4-8")).toEqual({
-      connectionName: "vellum",
+  test("resolveRoutingIdentity derives the mementra upstream from the model", () => {
+    expect(resolveRoutingIdentity("mementra", "claude-opus-4-8")).toEqual({
+      connectionName: "mementra",
       expectedProvider: "anthropic",
     });
     expect(
-      resolveRoutingIdentity("vellum", "accounts/fireworks/models/glm-5p3"),
-    ).toEqual({ connectionName: "vellum", expectedProvider: "fireworks" });
-    expect(resolveRoutingIdentity("vellum", "qwen/qwen3-8b")).toEqual({
-      connectionName: "vellum",
-      expectedProvider: "vellum",
+      resolveRoutingIdentity("mementra", "accounts/fireworks/models/glm-5p3"),
+    ).toEqual({ connectionName: "mementra", expectedProvider: "fireworks" });
+    expect(resolveRoutingIdentity("mementra", "qwen/qwen3-8b")).toEqual({
+      connectionName: "mementra",
+      expectedProvider: "mementra",
     });
   });
 
-  test("resolveRoutingIdentity throws loudly for an unroutable vellum model", () => {
-    expect(() => resolveRoutingIdentity("vellum", "not-a-real-model")).toThrow(
+  test("resolveRoutingIdentity throws loudly for an unroutable mementra model", () => {
+    expect(() => resolveRoutingIdentity("mementra", "not-a-real-model")).toThrow(
       ConnectionResolutionError,
     );
     try {
-      resolveRoutingIdentity("vellum", "not-a-real-model");
+      resolveRoutingIdentity("mementra", "not-a-real-model");
     } catch (err) {
       expect((err as ConnectionResolutionError).reason).toBe(
         "unroutable_managed_model",
@@ -420,18 +420,18 @@ describe("routing identities", () => {
     expect(resolveRoutingIdentity(undefined, "claude-opus-4-8")).toBeNull();
   });
 
-  test("vellum identity resolves through the canonical row with the derived upstream override", async () => {
-    fakeConnections.set("vellum", {
-      name: "vellum",
-      provider: "vellum",
+  test("mementra identity resolves through the canonical row with the derived upstream override", async () => {
+    fakeConnections.set("mementra", {
+      name: "mementra",
+      provider: "mementra",
       auth: { type: "platform" },
     });
-    fakeProviders.set("conn:vellum", { name: "anthropic", tag: "managed" });
+    fakeProviders.set("conn:mementra", { name: "anthropic", tag: "managed" });
 
     const provider = await tryResolveProviderForConnectionName(
       "ignored-stale-name",
       { llm: {} } as never,
-      "vellum",
+      "mementra",
       "claude-opus-4-8",
     );
 
@@ -439,38 +439,38 @@ describe("routing identities", () => {
       name: "anthropic",
       tag: "managed",
       routeAttribution: {
-        connectionName: "vellum",
+        connectionName: "mementra",
         isManagedRoute: true,
       },
     } as never);
-    expect(resolveProviderCalls[0]?.name).toBe("vellum");
+    expect(resolveProviderCalls[0]?.name).toBe("mementra");
     expect(resolveProviderOpts[0]?.providerOverride).toBe("anthropic");
   });
 
-  test("vellum identity + GPU model threads vellum as the upstream override", async () => {
-    fakeConnections.set("vellum", {
-      name: "vellum",
-      provider: "vellum",
+  test("mementra identity + GPU model threads mementra as the upstream override", async () => {
+    fakeConnections.set("mementra", {
+      name: "mementra",
+      provider: "mementra",
       auth: { type: "platform" },
     });
-    fakeProviders.set("conn:vellum", { name: "vellum", tag: "gpu" });
+    fakeProviders.set("conn:mementra", { name: "mementra", tag: "gpu" });
 
     const provider = await tryResolveProviderForConnectionName(
       "ignored-stale-name",
       { llm: {} } as never,
-      "vellum",
+      "mementra",
       "qwen/qwen3-8b",
     );
 
     expect(provider).toEqual({
-      name: "vellum",
+      name: "mementra",
       tag: "gpu",
       routeAttribution: {
-        connectionName: "vellum",
+        connectionName: "mementra",
         isManagedRoute: true,
       },
     } as never);
-    expect(resolveProviderOpts[0]?.providerOverride).toBe("vellum");
+    expect(resolveProviderOpts[0]?.providerOverride).toBe("mementra");
   });
 
   test("chatgpt identity resolves the subscription row by name with an openai override", async () => {
@@ -511,7 +511,7 @@ describe("routing identities", () => {
   test("a chatgpt-identity subscription row dispatches with an openai override", async () => {
     // Migration 366 stamps the row with the "chatgpt" identity; the identity
     // must never reach adapter construction, so dispatch threads the openai
-    // upstream as providerOverride, mirroring the vellum sentinel.
+    // upstream as providerOverride, mirroring the mementra sentinel.
     fakeConnections.set("chatgpt-subscription", {
       name: "chatgpt-subscription",
       provider: "chatgpt",
@@ -541,12 +541,12 @@ describe("routing identities", () => {
   });
 
   // A second managed row is creatable under any non-reserved name: only the
-  // canonical name is refused at the create route, and `provider: "vellum"`
+  // canonical name is refused at the create route, and `provider: "mementra"`
   // derives platform auth. Managed-ness is the row, never its name.
   test("a managed row under a non-canonical name carries managed route attribution", async () => {
     fakeConnections.set("managed-openai", {
       name: "managed-openai",
-      provider: "vellum",
+      provider: "mementra",
       auth: { type: "platform" },
     });
     fakeProviders.set("conn:managed-openai", {
@@ -625,9 +625,9 @@ describe("entry-name providers", () => {
     expect(resolveProviderOpts[0]?.providerOverride).toBeUndefined();
   });
 
-  test("a vellum-kind entry derives its upstream from the model", async () => {
+  test("a mementra-kind entry derives its upstream from the model", async () => {
     registerConnection(
-      { name: "work-managed", provider: "vellum", auth: { type: "platform" } },
+      { name: "work-managed", provider: "mementra", auth: { type: "platform" } },
       { name: "anthropic", tag: "managed-stub" },
     );
     setLlmConfig({
@@ -720,9 +720,9 @@ describe("entry-name providers", () => {
     // Selection treats an unresolvable provider like an incomplete profile:
     // the broken winner loses and the next rung's model AND transport apply
     // together, restoring the pre-open-schema self-healing. The anchor is
-    // the managed default, so the heal lands on the vellum route.
+    // the managed default, so the heal lands on the mementra route.
     registerConnection(
-      { name: "vellum", provider: "vellum", auth: { type: "platform" } },
+      { name: "mementra", provider: "mementra", auth: { type: "platform" } },
       { name: "anthropic", tag: "managed-anchor" },
     );
     setLlmConfig({
@@ -736,7 +736,7 @@ describe("entry-name providers", () => {
     });
 
     expect(result).not.toBeNull();
-    expect(resolveProviderCalls[0]?.name).toBe("vellum");
+    expect(resolveProviderCalls[0]?.name).toBe("mementra");
   });
 
   test("healing hands off to the anchor, whose own failures stay loud", async () => {
@@ -751,6 +751,6 @@ describe("entry-name providers", () => {
 
     await expect(
       getConfiguredProvider("mainAgent", { overrideProfile: "ghost" }),
-    ).rejects.toMatchObject({ reason: "not_found", connectionName: "vellum" });
+    ).rejects.toMatchObject({ reason: "not_found", connectionName: "mementra" });
   });
 });

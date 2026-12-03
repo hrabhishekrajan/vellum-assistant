@@ -6,13 +6,13 @@ import {
   configureLocalMode,
   getPairedGuardianAccessToken,
   installLocalMode,
-} from "@vellumai/electron-desktop/local-mode";
+} from "@mementra/electron-desktop/local-mode";
 import {
   resolveConfigDir,
   resolveEnvironmentName,
   resolveLockfilePaths,
   type CliInvocation,
-} from "@vellumai/local-mode";
+} from "@mementra/local-mode";
 
 import {
   ensureCliInstalled,
@@ -24,7 +24,7 @@ import { refreshLockfileNow } from "./lockfile-watcher.client";
 import { getSessionToken } from "./session-token-store.client";
 
 export const resolveCliInvocation = async (): Promise<CliInvocation> => {
-  const envPath = process.env.VELLUM_CLI_PATH;
+  const envPath = process.env.MEMENTRA_CLI_PATH;
   if (envPath) {
     return { command: "bun", baseArgs: ["run", envPath] };
   }

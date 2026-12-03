@@ -19,13 +19,13 @@ function getDefaultEnvironment(): EnvironmentConfig {
 
   let emailRootDomain: string;
   if (!env || env === "local") {
-    emailRootDomain = "local.vellum.me";
+    emailRootDomain = "local.mementra.me";
   } else if (env === "dev") {
-    emailRootDomain = "dev.vellum.me";
+    emailRootDomain = "dev.mementra.me";
   } else if (env === "staging") {
-    emailRootDomain = "staging.vellum.me";
+    emailRootDomain = "staging.mementra.me";
   } else {
-    emailRootDomain = "vellum.me";
+    emailRootDomain = "mementra.me";
   }
 
   return { emailRootDomain, isNonProduction };

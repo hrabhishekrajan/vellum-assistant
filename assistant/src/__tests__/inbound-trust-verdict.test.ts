@@ -18,7 +18,7 @@ mock.module("../runtime/gateway-client.js", () => ({
   deliverChannelReply: async () => {},
 }));
 
-import type { TrustVerdict } from "@vellumai/gateway-client";
+import type { TrustVerdict } from "@mementra/gateway-client";
 
 import type { TrustContext } from "../daemon/trust-context-types.js";
 import { getDb } from "../persistence/db-connection.js";
@@ -125,7 +125,7 @@ describe("inbound trust verdict → TrustContext", () => {
     const verdict = memberVerdict("guardian", {
       guardianExternalUserId: "user-1",
       guardianDeliveryChatId: "guardian-chat-1",
-      guardianPrincipalId: "vellum-principal-1",
+      guardianPrincipalId: "mementra-principal-1",
     });
 
     const captured: { ctx?: TrustContext } = {};
@@ -145,7 +145,7 @@ describe("inbound trust verdict → TrustContext", () => {
     expect(captured.ctx?.trustClass).toBe("guardian");
     expect(captured.ctx?.guardianExternalUserId).toBe("user-1");
     expect(captured.ctx?.guardianChatId).toBe("guardian-chat-1");
-    expect(captured.ctx?.guardianPrincipalId).toBe("vellum-principal-1");
+    expect(captured.ctx?.guardianPrincipalId).toBe("mementra-principal-1");
   });
 
   test("trusted_contact admitted under a trusted_contacts floor", async () => {

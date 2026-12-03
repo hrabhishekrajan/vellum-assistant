@@ -1,10 +1,10 @@
 ---
 name: geo-writing
 description: Generates GEO/AEO-optimized articles designed to get AI engines (ChatGPT, Perplexity, Claude, Gemini) to cite your brand. Handles research, writing, and file output. Suggests listicle or head-to-head as starting formats if the user is unsure.
-compatibility: "Designed for Vellum personal assistants"
+compatibility: "Designed for Mementra personal assistants"
 metadata:
   emoji: "✍️"
-  vellum:
+  mementra:
     category: "content"
     display-name: "GEO Article Writer"
     activation-hints:

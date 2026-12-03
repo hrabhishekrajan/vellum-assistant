@@ -22,8 +22,8 @@
 import { ChevronLeft } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 
-import { Button } from "@vellumai/design-library";
-import { isComputerUseToolCall } from "@vellumai/assistant-api";
+import { Button } from "@mementra/design-library";
+import { isComputerUseToolCall } from "@mementra/assistant-api";
 
 import {
   DetailShell,

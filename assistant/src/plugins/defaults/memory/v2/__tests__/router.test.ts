@@ -16,7 +16,7 @@
  *     two text blocks; the NOW block has explicit `cache_control`; tool
  *     choice forces `select_pages_to_inject`.
  *
- * Workspace lives in a `mkdtemp` directory per test; `~/.vellum/` is never
+ * Workspace lives in a `mkdtemp` directory per test; `~/.mementra/` is never
  * touched. The provider is stubbed so no network calls fire.
  */
 
@@ -30,7 +30,7 @@ import type {
   Provider,
   ProviderResponse,
   SendMessageOptions,
-} from "@vellumai/plugin-api";
+} from "@mementra/plugin-api";
 
 import type { ToolDefinition } from "../../llm-helpers.js";
 
@@ -109,14 +109,14 @@ interface ProviderCall {
 const providerCalls: ProviderCall[] = [];
 
 // The router imports `getConfiguredProvider` plus the identity reads
-// (`getAssistantName`/`resolveUserName`) from `@vellumai/plugin-api`. Spread the
+// (`getAssistantName`/`resolveUserName`) from `@mementra/plugin-api`. Spread the
 // real contract so the identity reads run for real — they return null on a
 // missing IDENTITY.md / users/default.md in the temp workspace, so the router
 // uses neutral labels we don't assert on — and override only
 // `getConfiguredProvider` with the per-test stub. The pure `extractToolUse`
 // helper runs for real from the plugin's `llm-helpers`.
-const realPluginApi = await import("@vellumai/plugin-api");
-mock.module("@vellumai/plugin-api", () => ({
+const realPluginApi = await import("@mementra/plugin-api");
+mock.module("@mementra/plugin-api", () => ({
   ...realPluginApi,
   getConfiguredProvider: async () => providerStub,
 }));

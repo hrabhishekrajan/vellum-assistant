@@ -1,4 +1,4 @@
-import { SEEDS } from "@vellumai/environments";
+import { SEEDS } from "@mementra/environments";
 import {
   clearDefaultEnvironment,
   readDefaultEnvironment,
@@ -7,7 +7,7 @@ import {
 } from "../lib/environments/resolve.js";
 
 function printUsage(): void {
-  console.log("Usage: vellum env <subcommand>");
+  console.log("Usage: mementra env <subcommand>");
   console.log("");
   console.log("Manage the default CLI environment.");
   console.log("");
@@ -19,15 +19,15 @@ function printUsage(): void {
   console.log(`Known environments: ${Object.keys(SEEDS).join(", ")}`);
   console.log("");
   console.log("Examples:");
-  console.log("  $ vellum env set local    # all commands default to local");
-  console.log("  $ vellum env get          # show resolved environment");
-  console.log("  $ vellum env clear        # revert to production default");
+  console.log("  $ mementra env set local    # all commands default to local");
+  console.log("  $ mementra env get          # show resolved environment");
+  console.log("  $ mementra env clear        # revert to production default");
 }
 
 function envSet(name: string | undefined): void {
   if (!name) {
     console.error(
-      `Usage: vellum env set <name>\nKnown environments: ${Object.keys(SEEDS).join(", ")}`,
+      `Usage: mementra env set <name>\nKnown environments: ${Object.keys(SEEDS).join(", ")}`,
     );
     process.exitCode = 1;
     return;
@@ -47,8 +47,8 @@ function envGet(): void {
   const { name, source } = resolveEnvironmentSource();
   const sourceLabels: Record<typeof source, string> = {
     flag: "--environment flag",
-    env: "VELLUM_ENVIRONMENT env var",
-    config: "~/.config/vellum/environment",
+    env: "MEMENTRA_ENVIRONMENT env var",
+    config: "~/.config/mementra/environment",
     default: "default",
   };
   console.log(`${name} (from ${sourceLabels[source]})`);

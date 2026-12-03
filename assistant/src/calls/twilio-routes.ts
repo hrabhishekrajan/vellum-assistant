@@ -17,7 +17,7 @@
 import {
   buildTwilioMediaStreamUrl,
   TWILIO_PUBLIC_BASE_URL_PLACEHOLDER,
-} from "@vellumai/service-contracts/twilio-ingress";
+} from "@mementra/service-contracts/twilio-ingress";
 
 import {
   BadRequestError,
@@ -54,7 +54,7 @@ const log = getLogger("twilio-routes");
  * The gateway replaces this with a real JWT before returning TwiML to Twilio.
  * This keeps the signing key out of the daemon for voice webhook responses.
  */
-const TWILIO_RELAY_TOKEN_PLACEHOLDER = "__VELLUM_RELAY_TOKEN__";
+const TWILIO_RELAY_TOKEN_PLACEHOLDER = "__MEMENTRA_RELAY_TOKEN__";
 
 // ── TwiML generation ─────────────────────────────────────────────────
 

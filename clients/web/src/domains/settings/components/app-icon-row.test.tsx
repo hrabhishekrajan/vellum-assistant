@@ -18,7 +18,7 @@ import {
 } from "@testing-library/react";
 import { createElement } from "react";
 
-import { APP_ICON_GROUNDS } from "@/components/ios-widget-previews/vellum-app-icon-mark";
+import { APP_ICON_GROUNDS } from "@/components/ios-widget-previews/mementra-app-icon-mark";
 import { appIconNameForTraits } from "@/utils/avatar-app-icon";
 import { BUNDLED_COMPONENTS } from "@/utils/avatar-bundled-components";
 import { tightPathBBox, unionBBox } from "@/utils/eye-bbox";
@@ -141,12 +141,12 @@ const setAppIcon = mock(async (name: string | null) => {
  * from, since the icon belongs to the installed build rather than to the web
  * deploy loaded into it.
  */
-let shellAppId: string | null = "ai.vocify-inc.vellum-assistant-ios";
+let shellAppId: string | null = "ai.vocify-inc.mementra-assistant-ios";
 const getInfoMock = mock(async () => {
   if (shellAppId === null) {
     throw new Error("App.getInfo unavailable");
   }
-  return { id: shellAppId, name: "Vellum", version: "1.0.0", build: "1" };
+  return { id: shellAppId, name: "Mementra", version: "1.0.0", build: "1" };
 });
 
 import * as platformDetection from "@/runtime/platform-detection";
@@ -326,7 +326,7 @@ beforeEach(() => {
   // not about that runs in the one users install.
   previousBuildEnv = buildEnv.VITE_SENTRY_ENVIRONMENT;
   buildEnv.VITE_SENTRY_ENVIRONMENT = "production";
-  shellAppId = "ai.vocify-inc.vellum-assistant-ios";
+  shellAppId = "ai.vocify-inc.mementra-assistant-ios";
   avatarState = CHARACTER;
   nativeIOS = true;
   nativeAndroid = false;
@@ -407,7 +407,7 @@ describe("AppIconRow", () => {
   // question and gets this backwards whenever the two disagree.
   describe("the default thumbnail follows the shell", () => {
     test("draws the Dev shell's pink field", async () => {
-      shellAppId = "ai.vocify-inc.vellum-assistant-ios.dev";
+      shellAppId = "ai.vocify-inc.mementra-assistant-ios.dev";
 
       await renderRow();
 
@@ -418,7 +418,7 @@ describe("AppIconRow", () => {
     });
 
     test("draws the Staging shell's yellow field", async () => {
-      shellAppId = "ai.vocify-inc.vellum-assistant-ios.staging";
+      shellAppId = "ai.vocify-inc.mementra-assistant-ios.staging";
 
       await renderRow();
 
@@ -429,7 +429,7 @@ describe("AppIconRow", () => {
     });
 
     test("reads an Android shell's flavor suffix too", async () => {
-      shellAppId = "ai.vellum.assistant.dev";
+      shellAppId = "ai.mementra.assistant.dev";
 
       await renderRow();
 
@@ -475,7 +475,7 @@ describe("AppIconRow", () => {
     // reading is what a renderer that cannot parse `color()` falls back to.
     test("paints the sRGB ground where color() will not parse", async () => {
       dropDisplayP3Support();
-      shellAppId = "ai.vocify-inc.vellum-assistant-ios.dev";
+      shellAppId = "ai.vocify-inc.mementra-assistant-ios.dev";
 
       await renderRow();
 
@@ -497,7 +497,7 @@ describe("AppIconRow", () => {
     });
 
     test("leaves an applied alternate in its own color off production", async () => {
-      shellAppId = "ai.vocify-inc.vellum-assistant-ios.dev";
+      shellAppId = "ai.vocify-inc.mementra-assistant-ios.dev";
       iconState = {
         supported: true,
         current: AVATAR_ICON,
@@ -518,7 +518,7 @@ describe("AppIconRow", () => {
   // for the primary icon reads the shell's platform as well as its build.
   describe("the default thumbnail follows the Android flavor", () => {
     test("draws the dev flavor's pink field", async () => {
-      runOnAndroidShell("ai.vellum.assistant.dev");
+      runOnAndroidShell("ai.mementra.assistant.dev");
 
       await renderRow();
 
@@ -533,7 +533,7 @@ describe("AppIconRow", () => {
     });
 
     test("draws the staging flavor's yellow field", async () => {
-      runOnAndroidShell("ai.vellum.assistant.staging");
+      runOnAndroidShell("ai.mementra.assistant.staging");
 
       await renderRow();
 
@@ -547,7 +547,7 @@ describe("AppIconRow", () => {
     });
 
     test("leaves the production flavor on the catalog green", async () => {
-      runOnAndroidShell("ai.vellum.assistant");
+      runOnAndroidShell("ai.mementra.assistant");
 
       await renderRow();
 
@@ -567,7 +567,7 @@ describe("AppIconRow", () => {
   // drop a pinned shortcut on the way.
   describe("the picker's copy follows the shell", () => {
     test("names the deferred apply and the pinned shortcut on Android", async () => {
-      runOnAndroidShell("ai.vellum.assistant");
+      runOnAndroidShell("ai.mementra.assistant");
       await renderRow();
       await waitFor(() => {
         expect(buttonByText("Change")).toBeDefined();
@@ -583,7 +583,7 @@ describe("AppIconRow", () => {
 
     test("names Android as the shell that kept the old icon", async () => {
       swapSucceeds = false;
-      runOnAndroidShell("ai.vellum.assistant");
+      runOnAndroidShell("ai.mementra.assistant");
       await renderRow();
       await waitFor(() => {
         expect(buttonByText("Change")).toBeDefined();

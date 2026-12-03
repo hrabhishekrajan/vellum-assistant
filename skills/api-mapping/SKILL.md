@@ -1,11 +1,11 @@
 ---
 name: api-mapping
 description: Record and analyze API surfaces of web services
-compatibility: "Designed for Vellum personal assistants"
+compatibility: "Designed for Mementra personal assistants"
 metadata:
   icon: assets/icon.svg
   emoji: "🗺️"
-  vellum:
+  mementra:
     category: "development"
     display-name: "API Mapping"
 ---

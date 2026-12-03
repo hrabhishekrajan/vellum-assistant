@@ -204,7 +204,7 @@ let restoredBounds: {
   height: 800,
 };
 
-mock.module("@vellumai/electron-desktop/window-state", () => ({
+mock.module("@mementra/electron-desktop/window-state", () => ({
   restoreBounds: () => restoredBounds,
   track: () => undefined,
   readOnboardingActive: () => onboardingActive,
@@ -470,9 +470,9 @@ describe("installMainWindow", () => {
     expect(constructed).toHaveLength(1);
   });
 
-  test("registers the vellum:mainWindow:ensureVisible IPC handler", () => {
+  test("registers the mementra:mainWindow:ensureVisible IPC handler", () => {
     installMainWindow();
-    expect(ipcHandlers.has("vellum:mainWindow:ensureVisible")).toBe(true);
+    expect(ipcHandlers.has("mementra:mainWindow:ensureVisible")).toBe(true);
   });
 
   test("the IPC handler routes through ensureVisible (recreating if destroyed, showing + focusing otherwise)", async () => {
@@ -487,7 +487,7 @@ describe("installMainWindow", () => {
     const showsBefore = win.stub.show.mock.calls.length;
     const focusBefore = win.stub.focus.mock.calls.length;
 
-    const handler = ipcHandlers.get("vellum:mainWindow:ensureVisible");
+    const handler = ipcHandlers.get("mementra:mainWindow:ensureVisible");
     const promise = (handler as (event: unknown) => Promise<void>)(allowedEvent);
     // ensureVisible on the existing-but-not-focused window returns
     // immediately (ALREADY_READY for the already-loaded window).
@@ -598,11 +598,11 @@ describe("onboarding window sizing", () => {
 
   test("installMainWindow registers the setOnboarding IPC handler routing through setOnboarding", async () => {
     installMainWindow();
-    expect(ipcHandlers.has("vellum:mainWindow:setOnboarding")).toBe(true);
+    expect(ipcHandlers.has("mementra:mainWindow:setOnboarding")).toBe(true);
     const win = constructed[0];
     if (!win) throw new Error("expected a window");
 
-    const handler = ipcHandlers.get("vellum:mainWindow:setOnboarding");
+    const handler = ipcHandlers.get("mementra:mainWindow:setOnboarding");
     await (handler as (event: unknown, active: boolean) => Promise<void>)(
       allowedEvent,
       true,
@@ -739,7 +739,7 @@ describe("fullscreen session restore", () => {
 });
 
 describe("dispatchToMain", () => {
-  test("sends `vellum:command` to the main window's webContents", () => {
+  test("sends `mementra:command` to the main window's webContents", () => {
     ensureVisible();
     const win = constructed[0];
     if (!win) throw new Error("expected a window");
@@ -747,7 +747,7 @@ describe("dispatchToMain", () => {
     dispatchToMain({ kind: "newConversation" });
 
     expect(win.stub.webContents.send).toHaveBeenCalledWith(
-      "vellum:command",
+      "mementra:command",
       { kind: "newConversation" },
     );
   });
@@ -827,7 +827,7 @@ describe("close button", () => {
 
     dispatchToMain({ kind: "startVoice" });
 
-    expect(stub.webContents.send).toHaveBeenCalledWith("vellum:command", {
+    expect(stub.webContents.send).toHaveBeenCalledWith("mementra:command", {
       kind: "startVoice",
     });
   });

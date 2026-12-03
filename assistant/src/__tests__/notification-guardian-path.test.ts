@@ -29,8 +29,8 @@ let mockEmitResult: {
   reason: "ok",
   deliveryResults: [
     {
-      channel: "vellum",
-      destination: "vellum",
+      channel: "mementra",
+      destination: "mementra",
       status: "sent",
       conversationId: "conv-guardian-1",
     },
@@ -52,12 +52,12 @@ mock.module("../notifications/emit-signal.js", () => ({
 }));
 
 // Guardian principalId is resolved from the gateway binding reader. Mirror the
-// seeded vellum binding so dispatch can resolve the principal.
+// seeded mementra binding so dispatch can resolve the principal.
 mock.module("../contacts/guardian-delivery-reader.js", () => ({
   getGuardianDelivery: async () => [
     {
-      channelType: "vellum",
-      contactId: "guardian-vellum",
+      channelType: "mementra",
+      contactId: "guardian-mementra",
       principalId: "test-principal-id",
       address: "local",
       status: "active",
@@ -123,9 +123,9 @@ function resetTables(): void {
   db.run("DELETE FROM contact_channels");
   db.run("DELETE FROM contacts");
 
-  // Seed the vellum guardian binding (gateway does this at startup in production)
+  // Seed the mementra guardian binding (gateway does this at startup in production)
   createGuardianBinding({
-    channel: "vellum",
+    channel: "mementra",
     guardianExternalUserId: "test-principal-id",
     guardianDeliveryChatId: "local",
     guardianPrincipalId: "test-principal-id",
@@ -141,8 +141,8 @@ function resetTables(): void {
     reason: "ok",
     deliveryResults: [
       {
-        channel: "vellum",
-        destination: "vellum",
+        channel: "mementra",
+        destination: "mementra",
         status: "sent",
         conversationId: "conv-guardian-1",
       },
@@ -213,8 +213,8 @@ describe("ASK_GUARDIAN notification path", () => {
       reason: "ok",
       deliveryResults: [
         {
-          channel: "vellum",
-          destination: "vellum",
+          channel: "mementra",
+          destination: "mementra",
           status: "sent",
         },
       ],
@@ -251,10 +251,10 @@ describe("ASK_GUARDIAN notification path", () => {
       reason: "ok",
       deliveryResults: [
         {
-          channel: "vellum",
-          destination: "vellum",
+          channel: "mementra",
+          destination: "mementra",
           status: "sent",
-          conversationId: "conv-guardian-vellum",
+          conversationId: "conv-guardian-mementra",
         },
         {
           channel: "telegram",
@@ -289,16 +289,16 @@ describe("ASK_GUARDIAN notification path", () => {
     const telegram = deliveries.find(
       (d) => d.destinationChannel === "telegram",
     );
-    const vellum = deliveries.find((d) => d.destinationChannel === "vellum");
+    const mementra = deliveries.find((d) => d.destinationChannel === "mementra");
     expect(telegram).toBeDefined();
     expect(telegram!.destinationChatId).toBe("tg-chat-abc");
     expect(telegram!.status).toBe("sent");
-    expect(vellum).toBeDefined();
-    expect(vellum!.destinationConversationId).toBe("conv-guardian-vellum");
-    expect(vellum!.status).toBe("sent");
+    expect(mementra).toBeDefined();
+    expect(mementra!.destinationConversationId).toBe("conv-guardian-mementra");
+    expect(mementra!.status).toBe("sent");
   });
 
-  test("creates a failed vellum delivery when pipeline emits no vellum result", async () => {
+  test("creates a failed mementra delivery when pipeline emits no mementra result", async () => {
     const convId = "conv-guardian-notif-4";
     ensureConversation(convId);
 
@@ -329,12 +329,12 @@ describe("ASK_GUARDIAN notification path", () => {
     ).resolves.toBeUndefined();
 
     const request = requestForCallSession(session.id);
-    const vellumDelivery = bridgeState.deliveries.find(
-      (d) => d.requestId === request!.id && d.destinationChannel === "vellum",
+    const mementraDelivery = bridgeState.deliveries.find(
+      (d) => d.requestId === request!.id && d.destinationChannel === "mementra",
     );
 
-    expect(vellumDelivery).toBeDefined();
-    expect(vellumDelivery!.status).toBe("failed");
+    expect(mementraDelivery).toBeDefined();
+    expect(mementraDelivery!.status).toBe("failed");
   });
 
   test("context payload includes callSessionId and activeGuardianRequestCount for candidate-affinity", async () => {
@@ -394,8 +394,8 @@ describe("ASK_GUARDIAN notification path", () => {
       reason: "ok",
       deliveryResults: [
         {
-          channel: "vellum",
-          destination: "vellum",
+          channel: "mementra",
+          destination: "mementra",
           status: "sent",
           conversationId: sharedConvId,
         },
@@ -419,8 +419,8 @@ describe("ASK_GUARDIAN notification path", () => {
       reason: "ok",
       deliveryResults: [
         {
-          channel: "vellum",
-          destination: "vellum",
+          channel: "mementra",
+          destination: "mementra",
           status: "sent",
           conversationId: sharedConvId,
         },
@@ -489,7 +489,7 @@ describe("ASK_GUARDIAN notification path", () => {
     expect(request).toBeDefined();
 
     const delivery = bridgeState.deliveries.find(
-      (d) => d.requestId === request!.id && d.destinationChannel === "vellum",
+      (d) => d.requestId === request!.id && d.destinationChannel === "mementra",
     );
     expect(delivery).toBeDefined();
     expect(delivery!.status).toBe("failed");

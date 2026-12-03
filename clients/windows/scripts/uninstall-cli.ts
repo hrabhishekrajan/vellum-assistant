@@ -21,7 +21,7 @@ export function uninstallPackagedCli(
   );
   if (result === "blocked") {
     throw new Error(
-      "Unable to remove the Vellum command launcher. Close active vellum commands and try again.",
+      "Unable to remove the Mementra command launcher. Close active mementra commands and try again.",
     );
   }
 }
@@ -31,7 +31,7 @@ if (import.meta.main) {
     const localAppData = process.env.LOCALAPPDATA;
     if (!localAppData) {
       throw new Error(
-        "LOCALAPPDATA is unavailable. Retry uninstalling Vellum.",
+        "LOCALAPPDATA is unavailable. Retry uninstalling Mementra.",
       );
     }
     uninstallPackagedCli(process.execPath, localAppData);

@@ -1,11 +1,11 @@
 ---
 name: slack
 description: Send, read, and manage Slack messages
-compatibility: "Designed for Vellum personal assistants"
+compatibility: "Designed for Mementra personal assistants"
 metadata:
   icon: assets/icon.svg
   emoji: "💬"
-  vellum:
+  mementra:
     category: "messaging"
     display-name: "Slack"
 ---
@@ -52,7 +52,7 @@ All scripts return JSON:
 - **Success**: `{ "ok": true, "data": { "id": "C...", "name": "general", ... } }`
 - **Failure**: `{ "ok": false, "error": "..." }`
 
-The cache is stored locally under `$VELLUM_WORKSPACE_DIR/data/slack-skill/`. On first use the script fetches all channels/users from Slack and caches them. Subsequent lookups read from the cache with no API calls. Pass `--refresh` to force a refresh.
+The cache is stored locally under `$MEMENTRA_WORKSPACE_DIR/data/slack-skill/`. On first use the script fetches all channels/users from Slack and caches them. Subsequent lookups read from the cache with no API calls. Pass `--refresh` to force a refresh.
 
 ## Sending a message
 

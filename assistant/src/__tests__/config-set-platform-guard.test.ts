@@ -33,7 +33,7 @@ let mockIpcResult: {
 // ---------------------------------------------------------------------------
 
 mock.module("../platform/client.js", () => ({
-  VellumPlatformClient: {
+  MementraPlatformClient: {
     create: () => mockPlatformClientCreate(),
   },
 }));
@@ -192,7 +192,7 @@ describe("config set - platform connection guard for service mode paths", () => 
     expect(exitCode).toBe(1);
     const parsed = JSON.parse(stdout);
     expect(parsed.ok).toBe(false);
-    expect(parsed.error).toContain("services.image-generation.provider vellum");
+    expect(parsed.error).toContain("services.image-generation.provider mementra");
     expect(mockIpcCalls.filter((c) => c.method === "config_set")).toHaveLength(
       0,
     );
@@ -256,13 +256,13 @@ describe("config set - platform connection guard for service mode paths", () => 
     expect(exitCode).toBe(1);
     const parsed = JSON.parse(stdout);
     expect(parsed.ok).toBe(false);
-    expect(parsed.error).toContain("services.web-search.provider vellum");
+    expect(parsed.error).toContain("services.web-search.provider mementra");
     expect(mockIpcCalls.filter((c) => c.method === "config_set")).toHaveLength(
       0,
     );
   });
 
-  test("config set services.web-search.provider vellum - fails when not connected, no IPC write emitted", async () => {
+  test("config set services.web-search.provider mementra - fails when not connected, no IPC write emitted", async () => {
     const { exitCode, stdout } = await runCli([
       "node",
       "assistant",
@@ -270,13 +270,13 @@ describe("config set - platform connection guard for service mode paths", () => 
       "config",
       "set",
       "services.web-search.provider",
-      "vellum",
+      "mementra",
     ]);
 
     expect(exitCode).toBe(1);
     const parsed = JSON.parse(stdout);
     expect(parsed.ok).toBe(false);
-    expect(parsed.error).toContain("vellum platform connect");
+    expect(parsed.error).toContain("mementra platform connect");
     // The guard runs *before* the IPC call - no config_set should have been
     // emitted.
     expect(mockIpcCalls.filter((c) => c.method === "config_set")).toHaveLength(

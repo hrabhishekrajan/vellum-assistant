@@ -1,4 +1,4 @@
-import type { NativeAuthCallback } from "@vellumai/electron-desktop/native-auth";
+import type { NativeAuthCallback } from "@mementra/electron-desktop/native-auth";
 
 export interface WindowsAuthCallbackOptions {
   scheme: string;

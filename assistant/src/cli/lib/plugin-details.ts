@@ -124,13 +124,13 @@ export interface PluginDetails {
   readonly ref: string;
   /**
    * Prebuilt client artifact (download URL + sha256) declared in the
-   * plugin's `package.json` `vellum.artifact`, resolved from the installed
+   * plugin's `package.json` `mementra.artifact`, resolved from the installed
    * copy first then the repo; `null` when the plugin ships none or its
    * descriptor is incomplete (e.g. a placeholder `sha256`).
    */
   readonly artifact: PluginArtifact | null;
   /**
-   * Author-declared emoji icon from the plugin's `package.json` `vellum.icon`,
+   * Author-declared emoji icon from the plugin's `package.json` `mementra.icon`,
    * resolved from the installed copy first then the repo; `null` when none.
    */
   readonly icon: string | null;
@@ -482,7 +482,7 @@ function githubFetch(
   fetchFn: FetchLike,
 ): Promise<Response> {
   return fetchFn(url, {
-    headers: { Accept: accept, "User-Agent": "vellum-assistant-cli" },
+    headers: { Accept: accept, "User-Agent": "mementra-assistant-cli" },
   });
 }
 

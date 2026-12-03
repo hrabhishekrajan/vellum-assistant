@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 
-import { normalizePublicBaseUrl } from "@vellumai/service-contracts/ingress";
+import { normalizePublicBaseUrl } from "@mementra/service-contracts/ingress";
 import { z } from "zod";
 
 import {
@@ -280,10 +280,10 @@ async function handleOAuthConnectStart({ body = {} }: RouteHandlerArgs) {
 
 async function getWorkspaceFiles(): Promise<string[]> {
   const files = ["IDENTITY.md", "SOUL.md", "skills/"];
-  // Warm the vellum guardian-delivery cache so the sync persona resolution
+  // Warm the mementra guardian-delivery cache so the sync persona resolution
   // below hits a fresh key instead of falling back to default.md on a cold or
   // TTL-expired cache.
-  await getGuardianDelivery({ channelTypes: ["vellum"] });
+  await getGuardianDelivery({ channelTypes: ["mementra"] });
   const guardianPath = resolveGuardianPersonaPath();
   if (guardianPath) {
     files.push(`users/${basename(guardianPath)}`);
@@ -769,7 +769,7 @@ const SAFE_ENV_VAR_PREFIXES = [
   "npm_",
   "LC_",
   "XDG_",
-  "VELLUM_",
+  "MEMENTRA_",
 ];
 
 function isEnvVarSafe(key: string): boolean {

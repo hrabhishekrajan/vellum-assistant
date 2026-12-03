@@ -248,7 +248,7 @@ describe("POST /v1/conversations/summarize", () => {
           beforeMessageId: "msg-42",
         },
         // A real initiating client id — the card must still surface here.
-        { "X-Vellum-Client-Id": "web-client-xyz" },
+        { "X-Mementra-Client-Id": "web-client-xyz" },
       ),
       undefined,
       202,
@@ -292,8 +292,8 @@ describe("POST /v1/conversations/summarize", () => {
     // interface keys are omitted because the route receives no interface id.
     expect(options?.metadata).toEqual({
       provenanceTrustClass: "unknown",
-      userMessageChannel: "vellum",
-      assistantMessageChannel: "vellum",
+      userMessageChannel: "mementra",
+      assistantMessageChannel: "mementra",
       messageKind: "system_card",
     });
     expect(ctx.messages).toHaveLength(1);
@@ -314,7 +314,7 @@ describe("POST /v1/conversations/summarize", () => {
       "persisted-assistant-id",
     );
     // The card's messages-changed invalidation carries no origin client id
-    // despite the request's `X-Vellum-Client-Id`: the origin materializes the
+    // despite the request's `X-Mementra-Client-Id`: the origin materializes the
     // bodyless-`message_complete` card only by refetching, so suppressing its
     // own invalidation would hide the card until a reload.
     expect(publishConversationMessagesChangedMock).toHaveBeenCalledTimes(1);

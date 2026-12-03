@@ -89,7 +89,7 @@ const options: BrowserOptions = {
   tracesSampleRate: 0,
   // The SDK patches `window.fetch` and, in the default `'always'` mode,
   // mutates `TypeError.message` in-place to append the hostname (e.g.
-  // "Failed to fetch" → "Failed to fetch (www.vellum.ai)"). This breaks
+  // "Failed to fetch" → "Failed to fetch (www.mementra.ai)"). This breaks
   // any code that pattern-matches on the original browser message — in
   // particular `isTransientNetworkError()`, which gates Sentry reporting
   // and user-facing error toasts.
@@ -148,7 +148,7 @@ const options: BrowserOptions = {
     /Failed to execute 'removeChild' on 'Node'/,
     /Failed to execute 'insertBefore' on 'Node'/,
     /The object can not be found here/,
-    // Wallet/crypto extensions inject content scripts. Vellum never calls
+    // Wallet/crypto extensions inject content scripts. Mementra never calls
     // MetaMask, Tron, or `window.ethereum`.
     /Failed to connect to MetaMask/,
     /Cannot set property tron of/,

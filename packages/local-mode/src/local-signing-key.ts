@@ -23,7 +23,7 @@ export class SigningKeyContinuityError extends Error {
 /** Resolve existing identity material. This operation never creates or rotates a key. */
 export function resolveExistingLocalSigningKey(
   resources: unknown,
-  legacyVellumDir?: string,
+  legacyMementraDir?: string,
 ): string {
   const parsed = ResourcesSchema.safeParse(resources);
   if (!parsed.success) {
@@ -36,11 +36,11 @@ export function resolveExistingLocalSigningKey(
     return signingKey.toLowerCase();
   }
   const candidates: Buffer[] = [];
-  const vellumDir = legacyVellumDir ?? join(instanceDir, ".vellum");
+  const mementraDir = legacyMementraDir ?? join(instanceDir, ".mementra");
   // Read-only migration sources, scoped to this instance rather than the user's home.
   const legacyPaths = [
-    join(vellumDir, "protected", "actor-token-signing-key"),
-    join(vellumDir, "workspace", "deprecated", "actor-token-signing-key"),
+    join(mementraDir, "protected", "actor-token-signing-key"),
+    join(mementraDir, "workspace", "deprecated", "actor-token-signing-key"),
   ];
   for (const keyPath of legacyPaths) {
     let raw: Buffer;

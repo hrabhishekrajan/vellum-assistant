@@ -9,7 +9,7 @@ const mockGetGuardianAccessToken = mock(
     ({ ok: true, accessToken: "test-token" }),
 );
 
-type Lockfile = import("@vellumai/local-mode/contract").Lockfile;
+type Lockfile = import("@mementra/local-mode/contract").Lockfile;
 let lockfileListener: ((lockfile: Lockfile) => void) | null = null;
 let sessionTokenListener: (() => void) | null = null;
 let mockCurrentLockfile: Lockfile = {
@@ -78,12 +78,12 @@ const testRuntime: HostProxyRuntime = {
   },
   installPresenceMonitor: mockInstallPresenceMonitor,
   sseClientHeaders: () => ({
-    "X-Vellum-Client-Id": MOCK_DEVICE_ID,
-    "X-Vellum-Interface-Id": "macos",
-    "X-Vellum-Machine-Name": "Example Mac",
+    "X-Mementra-Client-Id": MOCK_DEVICE_ID,
+    "X-Mementra-Interface-Id": "macos",
+    "X-Mementra-Machine-Name": "Example Mac",
   }),
   posterClientHeaders: () => ({
-    "X-Vellum-Client-Id": MOCK_DEVICE_ID,
+    "X-Mementra-Client-Id": MOCK_DEVICE_ID,
   }),
   executors: {
     host_bash: unavailableExecutor,
@@ -318,7 +318,7 @@ function capturePresencePosts(): { url: string; body: string }[] {
 const MIXED_LOCKFILE: Lockfile = {
   assistants: [
     { assistantId: "local-1", cloud: "local", resources: { gatewayPort: 9001, daemonPort: 9002 } },
-    { assistantId: "cloud-1", cloud: "vellum", runtimeUrl: "https://platform.vellum.ai" },
+    { assistantId: "cloud-1", cloud: "mementra", runtimeUrl: "https://platform.mementra.ai" },
   ],
   activeAssistant: "local-1",
 };
@@ -676,8 +676,8 @@ describe("host-proxy-router", () => {
         assistants: [
           {
             assistantId: "cloud-1",
-            cloud: "vellum",
-            runtimeUrl: "https://platform.vellum.ai",
+            cloud: "mementra",
+            runtimeUrl: "https://platform.mementra.ai",
           },
         ],
         activeAssistant: "cloud-1",
@@ -688,7 +688,7 @@ describe("host-proxy-router", () => {
       const conn = __testing.connections.get("cloud-1")!;
       expect(conn.sse).toBeInstanceOf(HostProxySseClient);
       expect(conn.poster).toBeInstanceOf(HostProxyPoster);
-      expect(conn.fingerprint).toBe("cloud:https://platform.vellum.ai:");
+      expect(conn.fingerprint).toBe("cloud:https://platform.mementra.ai:");
     });
 
     test("stamps organizationId from the lockfile into the fingerprint", async () => {
@@ -698,8 +698,8 @@ describe("host-proxy-router", () => {
         assistants: [
           {
             assistantId: "cloud-1",
-            cloud: "vellum",
-            runtimeUrl: "https://platform.vellum.ai",
+            cloud: "mementra",
+            runtimeUrl: "https://platform.mementra.ai",
             organizationId: "org-from-lockfile",
           },
         ],
@@ -708,7 +708,7 @@ describe("host-proxy-router", () => {
       await flush();
 
       expect(__testing.connections.get("cloud-1")!.fingerprint).toBe(
-        "cloud:https://platform.vellum.ai:org-from-lockfile",
+        "cloud:https://platform.mementra.ai:org-from-lockfile",
       );
     });
 
@@ -719,8 +719,8 @@ describe("host-proxy-router", () => {
         assistants: [
           {
             assistantId: "cloud-1",
-            cloud: "vellum",
-            runtimeUrl: "https://platform.vellum.ai",
+            cloud: "mementra",
+            runtimeUrl: "https://platform.mementra.ai",
             organizationId: "org-a",
           },
         ],
@@ -733,8 +733,8 @@ describe("host-proxy-router", () => {
         assistants: [
           {
             assistantId: "cloud-1",
-            cloud: "vellum",
-            runtimeUrl: "https://platform.vellum.ai",
+            cloud: "mementra",
+            runtimeUrl: "https://platform.mementra.ai",
             organizationId: "org-b",
           },
         ],
@@ -744,7 +744,7 @@ describe("host-proxy-router", () => {
 
       expect(__testing.connections.get("cloud-1")!.sse).not.toBe(firstSse);
       expect(__testing.connections.get("cloud-1")!.fingerprint).toBe(
-        "cloud:https://platform.vellum.ai:org-b",
+        "cloud:https://platform.mementra.ai:org-b",
       );
     });
 
@@ -756,8 +756,8 @@ describe("host-proxy-router", () => {
         assistants: [
           {
             assistantId: "cloud-1",
-            cloud: "vellum",
-            runtimeUrl: "https://platform.vellum.ai",
+            cloud: "mementra",
+            runtimeUrl: "https://platform.mementra.ai",
           },
         ],
         activeAssistant: "cloud-1",
@@ -773,8 +773,8 @@ describe("host-proxy-router", () => {
         assistants: [
           {
             assistantId: "cloud-1",
-            cloud: "vellum",
-            runtimeUrl: "https://platform.vellum.ai",
+            cloud: "mementra",
+            runtimeUrl: "https://platform.mementra.ai",
           },
         ],
         activeAssistant: "cloud-1",
@@ -801,8 +801,8 @@ describe("host-proxy-router", () => {
         assistants: [
           {
             assistantId: "cloud-1",
-            cloud: "vellum",
-            runtimeUrl: "https://platform.vellum.ai",
+            cloud: "mementra",
+            runtimeUrl: "https://platform.mementra.ai",
           },
         ],
         activeAssistant: "cloud-1",
@@ -821,7 +821,7 @@ describe("host-proxy-router", () => {
       lockfileListener?.({
         assistants: [
           { assistantId: "local-1", cloud: "local", resources: { gatewayPort: 9001, daemonPort: 9002 } },
-          { assistantId: "cloud-1", cloud: "vellum", runtimeUrl: "https://platform.vellum.ai" },
+          { assistantId: "cloud-1", cloud: "mementra", runtimeUrl: "https://platform.mementra.ai" },
         ],
         activeAssistant: "local-1",
       });
@@ -830,7 +830,7 @@ describe("host-proxy-router", () => {
       expect(__testing.connections.has("local-1")).toBe(true);
       expect(__testing.connections.has("cloud-1")).toBe(true);
       expect(__testing.connections.get("local-1")!.fingerprint).toBe("local:9001");
-      expect(__testing.connections.get("cloud-1")!.fingerprint).toBe("cloud:https://platform.vellum.ai:");
+      expect(__testing.connections.get("cloud-1")!.fingerprint).toBe("cloud:https://platform.mementra.ai:");
     });
 
     test("reconnects cloud assistant when runtimeUrl changes", async () => {
@@ -838,7 +838,7 @@ describe("host-proxy-router", () => {
 
       lockfileListener?.({
         assistants: [
-          { assistantId: "cloud-1", cloud: "vellum", runtimeUrl: "https://old.vellum.ai" },
+          { assistantId: "cloud-1", cloud: "mementra", runtimeUrl: "https://old.mementra.ai" },
         ],
         activeAssistant: "cloud-1",
       });
@@ -847,7 +847,7 @@ describe("host-proxy-router", () => {
 
       lockfileListener?.({
         assistants: [
-          { assistantId: "cloud-1", cloud: "vellum", runtimeUrl: "https://new.vellum.ai" },
+          { assistantId: "cloud-1", cloud: "mementra", runtimeUrl: "https://new.mementra.ai" },
         ],
         activeAssistant: "cloud-1",
       });
@@ -855,10 +855,10 @@ describe("host-proxy-router", () => {
 
       expect(__testing.connections.has("cloud-1")).toBe(true);
       expect(__testing.connections.get("cloud-1")!.sse).not.toBe(firstSse);
-      expect(__testing.connections.get("cloud-1")!.fingerprint).toBe("cloud:https://new.vellum.ai:");
+      expect(__testing.connections.get("cloud-1")!.fingerprint).toBe("cloud:https://new.mementra.ai:");
     });
 
-    test("ignores non-vellum cloud assistants without resources", async () => {
+    test("ignores non-mementra cloud assistants without resources", async () => {
       installHostProxyBridge(testRuntime);
 
       lockfileListener?.({
@@ -879,8 +879,8 @@ describe("host-proxy-router", () => {
         assistants: [
           {
             assistantId: "cloud-1",
-            cloud: "vellum",
-            runtimeUrl: "https://platform.vellum.ai",
+            cloud: "mementra",
+            runtimeUrl: "https://platform.mementra.ai",
             resources: { gatewayPort: 9001, daemonPort: 9002 },
           },
         ],
@@ -889,7 +889,7 @@ describe("host-proxy-router", () => {
       await flush();
 
       expect(__testing.connections.get("cloud-1")!.fingerprint).toBe(
-        "cloud:https://platform.vellum.ai:",
+        "cloud:https://platform.mementra.ai:",
       );
     });
 
@@ -898,7 +898,7 @@ describe("host-proxy-router", () => {
 
       const lockfile: Lockfile = {
         assistants: [
-          { assistantId: "cloud-1", cloud: "vellum", runtimeUrl: "https://platform.vellum.ai" },
+          { assistantId: "cloud-1", cloud: "mementra", runtimeUrl: "https://platform.mementra.ai" },
         ],
         activeAssistant: "cloud-1",
       };
@@ -1117,7 +1117,7 @@ describe("host-proxy-router", () => {
 
       expect(presencePosts.map((post) => post.url).sort()).toEqual([
         "http://127.0.0.1:9001/v1/clients/presence",
-        "https://platform.vellum.ai/v1/assistants/cloud-1/clients/presence",
+        "https://platform.mementra.ai/v1/assistants/cloud-1/clients/presence",
       ]);
       expect(JSON.parse(presencePosts[0]!.body)).toEqual({ state: "idle" });
     });
@@ -1139,7 +1139,7 @@ describe("host-proxy-router", () => {
       // the case the install-time report cannot reach.
       expect(presencePosts.map((post) => post.url).sort()).toEqual([
         "http://127.0.0.1:9001/v1/clients/presence",
-        "https://platform.vellum.ai/v1/assistants/cloud-1/clients/presence",
+        "https://platform.mementra.ai/v1/assistants/cloud-1/clients/presence",
       ]);
       expect(JSON.parse(presencePosts[0]!.body)).toEqual({ state: "idle" });
     });
@@ -1165,7 +1165,7 @@ describe("host-proxy-router", () => {
 
       expect(presencePosts.map((post) => post.url).sort()).toEqual([
         "http://127.0.0.1:9001/v1/clients/presence",
-        "https://platform.vellum.ai/v1/assistants/cloud-1/clients/presence",
+        "https://platform.mementra.ai/v1/assistants/cloud-1/clients/presence",
       ]);
       expect(JSON.parse(presencePosts[0]!.body)).toEqual({ state: "idle" });
     });
@@ -1177,7 +1177,7 @@ describe("host-proxy-router", () => {
       presenceReporter?.("idle");
       lockfileListener?.({
         assistants: [
-          { assistantId: "cloud-1", cloud: "vellum", runtimeUrl: "https://platform.vellum.ai" },
+          { assistantId: "cloud-1", cloud: "mementra", runtimeUrl: "https://platform.mementra.ai" },
         ],
         activeAssistant: "cloud-1",
       });
@@ -1736,7 +1736,7 @@ describe("host-proxy-router", () => {
       installHostProxyBridge(testRuntime);
       const stale = addParkedPresenceConnection(
         "cloud-1",
-        "cloud:https://platform.vellum.ai:org-a",
+        "cloud:https://platform.mementra.ai:org-a",
       );
 
       presenceReporter?.("active");
@@ -1751,8 +1751,8 @@ describe("host-proxy-router", () => {
         assistants: [
           {
             assistantId: "cloud-1",
-            cloud: "vellum",
-            runtimeUrl: "https://platform.vellum.ai",
+            cloud: "mementra",
+            runtimeUrl: "https://platform.mementra.ai",
             organizationId: "org-b",
           },
         ],
@@ -1763,7 +1763,7 @@ describe("host-proxy-router", () => {
       await flush();
 
       expect(__testing.connections.get("cloud-1")!.fingerprint).toBe(
-        "cloud:https://platform.vellum.ai:org-b",
+        "cloud:https://platform.mementra.ai:org-b",
       );
       // Same queue object, so the fresh connection's seed waited its turn
       // instead of opening a second post.

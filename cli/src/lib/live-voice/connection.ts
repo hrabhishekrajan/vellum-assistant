@@ -18,10 +18,10 @@
  * non-guardian can be stopped.
  *
  * The CLI already holds exactly that credential and has since it first paired:
- * `leaseGuardianToken` POSTs `/v1/guardian/init`, which resolves the *vellum*
+ * `leaseGuardianToken` POSTs `/v1/guardian/init`, which resolves the *mementra*
  * guardian principal and mints an access token subject
  * `actor:<assistantId>:<guardianPrincipalId>`, the same principal
- * `findVellumGuardian()` returns on the other side of the check. So the pin
+ * `findMementraGuardian()` returns on the other side of the check. So the pin
  * passes by construction, and there is nothing new to provision here.
  */
 
@@ -91,7 +91,7 @@ export async function resolveLiveVoiceConnection(
   // is behind velay, which authenticates nobody and forwards an attestation
   // the gateway trusts, so the credential is not the guardian JWT below but a
   // WS token minted from the platform session the CLI already holds.
-  if (entry.cloud === "vellum") {
+  if (entry.cloud === "mementra") {
     return await resolveCloudConnection(entry);
   }
 
@@ -110,7 +110,7 @@ export async function resolveLiveVoiceConnection(
   const token = await resolveGuardianAccessToken(entry.assistantId, baseUrl);
   if (!token) {
     throw new LiveVoiceConnectionError(
-      `No credential for '${entry.assistantId}'. Run 'vellum wake ` +
+      `No credential for '${entry.assistantId}'. Run 'mementra wake ` +
         `${entry.assistantId}' to lease one.`,
     );
   }
@@ -128,7 +128,7 @@ export async function resolveLiveVoiceConnection(
  * Resolve a live-voice connection to a platform-hosted assistant.
  *
  * The session token is the CLI's own platform login, not anything specific to
- * this assistant, so a missing one is a `vellum login` problem rather than an
+ * this assistant, so a missing one is a `mementra login` problem rather than an
  * assistant problem and says so.
  *
  * The minted token is deliberately resolved here, at the last moment before
@@ -141,8 +141,8 @@ async function resolveCloudConnection(
   const sessionToken = readPlatformToken();
   if (!sessionToken) {
     throw new LiveVoiceConnectionError(
-      `${formatAssistantReference(entry)} is a Vellum cloud assistant, which ` +
-        "needs a platform login. Run 'vellum login' and try again.",
+      `${formatAssistantReference(entry)} is a Mementra cloud assistant, which ` +
+        "needs a platform login. Run 'mementra login' and try again.",
     );
   }
 

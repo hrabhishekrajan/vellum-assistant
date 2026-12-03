@@ -11,7 +11,7 @@ import {
  * for the narrower question of whether the user is watching.
  *
  * This is the desktop renderer's replacement for
- * `runtime/event-sources/dom-visibility.ts`, which cannot fire there: Vellum
+ * `runtime/event-sources/dom-visibility.ts`, which cannot fire there: Mementra
  * windows disable background throttling, and that disables the Page
  * Visibility API with it. Off Electron the runtime wrapper is a no-op and the
  * returned unsubscribe-noop drops through cleanly.
@@ -32,7 +32,7 @@ import {
  *
  * `assistant/sse-service.ts` is the one consumer that reads the label:
  * it keeps the stream through a `"window_attention"` hide, because the
- * desktop has no push fallback and `VellumAdapter.send` is a fire-and-forget
+ * desktop has no push fallback and `MementraAdapter.send` is a fire-and-forget
  * broadcast with no queue or redelivery, so a torn-down stream is a
  * notification lost outright rather than one delivered late.
  */

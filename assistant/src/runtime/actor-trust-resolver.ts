@@ -8,7 +8,7 @@
  *
  * - {@link resolveActorTrust}: a sync, IO-free guardian-or-unknown
  *   classification read from the guardian-delivery cache snapshot. Its sole
- *   production caller is the vellum reset-drift re-resolution
+ *   production caller is the mementra reset-drift re-resolution
  *   (`reResolveTrustOnResetDrift` via `resolveTrustContext`), which runs
  *   exactly when the gateway verdict came back `unknown` and so cannot
  *   consume a verdict. Member (contact) classification is verdict-only and
@@ -43,7 +43,7 @@ const log = getLogger("actor-trust-resolver");
 
 /**
  * Trust classification for an inbound actor. Declared in
- * `@vellumai/gateway-client` and re-exported here for the resolver's
+ * `@mementra/gateway-client` and re-exported here for the resolver's
  * consumers.
  */
 export type { TrustClass };

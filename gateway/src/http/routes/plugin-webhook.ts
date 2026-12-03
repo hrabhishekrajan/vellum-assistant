@@ -33,7 +33,7 @@ import {
   meetsAdmissionFloor,
   PLUGIN_ADMISSION_DENIED_NOTICE_PATH,
   PluginAdmissionDeniedNoticeSchema,
-} from "@vellumai/gateway-client";
+} from "@mementra/gateway-client";
 
 import {
   findDeclaredRoute,
@@ -68,17 +68,17 @@ import {
 } from "../../credential-refresh.js";
 import { getLogger } from "../../logger.js";
 import { readLimitedBodyBytes } from "../read-limited-body.js";
-import { verifyVellumSignature } from "../vellum-signature.js";
-import { proxyForwardToResponse } from "@vellumai/assistant-client";
+import { verifyMementraSignature } from "../mementra-signature.js";
+import { proxyForwardToResponse } from "@mementra/assistant-client";
 
 const log = getLogger("plugin-webhook");
 
 /**
  * Credential holding the secret that signs this route.
  *
- * `vellum` routes verify against the platform's own webhook secret — the
+ * `mementra` routes verify against the platform's own webhook secret — the
  * same credential the email webhook uses — so a plugin that only ever hears
- * from Vellum needs no secret of its own. Everything else verifies against
+ * from Mementra needs no secret of its own. Everything else verifies against
  * the plugin's, stored under its own service name.
  *
  * A route declaring `verification` names its own field instead, but only the
@@ -97,7 +97,7 @@ function signingCredentialKey(
     return credentialKey(plugin, route.verification.secret.field);
   }
   return credentialKey(
-    route.signer === "vellum" ? "vellum" : plugin,
+    route.signer === "mementra" ? "mementra" : plugin,
     "webhook_secret",
   );
 }
@@ -373,7 +373,7 @@ export function createPluginWebhookHandler(deps: PluginWebhookHandlerDeps) {
       key: secretKey,
       verify: (candidate) => {
         if (!verification) {
-          return verifyVellumSignature(req.headers, body.bytes, candidate);
+          return verifyMementraSignature(req.headers, body.bytes, candidate);
         }
         const result = verifyDeclaredSignature({
           verification,
@@ -396,7 +396,7 @@ export function createPluginWebhookHandler(deps: PluginWebhookHandlerDeps) {
           plugin,
           path,
           signer: route.signer,
-          scheme: verification?.kind ?? "vellum",
+          scheme: verification?.kind ?? "mementra",
           rejection,
         },
         "Plugin webhook signature verification failed",

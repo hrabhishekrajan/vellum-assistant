@@ -17,7 +17,7 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
-import type { NotificationIntentEvent } from "@vellumai/assistant-api";
+import type { NotificationIntentEvent } from "@mementra/assistant-api";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router";
 
@@ -78,7 +78,7 @@ const shouldSuppressFocusedNotificationDeliveryMock = mock(
 );
 mock.module("@/runtime/notifications", () => ({
   postLocalNotification: postLocalNotificationMock,
-  isBrowserNotificationHost: () => !window.vellum,
+  isBrowserNotificationHost: () => !window.mementra,
   sendNotificationIntentAck: sendAckMock,
   extractConversationId: (metadata?: Record<string, unknown>) =>
     typeof metadata?.conversationId === "string"
@@ -125,11 +125,11 @@ let stopAttention: (() => void) | null = null;
 
 /**
  * Run as the Electron renderer does, with main pushing this window's state.
- * The DOM stays `"visible"` throughout, the way a Vellum window with
+ * The DOM stays `"visible"` throughout, the way a Mementra window with
  * background throttling disabled reports it whatever the window is doing.
  */
 function runInElectron(attended: boolean): void {
-  window.vellum = {
+  window.mementra = {
     platform: "electron",
     notifications: {
       onWindowAttention: (callback: (payload: unknown) => void) => {
@@ -139,7 +139,7 @@ function runInElectron(attended: boolean): void {
         };
       },
     },
-  } as unknown as Window["vellum"];
+  } as unknown as Window["mementra"];
   stopAttention = subscribeToWindowAttention(() => undefined);
   attentionListener?.({
     visible: attended,
@@ -286,7 +286,7 @@ afterEach(() => {
   stopAttention?.();
   stopAttention = null;
   attentionListener = null;
-  delete window.vellum;
+  delete window.mementra;
   if (realVisibilityState) {
     Object.defineProperty(document, "visibilityState", realVisibilityState);
   }

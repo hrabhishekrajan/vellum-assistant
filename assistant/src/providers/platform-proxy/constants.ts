@@ -51,10 +51,10 @@ export const PLATFORM_PROVIDER_META: Record<string, ManagedProviderMeta> = {
     managed: true,
     proxyPath: "/v1/runtime-proxy/together",
   },
-  vellum: {
-    name: "vellum",
+  mementra: {
+    name: "mementra",
     managed: true,
-    proxyPath: "/v1/runtime-proxy/vellum",
+    proxyPath: "/v1/runtime-proxy/mementra",
   },
   typesafe: {
     name: "typesafe",

@@ -23,14 +23,14 @@ import {
 } from "@/lib/billing/machine-sizes";
 import { Trans, useTranslation } from "@/i18n";
 import { routes } from "@/utils/routes";
-import { Button } from "@vellumai/design-library/components/button";
-import { textLinkVariants } from "@vellumai/design-library/components/text-link";
-import { cn } from "@vellumai/design-library/utils/cn";
-import { Select } from "@vellumai/design-library/components/select";
-import { Modal } from "@vellumai/design-library/components/modal";
-import { Notice } from "@vellumai/design-library/components/notice";
-import { Tag } from "@vellumai/design-library/components/tag";
-import { toast } from "@vellumai/design-library/components/toast";
+import { Button } from "@mementra/design-library/components/button";
+import { textLinkVariants } from "@mementra/design-library/components/text-link";
+import { cn } from "@mementra/design-library/utils/cn";
+import { Select } from "@mementra/design-library/components/select";
+import { Modal } from "@mementra/design-library/components/modal";
+import { Notice } from "@mementra/design-library/components/notice";
+import { Tag } from "@mementra/design-library/components/tag";
+import { toast } from "@mementra/design-library/components/toast";
 
 export interface ResizeCardProps {
   assistant: Assistant;

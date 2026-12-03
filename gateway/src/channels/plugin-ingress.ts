@@ -32,7 +32,7 @@ export type IngressRouteKind = z.infer<typeof IngressRouteKindSchema>;
  * Party whose `webhook_secret` must have signed an inbound request. Every
  * public plugin route is signature-checked; this only selects the key.
  */
-export const IngressSignerSchema = z.enum(["plugin", "vellum"]);
+export const IngressSignerSchema = z.enum(["plugin", "mementra"]);
 export type IngressSigner = z.infer<typeof IngressSignerSchema>;
 
 /**
@@ -106,8 +106,8 @@ export const IngressRouteSchema = z.object({
    * `webhook_secret`, so a plugin can receive third-party callbacks it has
    * arranged itself, and a guardian decides whether that route is served.
    *
-   * `vellum` verifies against the platform's `webhook_secret`, for routes
-   * only Vellum calls, which would otherwise need a per-plugin secret
+   * `mementra` verifies against the platform's `webhook_secret`, for routes
+   * only Mementra calls, which would otherwise need a per-plugin secret
    * provisioned for a caller we already authenticate. Such a route is
    * served without a guardian approval: the trust it relies on was given
    * when the account was connected. See `findServableRoute` in
@@ -121,7 +121,7 @@ export const IngressRouteSchema = z.object({
    * How the caller proves it holds the signing secret.
    *
    * `signed-headers` (the default) is the platform's scheme: the signature
-   * travels in `Vellum-Signature`, over the body for HTTP and over
+   * travels in `Mementra-Signature`, over the body for HTTP and over
    * `<timestamp>.<pathname>` for a WebSocket upgrade.
    *
    * `signed-query` puts the same HMAC in the URL instead, for a caller that
@@ -129,7 +129,7 @@ export const IngressRouteSchema = z.object({
    * case that forced it: a third party dialing a socket has no place to put a
    * header. The tradeoff is that such a URL is a bearer credential until it
    * expires, which is why it carries an expiry the minter chooses and the
-   * scheme bounds (`@vellumai/service-contracts/plugin-ingress-handshake`).
+   * scheme bounds (`@mementra/service-contracts/plugin-ingress-handshake`).
    *
    * WebSocket only. An HTTP route declaring it is rejected: an HTTP request
    * always has somewhere to put a header, so the weaker scheme would buy
@@ -142,9 +142,9 @@ export const IngressRouteSchema = z.object({
   /**
    * How a third-party caller's signature is checked, when it is not ours.
    *
-   * Absent (the default) means the platform scheme: `Vellum-Signature` over
+   * Absent (the default) means the platform scheme: `Mementra-Signature` over
    * the body, keyed by whichever `webhook_secret` {@link signer} selects.
-   * That is right for a caller Vellum controls and wrong for every other one
+   * That is right for a caller Mementra controls and wrong for every other one
    * — Comms signs `X-Osis-Signature`, Photon signs `X-Spectrum-Signature` over
    * a timestamped preamble, and Linq signs Standard Webhooks
    * (`webhook-id` / `webhook-timestamp` / `webhook-signature`). None of
@@ -159,7 +159,7 @@ export const IngressRouteSchema = z.object({
    *
    * The descriptor supersedes {@link signer} — it names its own credential
    * field, under this plugin's own service — so declaring it alongside
-   * `signer: "vellum"` is rejected: `vellum` routes are served without a
+   * `signer: "mementra"` is rejected: `mementra` routes are served without a
    * guardian approval (see `findServableRoute`), and a route that both skips
    * approval and verifies against a secret the plugin chose would be reach a
    * plugin grants itself. HTTP only, for the same reason `signed-query` is
@@ -181,9 +181,9 @@ export const IngressRouteSchema = z.object({
    * channel's would be. See `ingress-inbound.ts` for the declaration and
    * `plugin-inbound.ts` for what the gateway supplies rather than reads.
    *
-   * Rejected alongside `signer: "vellum"`. A `vellum`-signed route is served
+   * Rejected alongside `signer: "mementra"`. A `mementra`-signed route is served
    * without a guardian approval (see `findServableRoute`), which is defensible
-   * for a path only Vellum can drive and carrying no authority over the
+   * for a path only Mementra can drive and carrying no authority over the
    * assistant. Delivering messages *is* such authority — it is how a
    * conversation starts — so a route that both skips approval and injects
    * turns would be reach a plugin grants itself. HTTP only, for the same
@@ -313,9 +313,9 @@ export function parsePluginIngressManifest(
       );
     }
     if (route.verification) {
-      if (route.signer === "vellum") {
+      if (route.signer === "mementra") {
         throw new Error(
-          `route ${route.path}: declared verification cannot be combined with signer "vellum"`,
+          `route ${route.path}: declared verification cannot be combined with signer "mementra"`,
         );
       }
       if (route.kind !== "http") {
@@ -325,9 +325,9 @@ export function parsePluginIngressManifest(
       }
     }
     if (route.inbound) {
-      if (route.signer === "vellum") {
+      if (route.signer === "mementra") {
         throw new Error(
-          `route ${route.path}: inbound delivery cannot be combined with signer "vellum"`,
+          `route ${route.path}: inbound delivery cannot be combined with signer "mementra"`,
         );
       }
       if (route.kind !== "http") {

@@ -3338,17 +3338,17 @@ describe("OpenRouterProvider — Anthropic dispatch", () => {
     await provider.sendMessage([userMsg("hi")], {
       config: {
         usageAttributionHeaders: {
-          "Vellum-Organization-Id": "org-123",
+          "Mementra-Organization-Id": "org-123",
         },
       },
     });
 
     expect(_lastStreamOptions?.headers).toEqual(
       expect.objectContaining({
-        "HTTP-Referer": "https://www.vellum.ai",
-        "X-OpenRouter-Title": "Vellum Assistant",
+        "HTTP-Referer": "https://www.mementra.ai",
+        "X-OpenRouter-Title": "Mementra Assistant",
         "X-OpenRouter-Categories": "personal-agent,cli-agent",
-        "Vellum-Organization-Id": "org-123",
+        "Mementra-Organization-Id": "org-123",
       }),
     );
     expect(lastStreamParams).not.toHaveProperty("HTTP-Referer");

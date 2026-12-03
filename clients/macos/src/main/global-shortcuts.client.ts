@@ -1,5 +1,5 @@
-import { installGlobalShortcuts as installSharedGlobalShortcuts } from "@vellumai/electron-desktop/global-shortcuts";
-import { toggleQuickInput } from "@vellumai/electron-desktop/quick-input-window";
+import { installGlobalShortcuts as installSharedGlobalShortcuts } from "@mementra/electron-desktop/global-shortcuts";
+import { toggleQuickInput } from "@mementra/electron-desktop/quick-input-window";
 
 import "./commands.client";
 import log from "./logger";

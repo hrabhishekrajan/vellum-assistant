@@ -27,7 +27,7 @@ let workspaceDir: string;
 let configPath: string;
 
 beforeEach(() => {
-  workspaceDir = mkdtempSync(join(tmpdir(), "vellum-migration-117-test-"));
+  workspaceDir = mkdtempSync(join(tmpdir(), "mementra-migration-117-test-"));
   configPath = join(workspaceDir, "config.json");
 });
 

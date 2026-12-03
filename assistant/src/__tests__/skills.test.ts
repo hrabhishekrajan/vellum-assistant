@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 
 import { parse as parseYaml } from "yaml";
 
-const TEST_DIR = process.env.VELLUM_WORKSPACE_DIR!;
+const TEST_DIR = process.env.MEMENTRA_WORKSPACE_DIR!;
 
 const noopLogger = {
   info: () => {},
@@ -78,7 +78,7 @@ describe("skills catalog loading", () => {
     expect(catalog.map((skill) => skill.id)).toEqual(["alpha", "zeta"]);
   });
 
-  test("parses supported host platforms from Vellum metadata", () => {
+  test("parses supported host platforms from Mementra metadata", () => {
     const skillDir = join(TEST_DIR, "skills", "platform-skill");
     mkdirSync(skillDir, { recursive: true });
     writeFileSync(
@@ -87,7 +87,7 @@ describe("skills catalog loading", () => {
 name: platform-skill
 description: Platform-specific skill
 metadata:
-  vellum:
+  mementra:
     platforms:
       - macos
       - linux
@@ -129,7 +129,7 @@ Skill body
     expect(skill!.bundled).toBeUndefined();
   });
 
-  test("discovers symlinked skill directories that point inside $VELLUM_WORKSPACE_DIR/skills", () => {
+  test("discovers symlinked skill directories that point inside $MEMENTRA_WORKSPACE_DIR/skills", () => {
     const internalSkillDir = join(
       TEST_DIR,
       "skills",
@@ -150,7 +150,7 @@ Skill body
     expect(catalog[0].name).toBe("Internal Linked Skill");
   });
 
-  test("does not discover symlinked skill directories that point outside $VELLUM_WORKSPACE_DIR/skills", () => {
+  test("does not discover symlinked skill directories that point outside $MEMENTRA_WORKSPACE_DIR/skills", () => {
     const externalSkillDir = join(TEST_DIR, "outside", "external-skill");
     mkdirSync(externalSkillDir, { recursive: true });
     writeFileSync(
@@ -164,7 +164,7 @@ Skill body
     expect(catalog).toHaveLength(0);
   });
 
-  test("rejects symlinked SKILL.md files that point outside $VELLUM_WORKSPACE_DIR/skills", () => {
+  test("rejects symlinked SKILL.md files that point outside $MEMENTRA_WORKSPACE_DIR/skills", () => {
     const linkedSkillDir = join(TEST_DIR, "skills", "linked-file-skill");
     mkdirSync(linkedSkillDir, { recursive: true });
 
@@ -186,9 +186,9 @@ Skill body
 describe("workspace skills", () => {
   const WORKSPACE_DIR = join(
     tmpdir(),
-    `vellum-workspace-test-${crypto.randomUUID()}`,
+    `mementra-workspace-test-${crypto.randomUUID()}`,
   );
-  const workspaceSkillsDir = join(WORKSPACE_DIR, ".vellum", "skills");
+  const workspaceSkillsDir = join(WORKSPACE_DIR, ".mementra", "skills");
 
   function writeWorkspaceSkill(
     skillId: string,
@@ -373,7 +373,7 @@ describe("plugin-resident skills", () => {
   test("surfaces plugin skills when package.json name differs from the directory", () => {
     // A plugin is installed under its slug (marketplace name or GitHub path
     // leaf), which routinely differs from its authored `package.json` name —
-    // e.g. cognee installs to `cognee`/`vellum-assistant` while its package is
+    // e.g. cognee installs to `cognee`/`mementra-assistant` while its package is
     // named `cognee-memory`. The skill must still surface, attributed to the
     // install directory (the identity every other surface uses).
     writePluginSkill("caveman", "caveman", "Caveman", "Terse mode", "body", {
@@ -433,9 +433,9 @@ describe("plugin-resident skills", () => {
   test("workspace skill overrides a plugin-resident skill with the same id", () => {
     const WORKSPACE_DIR = join(
       tmpdir(),
-      `vellum-workspace-test-${crypto.randomUUID()}`,
+      `mementra-workspace-test-${crypto.randomUUID()}`,
     );
-    const workspaceSkillsDir = join(WORKSPACE_DIR, ".vellum", "skills");
+    const workspaceSkillsDir = join(WORKSPACE_DIR, ".mementra", "skills");
     mkdirSync(join(workspaceSkillsDir, "shared-id"), { recursive: true });
     writeFileSync(
       join(workspaceSkillsDir, "shared-id", "SKILL.md"),
@@ -645,10 +645,10 @@ describe("includes frontmatter parsing", () => {
   function writeSkillWithIncludes(skillId: string, includes: string): void {
     const skillDir = join(TEST_DIR, "skills", skillId);
     mkdirSync(skillDir, { recursive: true });
-    // includes lives inside metadata.vellum, matching buildSkillMarkdown output.
+    // includes lives inside metadata.mementra, matching buildSkillMarkdown output.
     // The raw includes string is interpolated directly so tests can pass both
     // valid and intentionally malformed values.
-    const metadata = `{"vellum":{"includes":${includes}}}`;
+    const metadata = `{"mementra":{"includes":${includes}}}`;
     writeFileSync(
       join(skillDir, "SKILL.md"),
       `---\nname: "${skillId}"\ndescription: "test"\nmetadata: ${metadata}\n---\n\nBody.\n`,
@@ -735,14 +735,14 @@ describe("category frontmatter parsing", () => {
   function writeSkillWithCategory(skillId: string, category: string): void {
     const skillDir = join(TEST_DIR, "skills", skillId);
     mkdirSync(skillDir, { recursive: true });
-    const metadata = `{"vellum":{"category":${category}}}`;
+    const metadata = `{"mementra":{"category":${category}}}`;
     writeFileSync(
       join(skillDir, "SKILL.md"),
       `---\nname: "${skillId}"\ndescription: "test"\nmetadata: ${metadata}\n---\n\nBody.\n`,
     );
   }
 
-  test("parses category from metadata.vellum", () => {
+  test("parses category from metadata.mementra", () => {
     writeSkillWithCategory("categorized", '"productivity"');
     const skill = loadUserSkillCatalog().find((s) => s.id === "categorized");
     expect(skill!.category).toBe("productivity");
@@ -788,14 +788,14 @@ describe("always-candidate frontmatter parsing", () => {
   function writeSkillWithAlwaysCandidate(skillId: string, value: string): void {
     const skillDir = join(TEST_DIR, "skills", skillId);
     mkdirSync(skillDir, { recursive: true });
-    const metadata = `{"vellum":{"always-candidate":${value}}}`;
+    const metadata = `{"mementra":{"always-candidate":${value}}}`;
     writeFileSync(
       join(skillDir, "SKILL.md"),
       `---\nname: "${skillId}"\ndescription: "test"\nmetadata: ${metadata}\n---\n\nBody.\n`,
     );
   }
 
-  test("parses always-candidate: true from metadata.vellum", () => {
+  test("parses always-candidate: true from metadata.mementra", () => {
     writeSkillWithAlwaysCandidate("pinned", "true");
     const skill = loadUserSkillCatalog().find((s) => s.id === "pinned");
     expect(skill!.alwaysCandidate).toBe(true);
@@ -948,12 +948,12 @@ describe("bundled skill categories", () => {
 
 describe("managed browser skill", () => {
   const BROWSER_SKILL_MD = readFileSync(
-    join(import.meta.dirname, "../../../skills/vellum-browser-use/SKILL.md"),
+    join(import.meta.dirname, "../../../skills/mementra-browser-use/SKILL.md"),
     "utf-8",
   );
 
   beforeEach(() => {
-    const skillDir = join(TEST_DIR, "skills", "vellum-browser-use");
+    const skillDir = join(TEST_DIR, "skills", "mementra-browser-use");
     mkdirSync(skillDir, { recursive: true });
     writeFileSync(join(skillDir, "SKILL.md"), BROWSER_SKILL_MD);
   });
@@ -967,15 +967,15 @@ describe("managed browser skill", () => {
 
   test("browser skill appears in full catalog", () => {
     const catalog = loadSkillCatalog();
-    const browserSkill = catalog.find((s) => s.id === "vellum-browser-use");
+    const browserSkill = catalog.find((s) => s.id === "mementra-browser-use");
     expect(browserSkill).toBeDefined();
-    expect(browserSkill!.name).toBe("vellum-browser-use");
+    expect(browserSkill!.name).toBe("mementra-browser-use");
     expect(browserSkill!.displayName).toBe("Browser");
   });
 
   test("browser skill has correct metadata", () => {
     const catalog = loadSkillCatalog();
-    const browserSkill = catalog.find((s) => s.id === "vellum-browser-use");
+    const browserSkill = catalog.find((s) => s.id === "mementra-browser-use");
     expect(browserSkill).toBeDefined();
     expect(browserSkill!.description).toBe(
       "Browse the web using `assistant browser` CLI commands",
@@ -984,7 +984,7 @@ describe("managed browser skill", () => {
 
   test("browser skill has no tool manifest", () => {
     const catalog = loadSkillCatalog();
-    const browserSkill = catalog.find((s) => s.id === "vellum-browser-use");
+    const browserSkill = catalog.find((s) => s.id === "mementra-browser-use");
     expect(browserSkill).toBeDefined();
     // Browser tools are dispatched via skill_execute and do not use
     // a skill-tool manifest.
@@ -1029,12 +1029,12 @@ describe("ingress-dependent setup skills declare public-ingress intentionally", 
           /* ignore */
         }
       }
-      // Check metadata.vellum.includes (spec-compliant format)
+      // Check metadata.mementra.includes (spec-compliant format)
       if (key === "metadata") {
         const val = line.slice(sep + 1).trim();
         try {
           const parsed = JSON.parse(val);
-          const includes = parsed?.vellum?.includes;
+          const includes = parsed?.mementra?.includes;
           if (Array.isArray(includes)) {
             return includes as string[];
           }

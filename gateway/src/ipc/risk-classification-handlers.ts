@@ -4,7 +4,7 @@
  * Exposes classify_risk to the assistant daemon over the IPC socket. The
  * assistant sends tool invocation parameters; the handler dispatches to the
  * appropriate classifier and returns a complete `ClassifyRiskIpcResponse`
- * (`@vellumai/gateway-client`, the contract both sides import).
+ * (`@mementra/gateway-client`, the contract both sides import).
  */
 
 import { homedir } from "node:os";
@@ -14,7 +14,7 @@ import {
   ClassifyRiskIpcParamsSchema,
   type ClassifyRiskIpcParams,
   type ClassifyRiskIpcResponse,
-} from "@vellumai/gateway-client";
+} from "@mementra/gateway-client";
 
 import { parseArgs } from "../risk/arg-parser.js";
 import {
@@ -394,7 +394,7 @@ export async function handleClassifyRisk(
       // When fileContext is not provided, use impossible sentinel paths so the
       // classifier never produces false-positive escalations (an empty string
       // for hooksDir would normalize to "/" and match every path).
-      const SENTINEL = "/__vellum_no_context__";
+      const SENTINEL = "/__mementra_no_context__";
       const fileCtx = params.fileContext;
       const context: FileClassificationContext = {
         protectedDir: fileCtx?.protectedDir ?? SENTINEL,

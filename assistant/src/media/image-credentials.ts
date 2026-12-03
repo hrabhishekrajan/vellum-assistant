@@ -17,7 +17,7 @@ import { providerForImageModelPrefix, providerForModel } from "./types.js";
 /**
  * Resolve which backend serves an image request and whether it runs managed.
  *
- * `vellum` is unconditionally managed and carries no backend of its own: the
+ * `mementra` is unconditionally managed and carries no backend of its own: the
  * backend derives from the model prefix (`gpt-*`/`dall-e-*` proxy OpenAI,
  * anything else proxies Gemini), so one managed provider spans both runtime
  * proxies. Managed routing never falls back to a stored BYOK key, and a BYOK
@@ -29,8 +29,8 @@ export function resolveImageGenRouting(
   svc: { provider: string; model: string },
   modelOverride?: unknown,
 ): { backendProvider: ImageGenProvider; managed: boolean } {
-  const managed = svc.provider === "vellum";
-  if (svc.provider === "vellum") {
+  const managed = svc.provider === "mementra";
+  if (svc.provider === "mementra") {
     const model =
       typeof modelOverride === "string" && modelOverride
         ? modelOverride
@@ -79,7 +79,7 @@ export async function resolveImageGenCredentials(opts: {
     ) {
       return {
         errorHint:
-          "Managed proxy is not available. Please log in to Vellum or switch to Your Own mode.",
+          "Managed proxy is not available. Please log in to Mementra or switch to Your Own mode.",
       };
     }
     return {

@@ -1,11 +1,11 @@
 /**
- * Smoke tests for the workspace-level `@vellumai/plugin-api` shim.
+ * Smoke tests for the workspace-level `@mementra/plugin-api` shim.
  *
- *   - shim files are materialized at `<workspaceDir>/node_modules/@vellumai/plugin-api/`
+ *   - shim files are materialized at `<workspaceDir>/node_modules/@mementra/plugin-api/`
  *   - the shim's index.js re-binds each runtime export from globalThis
  *   - the shim is idempotent across re-runs
  *   - a fake plugin in `<workspaceDir>/plugins/<name>/` can resolve the
- *     bare `@vellumai/plugin-api` specifier via Node-style walk-up,
+ *     bare `@mementra/plugin-api` specifier via Node-style walk-up,
  *     proving the end-to-end import path works for real user plugins
  *
  * As plugin-api's runtime surface grows in follow-up PRs, the shim's
@@ -32,19 +32,19 @@ import {
   pluginApiFallbackEntry,
 } from "../plugins/ensure-plugin-api-shim.js";
 
-const SHIM_REL_PATH = "node_modules/@vellumai/plugin-api";
+const SHIM_REL_PATH = "node_modules/@mementra/plugin-api";
 
 describe("buildShimSource", () => {
   test("emits a globalThis trampoline with a direct-import fallback + one binding per export", () => {
     const source = buildShimSource(
       ["foo", "bar"],
-      Symbol.for("vellum.plugin-api"),
+      Symbol.for("mementra.plugin-api"),
       "file:///somewhere/plugin-api/index.ts",
     );
     // Prefers the host-installed namespace and falls back to importing
     // the baked plugin-api entry directly.
     expect(source).toBe(
-      `let api = globalThis[Symbol.for("vellum.plugin-api")];\n` +
+      `let api = globalThis[Symbol.for("mementra.plugin-api")];\n` +
         `if (api === undefined) {\n` +
         `  api = await import("file:///somewhere/plugin-api/index.ts");\n` +
         `}\n` +
@@ -54,21 +54,21 @@ describe("buildShimSource", () => {
   });
 
   test("bakes the entry resolved from this source tree by default", () => {
-    const source = buildShimSource(["foo"], Symbol.for("vellum.plugin-api"));
+    const source = buildShimSource(["foo"], Symbol.for("mementra.plugin-api"));
     expect(source).toContain(pluginApiFallbackEntry());
     // The default entry points at the real file next to this repo's source.
     expect(existsSync(fileURLToPath(pluginApiFallbackEntry()))).toBe(true);
   });
 
   test("handles an empty export list (types-only surface)", () => {
-    const source = buildShimSource([], Symbol.for("vellum.plugin-api"));
+    const source = buildShimSource([], Symbol.for("mementra.plugin-api"));
     expect(source).not.toContain("export const");
     expect(source).toContain(`let api = globalThis[`);
   });
 });
 
 describe("ensurePluginApiShim", () => {
-  test("creates a resolvable @vellumai/plugin-api package under workspaceDir", async () => {
+  test("creates a resolvable @mementra/plugin-api package under workspaceDir", async () => {
     const workspaceDir = await mkdtemp(join(tmpdir(), "plugin-api-shim-"));
     await ensurePluginApiShim({ workspaceDir });
 
@@ -79,7 +79,7 @@ describe("ensurePluginApiShim", () => {
     const pkg = JSON.parse(
       await readFile(join(shimDir, "package.json"), "utf8"),
     );
-    expect(pkg.name).toBe("@vellumai/plugin-api");
+    expect(pkg.name).toBe("@mementra/plugin-api");
     expect(pkg.type).toBe("module");
     expect(pkg.main).toBe("./index.js");
     expect(typeof pkg.version).toBe("string");
@@ -130,7 +130,7 @@ describe("ensurePluginApiShim", () => {
     const probe = join(pluginDir, "probe.js");
     await writeFile(
       probe,
-      `import * as api from "@vellumai/plugin-api";\n` +
+      `import * as api from "@mementra/plugin-api";\n` +
         `console.log(JSON.stringify({\n` +
         `  hasOpen: typeof api.openTranscriptionSession === "function",\n` +
         `}));\n`,
@@ -138,8 +138,8 @@ describe("ensurePluginApiShim", () => {
 
     // Explicit env spread: under bun test, a child's default env reflects the
     // process-start environ, not later process.env mutations. Without this
-    // the child misses the preload's VELLUM_WORKSPACE_DIR and resolves the
-    // real ~/.vellum/workspace (refused by the live-workspace guard).
+    // the child misses the preload's MEMENTRA_WORKSPACE_DIR and resolves the
+    // real ~/.mementra/workspace (refused by the live-workspace guard).
     const result = spawnSync(process.execPath, ["run", probe], {
       encoding: "utf8",
       timeout: 30_000,
@@ -150,7 +150,7 @@ describe("ensurePluginApiShim", () => {
     expect(JSON.parse(lastLine)).toEqual({ hasOpen: true });
   });
 
-  test("a fake user plugin can resolve @vellumai/plugin-api via Node-style walk-up", async () => {
+  test("a fake user plugin can resolve @mementra/plugin-api via Node-style walk-up", async () => {
     const workspaceDir = await mkdtemp(join(tmpdir(), "plugin-api-shim-"));
     await ensurePluginApiShim({ workspaceDir });
 
@@ -158,11 +158,11 @@ describe("ensurePluginApiShim", () => {
     await mkdir(pluginDir, { recursive: true });
     await writeFile(
       join(pluginDir, "probe.js"),
-      `import * as api from "@vellumai/plugin-api";\nexport { api };\n`,
+      `import * as api from "@mementra/plugin-api";\nexport { api };\n`,
     );
 
     // Resolution walks up: plugins/fake-plugin → plugins → workspaceDir
-    // → workspaceDir/node_modules/@vellumai/plugin-api → shim → globalThis
+    // → workspaceDir/node_modules/@mementra/plugin-api → shim → globalThis
     // → plugin-api namespace. If any link in that chain is broken, this
     // import throws.
     const mod: { api: Record<string, unknown> } = await import(

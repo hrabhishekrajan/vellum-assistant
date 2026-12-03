@@ -2,14 +2,14 @@
  * `notification_conversation_created` SSE event.
  *
  * Server → client broadcast emitted when an incoming notification
- * creates a new vellum conversation. First-party clients ignore it; the
+ * creates a new mementra conversation. First-party clients ignore it; the
  * web client lists it as a no-op. A guardian-sensitive
  * conversation is announced only to connections authenticated as the
  * guardian named in `targetGuardianPrincipalId`.
  *
  * Canonical wire-contract source. Daemon code imports the type
  * directly from this file; external consumers import via
- * `@vellumai/assistant-api`.
+ * `@mementra/assistant-api`.
  */
 
 import { z } from "zod";

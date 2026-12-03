@@ -319,7 +319,7 @@ export function registerNotificationsCommand(program: Command): void {
                 },
                 ...(opts.dedupeKey ? { dedupeKey: opts.dedupeKey } : {}),
                 ...(conversationId
-                  ? { conversationAffinityHint: { vellum: conversationId } }
+                  ? { conversationAffinityHint: { mementra: conversationId } }
                   : {}),
                 throwOnError: true,
               },

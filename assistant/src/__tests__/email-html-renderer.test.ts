@@ -16,8 +16,8 @@ describe("markdownToEmailHtml", () => {
   });
 
   test("converts markdown links", () => {
-    const result = markdownToEmailHtml("Visit [Vellum](https://vellum.ai)");
-    expect(result).toContain('<a href="https://vellum.ai">Vellum</a>');
+    const result = markdownToEmailHtml("Visit [Mementra](https://mementra.ai)");
+    expect(result).toContain('<a href="https://mementra.ai">Mementra</a>');
   });
 
   test("converts markdown lists", () => {

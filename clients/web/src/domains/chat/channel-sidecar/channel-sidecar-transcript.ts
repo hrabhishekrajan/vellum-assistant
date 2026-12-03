@@ -68,7 +68,7 @@ export function channelTimestampToIso(
  * The drawer draws sender, time, and body text. A row carrying anything else
  * a reader can see (attachments, or non-text content blocks such as tool
  * activity, thinking, or surfaces) would lose that content if it left the
- * Vellum lane, so the partition keeps such rows in the lane even when the
+ * Mementra lane, so the partition keeps such rows in the lane even when the
  * channel attributes them.
  */
 function isLosslessAsPlainText(message: DisplayMessage): boolean {
@@ -79,11 +79,11 @@ function isLosslessAsPlainText(message: DisplayMessage): boolean {
 }
 
 /**
- * Split one transcript into the Vellum lane and the external-channel lane.
+ * Split one transcript into the Mementra lane and the external-channel lane.
  *
  * A row moves to the channel lane only when the client can attribute it (see
  * `readChannelMessageProvenance`) AND the drawer can render it losslessly
- * (see {@link isLosslessAsPlainText}). Every other row stays in the Vellum
+ * (see {@link isLosslessAsPlainText}). Every other row stays in the Mementra
  * lane, so the failure mode is a lane identical to the unpartitioned
  * transcript, never content that vanishes from both lanes.
  *
@@ -97,20 +97,20 @@ export function partitionChannelTranscript({
   messages: DisplayMessage[];
   conversation: ProvenanceConversation | null | undefined;
 }): {
-  vellumMessages: DisplayMessage[];
+  mementraMessages: DisplayMessage[];
   entries: ChannelTranscriptEntry[];
 } {
   const channelId = getBoundChannelId(conversation);
   if (!channelId) {
-    return { vellumMessages: messages, entries: [] };
+    return { mementraMessages: messages, entries: [] };
   }
 
-  const vellumMessages: DisplayMessage[] = [];
+  const mementraMessages: DisplayMessage[] = [];
   const entries: ChannelTranscriptEntry[] = [];
   for (const message of messages) {
     const provenance = readChannelMessageProvenance(message, conversation);
     if (!provenance || !isLosslessAsPlainText(message)) {
-      vellumMessages.push(message);
+      mementraMessages.push(message);
       continue;
     }
     entries.push({
@@ -123,7 +123,7 @@ export function partitionChannelTranscript({
   }
 
   return {
-    vellumMessages: entries.length === 0 ? messages : vellumMessages,
+    mementraMessages: entries.length === 0 ? messages : mementraMessages,
     entries,
   };
 }

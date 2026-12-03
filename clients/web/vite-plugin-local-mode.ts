@@ -40,7 +40,7 @@ import {
   readPairedGatewayTargets,
   authorizePairedForwardHeaders,
   type CliInvocation,
-} from "@vellumai/local-mode";
+} from "@mementra/local-mode";
 
 const GUARDIAN_TOKEN_PATTERN =
   /^(?:\/assistant)?\/__local\/guardian-token\/([^/]+)$/;
@@ -89,11 +89,11 @@ export function localModePlugin(env: Record<string, string>): Plugin {
   });
 
   return {
-    name: "vellum-local-mode",
+    name: "mementra-local-mode",
     transformIndexHtml(html) {
       return html.replace(
         "</head>",
-        `<script>window.__VELLUM_CONFIG__=${configJson}</script></head>`,
+        `<script>window.__MEMENTRA_CONFIG__=${configJson}</script></head>`,
       );
     },
     configureServer(server) {
@@ -409,7 +409,7 @@ function hatchMiddleware(baseDir: string): Connect.NextHandleFunction {
     const chunks: Buffer[] = [];
     req.on("data", (chunk: Buffer) => chunks.push(chunk));
     req.on("end", () => {
-      let species = "vellum";
+      let species = "mementra";
       let remote: string | undefined;
       if (chunks.length > 0) {
         try {
@@ -789,7 +789,7 @@ function wakeMiddleware(baseDir: string): Connect.NextHandleFunction {
   };
 }
 
-// Paired-device management via the CLI (`vellum devices … --json`). POST-only
+// Paired-device management via the CLI (`mementra devices … --json`). POST-only
 // (the renderer's postLocalCommand always POSTs); run-helper results respond
 // 200 with `ok` discriminating success so all hosts share one wire shape.
 function devicesMiddleware(baseDir: string): Connect.NextHandleFunction {

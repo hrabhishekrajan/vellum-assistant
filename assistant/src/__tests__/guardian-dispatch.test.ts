@@ -8,7 +8,7 @@ import type { NotificationDeliveryResult } from "../notifications/types.js";
 // listActiveBindingsByAssistant) existed in the barrel.
 
 // The pending_question request principal is resolved via the gateway guardian
-// delivery for the vellum channel — the SAME source the Vellum actor uses — so
+// delivery for the mementra channel — the SAME source the Mementra actor uses — so
 // the stamped principal always equals the submitting actor principal. The real
 // contacts DB is seeded in resetTables(); the reader mock below derives the
 // gateway delivery from that DB binding so tests model drift / missing guardian
@@ -42,10 +42,10 @@ let mockEmitResult: {
   reason: "ok",
   deliveryResults: [
     {
-      channel: "vellum",
-      destination: "vellum",
+      channel: "mementra",
+      destination: "mementra",
       status: "sent",
-      conversationId: "conv-vellum-1",
+      conversationId: "conv-mementra-1",
     },
   ],
 };
@@ -122,9 +122,9 @@ function resetTables(): void {
   db.run("DELETE FROM contacts");
   resetGatewayAclStore();
 
-  // Seed the vellum guardian binding (gateway does this at startup in production)
+  // Seed the mementra guardian binding (gateway does this at startup in production)
   createGuardianBinding({
-    channel: "vellum",
+    channel: "mementra",
     guardianExternalUserId: "test-principal-id",
     guardianDeliveryChatId: "local",
     guardianPrincipalId: "test-principal-id",
@@ -139,10 +139,10 @@ function resetTables(): void {
     reason: "ok",
     deliveryResults: [
       {
-        channel: "vellum",
-        destination: "vellum",
+        channel: "mementra",
+        destination: "mementra",
         status: "sent",
-        conversationId: "conv-vellum-1",
+        conversationId: "conv-mementra-1",
       },
     ],
   };
@@ -153,7 +153,7 @@ describe("guardian-dispatch", () => {
     resetTables();
   });
 
-  test("creates a guardian action request and vellum delivery from pipeline results", async () => {
+  test("creates a guardian action request and mementra delivery from pipeline results", async () => {
     const convId = "conv-dispatch-1";
     ensureConversation(convId);
 
@@ -180,10 +180,10 @@ describe("guardian-dispatch", () => {
     // principalId comes from the local guardian binding (same source the actor submits)
     expect(request!.guardianPrincipalId).toBe("test-principal-id");
 
-    const vellumDelivery = deliveryFor(request!.id, "vellum");
-    expect(vellumDelivery).toBeDefined();
-    expect(vellumDelivery!.status).toBe("sent");
-    expect(vellumDelivery!.destinationConversationId).toBe("conv-vellum-1");
+    const mementraDelivery = deliveryFor(request!.id, "mementra");
+    expect(mementraDelivery).toBeDefined();
+    expect(mementraDelivery!.status).toBe("sent");
+    expect(mementraDelivery!.destinationConversationId).toBe("conv-mementra-1");
 
     const signalParams = emitCalls[0] as Record<string, unknown>;
     expect(typeof signalParams.onConversationCreated).toBe("function");
@@ -199,7 +199,7 @@ describe("guardian-dispatch", () => {
     db.run("DELETE FROM contacts");
     resetGatewayAclStore();
     createGuardianBinding({
-      channel: "vellum",
+      channel: "mementra",
       guardianExternalUserId: "local-actor-principal",
       guardianDeliveryChatId: "local",
       guardianPrincipalId: "local-actor-principal",
@@ -271,10 +271,10 @@ describe("guardian-dispatch", () => {
       reason: "ok",
       deliveryResults: [
         {
-          channel: "vellum",
-          destination: "vellum",
+          channel: "mementra",
+          destination: "mementra",
           status: "sent",
-          conversationId: "conv-vellum-2",
+          conversationId: "conv-mementra-2",
         },
         {
           channel: "telegram",
@@ -318,11 +318,11 @@ describe("guardian-dispatch", () => {
       reason: "partial",
       deliveryResults: [
         {
-          channel: "vellum",
-          destination: "vellum",
+          channel: "mementra",
+          destination: "mementra",
           status: "failed",
           errorMessage: "delivery unavailable",
-          conversationId: "conv-vellum-3",
+          conversationId: "conv-mementra-3",
         },
       ],
     };
@@ -344,9 +344,9 @@ describe("guardian-dispatch", () => {
     });
 
     const [request] = requestsForCallSession(session.id);
-    const vellumDelivery = deliveryFor(request!.id, "vellum");
-    expect(vellumDelivery).toBeDefined();
-    expect(vellumDelivery!.status).toBe("failed");
+    const mementraDelivery = deliveryFor(request!.id, "mementra");
+    expect(mementraDelivery).toBeDefined();
+    expect(mementraDelivery!.status).toBe("failed");
   });
 
   test("uses onConversationCreated callback conversation when delivery result omits conversationId", async () => {
@@ -366,8 +366,8 @@ describe("guardian-dispatch", () => {
       reason: "ok",
       deliveryResults: [
         {
-          channel: "vellum",
-          destination: "vellum",
+          channel: "mementra",
+          destination: "mementra",
           status: "sent",
         },
       ],
@@ -390,9 +390,9 @@ describe("guardian-dispatch", () => {
     });
 
     const [request] = requestsForCallSession(session.id);
-    const vellumDelivery = deliveryFor(request!.id, "vellum");
-    expect(vellumDelivery).toBeDefined();
-    expect(vellumDelivery!.destinationConversationId).toBe(
+    const mementraDelivery = deliveryFor(request!.id, "mementra");
+    expect(mementraDelivery).toBeDefined();
+    expect(mementraDelivery!.destinationConversationId).toBe(
       "conv-from-thread-created",
     );
   });
@@ -493,7 +493,7 @@ describe("guardian-dispatch", () => {
     const convId = "conv-dispatch-reuse-1";
     ensureConversation(convId);
 
-    // Both dispatches deliver to the same vellum conversation (simulating thread reuse)
+    // Both dispatches deliver to the same mementra conversation (simulating thread reuse)
     const sharedConversationId = "conv-shared-guardian";
 
     const session = createCallSession({
@@ -513,8 +513,8 @@ describe("guardian-dispatch", () => {
       reason: "ok",
       deliveryResults: [
         {
-          channel: "vellum",
-          destination: "vellum",
+          channel: "mementra",
+          destination: "mementra",
           status: "sent",
           conversationId: sharedConversationId,
         },
@@ -538,8 +538,8 @@ describe("guardian-dispatch", () => {
       reason: "ok",
       deliveryResults: [
         {
-          channel: "vellum",
-          destination: "vellum",
+          channel: "mementra",
+          destination: "mementra",
           status: "sent",
           conversationId: sharedConversationId,
         },
@@ -561,7 +561,7 @@ describe("guardian-dispatch", () => {
 
     // Each request should have its own delivery row, both pointing to the shared conversation
     for (const req of requests) {
-      const delivery = deliveryFor(req.id, "vellum");
+      const delivery = deliveryFor(req.id, "mementra");
       expect(delivery).toBeDefined();
       expect(delivery!.status).toBe("sent");
       expect(delivery!.destinationConversationId).toBe(sharedConversationId);
@@ -602,8 +602,8 @@ describe("guardian-dispatch", () => {
       reason: "ok",
       deliveryResults: [
         {
-          channel: "vellum",
-          destination: "vellum",
+          channel: "mementra",
+          destination: "mementra",
           status: "sent",
           conversationId: sharedConversationId,
         },
@@ -631,8 +631,8 @@ describe("guardian-dispatch", () => {
       reason: "ok",
       deliveryResults: [
         {
-          channel: "vellum",
-          destination: "vellum",
+          channel: "mementra",
+          destination: "mementra",
           status: "sent",
           conversationId: sharedConversationId,
         },
@@ -648,7 +648,7 @@ describe("guardian-dispatch", () => {
 
     const secondParams = emitCalls[0] as Record<string, unknown>;
     expect(secondParams.conversationAffinityHint).toEqual({
-      vellum: sharedConversationId,
+      mementra: sharedConversationId,
     });
   });
 
@@ -678,8 +678,8 @@ describe("guardian-dispatch", () => {
       reason: "ok",
       deliveryResults: [
         {
-          channel: "vellum",
-          destination: "vellum",
+          channel: "mementra",
+          destination: "mementra",
           status: "sent",
           conversationId: sharedConversationId,
         },
@@ -710,8 +710,8 @@ describe("guardian-dispatch", () => {
       reason: "ok",
       deliveryResults: [
         {
-          channel: "vellum",
-          destination: "vellum",
+          channel: "mementra",
+          destination: "mementra",
           status: "sent",
           conversationId: sharedConversationId,
         },
@@ -728,7 +728,7 @@ describe("guardian-dispatch", () => {
 
     const secondParams = emitCalls[0] as Record<string, unknown>;
     expect(secondParams.conversationAffinityHint).toEqual({
-      vellum: sharedConversationId,
+      mementra: sharedConversationId,
     });
   });
 
@@ -757,8 +757,8 @@ describe("guardian-dispatch", () => {
         reason: "ok",
         deliveryResults: [
           {
-            channel: "vellum",
-            destination: "vellum",
+            channel: "mementra",
+            destination: "mementra",
             status: "sent",
             conversationId: sharedConversationId,
           },
@@ -779,7 +779,7 @@ describe("guardian-dispatch", () => {
       } else {
         // Subsequent dispatches — affinity hint points to the shared conversation
         expect(params.conversationAffinityHint).toEqual({
-          vellum: sharedConversationId,
+          mementra: sharedConversationId,
         });
       }
     }

@@ -21,17 +21,17 @@ import {
 
 describe("velayHostForPlatformHost", () => {
   test("maps the prod platform host to prod velay", () => {
-    expect(velayHostForPlatformHost("platform.vellum.ai")).toBe(
-      "velay.vellum.ai",
+    expect(velayHostForPlatformHost("platform.mementra.ai")).toBe(
+      "velay.mementra.ai",
     );
   });
 
   test("maps env-prefixed platform hosts to their env velay", () => {
-    expect(velayHostForPlatformHost("staging-platform.vellum.ai")).toBe(
-      "velay-staging.vellum.ai",
+    expect(velayHostForPlatformHost("staging-platform.mementra.ai")).toBe(
+      "velay-staging.mementra.ai",
     );
-    expect(velayHostForPlatformHost("dev-platform.vellum.ai")).toBe(
-      "velay-dev.vellum.ai",
+    expect(velayHostForPlatformHost("dev-platform.mementra.ai")).toBe(
+      "velay-dev.mementra.ai",
     );
   });
 
@@ -39,7 +39,7 @@ describe("velayHostForPlatformHost", () => {
     expect(velayHostForPlatformHost("localhost")).toBeNull();
     expect(velayHostForPlatformHost("platform.example.com")).toBeNull();
     expect(
-      velayHostForPlatformHost("staging-platform.vellum.ai.evil.com"),
+      velayHostForPlatformHost("staging-platform.mementra.ai.evil.com"),
     ).toBeNull();
   });
 });
@@ -197,7 +197,7 @@ describe("parseTunnelRecord", () => {
   });
 
   test("rejects a provider outside the registry", () => {
-    // Readers render the provider into a `vellum tunnel --provider <name>`
+    // Readers render the provider into a `mementra tunnel --provider <name>`
     // command, so a hand-edited config must not reach a terminal.
     for (const provider of ["wireguard", "; rm -rf /", "", 42]) {
       expect(

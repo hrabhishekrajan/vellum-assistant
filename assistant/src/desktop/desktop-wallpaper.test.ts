@@ -36,16 +36,16 @@ let workspace: string;
 let previousWorkspace: string | undefined;
 beforeEach(() => {
   workspace = mkdtempSync(join(tmpdir(), "desktop-wallpaper-test-"));
-  previousWorkspace = process.env.VELLUM_WORKSPACE_DIR;
-  process.env.VELLUM_WORKSPACE_DIR = workspace;
+  previousWorkspace = process.env.MEMENTRA_WORKSPACE_DIR;
+  process.env.MEMENTRA_WORKSPACE_DIR = workspace;
   mkdirSync(join(workspace, "data/avatar"), { recursive: true });
 });
 afterEach(() => {
   __resetResvgCacheForTests();
   if (previousWorkspace === undefined) {
-    delete process.env.VELLUM_WORKSPACE_DIR;
+    delete process.env.MEMENTRA_WORKSPACE_DIR;
   } else {
-    process.env.VELLUM_WORKSPACE_DIR = previousWorkspace;
+    process.env.MEMENTRA_WORKSPACE_DIR = previousWorkspace;
   }
   rmSync(workspace, { recursive: true, force: true });
 });
@@ -188,8 +188,8 @@ test("renders the current identity name and picks up a rename on the next refres
   expect(renamed).toEqual(renderDesktopWallpaper(480, 300, null, null, "Bob"));
 });
 
-test("an unset or template identity displays Vellum OS", async () => {
-  const fallback = renderDesktopWallpaper(480, 300, null, null, "Vellum");
+test("an unset or template identity displays Mementra OS", async () => {
+  const fallback = renderDesktopWallpaper(480, 300, null, null, "Mementra");
   expect(await renderCurrentDesktopWallpaper(480, 300)).toEqual(fallback);
   writeFileSync(
     join(workspace, "IDENTITY.md"),

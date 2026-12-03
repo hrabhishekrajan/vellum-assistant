@@ -3,10 +3,10 @@ export function logHatchNextSteps(
   instanceName: string,
 ): void {
   log("Next steps:");
-  log("  vellum client");
-  log('  vellum message "hello"');
-  log("  vellum events");
-  log("  vellum ps");
-  log(`  vellum use ${instanceName}`);
+  log("  mementra client");
+  log('  mementra message "hello"');
+  log("  mementra events");
+  log("  mementra ps");
+  log(`  mementra use ${instanceName}`);
   log("");
 }

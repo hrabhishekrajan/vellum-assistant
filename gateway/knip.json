@@ -2,13 +2,13 @@
   "entry": ["src/**/*.test.ts", "src/**/__tests__/**/*.ts", "src/cli/index.ts"],
   "project": ["src/**/*.ts"],
   "ignoreDependencies": [
-    "@vellumai/assistant-client",
-    "@vellumai/ces-client",
-    "@vellumai/environments",
-    "@vellumai/gateway-client",
-    "@vellumai/ipc-server-utils",
-    "@vellumai/service-contracts",
-    "@vellumai/slack-text",
-    "@vellumai/twilio-client"
+    "@mementra/assistant-client",
+    "@mementra/ces-client",
+    "@mementra/environments",
+    "@mementra/gateway-client",
+    "@mementra/ipc-server-utils",
+    "@mementra/service-contracts",
+    "@mementra/slack-text",
+    "@mementra/twilio-client"
   ]
 }

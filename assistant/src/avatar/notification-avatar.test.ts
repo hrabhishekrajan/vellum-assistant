@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
-import { NOTIFICATION_AVATAR_MAX_BYTES } from "@vellumai/avatar-manifest/notification-avatar";
+import { NOTIFICATION_AVATAR_MAX_BYTES } from "@mementra/avatar-manifest/notification-avatar";
 import sharp from "sharp";
 
 import {
@@ -105,17 +105,17 @@ describe("renderNotificationAvatarPng", () => {
     workspaceDir = mkdtempSync(join(tmpdir(), "notification-avatar-test-"));
     avatarDir = join(workspaceDir, "data", "avatar");
     mkdirSync(avatarDir, { recursive: true });
-    prevWorkspaceDir = process.env.VELLUM_WORKSPACE_DIR;
-    process.env.VELLUM_WORKSPACE_DIR = workspaceDir;
+    prevWorkspaceDir = process.env.MEMENTRA_WORKSPACE_DIR;
+    process.env.MEMENTRA_WORKSPACE_DIR = workspaceDir;
   });
 
   afterEach(() => {
     __resetResvgCacheForTests();
     __resetSharpCacheForTests();
     if (prevWorkspaceDir === undefined) {
-      delete process.env.VELLUM_WORKSPACE_DIR;
+      delete process.env.MEMENTRA_WORKSPACE_DIR;
     } else {
-      process.env.VELLUM_WORKSPACE_DIR = prevWorkspaceDir;
+      process.env.MEMENTRA_WORKSPACE_DIR = prevWorkspaceDir;
     }
     rmSync(workspaceDir, { recursive: true, force: true });
   });

@@ -4,14 +4,14 @@ dist/
 build/
 resources/bun
 resources/hotkey-helper
-resources/vellum-mac-helper
-resources/vellum-mac-helper.app
+resources/mementra-mac-helper
+resources/mementra-mac-helper.app
 resources/web-dist
 native/hotkey-helper/.build/
 native/mac-helper/.build/
 resources/cli-lockfile
-resources/.vellum-mac-helper.source-hash
-resources/.vellum-mac-helper*.Info.plist
-resources/.vellum-mac-helper.bundle-name
-resources/Vellum Helper*.app
+resources/.mementra-mac-helper.source-hash
+resources/.mementra-mac-helper*.Info.plist
+resources/.mementra-mac-helper.bundle-name
+resources/Mementra Helper*.app
 resources/notifier

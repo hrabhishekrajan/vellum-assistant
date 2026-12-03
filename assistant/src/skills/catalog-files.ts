@@ -7,7 +7,7 @@
  * `readCatalogSkillFiles` / `readCatalogSkillFileContent` functions.
  *
  * Data sources:
- *   - In `VELLUM_DEV` mode, when `<repo>/skills/<id>/` exists on disk, we
+ *   - In `MEMENTRA_DEV` mode, when `<repo>/skills/<id>/` exists on disk, we
  *     read the skill files directly from the repo checkout (matching the
  *     behavior of `getCatalog()` in dev).
  *   - Otherwise, we call the platform preview endpoints:
@@ -545,11 +545,11 @@ export async function readCatalogSkillFileContent(
 // ─── Catalog-to-slim conversion ──────────────────────────────────────────────
 
 /**
- * Map a `CatalogSkill` (from the Vellum platform API) to a `SlimSkillResponse`
+ * Map a `CatalogSkill` (from the Mementra platform API) to a `SlimSkillResponse`
  * shaped for the "available catalog skill" case. Shared between
  * `listSkillsWithCatalog` (merging catalog entries into the installed list),
  * `getSkillFiles` (catalog fallback for preview listings), and the
- * `VellumCatalogProvider`. Keeping the mapping in one place avoids divergence
+ * `MementraCatalogProvider`. Keeping the mapping in one place avoids divergence
  * between the list and detail paths.
  *
  * Extracted here (rather than in `daemon/handlers/skills.ts`) to avoid a
@@ -557,7 +557,7 @@ export async function readCatalogSkillFileContent(
  * otherwise be reachable via the handler module.
  */
 export function catalogSkillToSlim(cs: CatalogSkill): SlimSkillResponse {
-  const name = cs.metadata?.vellum?.["display-name"] ?? cs.name;
+  const name = cs.metadata?.mementra?.["display-name"] ?? cs.name;
   return {
     id: cs.id,
     name,
@@ -565,20 +565,20 @@ export function catalogSkillToSlim(cs: CatalogSkill): SlimSkillResponse {
     icon: cs.icon ?? cs.metadata?.icon,
     emoji: cs.emoji ?? cs.metadata?.emoji,
     kind: "catalog",
-    origin: "vellum",
+    origin: "mementra",
     status: "available",
-    category: cs.metadata?.vellum?.category ?? "system",
+    category: cs.metadata?.mementra?.category ?? "system",
   };
 }
 
-// ─── Vellum Catalog Provider ─────────────────────────────────────────────────
+// ─── Mementra Catalog Provider ─────────────────────────────────────────────────
 
 /**
  * Create a `SkillFileProvider` that wraps the existing catalog-files functions
- * for the Vellum first-party catalog. This is the first provider implementation
+ * for the Mementra first-party catalog. This is the first provider implementation
  * in the unified file-preview chain.
  */
-export function createVellumCatalogProvider(): SkillFileProvider {
+export function createMementraCatalogProvider(): SkillFileProvider {
   return {
     canHandle(skillId: string): boolean {
       const cached = getCachedCatalogSync();

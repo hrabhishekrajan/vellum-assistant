@@ -21,7 +21,7 @@ interface MobileAppOverlayProps {
   onToggleMinimized: () => void;
   /** Closes the overlay (resets `openedAppState` upstream). */
   onClose: () => void;
-  /** Routes a validated root-relative Vellum URL in the host client. */
+  /** Routes a validated root-relative Mementra URL in the host client. */
   onNavigateAppRoute: (href: string) => void;
   /** Initiates app share flow. */
   onShare: () => void;
@@ -29,7 +29,7 @@ interface MobileAppOverlayProps {
   /** Optional one-click deploy handler; omitted when org has not opted in. */
   onDeploy?: () => void;
   isDeploying: boolean;
-  /** Deep-link route to forward to the iframe (`window.vellum.route`). */
+  /** Deep-link route to forward to the iframe (`window.mementra.route`). */
   route?: string;
   /** Forwarded to `AppViewerContainer` for sandboxed app actions. */
   onAction?: (actionId: string, data?: Record<string, unknown>) => void;

@@ -1,15 +1,15 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-import { getCharacterComponents } from "@vellumai/avatar-catalog";
+import { getCharacterComponents } from "@mementra/avatar-catalog";
 import {
   AVATAR_TRAITS_FILENAME,
   normalizeAvatarAccentHex,
-} from "@vellumai/avatar-manifest";
+} from "@mementra/avatar-manifest";
 import {
   CLIENT_METADATA_HEADERS,
   sanitizeClientMetadataValue,
-} from "@vellumai/service-contracts/client-metadata";
+} from "@mementra/service-contracts/client-metadata";
 import { z } from "zod";
 
 import { backfillAccent } from "../../avatar/accent-backfill.js";
@@ -180,7 +180,7 @@ async function handleGenerateAvatar({ body, headers }: RouteHandlerArgs) {
 
   // Rehydrate platform base URL from credential store
   try {
-    const key = credentialKey("vellum", "platform_base_url");
+    const key = credentialKey("mementra", "platform_base_url");
     const persisted = await getSecureKeyAsync(key);
     if (persisted) {
       setPlatformBaseUrl(persisted);

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { isTrustCheckedScopeProfile } from "@vellumai/gateway-client";
+import { isTrustCheckedScopeProfile } from "@mementra/gateway-client";
 
 import {
   hasAllScopes,

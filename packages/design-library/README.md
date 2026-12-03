@@ -1,6 +1,6 @@
-# @vellumai/design-library
+# @mementra/design-library
 
-Shared UI component library for Vellum web applications. Built with React 19 and Tailwind CSS v4.
+Shared UI component library for Mementra web applications. Built with React 19 and Tailwind CSS v4.
 
 ## Component authoring conventions
 
@@ -58,14 +58,14 @@ Components are single flat files in `src/components/`. See
 Import from the package root:
 
 ```ts
-import { Button, Typography, Tag, tagVariants, cn } from "@vellumai/design-library";
+import { Button, Typography, Tag, tagVariants, cn } from "@mementra/design-library";
 ```
 
 Subpath imports are also available for targeted imports:
 
 ```ts
-import { Button } from "@vellumai/design-library/components/button";
-import { cn } from "@vellumai/design-library/utils/cn";
+import { Button } from "@mementra/design-library/components/button";
+import { cn } from "@mementra/design-library/utils/cn";
 ```
 
 ### Just-in-Time compilation
@@ -97,8 +97,8 @@ package's source in its Tailwind source scan:
 
 ```css
 /* In your app's global CSS (e.g. globals.css) */
-@import "@vellumai/design-library/tokens.css";
-@source "../node_modules/@vellumai/design-library/src";
+@import "@mementra/design-library/tokens.css";
+@source "../node_modules/@mementra/design-library/src";
 ```
 
 The token stylesheet provides:
@@ -144,8 +144,8 @@ border-radius scale, shadows, color ramps like Moss/Stone/Forest/Amber) that
 have not been brought into the design library yet. These should be added
 incrementally as components that need them are migrated. When adding them, follow
 the same three-step pattern above and keep values in sync with the platform's
-[`appTheme.css`](https://github.com/vellum-ai/vellum-assistant-platform/blob/main/web/src/app/(app)/appTheme.css)
-and [`globals.css`](https://github.com/vellum-ai/vellum-assistant-platform/blob/main/web/src/app/globals.css).
+[`appTheme.css`](https://github.com/mementra-ai/mementra-assistant-platform/blob/main/web/src/app/(app)/appTheme.css)
+and [`globals.css`](https://github.com/mementra-ai/mementra-assistant-platform/blob/main/web/src/app/globals.css).
 
 ## Customization
 
@@ -154,7 +154,7 @@ domain-specific behavior. The library provides sensible defaults;
 consumers override only what they need.
 
 ```tsx
-import { MarkdownMessage } from "@vellumai/design-library";
+import { MarkdownMessage } from "@mementra/design-library";
 
 // Default behavior — links open in a new tab with noopener noreferrer
 <MarkdownMessage content={text} />
@@ -179,8 +179,8 @@ References:
 
 Both Storybooks are published off `main` and cross-link to each other from the toolbar above the canvas:
 
-- Design library: <https://storybook.vellum.ai/design-library/main/>
-- Web (`clients/web`): <https://storybook.vellum.ai/web/main/>
+- Design library: <https://storybook.mementra.ai/design-library/main/>
+- Web (`clients/web`): <https://storybook.mementra.ai/web/main/>
 
 ```bash
 cd packages/design-library

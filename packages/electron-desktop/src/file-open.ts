@@ -7,12 +7,12 @@ import {
   FILE_OPEN_EVENT,
   FILE_OPEN_SUBSCRIBE,
   FILE_OPEN_UNSUBSCRIBE,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 
 import type { createIpcRegistrar } from "./ipc";
 
 /**
- * Inbound file-open events for `.vellum` bundles.
+ * Inbound file-open events for `.mementra` bundles.
  *
  * The OS delivers paths through `open-file` or process argv. This module
  * captures, validates, and routes them through the same buffer, broadcast,
@@ -25,12 +25,12 @@ import type { createIpcRegistrar } from "./ipc";
  *     `whenReady` misses the launching file — same pitfall as deep links.
  * Buffering: file paths arriving before the renderer subscribes are
  * queued in `pending[]`. The renderer drains via
- * `window.vellum.fileOpen.drain()` once mounted. Live file-open events
+ * `window.mementra.fileOpen.drain()` once mounted. Live file-open events
  * arriving after drain are broadcast to subscribers; unsubscribed
  * windows still receive broadcasts (same model as deep links).
  */
 
-const VELLUM_EXT_RE = /\.vellum$/i;
+const MEMENTRA_EXT_RE = /\.mementra$/i;
 
 type IpcRegistrar = ReturnType<typeof createIpcRegistrar>;
 
@@ -53,24 +53,24 @@ const getDependencies = (): FileOpenDependencies => {
   return dependencies;
 };
 
-export const canonicalizeVellumFilePath = (
+export const canonicalizeMementraFilePath = (
   filePath: string,
   workingDirectory = process.cwd(),
 ): string | null => {
-  if (!VELLUM_EXT_RE.test(filePath)) {
+  if (!MEMENTRA_EXT_RE.test(filePath)) {
     return null;
   }
   return path.resolve(workingDirectory, filePath);
 };
 
-export const extractVellumFilePathsFromArgv = (
+export const extractMementraFilePathsFromArgv = (
   argv: readonly string[],
   workingDirectory = process.cwd(),
 ): string[] => {
   const seen = new Set<string>();
   const paths: string[] = [];
   for (const arg of argv) {
-    const filePath = canonicalizeVellumFilePath(arg, workingDirectory);
+    const filePath = canonicalizeMementraFilePath(arg, workingDirectory);
     if (!filePath) {
       continue;
     }
@@ -107,7 +107,7 @@ const notifyCallbacks = (filePath: string): void => {
 };
 
 export const handleFileOpen = (filePath: string): void => {
-  const canonicalPath = canonicalizeVellumFilePath(filePath);
+  const canonicalPath = canonicalizeMementraFilePath(filePath);
   if (!canonicalPath) {
     return;
   }
@@ -125,7 +125,7 @@ export const handleFileOpenArgv = (
   argv: readonly string[],
   workingDirectory = process.cwd(),
 ): void => {
-  for (const filePath of extractVellumFilePathsFromArgv(
+  for (const filePath of extractMementraFilePathsFromArgv(
     argv,
     workingDirectory,
   )) {
@@ -134,10 +134,10 @@ export const handleFileOpenArgv = (
 };
 
 /**
- * Register a main-process callback invoked for every `.vellum` file-open event.
+ * Register a main-process callback invoked for every `.mementra` file-open event.
  * Returns an unsubscribe function. Any paths already buffered in `pending[]`
  * (cold-launch files that arrived before this callback was registered) are
- * replayed immediately so cold-launch `.vellum` files reach handlers like
+ * replayed immediately so cold-launch `.mementra` files reach handlers like
  * `handleBundleFile` even though they arrived before `whenReady`.
  */
 export const onFileOpen = (callback: (path: string) => void): (() => void) => {
@@ -192,7 +192,7 @@ export const installFileOpen = (): void => {
 };
 
 /**
- * Whether any `.vellum` file paths have been buffered before the
+ * Whether any `.mementra` file paths have been buffered before the
  * renderer drained them. Used by the move-to-Applications guard to
  * skip the prompt when the launch was triggered by a file open.
  */

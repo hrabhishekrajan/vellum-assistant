@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import type { NotificationCreateOptions } from "@vellumai/electron-desktop/notifications";
+import type { NotificationCreateOptions } from "@mementra/electron-desktop/notifications";
 
 import type {
   NotifierCategory,
@@ -11,7 +11,7 @@ import type {
   NotifierRequest,
 } from "./notifier";
 
-const userDataDir = mkdtempSync(path.join(tmpdir(), "vellum-notif-avatars-"));
+const userDataDir = mkdtempSync(path.join(tmpdir(), "mementra-notif-avatars-"));
 
 interface ElectronNotificationOptions {
   title: string;
@@ -93,7 +93,7 @@ mock.module("./notifier", () => ({
 }));
 
 const { CATEGORY_ACTIONS, NOTIFICATION_CATEGORIES } =
-  await import("@vellumai/electron-desktop/notifications");
+  await import("@mementra/electron-desktop/notifications");
 const {
   createNativeNotificationFactory,
   registerNativeNotificationCategories,
@@ -156,7 +156,7 @@ describe("registerNativeNotificationCategories", () => {
       ),
     );
     for (const category of categories) {
-      expect(category.categoryId).toMatch(/^vellum\.actions\.[0-9a-f]{16}$/);
+      expect(category.categoryId).toMatch(/^mementra\.actions\.[0-9a-f]{16}$/);
     }
     expect(
       new Set(categories.map((category) => category.categoryId)).size,
@@ -264,7 +264,7 @@ describe("createNativeNotificationFactory", () => {
     expect(calls.length).toBe(1);
     const { request } = calls[0]!;
     expect(request.actions).toEqual([]);
-    expect(request.categoryId).toMatch(/^vellum\.actions\.[0-9a-f]{16}$/);
+    expect(request.categoryId).toMatch(/^mementra\.actions\.[0-9a-f]{16}$/);
   });
 
   test("swaps the sender name into the title and the title into the subtitle", () => {

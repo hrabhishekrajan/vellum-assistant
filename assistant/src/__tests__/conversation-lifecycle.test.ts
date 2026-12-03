@@ -121,7 +121,7 @@ function makeConversation(
     options,
   );
   // Default to guardian trust so tests load all messages.
-  conv.setTrustContext({ trustClass: "guardian", sourceChannel: "vellum" });
+  conv.setTrustContext({ trustClass: "guardian", sourceChannel: "mementra" });
   return conv;
 }
 
@@ -1328,7 +1328,7 @@ describe("loadFromDb metadata injection rehydration", () => {
 
   test("internal-channel trusted_contact view does not rehydrate memoryV2StaticBlock", async () => {
     // Rehydration keys on the actor, not the surface: a trusted_contact is
-    // denied personal memory on the internal `"vellum"` channel exactly as it
+    // denied personal memory on the internal `"mementra"` channel exactly as it
     // is on a remote one. Injection and rehydration share
     // `canSeePersonalMemory`, so a daemon-restart reload of the same
     // conversation produces an identical prefix.
@@ -1363,7 +1363,7 @@ describe("loadFromDb metadata injection rehydration", () => {
     const conversation = makeConversation();
     conversation.setTrustContext({
       trustClass: "trusted_contact",
-      sourceChannel: "vellum",
+      sourceChannel: "mementra",
     });
     await conversation.loadFromDb();
     const messages = conversation.getMessages();
@@ -1534,7 +1534,7 @@ describe("loadFromDb metadata injection rehydration", () => {
           backgroundTurnBlock: "<background_turn>\nbg body\n</background_turn>",
           turnContextBlock: "<turn_context>\nctx payload\n</turn_context>",
           channelCapabilitiesBlock:
-            "<channel_capabilities>\nchannel: vellum\n</channel_capabilities>",
+            "<channel_capabilities>\nchannel: mementra\n</channel_capabilities>",
           memoryInjectedBlock: "mem payload",
           memoryV2StaticBlock:
             "<info>\n## Essentials\n\nAlice prefers VS Code.\n</info>",
@@ -1571,7 +1571,7 @@ describe("loadFromDb metadata injection rehydration", () => {
       { type: "text", text: "<turn_context>\nctx payload\n</turn_context>" },
       {
         type: "text",
-        text: "<channel_capabilities>\nchannel: vellum\n</channel_capabilities>",
+        text: "<channel_capabilities>\nchannel: mementra\n</channel_capabilities>",
       },
       { type: "text", text: "<memory>\nmem payload\n</memory>" },
       {
@@ -1608,7 +1608,7 @@ describe("loadFromDb metadata injection rehydration", () => {
         metadata: JSON.stringify({
           backgroundTurnBlock: "<background_turn>\nbg body\n</background_turn>",
           channelCapabilitiesBlock:
-            "<channel_capabilities>\nchannel: vellum\n</channel_capabilities>",
+            "<channel_capabilities>\nchannel: mementra\n</channel_capabilities>",
           nonInteractiveContextBlock:
             "<non_interactive_context>\nno human present\n</non_interactive_context>",
         }),
@@ -1752,7 +1752,7 @@ describe("loadFromDb metadata injection rehydration", () => {
     // First load: guardian actor → personal memory exposed.
     conversation.setTrustContext({
       trustClass: "guardian",
-      sourceChannel: "vellum",
+      sourceChannel: "mementra",
     });
     await conversation.ensureActorScopedHistory();
     expect(conversation.getMessages()[0].content).toEqual([

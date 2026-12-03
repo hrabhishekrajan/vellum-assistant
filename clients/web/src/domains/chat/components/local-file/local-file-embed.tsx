@@ -12,8 +12,8 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-import { toast } from "@vellumai/design-library";
-import { Skeleton } from "@vellumai/design-library/components/skeleton";
+import { toast } from "@mementra/design-library";
+import { Skeleton } from "@mementra/design-library/components/skeleton";
 
 import { LocalFileCard } from "@/components/local-file/local-file-card";
 import { localFileKindFromFilename } from "@/components/local-file/local-file-icon";
@@ -39,7 +39,7 @@ function supportsPictureInPicture(): boolean {
 }
 
 export interface LocalFileEmbedProps {
-  /** Raw markdown destination: `vellum://workspace/...`, `/abs/path`, `./rel`. */
+  /** Raw markdown destination: `mementra://workspace/...`, `/abs/path`, `./rel`. */
   href: string;
   alt: string;
   assistantId?: string;

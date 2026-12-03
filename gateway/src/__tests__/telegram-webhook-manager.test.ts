@@ -54,7 +54,7 @@ afterEach(() => {
   claimError = undefined;
   delete process.env.IS_CONTAINERIZED;
   delete process.env.IS_PLATFORM;
-  delete process.env.VELLUM_PLATFORM_URL;
+  delete process.env.MEMENTRA_PLATFORM_URL;
   delete process.env.ASSISTANT_API_KEY;
   _resetPlatformIdentityForTests();
 });
@@ -100,9 +100,9 @@ function makeCaches(
   const credentialMap: Record<string, string | undefined> = {
     [credentialKey("telegram", "bot_token")]: botToken,
     [credentialKey("telegram", "webhook_secret")]: webhookSecret,
-    [credentialKey("vellum", "platform_base_url")]: platformBaseUrl,
-    [credentialKey("vellum", "assistant_api_key")]: assistantApiKey,
-    [credentialKey("vellum", "platform_assistant_id")]: platformAssistantId,
+    [credentialKey("mementra", "platform_base_url")]: platformBaseUrl,
+    [credentialKey("mementra", "assistant_api_key")]: assistantApiKey,
+    [credentialKey("mementra", "platform_assistant_id")]: platformAssistantId,
   };
   const credentials = {
     get: async (key: string) => credentialMap[key],
@@ -673,7 +673,7 @@ describe("reconcileTelegramWebhook", () => {
     // `hasWebhookRoutingConfigured` reports this pod as managed-callback mode.
     const caches = makeCaches({
       ingressUrl:
-        "https://velay.vellum.ai/11111111-2222-4333-8444-555555555555",
+        "https://velay.mementra.ai/11111111-2222-4333-8444-555555555555",
       platformBaseUrl: "https://platform.example.com",
       assistantApiKey: "ast-managed-key",
       platformAssistantId: "11111111-2222-4333-8444-555555555555",
@@ -737,7 +737,7 @@ describe("reconcileTelegramWebhook", () => {
 
     await reconcileTelegramWebhook(
       makePlatformCaches(
-        "https://velay.vellum.ai/11111111-2222-4333-8444-555555555555/",
+        "https://velay.mementra.ai/11111111-2222-4333-8444-555555555555/",
       ),
     );
 
@@ -748,7 +748,7 @@ describe("reconcileTelegramWebhook", () => {
     // The claim is what makes the URL reachable, so it has to land first.
     expect(result.claimsAtSetWebhook).toBe(1);
     expect(result.registeredUrl).toBe(
-      "https://velay.vellum.ai/11111111-2222-4333-8444-555555555555/webhooks/telegram",
+      "https://velay.mementra.ai/11111111-2222-4333-8444-555555555555/webhooks/telegram",
     );
   });
 
@@ -762,7 +762,7 @@ describe("reconcileTelegramWebhook", () => {
 
     await reconcileTelegramWebhook(
       makePlatformCaches(
-        "https://velay.vellum.ai/11111111-2222-4333-8444-555555555555",
+        "https://velay.mementra.ai/11111111-2222-4333-8444-555555555555",
       ),
     );
 
@@ -820,7 +820,7 @@ describe("reconcileTelegramWebhook", () => {
       headers?: Record<string, string>;
     }[] = [];
     process.env.IS_CONTAINERIZED = "true";
-    process.env.VELLUM_PLATFORM_URL = "https://env-platform.example.com";
+    process.env.MEMENTRA_PLATFORM_URL = "https://env-platform.example.com";
     process.env.ASSISTANT_API_KEY = "env-key";
 
     const caches = makeCaches({
@@ -893,7 +893,7 @@ describe("reconcileTelegramWebhook", () => {
       headers?: Record<string, string>;
     }[] = [];
     process.env.IS_CONTAINERIZED = "true";
-    process.env.VELLUM_PLATFORM_URL = "https://env-platform.example.com";
+    process.env.MEMENTRA_PLATFORM_URL = "https://env-platform.example.com";
 
     const caches = makeCaches({
       ingressUrl: undefined,
@@ -1008,7 +1008,7 @@ describe("reconcileTelegramWebhook", () => {
   });
 });
 
-const VELAY_BASE_URL = `https://velay.vellum.ai/${PLATFORM_ASSISTANT_ID}`;
+const VELAY_BASE_URL = `https://velay.mementra.ai/${PLATFORM_ASSISTANT_ID}`;
 const VELAY_WEBHOOK_URL = `${VELAY_BASE_URL}/webhooks/telegram`;
 
 /**
@@ -1020,10 +1020,10 @@ function makeLivePlatformCaches(readIngressUrl: () => string | undefined) {
   const credentialMap: Record<string, string | undefined> = {
     [credentialKey("telegram", "bot_token")]: "test-bot-token",
     [credentialKey("telegram", "webhook_secret")]: "test-webhook-secret",
-    [credentialKey("vellum", "platform_base_url")]:
+    [credentialKey("mementra", "platform_base_url")]:
       "https://platform.example.com",
-    [credentialKey("vellum", "assistant_api_key")]: "ast-managed-key",
-    [credentialKey("vellum", "platform_assistant_id")]: PLATFORM_ASSISTANT_ID,
+    [credentialKey("mementra", "assistant_api_key")]: "ast-managed-key",
+    [credentialKey("mementra", "platform_assistant_id")]: PLATFORM_ASSISTANT_ID,
   };
   applyPlatformIdentityIds({
     assistantId: PLATFORM_ASSISTANT_ID,

@@ -1,4 +1,4 @@
-import { nullAsOmitted } from "@vellumai/plugin-api";
+import { nullAsOmitted } from "@mementra/plugin-api";
 import { z } from "zod";
 
 import {

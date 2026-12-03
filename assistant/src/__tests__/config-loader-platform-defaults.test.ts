@@ -31,7 +31,7 @@ import {
 // Mocks — declared before imports that depend on platform/logger
 // ---------------------------------------------------------------------------
 
-const WORKSPACE_DIR = process.env.VELLUM_WORKSPACE_DIR!;
+const WORKSPACE_DIR = process.env.MEMENTRA_WORKSPACE_DIR!;
 const CONFIG_PATH = join(WORKSPACE_DIR, "config.json");
 
 afterAll(() => {
@@ -79,8 +79,8 @@ function readConfig(): Record<string, unknown> {
 // resolve to "managed" (per JARVIS-966), the rest resolve to "your-own".
 // web-search is deliberately absent: `provider` is its only axis, so the
 // platform context injects no mode for it. image-generation is also absent:
-// its managed axis is the provider ("vellum" proxies through the platform),
-// so the platform context fills `provider: "vellum"` rather than a mode.
+// its managed axis is the provider ("mementra" proxies through the platform),
+// so the platform context fills `provider: "mementra"` rather than a mode.
 const MANAGED_SERVICES = [
   "google-oauth",
   "outlook-oauth",
@@ -136,7 +136,7 @@ describe("platform-managed config defaults", () => {
     }
   });
 
-  test("IS_PLATFORM=true, no config file → all 6 managed service modes written as 'managed', image-generation provider written as 'vellum'", () => {
+  test("IS_PLATFORM=true, no config file → all 6 managed service modes written as 'managed', image-generation provider written as 'mementra'", () => {
     process.env.IS_PLATFORM = "true";
 
     loadConfig();
@@ -152,13 +152,13 @@ describe("platform-managed config defaults", () => {
       "inference-provider-native",
     );
     // image-generation's managed axis is its provider: the platform context
-    // fills "vellum" and never injects a managed mode (the persisted mode is
+    // fills "mementra" and never injects a managed mode (the persisted mode is
     // the schema default).
     const imageGen = services["image-generation"] as {
       provider?: string;
       mode?: string;
     };
-    expect(imageGen?.provider).toBe("vellum");
+    expect(imageGen?.provider).toBe("mementra");
     expect(imageGen?.mode).not.toBe("managed");
   });
 
@@ -226,7 +226,7 @@ describe("platform-managed config defaults", () => {
     // The parsed config strips the legacy key and carries the filled
     // provider; no mode survives the schema.
     expect(config.services["image-generation"]).not.toHaveProperty("mode");
-    expect(config.services["image-generation"].provider).toBe("vellum");
+    expect(config.services["image-generation"].provider).toBe("mementra");
   });
 
   test("IS_PLATFORM=true, config file with explicit notion-oauth mode='your-own' → preserved (schema default is 'managed')", () => {
@@ -295,8 +295,8 @@ describe("platform-managed config defaults", () => {
           .mode,
       ).toBe("managed");
     }
-    // ...and for image-generation's provider, whose fill is "vellum".
-    expect(config.services["image-generation"].provider).toBe("vellum");
+    // ...and for image-generation's provider, whose fill is "mementra".
+    expect(config.services["image-generation"].provider).toBe("mementra");
 
     // The on-disk file is NOT modified by the fill pass — disk reflects only
     // what was already there. Existing-file branch never re-writes config.json.
@@ -304,11 +304,11 @@ describe("platform-managed config defaults", () => {
     expect(onDisk["services"]).toBeUndefined();
   });
 
-  test("IS_PLATFORM=true, config file exists with an explicit image-generation provider → provider wins over the vellum fill", () => {
+  test("IS_PLATFORM=true, config file exists with an explicit image-generation provider → provider wins over the mementra fill", () => {
     process.env.IS_PLATFORM = "true";
 
     // User has an explicit BYOK image-generation provider on disk. The fill
-    // pass targets exactly that leaf (`provider: "vellum"`), so the explicit
+    // pass targets exactly that leaf (`provider: "mementra"`), so the explicit
     // value must win and no mode is injected — the effective mode is the
     // schema default.
     writeFileSync(
@@ -429,7 +429,7 @@ describe("GET /v1/config handler — context-default fill on raw response", () =
       expect(services[svc]!.mode).toBe("managed");
     }
     // image-generation is filled by provider, not mode.
-    expect(services["image-generation"]!.provider).toBe("vellum");
+    expect(services["image-generation"]!.provider).toBe("mementra");
     expect(services["image-generation"]!.mode).toBeUndefined();
   });
 
@@ -456,7 +456,7 @@ describe("GET /v1/config handler — context-default fill on raw response", () =
       { mode?: string; provider?: string }
     >;
     expect(services["image-generation"]!.mode).toBe("your-own");
-    expect(services["image-generation"]!.provider).toBe("vellum");
+    expect(services["image-generation"]!.provider).toBe("mementra");
     // web-search is not context-filled: a filled `mode` would override BYOK
     // configs on every load.
     expect(services["web-search"]).toBeUndefined();
@@ -487,7 +487,7 @@ describe("GET /v1/config handler — context-default fill on raw response", () =
     process.env.IS_PLATFORM = "true";
 
     // User set image-generation.provider explicitly. The fill targets that
-    // same leaf (`provider: "vellum"`), so the explicit value wins and no
+    // same leaf (`provider: "mementra"`), so the explicit value wins and no
     // mode is injected.
     const raw: Record<string, unknown> = {
       services: {

@@ -12,10 +12,10 @@ import {
 import { createElement, useId, useRef, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
 
-import { Button } from "@vellumai/design-library/components/button";
-import { ConfirmDialog } from "@vellumai/design-library/components/confirm-dialog";
-import { Input } from "@vellumai/design-library/components/input";
-import { Modal } from "@vellumai/design-library/components/modal";
+import { Button } from "@mementra/design-library/components/button";
+import { ConfirmDialog } from "@mementra/design-library/components/confirm-dialog";
+import { Input } from "@mementra/design-library/components/input";
+import { Modal } from "@mementra/design-library/components/modal";
 
 import {
   isVerifiedContactChannel,
@@ -31,7 +31,7 @@ import { getChannelBrandMark } from "@/utils/channel-presentation";
 const KNOWN_CHANNEL_IDS: ReadonlySet<string> = new Set<ChannelInfo["id"]>([
   "telegram",
   "phone",
-  "vellum",
+  "mementra",
   "whatsapp",
   "slack",
   "email",

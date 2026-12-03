@@ -14,7 +14,7 @@
 import {
   isLoopbackGatewayCloud,
   type Lockfile,
-} from "@vellumai/local-mode/contract";
+} from "@mementra/local-mode/contract";
 
 import { HostProxySseClient, type HostProxySseMessage } from "./sse";
 import { HostProxyPoster, type PresenceState } from "./poster";
@@ -46,7 +46,7 @@ export interface HostProxyLogger {
 
 /**
  * Guardian-token result for a local host-proxy connect. Mirrors the
- * `TokenResult` from `@vellumai/local-mode` so the startup ride-out can
+ * `TokenResult` from `@mementra/local-mode` so the startup ride-out can
  * retry a still-starting gateway (`503`) without stalling on a missing
  * (`404`), spent (`401`), refused (`403`), or permanent (`500`) credential.
  */
@@ -93,20 +93,20 @@ export function createHostProxyClientHeaders(
   identity: HostProxyClientIdentity,
 ): Pick<HostProxyRuntime, "posterClientHeaders" | "sseClientHeaders"> {
   const posterClientHeaders = () => ({
-    "X-Vellum-Client-Id": identity.getClientId(),
+    "X-Mementra-Client-Id": identity.getClientId(),
   });
   return {
     posterClientHeaders,
     sseClientHeaders: () => ({
       ...posterClientHeaders(),
-      "X-Vellum-Interface-Id": identity.interfaceId,
-      "X-Vellum-Machine-Name": identity.getMachineName(),
+      "X-Mementra-Interface-Id": identity.interfaceId,
+      "X-Mementra-Machine-Name": identity.getMachineName(),
       ...(identity.supportsWindowCapture
-        ? { "X-Vellum-Cu-Window-Capture": "1" }
+        ? { "X-Mementra-Cu-Window-Capture": "1" }
         : {}),
-      ...(identity.supportsSequence ? { "X-Vellum-Cu-Sequence": "1" } : {}),
+      ...(identity.supportsSequence ? { "X-Mementra-Cu-Sequence": "1" } : {}),
       ...(identity.supportsCoachmarks
-        ? { "X-Vellum-Cu-Annotate": "1" }
+        ? { "X-Mementra-Cu-Annotate": "1" }
         : {}),
     }),
   };
@@ -768,7 +768,7 @@ function connectCloudAssistant(
     const token = requireRuntime().getSessionToken();
     if (!token) return {};
     const headers: Record<string, string> = { "X-Session-Token": token };
-    if (organizationId) headers["Vellum-Organization-Id"] = organizationId;
+    if (organizationId) headers["Mementra-Organization-Id"] = organizationId;
     return headers;
   };
 
@@ -835,7 +835,7 @@ function handleLockfileChange(lockfile: Lockfile): void {
       ? assistant.resources?.gatewayPort
       : undefined;
     const isCloud =
-      assistant.cloud === "vellum" &&
+      assistant.cloud === "mementra" &&
       assistant.runtimeUrl &&
       hasSessionToken;
     if (!port && !isCloud) continue;

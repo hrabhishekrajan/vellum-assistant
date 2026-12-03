@@ -14,7 +14,7 @@ afterEach(cleanup);
 const ANDROID_PROMOTION: NativeAppPromotion = {
   target: "android",
   appName: getNativeAppName("android"),
-  storeUrl: "https://play.google.com/store/apps/details?id=ai.vellum.assistant",
+  storeUrl: "https://play.google.com/store/apps/details?id=ai.mementra.assistant",
 };
 
 function renderBanner(promotion: NativeAppPromotion) {
@@ -61,12 +61,12 @@ describe("NativeAppBanner", () => {
 
     renderBanner(promotion);
 
-    expect(screen.getByText("Get the Vellum app")).toBeDefined();
+    expect(screen.getByText("Get the Mementra app")).toBeDefined();
     expect(
-      screen.getByRole("button", { name: "Download Vellum mobile app" }),
+      screen.getByRole("button", { name: "Download Mementra mobile app" }),
     ).toBeDefined();
     expect(
-      screen.getByRole("status", { name: "Download the Vellum mobile app" }),
+      screen.getByRole("status", { name: "Download the Mementra mobile app" }),
     ).toBeDefined();
   });
 

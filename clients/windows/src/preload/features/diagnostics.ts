@@ -3,16 +3,16 @@ import { ipcRenderer } from "electron";
 import type {
   BridgeCapabilityRegistry,
   CapabilityModule,
-} from "@vellumai/electron-desktop/capability-registry";
+} from "@mementra/electron-desktop/capability-registry";
 import {
   DIAGNOSTICS_SET_SHARE,
   FEEDBACK_DIAGNOSTICS,
   FEEDBACK_LOGS,
-  type VellumBridge,
-} from "@vellumai/ipc-contract";
+  type MementraBridge,
+} from "@mementra/ipc-contract";
 
 const diagnosticsFeature: CapabilityModule<
-  BridgeCapabilityRegistry<VellumBridge>
+  BridgeCapabilityRegistry<MementraBridge>
 > = {
   id: "diagnostics",
   install: (registry) => {

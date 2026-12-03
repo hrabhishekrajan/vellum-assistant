@@ -17,10 +17,10 @@ import { useAssistantIdentityStore } from "@/stores/assistant-identity-store";
 import { useIsOrgReady } from "@/hooks/use-is-org-ready";
 import { synthesizeTTS } from "@/lib/tts-synthesize";
 import { getLocalSetting, setLocalSetting } from "@/utils/local-settings";
-import { Button } from "@vellumai/design-library/components/button";
-import { Select } from "@vellumai/design-library/components/select";
-import { Input } from "@vellumai/design-library/components/input";
-import { toast } from "@vellumai/design-library/components/toast";
+import { Button } from "@mementra/design-library/components/button";
+import { Select } from "@mementra/design-library/components/select";
+import { Input } from "@mementra/design-library/components/input";
+import { toast } from "@mementra/design-library/components/toast";
 
 import {
   CredentialsGuide,
@@ -107,14 +107,14 @@ export function TtsProviderForm({
     if (!fetched) {
       return TTS_PROVIDERS;
     }
-    // Assistants running an older catalog omit vellum, but the managed option
+    // Assistants running an older catalog omit mementra, but the managed option
     // must still be offered (and a legacy managed config still renders as
-    // Vellum) — graft the static entry on.
-    if (fetched.some((p) => p.id === "vellum")) {
+    // Mementra) — graft the static entry on.
+    if (fetched.some((p) => p.id === "mementra")) {
       return fetched;
     }
-    const vellum = TTS_PROVIDERS.find((p) => p.id === "vellum");
-    return vellum ? [vellum, ...fetched] : fetched;
+    const mementra = TTS_PROVIDERS.find((p) => p.id === "mementra");
+    return mementra ? [mementra, ...fetched] : fetched;
   }, [catalogData]);
 
   // Seed the provider from the daemon's live config so a Save doesn't clobber a
@@ -130,17 +130,17 @@ export function TtsProviderForm({
     | {
         provider?: string;
         mode?: string;
-        providers?: { vellum?: { model?: string } };
+        providers?: { mementra?: { model?: string } };
       }
     | undefined;
   // A config written by the legacy mode toggle marks managed via `mode` while
-  // `provider` holds the BYOK restore value — the daemon routes it to Vellum,
-  // so the form must render it as Vellum too.
+  // `provider` holds the BYOK restore value — the daemon routes it to Mementra,
+  // so the form must render it as Mementra too.
   const daemonTtsProvider =
-    daemonTts?.mode === "managed" ? "vellum" : daemonTts?.provider;
+    daemonTts?.mode === "managed" ? "mementra" : daemonTts?.provider;
 
   // Mirrors the daemon's `services.tts.provider` schema default. Deliberately
-  // not `providers[0]` — the catalog leads with Vellum, and an unconfigured
+  // not `providers[0]` — the catalog leads with Mementra, and an unconfigured
   // client must not claim the managed provider on its own.
   const defaultProviderId = "elevenlabs";
   const serverProvider = useMemo(
@@ -157,19 +157,19 @@ export function TtsProviderForm({
   const [testing, setTesting] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  // Managed (Vellum) voices, fetched live from the platform via the daemon so
+  // Managed (Mementra) voices, fetched live from the platform via the daemon so
   // the offered list and default track the platform's rate card. Empty until
   // loaded — the picker renders only from platform data.
   const {
     voices: managedVoices,
     defaultModel: defaultManagedVoice,
     fetched,
-  } = useManagedVoices(assistantId, { enabled: draftProvider === "vellum" });
+  } = useManagedVoices(assistantId, { enabled: draftProvider === "mementra" });
 
   // Managed voice selection. Server value comes from daemon config; absent
   // means the platform default voice.
   const serverManagedVoice =
-    daemonTts?.providers?.vellum?.model ?? defaultManagedVoice ?? "";
+    daemonTts?.providers?.mementra?.model ?? defaultManagedVoice ?? "";
   const [draftManagedVoice, setDraftManagedVoice] =
     useDraftOverride(serverManagedVoice);
   const selectedManagedVoice =
@@ -201,7 +201,7 @@ export function TtsProviderForm({
   // non-empty guard keeps a cleared custom-voice field from PATCHing an empty
   // model (which the daemon would treat as an unknown voice).
   const managedVoiceChanged =
-    draftProvider === "vellum" &&
+    draftProvider === "mementra" &&
     selectedProvider.supportsVoiceSelection &&
     draftManagedVoice.trim() !== "" &&
     draftManagedVoice.trim() !== serverManagedVoice;
@@ -292,13 +292,13 @@ export function TtsProviderForm({
       const ttsBody = {
         // The provider is always written as a pair with `mode`, which keeps
         // the write valid on every daemon version: older schemas reject
-        // provider "vellum" without mode "managed", and a stale
+        // provider "mementra" without mode "managed", and a stale
         // `mode: "managed"` from the legacy toggle would win over a BYOK
         // choice unless reset.
         ...(shouldSetProvider
           ? {
               provider: activeProvider,
-              mode: activeProvider === "vellum" ? "managed" : "your-own",
+              mode: activeProvider === "mementra" ? "managed" : "your-own",
             }
           : {}),
         ...(voiceField
@@ -307,7 +307,7 @@ export function TtsProviderForm({
             }
           : {}),
         ...(managedVoiceChanged
-          ? { providers: { vellum: { model: draftManagedVoice.trim() } } }
+          ? { providers: { mementra: { model: draftManagedVoice.trim() } } }
           : {}),
       };
       if (Object.keys(ttsBody).length > 0) {
@@ -418,13 +418,13 @@ export function TtsProviderForm({
   const apiKeyPlaceholder = providerHasKey
     ? "••••••••  (Enter a new key to replace)"
     : selectedProvider.apiKeyPlaceholder;
-  // Vellum authenticates via the platform connection, so it has no key to enter
+  // Mementra authenticates via the platform connection, so it has no key to enter
   // and nothing for the client-side Test path (a direct provider call) to use.
-  const isManaged = draftProvider === "vellum";
+  const isManaged = draftProvider === "mementra";
   // Managed voice selection needs a daemon that persists
-  // `services.tts.providers.vellum.model`. Old daemons (and the static
+  // `services.tts.providers.mementra.model`. Old daemons (and the static
   // fallback catalog used before the live catalog loads) report
-  // supportsVoiceSelection: false for vellum, hiding the selector so the UI
+  // supportsVoiceSelection: false for mementra, hiding the selector so the UI
   // never claims to save a voice the daemon would ignore.
   const managedVoiceSupported =
     isManaged && selectedProvider.supportsVoiceSelection;
@@ -545,7 +545,7 @@ export function TtsProviderForm({
       )}
 
       {/* The credentials guide is the "where's my API key" helper for BYO
-          providers. The managed (Vellum) provider needs no key — the assistant
+          providers. The managed (Mementra) provider needs no key — the assistant
           is already connected — so its "Connect this assistant" card is just
           noise between the voice picker and the preview button. */}
       {!hideCredentialsGuide && !isManaged && (

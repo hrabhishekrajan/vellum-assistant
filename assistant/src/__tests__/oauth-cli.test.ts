@@ -30,7 +30,7 @@ let mockPlatformClientCreate: () => Promise<Record<
 > | null> = async () => null;
 
 mock.module("../platform/client.js", () => ({
-  VellumPlatformClient: {
+  MementraPlatformClient: {
     create: () => mockPlatformClientCreate(),
   },
 }));
@@ -78,7 +78,7 @@ describe("requirePlatformConnection", () => {
       const output = stdoutChunks.join("");
       const parsed = JSON.parse(output);
       expect(parsed.ok).toBe(false);
-      expect(parsed.error).toContain("vellum platform connect");
+      expect(parsed.error).toContain("mementra platform connect");
       expect(parsed.error).toContain("Not connected");
     } finally {
       process.stdout.write = originalWrite;

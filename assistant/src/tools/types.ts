@@ -2,7 +2,7 @@ import type {
   ChannelConversationType,
   RiskAllowlistOption,
   RiskDirectoryScopeOption,
-} from "@vellumai/gateway-client";
+} from "@mementra/gateway-client";
 import { z } from "zod";
 
 import type { AnsweredQuestion } from "../api/events/question-answered.js";
@@ -130,7 +130,7 @@ export interface ToolExecutionResult {
   /**
    * Runtime-internal sensitive output bindings (placeholder -> real value).
    * Populated by the executor when tool output contains
-   * `<vellum-sensitive-output>` directives. The agent loop merges these
+   * `<mementra-sensitive-output>` directives. The agent loop merges these
    * into a per-run substitution map for deterministic post-generation
    * replacement. MUST NOT be emitted in client-facing events or logs.
    */
@@ -205,7 +205,7 @@ export function stringifyToolInput(input: Record<string, unknown>): string {
  * The fields fall into two groups:
  *
  * - A small, stable core that we are comfortable exposing to any tool —
- *   including workspace- and plugin-authored tools via `@vellumai/plugin-api`:
+ *   including workspace- and plugin-authored tools via `@mementra/plugin-api`:
  *   `conversationId`, `workingDir`, `requestId`, `signal`, `onOutput`,
  *   `assistantId`, `isInteractive`.
  * - Everything tagged `@legacy` below: host-internal routing, permission,
@@ -597,7 +597,7 @@ export const ToolDefinitionSchema = z.object({
 });
 
 /**
- * Author-facing tool spec — re-exported from `@vellumai/plugin-api`.
+ * Author-facing tool spec — re-exported from `@mementra/plugin-api`.
  * Loaders fill documented defaults for omitted fields via `finalizeTool`
  * in `tool-defaults.ts`. The type is a direct `z.infer` of
  * {@link ToolDefinitionSchema} — both `input_schema` and `execute` are

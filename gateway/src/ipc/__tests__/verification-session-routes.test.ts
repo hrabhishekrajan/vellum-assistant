@@ -25,7 +25,7 @@ import {
   ValidateConsumeSessionIpcResponseSchema,
   VerificationSessionSchema,
   hashVerificationSecret,
-} from "@vellumai/gateway-client";
+} from "@mementra/gateway-client";
 import { eq } from "drizzle-orm";
 
 import "../../__tests__/test-preload.js";
@@ -92,7 +92,7 @@ beforeEach(async () => {
   await initGatewayDb();
   getGatewayDb().delete(channelVerificationSessions).run();
 
-  socketDir = mkdtempSync(join(tmpdir(), "vellum-ipc-test-"));
+  socketDir = mkdtempSync(join(tmpdir(), "mementra-ipc-test-"));
   prevEnv = process.env.GATEWAY_IPC_SOCKET_DIR;
   process.env.GATEWAY_IPC_SOCKET_DIR = socketDir;
   // Disable the watchdog so the test has a single deterministic listener.

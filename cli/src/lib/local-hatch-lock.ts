@@ -45,7 +45,7 @@ export function resolveLocalHatchLockPath(): string {
   return join(
     userInfo().homedir,
     ".cache",
-    "vellum",
+    "mementra",
     "runtime",
     machineKey,
     "local-hatch.lock",

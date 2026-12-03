@@ -101,13 +101,13 @@ describe("sendGuardianExpiryNotices", () => {
     expect(deliveredMessages).toHaveLength(0);
   });
 
-  test("adds an expiry message to vellum guardian conversations", async () => {
+  test("adds an expiry message to mementra guardian conversations", async () => {
     ensureConversation("guardian-conv");
 
     await sendGuardianExpiryNotices(
       [
         makeDelivery({
-          destinationChannel: "vellum",
+          destinationChannel: "mementra",
           destinationConversationId: "guardian-conv",
           destinationChatId: null,
         }),

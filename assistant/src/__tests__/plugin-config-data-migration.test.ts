@@ -39,7 +39,7 @@ import {
 
 const ROOT = join(
   tmpdir(),
-  `vellum-plugin-config-migration-${process.pid}-${Date.now()}`,
+  `mementra-plugin-config-migration-${process.pid}-${Date.now()}`,
 );
 
 const PLUGINS_DIR = join(ROOT, "plugins");
@@ -47,7 +47,7 @@ const PLUGINS_DATA_DIR = join(ROOT, "plugins-data");
 
 const SIMPLE_PKG = {
   version: "1.0.0",
-  peerDependencies: { "@vellumai/plugin-api": "*" },
+  peerDependencies: { "@mementra/plugin-api": "*" },
 };
 
 function freshPluginDir(name: string): string {
@@ -68,7 +68,7 @@ function writeInitHook(dir: string, body: string): void {
 }
 
 beforeAll(() => {
-  process.env.VELLUM_WORKSPACE_DIR = ROOT;
+  process.env.MEMENTRA_WORKSPACE_DIR = ROOT;
 });
 
 beforeEach(() => {

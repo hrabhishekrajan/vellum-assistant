@@ -179,7 +179,7 @@ function applyConsent(consented: boolean): void {
  * boots before any renderer exists and the persisted value can be a stale
  * opt-in from a prior signed-in run. The renderer owns the live-session gate
  * and pushes the effective consent over the
- * `vellum:diagnostics:setShareDiagnostics` IPC channel; until it does, main
+ * `mementra:diagnostics:setShareDiagnostics` IPC channel; until it does, main
  * stays silent. An electron-store watcher keeps Sentry in sync with later
  * mid-session toggles.
  */

@@ -30,7 +30,7 @@ import {
   getConfiguredProvider,
   resolveUserName,
   stringifyMessageContent,
-} from "@vellumai/plugin-api";
+} from "@mementra/plugin-api";
 import { and, desc, eq, gt, notInArray } from "drizzle-orm";
 import { z } from "zod";
 
@@ -154,7 +154,7 @@ export async function memoryV2SweepJob(
       return 0;
     }
 
-    // Warm both guardian-delivery cache keys (vellum + unfiltered) so
+    // Warm both guardian-delivery cache keys (mementra + unfiltered) so
     // resolveUserName's sync guardian-file resolution, including its
     // any-channel fallback, hits fresh keys instead of falling back to
     // users/default.md on this worker process's cold cache.

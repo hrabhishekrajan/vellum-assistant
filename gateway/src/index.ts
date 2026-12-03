@@ -1,4 +1,4 @@
-process.title = "vellum-gateway";
+process.title = "mementra-gateway";
 
 import { eventRefersToAnotherMessage } from "./channels/inbound-event.js";
 import { buildSlackSourceMetadata } from "./slack/source-metadata.js";
@@ -8,7 +8,7 @@ import {
   TWILIO_MEDIA_STREAM_WEBHOOK_PATH,
   TWILIO_STATUS_WEBHOOK_PATH,
   TWILIO_VOICE_WEBHOOK_PATH,
-} from "@vellumai/service-contracts/twilio-ingress";
+} from "@mementra/service-contracts/twilio-ingress";
 
 import { AuthRateLimiter } from "./auth-rate-limiter.js";
 import {
@@ -419,7 +419,7 @@ async function main() {
   const config = loadConfig();
   initLogger(config.logFile);
 
-  log.info("Starting Vellum Gateway...");
+  log.info("Starting Mementra Gateway...");
 
   // Initialize the JWT signing key shared with the daemon.
   // This must happen before any request handling.
@@ -468,7 +468,7 @@ async function main() {
   // credential watcher callback whenever credentials change.
   let telegramReady = false;
   let whatsappReady = false;
-  let vellumReady = false;
+  let mementraReady = false;
   let velayStartRequested = false;
 
   function maybeStartVelayTunnelForTwilio(
@@ -1914,7 +1914,7 @@ async function main() {
     // ── Trust rules v3 — assistant-scoped variants ──
     // Mirror the flat /v1/trust-rules routes for clients that use
     // GatewayHTTPClient's auto-prefix (Swift TrustRuleClient and
-    // vellum-assistant-platform's web/src/lib/trust-rules/api.ts), which build
+    // mementra-assistant-platform's web/src/lib/trust-rules/api.ts), which build
     // URLs like /v1/assistants/<id>/trust-rules/. Without these, the request
     // falls through to the runtime-proxy catch-all and the daemon serves 404
     // on mutations (the daemon HTTP handlers were stripped by #28784).
@@ -2248,9 +2248,9 @@ async function main() {
     }
 
     // ── CORS: webview preflight & origin tracking ──
-    // The macOS WKWebView loads pages from https://{appId}.vellum.local/
+    // The macOS WKWebView loads pages from https://{appId}.mementra.local/
     // which is cross-origin to the gateway at http://127.0.0.1:{port}.
-    // Reflect the origin back on matched requests so window.vellum.fetch
+    // Reflect the origin back on matched requests so window.mementra.fetch
     // calls succeed.
     const extensionOrigin = resolveExtensionOrigin(req);
     if (extensionOrigin && req.method === "OPTIONS") {
@@ -2512,7 +2512,7 @@ async function main() {
       const [platformBaseUrl, assistantApiKey, assistantId] = await Promise.all(
         [
           getPlatformBaseUrl(credentialCache),
-          credentialCache.get(credentialKey("vellum", "assistant_api_key")),
+          credentialCache.get(credentialKey("mementra", "assistant_api_key")),
           resolvePlatformAssistantIdOrUndefined(),
         ],
       );
@@ -2844,7 +2844,7 @@ async function main() {
 
   // Lazily bound below, once `remoteFeatureFlagSync` is constructed, so the
   // credential-change callback can trigger an immediate per-assistant flag
-  // re-sync. On a warm-pool claim the `vellum` credentials change to the
+  // re-sync. On a warm-pool claim the `mementra` credentials change to the
   // newly-assigned identity; without forcing a re-sync, flag values would not
   // refresh until the next scheduled poll (up to 5 min), so the onboarding
   // first message evaluates flags against stale values (see JARVIS-1018).
@@ -2876,11 +2876,11 @@ async function main() {
       whatsappCreds?.phone_number_id && whatsappCreds?.access_token
     );
 
-    const vellumCreds = event.credentials.get("vellum");
-    vellumReady = !!(
-      vellumCreds?.platform_base_url && vellumCreds?.assistant_api_key
+    const mementraCreds = event.credentials.get("mementra");
+    mementraReady = !!(
+      mementraCreds?.platform_base_url && mementraCreds?.assistant_api_key
     );
-    if (vellumReady) {
+    if (mementraReady) {
       // Re-run validate when the API key / base URL change so a warm-pool
       // claim does not keep the previous assistant's bound owner ids.
       void ensurePlatformIdentityIds();
@@ -2946,10 +2946,10 @@ async function main() {
 
     // Register email callback route with the platform so inbound email
     // webhooks are forwarded to this gateway (same pattern as Telegram).
-    // Fires on initial credential load and whenever vellum credentials change
+    // Fires on initial credential load and whenever mementra credentials change
     // (key rotation, late provisioning).
-    if (changed.has("vellum")) {
-      velayTunnelClient?.refreshCredentials("vellum credentials changed");
+    if (changed.has("mementra")) {
+      velayTunnelClient?.refreshCredentials("mementra credentials changed");
       registerEmailCallbackRoute({
         credentials: credentialCache,
         configFile: configFileCache,
@@ -2960,7 +2960,7 @@ async function main() {
         );
       });
 
-      // Vellum credentials are load-bearing for the Telegram webhook URL when
+      // Mementra credentials are load-bearing for the Telegram webhook URL when
       // the managed callback fallback applies: a platform connection arriving
       // or rotating after Telegram setup must repoint Telegram at the managed
       // callback route without waiting for an unrelated Telegram or ingress
@@ -2970,12 +2970,12 @@ async function main() {
         reconcileTelegramWebhook(telegramCaches).catch((err) => {
           log.error(
             { err },
-            "Failed to reconcile Telegram webhook after vellum credential change",
+            "Failed to reconcile Telegram webhook after mementra credential change",
           );
         });
       }
 
-      // Force an immediate per-assistant feature-flag re-sync. A `vellum`
+      // Force an immediate per-assistant feature-flag re-sync. A `mementra`
       // credential change means a warm-pool claim / key rotation / late
       // provisioning — the assistant identity the platform evaluates flags
       // for just changed. Without this, flags stay at their previous (often
@@ -2986,7 +2986,7 @@ async function main() {
       remoteFeatureFlagSyncRef?.syncNow().catch((err) => {
         log.error(
           { err },
-          "Failed to sync remote feature flags after vellum credential change",
+          "Failed to sync remote feature flags after mementra credential change",
         );
       });
     }
@@ -3061,7 +3061,7 @@ async function main() {
     if (
       event.changedKeys.has("ingress") &&
       !onlyVelayPublicBaseUrlChanged &&
-      vellumReady
+      mementraReady
     ) {
       registerEmailCallbackRoute({
         credentials: credentialCache,
@@ -3148,7 +3148,7 @@ async function main() {
     onChanged: emitFlagChanged,
   });
   // Bind the ref so the credential-change callback above can force an
-  // immediate re-sync when the assistant's `vellum` identity changes
+  // immediate re-sync when the assistant's `mementra` identity changes
   // (warm-pool claim / key rotation) instead of waiting for the next poll.
   remoteFeatureFlagSyncRef = remoteFeatureFlagSync;
   // Intentionally fire-and-forget: remote flag fetch is best-effort;

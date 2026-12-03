@@ -18,7 +18,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-import { resolveIpcEndpoint } from "@vellumai/ipc-server-utils";
+import { resolveIpcEndpoint } from "@mementra/ipc-server-utils";
 
 import {
   CES_PROTOCOL_VERSION,
@@ -26,7 +26,7 @@ import {
   type HandshakeAck,
   type RpcEnvelope,
   type ListCredentialsResponse,
-} from "@vellumai/service-contracts/credential-rpc";
+} from "@mementra/service-contracts/credential-rpc";
 
 import type { Subprocess } from "bun";
 
@@ -152,7 +152,7 @@ describe("local CES standalone sibling (real entrypoint)", () => {
     const env: Record<string, string | undefined> = {
       ...process.env,
       CREDENTIAL_SECURITY_DIR: securityDir,
-      VELLUM_WORKSPACE_DIR: workspaceDir,
+      MEMENTRA_WORKSPACE_DIR: workspaceDir,
       CES_BOOTSTRAP_SOCKET_DIR: bootstrapDir,
     };
 

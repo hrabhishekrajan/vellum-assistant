@@ -3,7 +3,7 @@
  *
  * Covers the client-identity validation introduced by the targeted-host-proxy
  * plan: when a pending interaction has a `targetClientId`, the submitting
- * client must supply a matching `x-vellum-client-id` header or be rejected
+ * client must supply a matching `x-mementra-client-id` header or be rejected
  * with 400 (missing) or 403 (mismatch).
  */
 import { afterAll, beforeEach, describe, expect, mock, test } from "bun:test";
@@ -148,7 +148,7 @@ describe("handleHostBashResult", () => {
 
       const result = await handleHostBashResult({
         body: bashBody(requestId),
-        headers: { "x-vellum-client-id": "client-abc" },
+        headers: { "x-mementra-client-id": "client-abc" },
       });
 
       expect(result).toEqual({ accepted: true });
@@ -171,7 +171,7 @@ describe("handleHostBashResult", () => {
   });
 
   describe("targeted request (targetClientId set)", () => {
-    test("accepts when x-vellum-client-id matches targetClientId", async () => {
+    test("accepts when x-mementra-client-id matches targetClientId", async () => {
       const requestId = "req-targeted-match";
       clientActorPrincipals.set("client-abc", "principal-1");
       registerPending(requestId, { targetClientId: "client-abc" });
@@ -179,8 +179,8 @@ describe("handleHostBashResult", () => {
       const result = await handleHostBashResult({
         body: bashBody(requestId),
         headers: {
-          "x-vellum-client-id": "client-abc",
-          "x-vellum-actor-principal-id": "principal-1",
+          "x-mementra-client-id": "client-abc",
+          "x-mementra-actor-principal-id": "principal-1",
         },
       });
 
@@ -190,7 +190,7 @@ describe("handleHostBashResult", () => {
       expect(resolvedIds).toContain(requestId);
     });
 
-    test("trims whitespace from x-vellum-client-id before comparing", async () => {
+    test("trims whitespace from x-mementra-client-id before comparing", async () => {
       const requestId = "req-targeted-trim";
       clientActorPrincipals.set("client-abc", "principal-1");
       registerPending(requestId, { targetClientId: "client-abc" });
@@ -198,8 +198,8 @@ describe("handleHostBashResult", () => {
       const result = await handleHostBashResult({
         body: bashBody(requestId),
         headers: {
-          "x-vellum-client-id": "  client-abc  ",
-          "x-vellum-actor-principal-id": "principal-1",
+          "x-mementra-client-id": "  client-abc  ",
+          "x-mementra-actor-principal-id": "principal-1",
         },
       });
 
@@ -218,8 +218,8 @@ describe("handleHostBashResult", () => {
       const result = await handleHostBashResult({
         body: bashBody(requestId),
         headers: {
-          "x-vellum-client-id": "client-abc",
-          "x-vellum-actor-principal-id": "principal-shared",
+          "x-mementra-client-id": "client-abc",
+          "x-mementra-actor-principal-id": "principal-shared",
         },
       });
 
@@ -237,8 +237,8 @@ describe("handleHostBashResult", () => {
         handleHostBashResult({
           body: bashBody(requestId),
           headers: {
-            "x-vellum-client-id": "client-abc",
-            "x-vellum-actor-principal-id": "principal-attacker",
+            "x-mementra-client-id": "client-abc",
+            "x-mementra-actor-principal-id": "principal-attacker",
           },
         }),
       ).toThrow(ForbiddenError);
@@ -252,8 +252,8 @@ describe("handleHostBashResult", () => {
       await handleHostBashResult({
         body: bashBody(requestId),
         headers: {
-          "x-vellum-client-id": "client-abc",
-          "x-vellum-actor-principal-id": "principal-attacker",
+          "x-mementra-client-id": "client-abc",
+          "x-mementra-actor-principal-id": "principal-attacker",
         },
       }).catch(() => {
         // expected
@@ -263,7 +263,7 @@ describe("handleHostBashResult", () => {
       expect(pendingStore.has(requestId)).toBe(true);
     });
 
-    test("throws ForbiddenError (403) when x-vellum-actor-principal-id header is missing entirely", () => {
+    test("throws ForbiddenError (403) when x-mementra-actor-principal-id header is missing entirely", () => {
       const requestId = "req-actor-missing";
       clientActorPrincipals.set("client-abc", "principal-victim");
       registerPending(requestId, { targetClientId: "client-abc" });
@@ -271,7 +271,7 @@ describe("handleHostBashResult", () => {
       expect(() =>
         handleHostBashResult({
           body: bashBody(requestId),
-          headers: { "x-vellum-client-id": "client-abc" },
+          headers: { "x-mementra-client-id": "client-abc" },
         }),
       ).toThrow(ForbiddenError);
     });
@@ -283,7 +283,7 @@ describe("handleHostBashResult", () => {
 
       await handleHostBashResult({
         body: bashBody(requestId),
-        headers: { "x-vellum-client-id": "client-abc" },
+        headers: { "x-mementra-client-id": "client-abc" },
       }).catch(() => {
         // expected
       });
@@ -304,8 +304,8 @@ describe("handleHostBashResult", () => {
         handleHostBashResult({
           body: bashBody(requestId),
           headers: {
-            "x-vellum-client-id": "client-abc",
-            "x-vellum-actor-principal-id": "principal-1",
+            "x-mementra-client-id": "client-abc",
+            "x-mementra-actor-principal-id": "principal-1",
           },
         }),
       ).toThrow(ForbiddenError);
@@ -330,8 +330,8 @@ describe("handleHostBashResult", () => {
       const result = await handleHostBashResult({
         body: bashBody(requestId),
         headers: {
-          "x-vellum-client-id": "client-abc",
-          "x-vellum-actor-principal-id": "principal-shared",
+          "x-mementra-client-id": "client-abc",
+          "x-mementra-actor-principal-id": "principal-shared",
         },
       });
 
@@ -348,8 +348,8 @@ describe("handleHostBashResult", () => {
         handleHostBashResult({
           body: bashBody(requestId),
           headers: {
-            "x-vellum-client-id": "client-abc",
-            "x-vellum-actor-principal-id": "principal-attacker",
+            "x-mementra-client-id": "client-abc",
+            "x-mementra-actor-principal-id": "principal-attacker",
           },
         }),
       ).toThrow(ForbiddenError);
@@ -371,8 +371,8 @@ describe("handleHostBashResult", () => {
         handleHostBashResult({
           body: bashBody(requestId),
           headers: {
-            "x-vellum-client-id": "client-abc",
-            "x-vellum-actor-principal-id": "principal-live",
+            "x-mementra-client-id": "client-abc",
+            "x-mementra-actor-principal-id": "principal-live",
           },
         }),
       ).toThrow(ForbiddenError);
@@ -405,7 +405,7 @@ describe("handleHostBashResult", () => {
       expect(() =>
         handleHostBashResult({
           body: bashBody(requestId),
-          headers: { "x-vellum-actor-principal-id": "principal-attacker" },
+          headers: { "x-mementra-actor-principal-id": "principal-attacker" },
         }),
       ).toThrow(ForbiddenError);
     });
@@ -418,7 +418,7 @@ describe("handleHostBashResult", () => {
 
       const result = await handleHostBashResult({
         body: bashBody(requestId),
-        headers: { "x-vellum-actor-principal-id": "principal-owner" },
+        headers: { "x-mementra-actor-principal-id": "principal-owner" },
       });
 
       expect(result).toEqual({ accepted: true });
@@ -428,7 +428,7 @@ describe("handleHostBashResult", () => {
 
   // ── Error: missing header on targeted request ──────────────────────
 
-  describe("targeted request — missing x-vellum-client-id header", () => {
+  describe("targeted request — missing x-mementra-client-id header", () => {
     test("throws BadRequestError (400) when header is absent", () => {
       const requestId = "req-targeted-no-header";
       registerPending(requestId, { targetClientId: "client-abc" });
@@ -445,7 +445,7 @@ describe("handleHostBashResult", () => {
       expect(() =>
         handleHostBashResult({
           body: bashBody(requestId),
-          headers: { "x-vellum-client-id": "   " },
+          headers: { "x-mementra-client-id": "   " },
         }),
       ).toThrow(BadRequestError);
     });
@@ -465,7 +465,7 @@ describe("handleHostBashResult", () => {
 
   // ── Error: wrong client ────────────────────────────────────────────
 
-  describe("targeted request — mismatched x-vellum-client-id", () => {
+  describe("targeted request — mismatched x-mementra-client-id", () => {
     test("throws ForbiddenError (403) when client ID does not match", () => {
       const requestId = "req-targeted-mismatch";
       registerPending(requestId, { targetClientId: "client-abc" });
@@ -473,7 +473,7 @@ describe("handleHostBashResult", () => {
       expect(() =>
         handleHostBashResult({
           body: bashBody(requestId),
-          headers: { "x-vellum-client-id": "client-xyz" },
+          headers: { "x-mementra-client-id": "client-xyz" },
         }),
       ).toThrow(ForbiddenError);
     });
@@ -485,7 +485,7 @@ describe("handleHostBashResult", () => {
       let caught: unknown;
       await handleHostBashResult({
         body: bashBody(requestId),
-        headers: { "x-vellum-client-id": "client-xyz" },
+        headers: { "x-mementra-client-id": "client-xyz" },
       }).catch((e: unknown) => {
         caught = e;
       });
@@ -502,7 +502,7 @@ describe("handleHostBashResult", () => {
 
       await handleHostBashResult({
         body: bashBody(requestId),
-        headers: { "x-vellum-client-id": "client-xyz" },
+        headers: { "x-mementra-client-id": "client-xyz" },
       }).catch(() => {
         // expected
       });

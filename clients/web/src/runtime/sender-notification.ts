@@ -18,7 +18,7 @@ import {
   type NotificationSender,
   type PrepareNotificationIdentityPayload,
   type ResetNotificationIdentitiesPayload,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 
 import { setNotificationIdentityNativeAdapter } from "@/runtime/notification-avatar";
 

@@ -21,7 +21,7 @@ import {
 
 // Re-exported for consumers that reason about "is a just-issued code still
 // redeemable" (e.g. the access-request handshake window).
-export { CHALLENGE_TTL_MS } from "@vellumai/gateway-client";
+export { CHALLENGE_TTL_MS } from "@mementra/gateway-client";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -42,7 +42,7 @@ export interface GuardianBinding {
   /**
    * Canonical principal from the gateway guardian contact. `null` when the
    * gateway row carries no principal — callers must treat that as UNRESOLVED
-   * (repair via the vellum anchor / adopt path), never as an empty principal.
+   * (repair via the mementra anchor / adopt path), never as an empty principal.
    */
   guardianPrincipalId: string | null;
   status: BindingStatus;

@@ -12,7 +12,7 @@ import { beforeEach, describe, expect, mock, test } from "bun:test";
 // ── Mocks (must precede imports from mocked modules) ──────────────────
 
 mock.module("../channels/config.js", () => ({
-  getDeliverableChannels: () => ["vellum"],
+  getDeliverableChannels: () => ["mementra"],
 }));
 
 mock.module("../notifications/decisions-store.js", () => ({
@@ -126,10 +126,10 @@ function setupLLMProvider() {
     name: "record_notification_decision",
     input: {
       shouldNotify: true,
-      selectedChannels: ["vellum"],
+      selectedChannels: ["mementra"],
       reasoningSummary: "LLM decision with recipient context",
       renderedCopy: {
-        vellum: {
+        mementra: {
           title: "Guardian Question",
           body: "What is the gate code?",
         },
@@ -155,7 +155,7 @@ describe("recipient context in notification decision engine", () => {
     setupLLMProvider();
 
     const signal = makeSignal();
-    await evaluateSignal(signal, ["vellum"] as NotificationChannel[]);
+    await evaluateSignal(signal, ["mementra"] as NotificationChannel[]);
 
     expect(capturedSystemPrompt).toBeDefined();
     expect(capturedSystemPrompt).toContain("<recipient-context>");
@@ -170,7 +170,7 @@ describe("recipient context in notification decision engine", () => {
     setupLLMProvider();
 
     const signal = makeSignal();
-    await evaluateSignal(signal, ["vellum"] as NotificationChannel[]);
+    await evaluateSignal(signal, ["mementra"] as NotificationChannel[]);
 
     expect(capturedSystemPrompt).toBeDefined();
     expect(capturedSystemPrompt).not.toContain("<recipient-context>");
@@ -182,7 +182,7 @@ describe("recipient context in notification decision engine", () => {
     setupLLMProvider();
 
     const signal = makeSignal();
-    await evaluateSignal(signal, ["vellum"] as NotificationChannel[]);
+    await evaluateSignal(signal, ["mementra"] as NotificationChannel[]);
 
     expect(capturedSystemPrompt).toBeDefined();
     expect(capturedSystemPrompt).not.toContain("<recipient-context>");
@@ -194,7 +194,7 @@ describe("recipient context in notification decision engine", () => {
     setupLLMProvider();
 
     const signal = makeSignal();
-    await evaluateSignal(signal, ["vellum"] as NotificationChannel[]);
+    await evaluateSignal(signal, ["mementra"] as NotificationChannel[]);
 
     expect(capturedSystemPrompt).toBeDefined();
     expect(capturedSystemPrompt).not.toContain("<recipient-context>");
@@ -206,7 +206,7 @@ describe("recipient context in notification decision engine", () => {
     setupLLMProvider();
 
     const signal = makeSignal();
-    await evaluateSignal(signal, ["vellum"] as NotificationChannel[]);
+    await evaluateSignal(signal, ["mementra"] as NotificationChannel[]);
 
     expect(capturedSystemPrompt).toBeDefined();
     expect(capturedSystemPrompt).toContain("<recipient-context>");
@@ -232,13 +232,13 @@ describe("recipient context in notification decision engine", () => {
 
     const signal = makeSignal();
     const decision = await evaluateSignal(signal, [
-      "vellum",
+      "mementra",
     ] as NotificationChannel[]);
 
     expect(decision.fallbackUsed).toBe(true);
     expect(decision.shouldNotify).toBe(true);
-    expect(decision.renderedCopy.vellum?.title).toBeDefined();
-    expect(decision.renderedCopy.vellum?.body).toBeDefined();
+    expect(decision.renderedCopy.mementra?.title).toBeDefined();
+    expect(decision.renderedCopy.mementra?.body).toBeDefined();
     // No LLM call, so no system prompt captured
     expect(capturedSystemPrompt).toBeUndefined();
   });
@@ -250,7 +250,7 @@ describe("recipient context in notification decision engine", () => {
     const signal = makeSignal();
     await evaluateSignal(
       signal,
-      ["vellum"] as NotificationChannel[],
+      ["mementra"] as NotificationChannel[],
       "Notify only for urgent items",
     );
 

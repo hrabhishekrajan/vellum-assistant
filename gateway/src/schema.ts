@@ -3,16 +3,16 @@ import {
   TWILIO_MEDIA_STREAM_WEBHOOK_PATH,
   TWILIO_STATUS_WEBHOOK_PATH,
   TWILIO_VOICE_WEBHOOK_PATH,
-} from "@vellumai/service-contracts/twilio-ingress";
+} from "@mementra/service-contracts/twilio-ingress";
 
 export function buildSchema(): Record<string, unknown> {
   return {
     openapi: "3.1.0",
     info: {
-      title: "Vellum Gateway",
+      title: "Mementra Gateway",
       version: packageJson.version,
       description:
-        "HTTP gateway that bridges external channels (Telegram, WhatsApp, etc.) to the Vellum assistant runtime and provides an authenticated reverse proxy.",
+        "HTTP gateway that bridges external channels (Telegram, WhatsApp, etc.) to the Mementra assistant runtime and provides an authenticated reverse proxy.",
     },
     paths: {
       "/healthz": {
@@ -629,16 +629,16 @@ export function buildSchema(): Record<string, unknown> {
         post: {
           summary: "Email inbound webhook",
           description:
-            "Receives inbound email webhook events from the Vellum platform, verifies the HMAC signature, normalizes the message, and forwards it to the assistant runtime.",
+            "Receives inbound email webhook events from the Mementra platform, verifies the HMAC signature, normalizes the message, and forwards it to the assistant runtime.",
           operationId: "emailInboundWebhook",
-          security: [{ VellumSignature: [] }],
+          security: [{ MementraSignature: [] }],
           requestBody: {
             required: true,
             content: {
               "application/json": {
                 schema: {
                   type: "object",
-                  description: "Vellum email webhook payload.",
+                  description: "Mementra email webhook payload.",
                 },
               },
             },
@@ -1751,7 +1751,7 @@ export function buildSchema(): Record<string, unknown> {
         post: {
           summary: "Mark a contact channel as verified by guardian attestation",
           description:
-            "Guardian-only endpoint that attests a contact channel as verified without exchanging a challenge code. The caller must be the bound guardian — verified either by JWT actor principal (laptop / docker) or by `X-Vellum-User-Id` matching the stored platform user id (platform-managed). Idempotent: an already-verified channel returns 200 without re-writing. Mutation is gateway-DB primary with a best-effort dual-write to the assistant daemon DB for sync during the gateway-security-migration transition.",
+            "Guardian-only endpoint that attests a contact channel as verified without exchanging a challenge code. The caller must be the bound guardian — verified either by JWT actor principal (laptop / docker) or by `X-Mementra-User-Id` matching the stored platform user id (platform-managed). Idempotent: an already-verified channel returns 200 without re-writing. Mutation is gateway-DB primary with a best-effort dual-write to the assistant daemon DB for sync during the gateway-security-migration transition.",
           operationId: "contactsChannelVerify",
           security: [{ BearerAuth: [] }],
           parameters: [
@@ -1766,7 +1766,7 @@ export function buildSchema(): Record<string, unknown> {
             "200": { description: "Contact channel marked as verified" },
             "401": {
               description:
-                "Unauthorized — missing or invalid bearer token, or missing X-Vellum-User-Id when DISABLE_HTTP_AUTH=true",
+                "Unauthorized — missing or invalid bearer token, or missing X-Mementra-User-Id when DISABLE_HTTP_AUTH=true",
             },
             "403": {
               description: "Forbidden — caller is not the bound guardian",
@@ -3684,7 +3684,7 @@ export function buildSchema(): Record<string, unknown> {
         delete: {
           summary: "Delete a channel admission policy",
           description:
-            "Authenticated gateway endpoint that removes the admission policy for a single channel from the SQLite-backed store and invalidates the in-memory admission-policy cache. Exempt channels (platform, a2a) and hidden channels (vellum, whatsapp) refuse deletion per §8.1.",
+            "Authenticated gateway endpoint that removes the admission policy for a single channel from the SQLite-backed store and invalidates the in-memory admission-policy cache. Exempt channels (platform, a2a) and hidden channels (mementra, whatsapp) refuse deletion per §8.1.",
           operationId: "channelAdmissionPolicyDelete",
           security: [{ BearerAuth: [] }],
           parameters: [
@@ -3802,7 +3802,7 @@ export function buildSchema(): Record<string, unknown> {
         get: {
           summary: "List ingress declarations and their approval state",
           description:
-            "Guardian-only gateway endpoint listing every ingress declaration the gateway can see, each with the digest a guardian would approve, the public paths it would open, the credential its signatures are verified against, and whether each route is served right now. Servability is not implied by approval state: a vellum-signed route is served out of a pending declaration. This is the only way to learn that a declaration is waiting, because on the public surface a route held back by approval answers 404 exactly like one nobody declared. Declarations that failed validation are reported separately with their reason.",
+            "Guardian-only gateway endpoint listing every ingress declaration the gateway can see, each with the digest a guardian would approve, the public paths it would open, the credential its signatures are verified against, and whether each route is served right now. Servability is not implied by approval state: a mementra-signed route is served out of a pending declaration. This is the only way to learn that a declaration is waiting, because on the public surface a route held back by approval answers 404 exactly like one nobody declared. Declarations that failed validation are reported separately with their reason.",
           operationId: "channelIngressList",
           security: [{ BearerAuth: [] }],
           responses: {
@@ -4346,7 +4346,7 @@ export function buildSchema(): Record<string, unknown> {
         post: {
           summary: "Auto-verify guardian email",
           description:
-            "Called by the platform to auto-verify the guardian's email channel. For BYO providers (resend, mailgun), validates the provider API key. For platform-managed email (vellum), the route's auth is sufficient. Creates a guardian email channel binding.",
+            "Called by the platform to auto-verify the guardian's email channel. For BYO providers (resend, mailgun), validates the provider API key. For platform-managed email (mementra), the route's auth is sufficient. Creates a guardian email channel binding.",
           operationId: "inboundRegister",
           security: [{ BearerAuth: [] }],
           requestBody: {
@@ -4360,7 +4360,7 @@ export function buildSchema(): Record<string, unknown> {
                     type: {
                       type: "string",
                       description:
-                        "Email provider type (e.g. resend, mailgun, vellum)",
+                        "Email provider type (e.g. resend, mailgun, mementra)",
                     },
                     guardian_email: {
                       type: "string",
@@ -5004,12 +5004,12 @@ export function buildSchema(): Record<string, unknown> {
           description:
             "HMAC-SHA1 signature computed by Twilio over the request URL and form parameters.",
         },
-        VellumSignature: {
+        MementraSignature: {
           type: "apiKey",
           in: "header",
-          name: "Vellum-Signature",
+          name: "Mementra-Signature",
           description:
-            "HMAC-SHA256 signature computed by the Vellum platform over the raw request body using the webhook secret. Format: sha256=<hex-digest>.",
+            "HMAC-SHA256 signature computed by the Mementra platform over the raw request body using the webhook secret. Format: sha256=<hex-digest>.",
         },
         WhatsAppHubSignature: {
           type: "apiKey",

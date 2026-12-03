@@ -1,11 +1,11 @@
 ---
 name: twilio-setup
 description: Configure Twilio credentials and phone numbers for voice calls
-compatibility: "Designed for Vellum personal assistants"
+compatibility: "Designed for Mementra personal assistants"
 metadata:
   icon: assets/icon.svg
   emoji: "📱"
-  vellum:
+  mementra:
     category: "integrations"
     display-name: "Twilio Setup"
     includes: ["public-ingress"]

@@ -7,7 +7,7 @@ import type { OutgoingHttpHeaders } from "node:http";
  * Velay tunnel bridge. Direct callers can know the header name, but not the
  * per-process value.
  */
-export const VELAY_BRIDGE_AUTH_HEADER = "x-vellum-velay-bridge-auth" as const;
+export const VELAY_BRIDGE_AUTH_HEADER = "x-mementra-velay-bridge-auth" as const;
 
 const bridgeAuthValue = randomBytes(32).toString("base64url");
 

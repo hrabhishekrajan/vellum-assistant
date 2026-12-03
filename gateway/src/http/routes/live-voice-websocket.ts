@@ -1,11 +1,11 @@
-import { buildWsUpstreamUrl } from "@vellumai/assistant-client";
+import { buildWsUpstreamUrl } from "@mementra/assistant-client";
 
 import {
   validateEdgeToken,
   mintServiceToken,
 } from "../../auth/token-exchange.js";
 import { admitActorToken } from "../../auth/actor-token-revocation.js";
-import { findVellumGuardian } from "../../auth/guardian-bootstrap.js";
+import { findMementraGuardian } from "../../auth/guardian-bootstrap.js";
 import { parseSub } from "../../auth/subject.js";
 import type { GatewayConfig } from "../../config.js";
 import { getLogger } from "../../logger.js";
@@ -130,7 +130,7 @@ async function checkLiveVoiceAuth(
         // Velay attests a platform user, not an actor principal, so the
         // principal comes from the gateway's own binding rather than from
         // anything the request carried.
-        const guardian = await findVellumGuardian();
+        const guardian = await findMementraGuardian();
         log.info(
           {
             userId: velayContext.userId,

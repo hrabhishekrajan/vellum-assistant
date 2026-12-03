@@ -1,12 +1,12 @@
 /**
  * Tests for `WebSearchCard`'s provider-only configuration (the Managed /
- * Your Own mode toggle is gone — Vellum is a provider like any other):
+ * Your Own mode toggle is gone — Mementra is a provider like any other):
  *
  *   1. No mode segmented-control renders in the card header.
- *   2. Vellum is selectable, needs no API key, and saves as a
+ *   2. Mementra is selectable, needs no API key, and saves as a
  *      provider+mode pair for old-daemon compatibility.
  *   3. BYOK providers still gate Save on a credential.
- *   4. Legacy managed-mode daemon configs render as Vellum — except
+ *   4. Legacy managed-mode daemon configs render as Mementra — except
  *      Provider Native, which stays itself (mirrors migration 132).
  *
  * The design-library Select is real, driven via its combobox trigger like
@@ -26,7 +26,7 @@ const ASSISTANT_ID = "asst-test";
 mock.module("@/assistant/use-active-assistant-id", () => ({
   useActiveAssistantId: () => ASSISTANT_ID,
 }));
-mock.module("@vellumai/design-library/components/toast", () => ({
+mock.module("@mementra/design-library/components/toast", () => ({
   toast: { success: () => {}, error: () => {} },
   Toaster: () => null,
   ToastContent: () => null,
@@ -76,14 +76,14 @@ mock.module("@/hooks/use-is-org-ready", () => ({
   useIsOrgReady: () => false,
 }));
 
-// Version gate for `provider: "vellum"` — supported by default; the
+// Version gate for `provider: "mementra"` — supported by default; the
 // old-daemon test flips it off.
-let daemonSupportsVellumProvider = true;
+let daemonSupportsMementraProvider = true;
 mock.module(
-  "@/lib/backwards-compat/use-supports-web-search-vellum-provider",
+  "@/lib/backwards-compat/use-supports-web-search-mementra-provider",
   () => ({
     MIN_VERSION: "0.10.12",
-    supportsWebSearchVellumProvider: () => daemonSupportsVellumProvider,
+    supportsWebSearchMementraProvider: () => daemonSupportsMementraProvider,
   }),
 );
 mock.module("@/lib/backwards-compat/utils", () => ({
@@ -139,7 +139,7 @@ describe("WebSearchCard — provider-only configuration", () => {
     configPatchCalls.length = 0;
     provisionedKeys.length = 0;
     hasStoredCredential = false;
-    daemonSupportsVellumProvider = true;
+    daemonSupportsMementraProvider = true;
     daemonConfigData = { services: {} };
   });
 
@@ -157,13 +157,13 @@ describe("WebSearchCard — provider-only configuration", () => {
     expect(providerTrigger()).toBeTruthy();
   });
 
-  test("Vellum and Provider Native are offered alongside the BYOK providers", () => {
+  test("Mementra and Provider Native are offered alongside the BYOK providers", () => {
     renderCard();
 
     fireEvent.click(providerTrigger());
     const options = visibleOptions();
     expect(options).toEqual([
-      "Vellum",
+      "Mementra",
       "Provider Native",
       "Perplexity",
       "Brave",
@@ -178,29 +178,29 @@ describe("WebSearchCard — provider-only configuration", () => {
     ]);
   });
 
-  test("selecting Vellum hides the API key field and saves the provider+mode pair", async () => {
+  test("selecting Mementra hides the API key field and saves the provider+mode pair", async () => {
     renderCard();
 
     fireEvent.click(providerTrigger());
-    selectOption("Vellum");
+    selectOption("Mementra");
 
     expect(screen.queryByText("API Key")).toBeNull();
     expect(
-      screen.getByText(/Search runs through your Vellum account/),
+      screen.getByText(/Search runs through your Mementra account/),
     ).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     await waitFor(() => expect(configPatchCalls.length).toBe(1));
     // Written as a pair so the save stays valid on daemons whose schema
-    // still couples provider "vellum" to mode "managed".
+    // still couples provider "mementra" to mode "managed".
     expect(configPatchCalls[0]!.body).toMatchObject({
       services: {
-        "web-search": { provider: "vellum", mode: "managed" },
+        "web-search": { provider: "mementra", mode: "managed" },
       },
     });
     expect(provisionedKeys).toHaveLength(0);
-    expect(localStorage.getItem(LS_WEB_SEARCH_PROVIDER)).toBe("vellum");
+    expect(localStorage.getItem(LS_WEB_SEARCH_PROVIDER)).toBe("mementra");
   });
 
   test("Provider Native needs no key and saves with mode your-own", async () => {
@@ -347,16 +347,16 @@ describe("WebSearchCard — provider-only configuration", () => {
     expect(saveButton.disabled).toBe(false);
   });
 
-  test("a daemon predating the vellum provider gets the legacy managed write", async () => {
-    // Old daemon schemas reject provider "vellum" outright; the Vellum
+  test("a daemon predating the mementra provider gets the legacy managed write", async () => {
+    // Old daemon schemas reject provider "mementra" outright; the Mementra
     // selection must degrade to the legacy Managed representation — mode
     // only, letting the deep-merge keep the stored provider so the read
-    // bridge renders the pair as Vellum again.
-    daemonSupportsVellumProvider = false;
+    // bridge renders the pair as Mementra again.
+    daemonSupportsMementraProvider = false;
     renderCard();
 
     fireEvent.click(providerTrigger());
-    selectOption("Vellum");
+    selectOption("Mementra");
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     await waitFor(() => expect(configPatchCalls.length).toBe(1));
@@ -368,18 +368,18 @@ describe("WebSearchCard — provider-only configuration", () => {
 
   // A config written by the legacy mode toggle marks managed via `mode`
   // while `provider` holds the BYOK restore value.
-  test("a legacy managed-mode daemon renders as Vellum", () => {
+  test("a legacy managed-mode daemon renders as Mementra", () => {
     daemonConfigData = {
       services: { "web-search": { mode: "managed", provider: "brave" } },
     };
     renderCard();
 
-    expect(providerTrigger().textContent).toContain("Vellum");
+    expect(providerTrigger().textContent).toContain("Mementra");
     expect(screen.queryByText("API Key")).toBeNull();
   });
 
   test("a legacy managed-mode Provider Native daemon stays Provider Native", () => {
-    // The platform default config: managed mode never meant "Vellum search"
+    // The platform default config: managed mode never meant "Mementra search"
     // for Provider Native — migration 132 preserves it, so must the card.
     daemonConfigData = {
       services: {
@@ -392,12 +392,12 @@ describe("WebSearchCard — provider-only configuration", () => {
     renderCard();
 
     expect(providerTrigger().textContent).toContain("Provider Native");
-    expect(providerTrigger().textContent).not.toContain("Vellum");
+    expect(providerTrigger().textContent).not.toContain("Mementra");
   });
 
   test("escaping a legacy managed-mode daemon resets mode alongside the provider", async () => {
     // Without the mode reset, the stale `mode: "managed"` would win over the
-    // BYOK provider choice and the user would silently stay on Vellum.
+    // BYOK provider choice and the user would silently stay on Mementra.
     daemonConfigData = {
       services: { "web-search": { mode: "managed", provider: "brave" } },
     };

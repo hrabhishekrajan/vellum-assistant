@@ -79,7 +79,7 @@ mock.module("../../feature-flag-resolver.js", () => ({
     flag === "channel-trust-floors" ? flagEnabled : false,
 }));
 
-mock.module("@vellumai/gateway-client", () => ({
+mock.module("@mementra/gateway-client", () => ({
   isAdmissionPolicyExemptChannel: (channel: string) =>
     channel === "phone" ? phoneExempt : false,
 }));
@@ -395,7 +395,7 @@ describe("resolvePublicBaseWssUrl", () => {
   test("uses velayBaseUrl + platformAssistantId when both are present", () => {
     const config = {
       ...baseConfig,
-      velayBaseUrl: "https://velay-dev.vellum.ai",
+      velayBaseUrl: "https://velay-dev.mementra.ai",
     };
     const result = resolvePublicBaseWssUrl(
       config,
@@ -403,7 +403,7 @@ describe("resolvePublicBaseWssUrl", () => {
       "abc12345-0000-0000-0000-000000000000",
     );
     expect(result).toBe(
-      "wss://velay-dev.vellum.ai/abc12345-0000-0000-0000-000000000000",
+      "wss://velay-dev.mementra.ai/abc12345-0000-0000-0000-000000000000",
     );
   });
 
@@ -431,40 +431,40 @@ describe("resolvePublicBaseWssUrl", () => {
   test("falls back to configFile publicBaseUrl when platformAssistantId is missing", () => {
     const config = {
       ...baseConfig,
-      velayBaseUrl: "https://velay-dev.vellum.ai",
+      velayBaseUrl: "https://velay-dev.mementra.ai",
     };
     const mockConfigFile = {
       getString: (section: string, key: string) =>
         section === "ingress" && key === "publicBaseUrl"
-          ? "https://velay-dev.vellum.ai/abc12345-0000-0000-0000-000000000000"
+          ? "https://velay-dev.mementra.ai/abc12345-0000-0000-0000-000000000000"
           : undefined,
     } as Parameters<typeof resolvePublicBaseWssUrl>[1];
     const result = resolvePublicBaseWssUrl(config, mockConfigFile, undefined);
     expect(result).toBe(
-      "wss://velay-dev.vellum.ai/abc12345-0000-0000-0000-000000000000",
+      "wss://velay-dev.mementra.ai/abc12345-0000-0000-0000-000000000000",
     );
   });
 
   test("uses assistant ID from validated platform callback URL with Velay", () => {
     const config = {
       ...baseConfig,
-      velayBaseUrl: "https://velay-staging.vellum.ai",
+      velayBaseUrl: "https://velay-staging.mementra.ai",
     };
     const result = resolvePublicBaseWssUrl(
       config,
       undefined,
       undefined,
-      "https://staging-platform.vellum.ai/v1/gateway/callbacks/019e2d0d-f355-744c-a12c-d7e7dcefcf1e/webhooks/twilio/voice/?callSessionId=37b47ade-2eaf-469a-bede-6f2454875e6e",
+      "https://staging-platform.mementra.ai/v1/gateway/callbacks/019e2d0d-f355-744c-a12c-d7e7dcefcf1e/webhooks/twilio/voice/?callSessionId=37b47ade-2eaf-469a-bede-6f2454875e6e",
     );
     expect(result).toBe(
-      "wss://velay-staging.vellum.ai/019e2d0d-f355-744c-a12c-d7e7dcefcf1e",
+      "wss://velay-staging.mementra.ai/019e2d0d-f355-744c-a12c-d7e7dcefcf1e",
     );
   });
 
   test("prefers validated platform callback URL over stale configFile publicBaseUrl", () => {
     const config = {
       ...baseConfig,
-      velayBaseUrl: "https://velay-staging.vellum.ai",
+      velayBaseUrl: "https://velay-staging.mementra.ai",
     };
     const mockConfigFile = {
       getString: (section: string, key: string) =>
@@ -476,34 +476,34 @@ describe("resolvePublicBaseWssUrl", () => {
       config,
       mockConfigFile,
       undefined,
-      "https://staging-platform.vellum.ai/v1/gateway/callbacks/019e2d0d-f355-744c-a12c-d7e7dcefcf1e/webhooks/twilio/voice?callSessionId=sess-1",
+      "https://staging-platform.mementra.ai/v1/gateway/callbacks/019e2d0d-f355-744c-a12c-d7e7dcefcf1e/webhooks/twilio/voice?callSessionId=sess-1",
     );
     expect(result).toBe(
-      "wss://velay-staging.vellum.ai/019e2d0d-f355-744c-a12c-d7e7dcefcf1e",
+      "wss://velay-staging.mementra.ai/019e2d0d-f355-744c-a12c-d7e7dcefcf1e",
     );
   });
 
   test("does not use a platform callback URL as the websocket base", () => {
     const config = {
       ...baseConfig,
-      velayBaseUrl: "https://velay-staging.vellum.ai",
+      velayBaseUrl: "https://velay-staging.mementra.ai",
     };
     const mockConfigFile = {
       getString: (section: string, key: string) =>
         section === "ingress" && key === "publicBaseUrl"
-          ? "https://staging-platform.vellum.ai/v1/gateway/callbacks/019e2d0d-f355-744c-a12c-d7e7dcefcf1e"
+          ? "https://staging-platform.mementra.ai/v1/gateway/callbacks/019e2d0d-f355-744c-a12c-d7e7dcefcf1e"
           : undefined,
     } as Parameters<typeof resolvePublicBaseWssUrl>[1];
     const result = resolvePublicBaseWssUrl(config, mockConfigFile, undefined);
     expect(result).toBe(
-      "wss://velay-staging.vellum.ai/019e2d0d-f355-744c-a12c-d7e7dcefcf1e",
+      "wss://velay-staging.mementra.ai/019e2d0d-f355-744c-a12c-d7e7dcefcf1e",
     );
   });
 
   test("strips trailing slash from velayBaseUrl before joining assistant ID", () => {
     const config = {
       ...baseConfig,
-      velayBaseUrl: "https://velay-dev.vellum.ai/",
+      velayBaseUrl: "https://velay-dev.mementra.ai/",
     };
     const result = resolvePublicBaseWssUrl(
       config,
@@ -511,7 +511,7 @@ describe("resolvePublicBaseWssUrl", () => {
       "abc12345-0000-0000-0000-000000000000",
     );
     expect(result).toBe(
-      "wss://velay-dev.vellum.ai/abc12345-0000-0000-0000-000000000000",
+      "wss://velay-dev.mementra.ai/abc12345-0000-0000-0000-000000000000",
     );
   });
 });

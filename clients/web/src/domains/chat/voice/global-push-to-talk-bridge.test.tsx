@@ -5,8 +5,8 @@ import { MemoryRouter } from "react-router";
 import type {
   CompanionIntroBeat,
   UnplacedDictationOffer,
-} from "@vellumai/ipc-contract";
-import type { CommandHandlers } from "@/runtime/vellum-commands";
+} from "@mementra/ipc-contract";
+import type { CommandHandlers } from "@/runtime/mementra-commands";
 
 import type * as VoiceShortcutConfirmation from "@/domains/chat/voice/voice-shortcut-confirmation";
 
@@ -29,15 +29,15 @@ let commandHandlers: CommandHandlers = {};
 mock.module("@/runtime/popout-window", () => ({
   isPopoutWindowLifetime: () => popout,
 }));
-mock.module("@/runtime/vellum-commands", () => ({
-  useVellumCommands: (handlers: CommandHandlers) => {
+mock.module("@/runtime/mementra-commands", () => ({
+  useMementraCommands: (handlers: CommandHandlers) => {
     commandHandlers = handlers;
   },
 }));
 
 type TextInsertionStatus =
   | "inserted"
-  | "vellum-focused"
+  | "mementra-focused"
   | "no-text-field"
   | "automation-denied"
   | "blocked"
@@ -227,7 +227,7 @@ mock.module("@/runtime/text-insertion", () => ({
 
 // The design-library barrel re-exports every name from this module, so the
 // mock must cover the full export surface or barrel linking fails.
-mock.module("@vellumai/design-library/components/toast", () => ({
+mock.module("@mementra/design-library/components/toast", () => ({
   toast: { error: toastErrorMock },
   Toaster: () => null,
   ToastContent: () => null,

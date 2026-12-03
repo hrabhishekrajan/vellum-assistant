@@ -81,13 +81,13 @@ describe("NativeAppCard", () => {
 
     expect(screen.getByText("Get the iOS App")).toBeDefined();
     expect(
-      screen.getByText("The Vellum iOS app gives you a native experience."),
+      screen.getByText("The Mementra iOS app gives you a native experience."),
     ).toBeDefined();
 
     fireEvent.click(screen.getByRole("button", { name: "Download" }));
 
     expect(open).toHaveBeenCalledWith(
-      "https://apps.apple.com/us/app/vellum-assistant/id6759934423",
+      "https://apps.apple.com/us/app/mementra-assistant/id6759934423",
       "_blank",
       "noopener,noreferrer",
     );
@@ -108,7 +108,7 @@ describe("NativeAppCard", () => {
     fireEvent.click(screen.getByRole("button", { name: "Download" }));
 
     expect(open).toHaveBeenCalledWith(
-      "https://apps.apple.com/us/app/vellum-assistant/id6759934423",
+      "https://apps.apple.com/us/app/mementra-assistant/id6759934423",
       "_blank",
       "noopener,noreferrer",
     );
@@ -117,7 +117,7 @@ describe("NativeAppCard", () => {
   test("opens a configured Android listing and records the action", () => {
     setUserAgent(ANDROID_UA);
     env.VITE_ANDROID_PLAY_STORE_URL =
-      "https://play.google.com/store/apps/details?id=ai.vellum.assistant";
+      "https://play.google.com/store/apps/details?id=ai.mementra.assistant";
     const open = mock(() => null);
     window.open = open as typeof window.open;
     render(<NativeAppCard />);
@@ -142,15 +142,15 @@ describe("NativeAppCard", () => {
 
     render(<NativeAppCard />);
 
-    expect(screen.getByText("Get the Vellum Mobile App")).toBeDefined();
+    expect(screen.getByText("Get the Mementra Mobile App")).toBeDefined();
     expect(
-      screen.getByText("The Vellum mobile app gives you a native experience."),
+      screen.getByText("The Mementra mobile app gives you a native experience."),
     ).toBeDefined();
 
     fireEvent.click(screen.getByRole("button", { name: "Download" }));
 
     expect(open).toHaveBeenCalledWith(
-      "https://www.vellum.ai/downloads",
+      "https://www.mementra.ai/downloads",
       "_blank",
       "noopener,noreferrer",
     );
@@ -163,7 +163,7 @@ describe("NativeAppCard", () => {
 
     render(<NativeAppCard />);
 
-    expect(screen.getByText("Get the Vellum Mobile App")).toBeDefined();
+    expect(screen.getByText("Get the Mementra Mobile App")).toBeDefined();
   });
 
   test("renders nothing outside mobile web", () => {

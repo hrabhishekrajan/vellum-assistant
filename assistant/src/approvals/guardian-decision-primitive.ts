@@ -32,7 +32,7 @@
  *   - Scoped grant minting only on explicit approve for requests with tool metadata
  */
 
-import { isDenyingGuardianAction } from "@vellumai/service-contracts/guardian-requests";
+import { isDenyingGuardianAction } from "@mementra/service-contracts/guardian-requests";
 
 import {
   decideGuardianRequest,
@@ -157,7 +157,7 @@ export interface ApplyGuardianDecisionParams {
   /** Actor context for the entity making the decision. */
   actorContext: ActorContext;
   /**
-   * Conversation an in-app (vellum) decision was made from, when known.
+   * Conversation an in-app (mementra) decision was made from, when known.
    * Threaded to card withdrawal so only the acting conversation's completion
    * broadcast is suppressed; the request's sibling in-app projections still
    * receive theirs.

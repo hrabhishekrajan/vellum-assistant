@@ -76,8 +76,8 @@ function makeDeps(): EventHandlerDeps {
       get: () => () => {},
     }) as unknown as EventHandlerDeps["rlog"],
     turnChannelContext: {
-      userMessageChannel: "vellum",
-      assistantMessageChannel: "vellum",
+      userMessageChannel: "mementra",
+      assistantMessageChannel: "mementra",
     } as unknown as EventHandlerDeps["turnChannelContext"],
     turnInterfaceContext: {
       userMessageInterface: "web",
@@ -110,22 +110,22 @@ function findBlockById(
 
 const webSearchActivity: ToolActivityMetadata = {
   webSearch: {
-    query: "vellum docs",
+    query: "mementra docs",
     provider: "brave",
     resultCount: 2,
     durationMs: 142,
     results: [
       {
         rank: 1,
-        title: "Vellum",
-        url: "https://vellum.ai",
-        domain: "vellum.ai",
+        title: "Mementra",
+        url: "https://mementra.ai",
+        domain: "mementra.ai",
       },
       {
         rank: 2,
         title: "Docs",
-        url: "https://docs.vellum.ai",
-        domain: "docs.vellum.ai",
+        url: "https://docs.mementra.ai",
+        domain: "docs.mementra.ai",
       },
     ],
   },
@@ -148,7 +148,7 @@ describe("annotatePersistedAssistantMessage — activityMetadata", () => {
         type: "tool_use",
         id: toolUseId,
         name: "web_search",
-        input: { query: "vellum docs" },
+        input: { query: "mementra docs" },
       },
     ]);
 
@@ -179,7 +179,7 @@ describe("annotatePersistedAssistantMessage — activityMetadata", () => {
         type: "server_tool_use",
         id: nativeId,
         name: "web_search",
-        input: { query: "vellum docs" },
+        input: { query: "mementra docs" },
       },
       {
         type: "tool_use",

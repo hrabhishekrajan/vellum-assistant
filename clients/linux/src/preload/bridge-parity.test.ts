@@ -7,8 +7,8 @@ import {
   BridgeCapabilityRegistry,
   installCapabilityModules,
   type CapabilityModuleExport,
-} from "@vellumai/electron-desktop/capability-registry";
-import { VELLUM_BRIDGE_KEYS, type VellumBridge } from "@vellumai/ipc-contract";
+} from "@mementra/electron-desktop/capability-registry";
+import { MEMENTRA_BRIDGE_KEYS, type MementraBridge } from "@mementra/ipc-contract";
 
 const exposed = new Map<string, unknown>();
 const ipcRenderer = {
@@ -34,7 +34,7 @@ const { createLinuxCoreBridge, LINUX_NOT_APPLICABLE_CAPABILITIES } =
 const featuresDir = path.join(import.meta.dir, "features");
 const featureModules: Record<
   string,
-  CapabilityModuleExport<BridgeCapabilityRegistry<VellumBridge>>
+  CapabilityModuleExport<BridgeCapabilityRegistry<MementraBridge>>
 > = {};
 for (const file of readdirSync(featuresDir)) {
   if (!file.endsWith(".ts") || file.endsWith(".test.ts")) {
@@ -42,11 +42,11 @@ for (const file of readdirSync(featuresDir)) {
   }
   featureModules[`./features/${file}`] = (await import(
     path.join(featuresDir, file)
-  )) as CapabilityModuleExport<BridgeCapabilityRegistry<VellumBridge>>;
+  )) as CapabilityModuleExport<BridgeCapabilityRegistry<MementraBridge>>;
 }
 
-const composeLinuxBridge = (): Partial<VellumBridge> => {
-  const registry = new BridgeCapabilityRegistry<VellumBridge>(
+const composeLinuxBridge = (): Partial<MementraBridge> => {
+  const registry = new BridgeCapabilityRegistry<MementraBridge>(
     createLinuxCoreBridge(ipcRenderer as unknown as IpcRenderer),
   );
   installCapabilityModules(registry, featureModules);
@@ -54,7 +54,7 @@ const composeLinuxBridge = (): Partial<VellumBridge> => {
 };
 
 await import("../../../macos/src/preload/index");
-const macBridge = exposed.get("vellum") as VellumBridge;
+const macBridge = exposed.get("mementra") as MementraBridge;
 
 const surface = (value: unknown, prefix = ""): string[] => {
   if (typeof value !== "object" || value === null) {
@@ -68,7 +68,7 @@ const surface = (value: unknown, prefix = ""): string[] => {
 };
 
 const NOT_APPLICABLE: readonly string[] = LINUX_NOT_APPLICABLE_CAPABILITIES;
-const required = VELLUM_BRIDGE_KEYS.filter(
+const required = MEMENTRA_BRIDGE_KEYS.filter(
   (key) => !NOT_APPLICABLE.includes(key),
 );
 
@@ -102,7 +102,7 @@ const MACOS_ONLY_SURFACE = [
   "text.undoInFrontApp",
 ];
 
-test("the composed Linux bridge satisfies every applicable VellumBridge key", () => {
+test("the composed Linux bridge satisfies every applicable MementraBridge key", () => {
   const bridge = composeLinuxBridge();
 
   for (const key of required) {
@@ -115,7 +115,7 @@ test("the composed Linux bridge satisfies every applicable VellumBridge key", ()
 test("the Linux bridge matches the macOS bridge surface up to the documented deltas", () => {
   expect(macBridge).toBeDefined();
   expect(macBridge.hostOS).toBe("macos");
-  expect(Object.keys(macBridge).sort()).toEqual([...VELLUM_BRIDGE_KEYS].sort());
+  expect(Object.keys(macBridge).sort()).toEqual([...MEMENTRA_BRIDGE_KEYS].sort());
 
   const bridge = composeLinuxBridge();
   const shared = required.filter((key) => key !== "hostOS");

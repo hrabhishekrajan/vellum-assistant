@@ -1,6 +1,6 @@
 import type { OutgoingHttpHeaders } from "node:http";
 
-import { normalizeHttpPublicBaseUrl } from "@vellumai/service-contracts/ingress";
+import { normalizeHttpPublicBaseUrl } from "@mementra/service-contracts/ingress";
 
 import type { GatewayConfig } from "../config.js";
 import type { ConfigFileCache } from "../config-file-cache.js";
@@ -311,7 +311,7 @@ export class VelayTunnelClient {
     let apiKeyRaw: string | undefined;
     try {
       apiKeyRaw = await this.options.credentials.get(
-        credentialKey("vellum", "assistant_api_key"),
+        credentialKey("mementra", "assistant_api_key"),
       );
     } catch (err) {
       this.connecting = false;

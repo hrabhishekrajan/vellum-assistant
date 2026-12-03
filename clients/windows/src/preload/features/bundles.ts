@@ -3,11 +3,11 @@ import { ipcRenderer } from "electron";
 import type {
   BridgeCapabilityRegistry,
   CapabilityModule,
-} from "@vellumai/electron-desktop/capability-registry";
-import { createBundleConfirmBridge } from "@vellumai/electron-desktop/preload";
-import type { VellumBridge } from "@vellumai/ipc-contract";
+} from "@mementra/electron-desktop/capability-registry";
+import { createBundleConfirmBridge } from "@mementra/electron-desktop/preload";
+import type { MementraBridge } from "@mementra/ipc-contract";
 
-const bundlesFeature: CapabilityModule<BridgeCapabilityRegistry<VellumBridge>> =
+const bundlesFeature: CapabilityModule<BridgeCapabilityRegistry<MementraBridge>> =
   {
     id: "bundles",
     install: (registry) => {

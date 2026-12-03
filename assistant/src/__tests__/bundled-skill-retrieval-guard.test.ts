@@ -92,7 +92,7 @@ const GATEWAY_RETRIEVAL_BANLIST: Array<{
     bannedSnippets: [
       'curl -s "$INTERNAL_GATEWAY_BASE_URL/v1/',
       "security find-generic-password",
-      "secret-tool lookup service vellum-assistant account credential/ngrok/authtoken",
+      "secret-tool lookup service mementra-assistant account credential/ngrok/authtoken",
     ],
   },
   {
@@ -120,8 +120,8 @@ const CREDENTIAL_LOOKUP_ALLOWLIST = new Set<string>([
 
 const CREDENTIAL_LOOKUP_PATTERNS = [
   "security find-generic-password",
-  "secret-tool lookup service vellum-assistant account credential:",
-  "secret-tool lookup service vellum-assistant account credential/",
+  "secret-tool lookup service mementra-assistant account credential:",
+  "secret-tool lookup service mementra-assistant account credential/",
 ];
 
 const HOST_BASH_RETRIEVAL_ALLOWLIST = new Set<string>([
@@ -195,7 +195,7 @@ describe("bundled skill retrieval guard", () => {
     }
   });
 
-  test("skills do not require host_bash for Vellum CLI retrieval commands", () => {
+  test("skills do not require host_bash for Mementra CLI retrieval commands", () => {
     const violations: string[] = [];
 
     for (const skillFile of ALL_SKILL_FILES) {
@@ -215,13 +215,13 @@ describe("bundled skill retrieval guard", () => {
         continue;
       }
       violations.push(
-        `${rel}: contains host_bash with Vellum CLI retrieval markers (${RETRIEVAL_MARKERS.join(", ")})`,
+        `${rel}: contains host_bash with Mementra CLI retrieval markers (${RETRIEVAL_MARKERS.join(", ")})`,
       );
     }
 
     if (violations.length > 0) {
       const message = [
-        "Skills must not require host_bash for Vellum CLI retrieval commands.",
+        "Skills must not require host_bash for Mementra CLI retrieval commands.",
         "Use sandboxed bash for retrieval flows unless an explicit exception is documented.",
         "",
         "Violations:",

@@ -1,4 +1,4 @@
-import { Typography } from "@vellumai/design-library";
+import { Typography } from "@mementra/design-library";
 
 import { useTranslation } from "@/i18n";
 

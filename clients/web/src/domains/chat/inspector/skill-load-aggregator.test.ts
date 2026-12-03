@@ -9,7 +9,7 @@ import { describe, expect, test } from "bun:test";
 import type {
   LLMContextSection,
   LLMRequestLogEntry,
-} from "@vellumai/assistant-api";
+} from "@mementra/assistant-api";
 
 import { aggregateSkillLoads } from "@/domains/chat/inspector/skill-load-aggregator";
 

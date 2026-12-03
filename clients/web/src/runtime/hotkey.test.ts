@@ -1,20 +1,20 @@
 import { afterEach, expect, test } from "bun:test";
 
-import type { HotkeySelectionResult } from "@vellumai/ipc-contract";
+import type { HotkeySelectionResult } from "@mementra/ipc-contract";
 
 import { readFrontSelection } from "./hotkey";
 
-const originalBridge = window.vellum;
+const originalBridge = window.mementra;
 
 afterEach(() => {
-  window.vellum = originalBridge;
+  window.mementra = originalBridge;
 });
 
 function installReader(read: () => Promise<HotkeySelectionResult>): void {
-  window.vellum = {
+  window.mementra = {
     platform: "electron",
     helper: { hotkey: { readFrontSelection: read } },
-  } as unknown as Window["vellum"];
+  } as unknown as Window["mementra"];
 }
 
 test("preserves a confirmed empty selection", async () => {
@@ -39,6 +39,6 @@ test("does not turn an IPC failure into an empty selection", async () => {
 });
 
 test("keeps dictation available on hosts without selection capture", async () => {
-  window.vellum = undefined;
+  window.mementra = undefined;
   expect(await readFrontSelection()).toBeNull();
 });

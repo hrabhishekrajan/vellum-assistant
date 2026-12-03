@@ -19,9 +19,9 @@ import {
   setLocalSetting,
 } from "@/utils/local-settings";
 import { useQueryClient } from "@tanstack/react-query";
-import { Select } from "@vellumai/design-library/components/select";
-import { Input } from "@vellumai/design-library/components/input";
-import { toast } from "@vellumai/design-library/components/toast";
+import { Select } from "@mementra/design-library/components/select";
+import { Input } from "@mementra/design-library/components/input";
+import { toast } from "@mementra/design-library/components/toast";
 
 import { ByoServiceCard } from "@/components/byo-service-card";
 import { ResetButton, SaveButton } from "@/components/service-form-controls";
@@ -44,7 +44,7 @@ import {
   credentialPresenceQueryKey,
   useStoredCredentialPresence,
 } from "@/domains/settings/ai/use-stored-credential-presence";
-import { supportsWebSearchVellumProvider } from "@/lib/backwards-compat/use-supports-web-search-vellum-provider";
+import { supportsWebSearchMementraProvider } from "@/lib/backwards-compat/use-supports-web-search-mementra-provider";
 import { whenAssistantVersionKnown } from "@/lib/backwards-compat/utils";
 
 export function WebSearchCard() {
@@ -85,12 +85,12 @@ export function WebSearchCard() {
       | undefined;
     // A config written by the legacy mode toggle marks managed via `mode`
     // while `provider` holds the BYOK restore value — the daemon routes it to
-    // Vellum, so the card must render it as Vellum too. Provider Native is
+    // Mementra, so the card must render it as Mementra too. Provider Native is
     // exempt: it stays itself under managed mode (see migration 132).
     const daemonProvider =
       wsService?.mode === "managed" &&
       wsService?.provider !== "inference-provider-native"
-        ? "vellum"
+        ? "mementra"
         : wsService?.provider;
     return (
       daemonProvider ||
@@ -170,19 +170,19 @@ export function WebSearchCard() {
       }
       // The provider is written as a pair with `mode`: a stale
       // `mode: "managed"` from the legacy toggle would win over a BYOK
-      // choice unless reset. Daemons older than the vellum catalog entry
-      // reject the provider value outright, so for them a Vellum selection
+      // choice unless reset. Daemons older than the mementra catalog entry
+      // reject the provider value outright, so for them a Mementra selection
       // writes only the legacy managed mode and lets the deep-merge keep the
-      // stored provider — the read bridge renders that pair as Vellum again.
+      // stored provider — the read bridge renders that pair as Mementra again.
       await whenAssistantVersionKnown();
       const webSearchService: {
         provider?: string;
         mode: "managed" | "your-own";
         apiBase?: string;
       } =
-        webSearchProvider === "vellum"
-          ? supportsWebSearchVellumProvider()
-            ? { provider: "vellum", mode: "managed" }
+        webSearchProvider === "mementra"
+          ? supportsWebSearchMementraProvider()
+            ? { provider: "mementra", mode: "managed" }
             : { mode: "managed" }
           : {
               provider: webSearchProvider,
@@ -275,9 +275,9 @@ export function WebSearchCard() {
           />
         </div>
 
-        {webSearchProvider === "vellum" && (
+        {webSearchProvider === "mementra" && (
           <p className="text-body-medium-lighter text-[var(--content-tertiary)]">
-            {t("webSearchCard.vellumNote")}
+            {t("webSearchCard.mementraNote")}
           </p>
         )}
 

@@ -9,7 +9,7 @@
  */
 import { afterAll, beforeEach, describe, expect, mock, test } from "bun:test";
 
-import type { GuardianDelivery } from "@vellumai/gateway-client";
+import type { GuardianDelivery } from "@mementra/gateway-client";
 
 let cachedResult: GuardianDelivery[] | null = null;
 let freshResult: GuardianDelivery[] | null = null;
@@ -45,11 +45,11 @@ afterAll(() => {
   mock.restore();
 });
 
-/** The shape `guardianForChannel` matches on for the vellum binding. */
+/** The shape `guardianForChannel` matches on for the mementra binding. */
 function guardian(principalId: string): GuardianDelivery {
   return {
     principalId,
-    channelType: "vellum",
+    channelType: "mementra",
     status: "active",
   } as unknown as GuardianDelivery;
 }

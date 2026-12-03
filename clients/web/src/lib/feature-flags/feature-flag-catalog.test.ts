@@ -24,9 +24,9 @@ describe("feature flag catalog", () => {
     expect(ASSISTANT_FLAG_DEFAULTS.selfIntroGreeting).toBe(false);
   });
 
-  test("exposes vellum hosted inference as an assistant flag defaulting off", () => {
-    expect(ASSISTANT_FLAG_DEFAULTS.vellumHostedInference).toBe(false);
-    expect("vellumHostedInference" in CLIENT_FLAG_DEFAULTS).toBe(false);
+  test("exposes mementra hosted inference as an assistant flag defaulting off", () => {
+    expect(ASSISTANT_FLAG_DEFAULTS.mementraHostedInference).toBe(false);
+    expect("mementraHostedInference" in CLIENT_FLAG_DEFAULTS).toBe(false);
   });
 
   test("exposes the send-user-message tool gate to both flag stores", () => {
@@ -185,9 +185,9 @@ describe("readEnvFlagOverrides", () => {
     expect(overrides).toEqual({});
   });
 
-  test("reads from window.__VELLUM_FLAG_OVERRIDES__ when set", () => {
+  test("reads from window.__MEMENTRA_FLAG_OVERRIDES__ when set", () => {
     (globalThis as Record<string, unknown>).window = {
-      __VELLUM_FLAG_OVERRIDES__: {
+      __MEMENTRA_FLAG_OVERRIDES__: {
         "self-intro-greeting": true,
         "home-tab": "variant-a",
       },
@@ -210,7 +210,7 @@ describe("getEnvFlagOverridesForScope", () => {
 
   test("filters client-scoped flags and separates bool/str", () => {
     (globalThis as Record<string, unknown>).window = {
-      __VELLUM_FLAG_OVERRIDES__: {
+      __MEMENTRA_FLAG_OVERRIDES__: {
         // client-only flag (boolean)
         "home-tab": true,
         // assistant-only flag (boolean) — should be excluded from client scope
@@ -231,73 +231,73 @@ describe("getEnvFlagOverridesForScope", () => {
 
   test("keeps booleanish Vite env values as strings for string-valued flags", () => {
     (globalThis as Record<string, unknown>).window = undefined;
-    process.env.VITE_VELLUM_FLAG_VISION_MODE = "on";
+    process.env.VITE_MEMENTRA_FLAG_VISION_MODE = "on";
     try {
       resetEnvOverridesCache();
       const result = getEnvFlagOverridesForScope("client");
       expect(result.str.visionMode).toBe("on");
       expect(result.bool).not.toHaveProperty("visionMode");
 
-      process.env.VITE_VELLUM_FLAG_VISION_MODE = "off";
+      process.env.VITE_MEMENTRA_FLAG_VISION_MODE = "off";
       resetEnvOverridesCache();
       expect(getEnvFlagOverridesForScope("client").str.visionMode).toBe("off");
     } finally {
-      delete process.env.VITE_VELLUM_FLAG_VISION_MODE;
+      delete process.env.VITE_MEMENTRA_FLAG_VISION_MODE;
     }
   });
 
   test("matches string-flag env arms case-insensitively and stores the canonical arm", () => {
     (globalThis as Record<string, unknown>).window = undefined;
-    process.env.VITE_VELLUM_FLAG_VISION_MODE = "ON";
+    process.env.VITE_MEMENTRA_FLAG_VISION_MODE = "ON";
     try {
       resetEnvOverridesCache();
       expect(getEnvFlagOverridesForScope("client").str.visionMode).toBe("on");
 
-      process.env.VITE_VELLUM_FLAG_VISION_MODE = "On";
+      process.env.VITE_MEMENTRA_FLAG_VISION_MODE = "On";
       resetEnvOverridesCache();
       expect(getEnvFlagOverridesForScope("client").str.visionMode).toBe("on");
     } finally {
-      delete process.env.VITE_VELLUM_FLAG_VISION_MODE;
+      delete process.env.VITE_MEMENTRA_FLAG_VISION_MODE;
     }
   });
 
   test("drops string-flag env values that match no declared arm", () => {
     (globalThis as Record<string, unknown>).window = undefined;
-    process.env.VITE_VELLUM_FLAG_VISION_MODE = "bogus";
+    process.env.VITE_MEMENTRA_FLAG_VISION_MODE = "bogus";
     try {
       resetEnvOverridesCache();
       const result = getEnvFlagOverridesForScope("client");
       expect(result.str).not.toHaveProperty("visionMode");
       expect(result.bool).not.toHaveProperty("visionMode");
     } finally {
-      delete process.env.VITE_VELLUM_FLAG_VISION_MODE;
+      delete process.env.VITE_MEMENTRA_FLAG_VISION_MODE;
     }
   });
 
   test("boolean flags keep case-insensitive env coercion", () => {
     (globalThis as Record<string, unknown>).window = undefined;
     for (const raw of ["on", "ON"]) {
-      process.env.VITE_VELLUM_FLAG_HOME_TAB = raw;
+      process.env.VITE_MEMENTRA_FLAG_HOME_TAB = raw;
       try {
         resetEnvOverridesCache();
         const result = getEnvFlagOverridesForScope("client");
         expect(result.bool.homeTab).toBe(true);
         expect(result.str).not.toHaveProperty("homeTab");
       } finally {
-        delete process.env.VITE_VELLUM_FLAG_HOME_TAB;
+        delete process.env.VITE_MEMENTRA_FLAG_HOME_TAB;
       }
     }
   });
 
   test("maps boolean-coerced window overrides back onto on/off string flags", () => {
     (globalThis as Record<string, unknown>).window = {
-      __VELLUM_FLAG_OVERRIDES__: { "vision-mode": true },
+      __MEMENTRA_FLAG_OVERRIDES__: { "vision-mode": true },
     };
     resetEnvOverridesCache();
     expect(getEnvFlagOverridesForScope("client").str.visionMode).toBe("on");
 
     (globalThis as Record<string, unknown>).window = {
-      __VELLUM_FLAG_OVERRIDES__: { "vision-mode": false },
+      __MEMENTRA_FLAG_OVERRIDES__: { "vision-mode": false },
     };
     resetEnvOverridesCache();
     expect(getEnvFlagOverridesForScope("client").str.visionMode).toBe("off");
@@ -305,7 +305,7 @@ describe("getEnvFlagOverridesForScope", () => {
 
   test("drops boolean-coerced window overrides for string flags without on/off arms", () => {
     (globalThis as Record<string, unknown>).window = {
-      __VELLUM_FLAG_OVERRIDES__: {
+      __MEMENTRA_FLAG_OVERRIDES__: {
         "pre-chat-onboarding-experiment-2026-06-06": true,
       },
     };
@@ -322,7 +322,7 @@ describe("getEnvFlagOverridesForScope", () => {
 
   test("flags with scope 'both' appear for both client and assistant scopes", () => {
     (globalThis as Record<string, unknown>).window = {
-      __VELLUM_FLAG_OVERRIDES__: {
+      __MEMENTRA_FLAG_OVERRIDES__: {
         "self-intro-greeting": true,
       },
     };

@@ -27,15 +27,15 @@ import type {
   ScreenCaptureFrame,
   ShareTargetSnapshot,
   WatchCaptureTarget,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 
-type CompanionBridge = NonNullable<NonNullable<Window["vellum"]>["companion"]>;
+type CompanionBridge = NonNullable<NonNullable<Window["mementra"]>["companion"]>;
 
 const bridge = (): CompanionBridge | undefined => {
   if (!isElectron()) {
     return undefined;
   }
-  return window.vellum?.companion;
+  return window.mementra?.companion;
 };
 
 /** The anchor main computed from where the window sits. */
@@ -459,7 +459,7 @@ export function companionTakesPrompts(): Promise<boolean> {
 }
 
 /**
- * Bring Vellum forward on the conversation the user was last in, which is what
+ * Bring Mementra forward on the conversation the user was last in, which is what
  * pressing the avatar asks for.
  *
  * The one call here that deliberately raises the app. Everything else on the

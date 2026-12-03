@@ -2,7 +2,7 @@
  * Mocked thread-suggestion data for the new-thread suggestions library.
  *
  * Pure data, typed against {@link SuggestionGroup}. Plugin groups model the
- * "your connected plugins" sections; the vellum-curated group holds
+ * "your connected plugins" sections; the mementra-curated group holds
  * editorially-authored picks. The detail drawer, suggestion cards, and the
  * always-visible featured row all read from here.
  */
@@ -153,17 +153,17 @@ export const MOCK_SUGGESTION_GROUPS: SuggestionGroup[] = [
       },
     ],
   },
-  // Vellum-curated picks: placeholder/mock suggestions rendered behind the
+  // Mementra-curated picks: placeholder/mock suggestions rendered behind the
   // new-thread-suggestions feature flag.
   {
-    id: "vellum-picks",
-    title: "Vellum picks",
-    source: "vellum-curated",
+    id: "mementra-picks",
+    title: "Mementra picks",
+    source: "mementra-curated",
     suggestions: [
       {
-        id: "vellum-picks:build-website",
+        id: "mementra-picks:build-website",
         title: "Build a website",
-        iconKey: "vellum",
+        iconKey: "mementra",
         prompt:
           "Help me build a simple personal website — gather the pages and " +
           "content I need and scaffold it out.",
@@ -174,8 +174,8 @@ export const MOCK_SUGGESTION_GROUPS: SuggestionGroup[] = [
             "copy, and scaffold a clean starting point you can refine.",
           requirements: [
             {
-              id: "vellum-picks:build-website:vellum",
-              label: "Vellum assistant",
+              id: "mementra-picks:build-website:mementra",
+              label: "Mementra assistant",
               status: "ready",
             },
           ],
@@ -189,9 +189,9 @@ export const MOCK_SUGGESTION_GROUPS: SuggestionGroup[] = [
         },
       },
       {
-        id: "vellum-picks:summarize-week",
+        id: "mementra-picks:summarize-week",
         title: "Summarize my week",
-        iconKey: "vellum",
+        iconKey: "mementra",
         prompt:
           "Pull together a summary of what I worked on this week and what's " +
           "still open.",
@@ -203,8 +203,8 @@ export const MOCK_SUGGESTION_GROUPS: SuggestionGroup[] = [
             "still in flight.",
           requirements: [
             {
-              id: "vellum-picks:summarize-week:vellum",
-              label: "Vellum assistant",
+              id: "mementra-picks:summarize-week:mementra",
+              label: "Mementra assistant",
               status: "ready",
             },
           ],
@@ -218,9 +218,9 @@ export const MOCK_SUGGESTION_GROUPS: SuggestionGroup[] = [
         },
       },
       {
-        id: "vellum-picks:draft-email",
+        id: "mementra-picks:draft-email",
         title: "Draft an email",
-        iconKey: "vellum",
+        iconKey: "mementra",
         prompt: "Help me draft an email — I'll tell you who it's to and why.",
         detail: {
           heading: "Email Drafting",
@@ -229,8 +229,8 @@ export const MOCK_SUGGESTION_GROUPS: SuggestionGroup[] = [
             "the right tone that you can tweak and send.",
           requirements: [
             {
-              id: "vellum-picks:draft-email:vellum",
-              label: "Vellum assistant",
+              id: "mementra-picks:draft-email:mementra",
+              label: "Mementra assistant",
               status: "ready",
             },
           ],
@@ -244,9 +244,9 @@ export const MOCK_SUGGESTION_GROUPS: SuggestionGroup[] = [
         },
       },
       {
-        id: "vellum-picks:plan-trip",
+        id: "mementra-picks:plan-trip",
         title: "Plan a trip",
-        iconKey: "vellum",
+        iconKey: "mementra",
         prompt:
           "Help me plan a trip — gather options for where to go, where to " +
           "stay, and what to do.",
@@ -257,8 +257,8 @@ export const MOCK_SUGGESTION_GROUPS: SuggestionGroup[] = [
             "itinerary with places to stay, things to do, and a rough budget.",
           requirements: [
             {
-              id: "vellum-picks:plan-trip:vellum",
-              label: "Vellum assistant",
+              id: "mementra-picks:plan-trip:mementra",
+              label: "Mementra assistant",
               status: "ready",
             },
           ],
@@ -272,9 +272,9 @@ export const MOCK_SUGGESTION_GROUPS: SuggestionGroup[] = [
         },
       },
       {
-        id: "vellum-picks:research-topic",
+        id: "mementra-picks:research-topic",
         title: "Research a topic",
-        iconKey: "vellum",
+        iconKey: "mementra",
         prompt:
           "Help me research a topic and pull together the key findings with " +
           "sources.",
@@ -285,8 +285,8 @@ export const MOCK_SUGGESTION_GROUPS: SuggestionGroup[] = [
             "findings, and cite where each one came from so you can trust it.",
           requirements: [
             {
-              id: "vellum-picks:research-topic:vellum",
-              label: "Vellum assistant",
+              id: "mementra-picks:research-topic:mementra",
+              label: "Mementra assistant",
               status: "ready",
             },
           ],

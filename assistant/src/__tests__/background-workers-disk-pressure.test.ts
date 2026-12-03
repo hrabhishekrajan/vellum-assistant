@@ -49,8 +49,8 @@ mock.module("../daemon/process-message.js", () => ({
   processMessageInBackground: mock(() =>
     Promise.resolve({ messageId: "msg-bg" }),
   ),
-  resolveTurnChannel: () => "vellum",
-  resolveTurnInterface: () => "vellum",
+  resolveTurnChannel: () => "mementra",
+  resolveTurnInterface: () => "mementra",
 }));
 
 const createdConversations: Array<{ conversationType: string }> = [];

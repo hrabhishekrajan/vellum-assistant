@@ -18,7 +18,7 @@ import {
   test,
 } from "bun:test";
 
-import { hashVerificationSecret } from "@vellumai/gateway-client";
+import { hashVerificationSecret } from "@mementra/gateway-client";
 
 /** The daemon's answer to every IPC call; a test swaps it to fail. */
 let ipcCallAssistantImpl: () => Promise<unknown> = async () => ({});
@@ -172,9 +172,9 @@ beforeEach(() => {
   getGatewayDb().delete(contacts).run();
   seedContact("guardian", "guardian");
   seedChannel({
-    id: "guardian-vellum",
+    id: "guardian-mementra",
     contactId: "guardian",
-    type: "vellum",
+    type: "mementra",
     address: GUARDIAN_PRINCIPAL,
     status: "active",
   });

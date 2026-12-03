@@ -22,8 +22,8 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 import { and, eq } from "drizzle-orm";
 
-import { hashVerificationSecret } from "@vellumai/gateway-client";
-import type { DecideGuardianRequestIpcParams } from "@vellumai/gateway-client";
+import { hashVerificationSecret } from "@mementra/gateway-client";
+import type { DecideGuardianRequestIpcParams } from "@mementra/gateway-client";
 
 import "./test-preload.js";
 
@@ -407,7 +407,7 @@ describe("decide: reserved channel types", () => {
         activateDecision(request.id, {
           aclOutcome: {
             type: "activate_member",
-            sourceChannel: "vellum-shared",
+            sourceChannel: "mementra-shared",
             externalUserId: "prin-fake-001",
             externalChatId: "local",
             displayName: "Alice",

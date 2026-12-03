@@ -1,4 +1,4 @@
-import { renderSlackTextForModel } from "@vellumai/slack-text";
+import { renderSlackTextForModel } from "@mementra/slack-text";
 
 export type SlackTextRenderContext = {
   userLabels?: Record<string, string>;

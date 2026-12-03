@@ -92,13 +92,13 @@ describe("interrupted-turn reconciler", () => {
     expect(readRow("conv-idle").processing_resume_attempts).toBe(0);
   });
 
-  test("the internal vellum channel is treated as a guardian-owned local conversation", () => {
-    seedInterrupted("conv-vellum");
-    setConversationOriginChannelIfUnset("conv-vellum", "vellum");
+  test("the internal mementra channel is treated as a guardian-owned local conversation", () => {
+    seedInterrupted("conv-mementra");
+    setConversationOriginChannelIfUnset("conv-mementra", "mementra");
 
     const result = reconcileInterruptedConversations(true);
 
-    expect(result.resume).toEqual([guardianTarget("conv-vellum")]);
+    expect(result.resume).toEqual([guardianTarget("conv-mementra")]);
     expect(result.trustUnrecoverable).toEqual([]);
   });
 

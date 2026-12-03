@@ -30,7 +30,7 @@ let workspaceDir: string;
 let configPath: string;
 
 beforeEach(() => {
-  workspaceDir = mkdtempSync(join(tmpdir(), "vellum-migration-105-test-"));
+  workspaceDir = mkdtempSync(join(tmpdir(), "mementra-migration-105-test-"));
   configPath = join(workspaceDir, "config.json");
 });
 

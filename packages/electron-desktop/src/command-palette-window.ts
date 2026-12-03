@@ -5,8 +5,8 @@ import {
   COMMAND_PALETTE_DISMISS,
   COMMAND_PALETTE_OPEN,
   COMMAND_PALETTE_SELECT,
-  type VellumCommand,
-} from "@vellumai/ipc-contract";
+  type MementraCommand,
+} from "@mementra/ipc-contract";
 
 import {
   createFloatingWindow,
@@ -24,7 +24,7 @@ const PANEL_HEIGHT = 444;
 
 export interface CommandPaletteWindowDependencies {
   currentMainWindow: () => BrowserWindow | null;
-  dispatchToMain: (command: VellumCommand) => void;
+  dispatchToMain: (command: MementraCommand) => void;
   ensureMainWindowVisible: () => void | Promise<void>;
   handle: IpcHandle;
 }
@@ -35,22 +35,22 @@ const configuration = createModuleConfiguration<CommandPaletteWindowDependencies
 export const configureCommandPaletteWindow = configuration.configure;
 
 type PayloadCommandKind = Extract<
-  VellumCommand,
+  MementraCommand,
   { kind: "selectAssistant" | "retireAssistant" | "quickInputSubmit" }
 >["kind"];
 
 // Kinds the palette never dispatches. This list and the zod schema below
-// grow together: a new VellumCommand kind either gets a schema member or
+// grow together: a new MementraCommand kind either gets a schema member or
 // joins this exclusion, otherwise palette code can type-check a dispatch
 // that main rejects at runtime.
 type ExcludedCommandKind = "commandPalette" | "removePairedAssistant";
 
 type CommandPaletteDispatchCommand =
   | Exclude<
-      VellumCommand,
+      MementraCommand,
       { kind: ExcludedCommandKind } | { kind: PayloadCommandKind }
     >
-  | Extract<VellumCommand, { kind: PayloadCommandKind }>;
+  | Extract<MementraCommand, { kind: PayloadCommandKind }>;
 
 const payloadlessCommandKindSchema = z.enum([
   "newConversation",

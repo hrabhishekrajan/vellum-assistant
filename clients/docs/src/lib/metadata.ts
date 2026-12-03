@@ -5,7 +5,7 @@ import { WWW_DOMAIN } from "@/lib/domains";
 
 export const SITE_URL = `https://${WWW_DOMAIN}`;
 const DEFAULT_OG_IMAGE = `${SITE_URL}/docs/og.png`;
-const TWITTER_HANDLE = "@vellum_ai";
+const TWITTER_HANDLE = "@mementra_ai";
 
 // The OG image is a static 1200x630 PNG served from public/. Declaring
 // dimensions on the meta tags helps unfurlers (especially LinkedIn) render
@@ -41,7 +41,7 @@ export function createMetadata({
       title,
       description,
       url,
-      siteName: "Vellum",
+      siteName: "Mementra",
       type: "website",
       locale: "en_US",
       images: [

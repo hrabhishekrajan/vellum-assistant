@@ -5,7 +5,7 @@ import type {
   CompanionPopover as CompanionPopoverContent,
   CompanionPopoverAnswer,
   CompanionPopoverView,
-} from "@vellumai/ipc-contract";
+} from "@mementra/ipc-contract";
 
 import {
   CompanionPopover,
@@ -50,7 +50,7 @@ const CARD: CompanionPopoverContent = {
   id: "surf-1",
   title: "The Eiffel Tower",
   subtitle: "Paris",
-  body: "![tower](https://example.com/tower.jpg)\n\n![inline](data:image/png;base64,AAAA)\n\n![local](vellum://workspace/a.png)\n\n[Tickets](https://example.com/tickets)",
+  body: "![tower](https://example.com/tower.jpg)\n\n![inline](data:image/png;base64,AAAA)\n\n![local](mementra://workspace/a.png)\n\n[Tickets](https://example.com/tickets)",
   actions: [{ id: "book", label: "Book", style: "primary" }],
 };
 
@@ -244,7 +244,7 @@ describe("the popover's cards", () => {
     });
 
     expect(container.textContent).toContain("Shipping address");
-    fireEvent.click(buttonOf(container, "Open Vellum")!);
+    fireEvent.click(buttonOf(container, "Open Mementra")!);
 
     expect(answers).toEqual([{ kind: "open" }]);
   });
@@ -257,7 +257,7 @@ describe("drawsImageSource", () => {
   });
 
   test("refuses anything that needs the app's session or the disk", () => {
-    expect(drawsImageSource("vellum://workspace/a.png")).toBe(false);
+    expect(drawsImageSource("mementra://workspace/a.png")).toBe(false);
     expect(drawsImageSource("/Users/example/a.png")).toBe(false);
     expect(drawsImageSource("data:text/html,<b>")).toBe(false);
     expect(drawsImageSource("")).toBe(false);

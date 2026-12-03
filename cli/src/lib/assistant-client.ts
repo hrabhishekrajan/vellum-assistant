@@ -37,7 +37,7 @@ const FALLBACK_RUNTIME_URL = `http://127.0.0.1:${GATEWAY_PORT}`;
 /**
  * - `guardian`: `Authorization: Bearer <guardian JWT>`, refreshable on a 401.
  * - `session`: caller-supplied `X-Session-Token` + explicit org id.
- * - `platform`: `cloud: "vellum"` entry; headers resolved lazily from the
+ * - `platform`: `cloud: "mementra"` entry; headers resolved lazily from the
  *   stored platform token (org id needs a network lookup).
  */
 type AuthMode = "guardian" | "session" | "platform";
@@ -51,7 +51,7 @@ export interface AssistantClientOpts {
    * When provided alongside `orgId`, the client authenticates with a
    * session token instead of a guardian token.  The session token is
    * sent as `X-Session-Token: <sessionToken>` and the org id is
-   * sent via the `Vellum-Organization-Id` header.
+   * sent via the `Mementra-Organization-Id` header.
    *
    * Platform-managed assistants do NOT need this: they are detected from the
    * lockfile entry and authenticated from the stored platform token.
@@ -97,12 +97,12 @@ export class AssistantClient {
       throw new Error(
         opts?.assistantId
           ? `No assistant found with name '${opts.assistantId}'.`
-          : "No assistant found. Hatch one first with 'vellum hatch'.",
+          : "No assistant found. Hatch one first with 'mementra hatch'.",
       );
     }
 
     this._assistantId = entry.assistantId;
-    const platformManaged = !opts?.sessionToken && entry.cloud === "vellum";
+    const platformManaged = !opts?.sessionToken && entry.cloud === "mementra";
     const platformHost = stripTrailingSlashes(entry.runtimeUrl);
 
     // SECURITY: a platform credential is account-scoped, far broader than the
@@ -130,7 +130,7 @@ export class AssistantClient {
         );
 
     if (opts?.sessionToken) {
-      // Caller supplied the credential: X-Session-Token + Vellum-Organization-Id.
+      // Caller supplied the credential: X-Session-Token + Mementra-Organization-Id.
       this.token = opts.sessionToken;
       this.authMode = "session";
       this.orgId = opts.orgId;
@@ -150,14 +150,14 @@ export class AssistantClient {
   }
 
   /**
-   * Platform token for a `cloud: "vellum"` entry. Throws the actionable login
+   * Platform token for a `cloud: "mementra"` entry. Throws the actionable login
    * error rather than letting an anonymous request fall through to a bare 403.
    */
   private requirePlatformToken(): string {
     const token = readPlatformToken();
     if (!token) {
       throw new Error(
-        "Not logged in. Run `vellum login` first to authenticate with the platform.",
+        "Not logged in. Run `mementra login` first to authenticate with the platform.",
       );
     }
     return token;
@@ -166,7 +166,7 @@ export class AssistantClient {
   /**
    * Auth headers for the current mode. `authHeaders` picks the right scheme for
    * the platform credential (`Authorization: Bearer` for `vak_` API keys,
-   * `X-Session-Token` + `Vellum-Organization-Id` for session tokens) and caches
+   * `X-Session-Token` + `Mementra-Organization-Id` for session tokens) and caches
    * the org-id lookup, so the result is memoized per client and a failure is
    * never cached.
    */
@@ -181,7 +181,7 @@ export class AssistantClient {
         }
       }
       if (this.orgId) {
-        headers["Vellum-Organization-Id"] = this.orgId;
+        headers["Mementra-Organization-Id"] = this.orgId;
       }
       return headers;
     }
@@ -331,7 +331,7 @@ export class AssistantClient {
 
     const response = await doFetch();
 
-    // A stale cached Vellum-Organization-Id is the usual cause of a 401 on the
+    // A stale cached Mementra-Organization-Id is the usual cause of a 401 on the
     // platform path (e.g. the user switched orgs elsewhere). Drop it and retry
     // once. Mirrors localRuntimeIdentity in local-runtime-client.ts.
     if (response.status === 401 && this.authMode === "platform" && this.token) {
@@ -343,12 +343,12 @@ export class AssistantClient {
     // Reactive auto-refresh on a 401 for the guardian path only. Ephemeral
     // (`--token`) and access-only sessions have no stored refresh credential and
     // just see the original 401; session and platform credentials are managed by
-    // the Vellum platform and are never refreshed here.
+    // the Mementra platform and are never refreshed here.
     if (response.status === 401 && this.authMode === "guardian") {
       const stored = loadGuardianToken(this._assistantId);
 
       // Another process may have already rotated and persisted a fresh access
-      // token (e.g. a concurrent `vellum events`). Adopt it and retry — this
+      // token (e.g. a concurrent `mementra events`). Adopt it and retry — this
       // sends no refresh credential, just picks up the newer local token.
       if (stored?.accessToken && stored.accessToken !== this.token) {
         this.token = stored.accessToken;

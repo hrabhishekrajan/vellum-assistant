@@ -89,7 +89,7 @@ function dispatchDelete(args: {
       queryParams: { conversationId: args.conversationId },
       headers:
         args.actorPrincipalId !== undefined
-          ? { "x-vellum-actor-principal-id": args.actorPrincipalId }
+          ? { "x-mementra-actor-principal-id": args.actorPrincipalId }
           : {},
     }),
   );
