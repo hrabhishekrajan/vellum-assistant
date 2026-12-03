@@ -33,6 +33,8 @@ const AGGREGATOR_PROVIDERS = new Set([
   "ollama",
   "fireworks",
   "together",
+  "groq",
+  "cerebras",
   "openrouter",
   "vercel-ai-gateway",
   "atlascloud",
