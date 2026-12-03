@@ -130,8 +130,8 @@ import {
   listConnections,
   MEMENTRA_MANAGED_CONNECTION_NAME,
 } from "../../providers/inference/connections.js";
-import { initializeProviders } from "../../providers/registry.js";
 import { MANAGED_ROUTABLE_PROVIDERS } from "../../providers/mementra-model-routing.js";
+import { initializeProviders } from "../../providers/registry.js";
 import { credentialKey } from "../../security/credential-key.js";
 import { validateAllowlistFile } from "../../security/secret-allowlist.js";
 import {

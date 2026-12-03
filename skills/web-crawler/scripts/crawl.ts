@@ -82,10 +82,7 @@ export async function fetchText(
     headerRecord[key] = value;
   }
   const controller = new AbortController();
-  const timer = setTimeout(
-    () => controller.abort(),
-    timeoutSeconds * 1000,
-  );
+  const timer = setTimeout(() => controller.abort(), timeoutSeconds * 1000);
   try {
     const response = await fetcher(url, {
       headers: headerRecord,
@@ -146,9 +143,7 @@ function printDiff(
     console.log(`${label}: no changes`);
     return;
   }
-  console.log(
-    `${label}: changed (+${addedCount} / -${removedCount} lines)`,
-  );
+  console.log(`${label}: changed (+${addedCount} / -${removedCount} lines)`);
   if (removedCount > 0) {
     console.log("--- removed");
     for (const line of diff.removed.slice(0, contextLines)) {
@@ -221,7 +216,9 @@ async function runCheck(args: Array<string>): Promise<boolean> {
   const previous = readSnapshot(dataDir, url);
   writeSnapshot(dataDir, url, text);
   if (previous === null) {
-    console.log(`${url}: first snapshot stored (${text.split("\n").length} lines)`);
+    console.log(
+      `${url}: first snapshot stored (${text.split("\n").length} lines)`,
+    );
     return false;
   }
   printDiff(url, diffLines(previous, text), contextLines);
@@ -261,9 +258,7 @@ async function main(): Promise<void> {
   else if (command === "check") await runCheck(args);
   else if (command === "watch") await runWatch(args);
   else {
-    fail(
-      "usage: bun run scripts/crawl.ts <crawl|check|watch> <url> [options]",
-    );
+    fail("usage: bun run scripts/crawl.ts <crawl|check|watch> <url> [options]");
   }
 }
 

@@ -28,8 +28,8 @@ import {
   recordApprovalCardDelivery,
   recordGuardianRequestDeliveries,
 } from "../notifications/guardian-delivery-recorder.js";
-import type { GuardianResolutionSource } from "../notifications/signal.js";
 import { buildMementraCardAffinity } from "../notifications/mementra-card-affinity.js";
+import type { GuardianResolutionSource } from "../notifications/signal.js";
 import { IntegrityError } from "../util/errors.js";
 import { getLogger } from "../util/logger.js";
 import { resolveAnchoredGuardian } from "./anchored-guardian.js";

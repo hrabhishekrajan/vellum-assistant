@@ -26,11 +26,11 @@ bun run dev
 
 ## Configuration
 
-| Variable                  | Required | Default | Description                                                                                                                                                                                                                                                                         |
-| ------------------------- | -------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Variable                  | Required | Default | Description                                                                                                                                                                                                                                                                           |
+| ------------------------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `TELEGRAM_BOT_TOKEN`      | No       | —       | Bot token from @BotFather (Telegram disabled when unset). When not set as an env var, the gateway reads from the assistant's secure credential store: CES HTTP API first (when `CES_CREDENTIAL_URL` is configured), then the encrypted file store (`~/.mementra/protected/keys.enc`). |
-| `TELEGRAM_WEBHOOK_SECRET` | No       | —       | Secret for verifying webhook requests (Telegram disabled when unset). Same credential reader fallback behavior as `TELEGRAM_BOT_TOKEN`.                                                                                                                                             |
-| `GATEWAY_PORT`            | No       | `7830`  | Port for the gateway HTTP server                                                                                                                                                                                                                                                    |
+| `TELEGRAM_WEBHOOK_SECRET` | No       | —       | Secret for verifying webhook requests (Telegram disabled when unset). Same credential reader fallback behavior as `TELEGRAM_BOT_TOKEN`.                                                                                                                                               |
+| `GATEWAY_PORT`            | No       | `7830`  | Port for the gateway HTTP server                                                                                                                                                                                                                                                      |
 
 Most gateway behavior is now configured via hardcoded defaults or workspace config (`$MEMENTRA_WORKSPACE_DIR/config.json`) rather than environment variables. Channel operational settings (Telegram API base URL, timeouts, deliver auth bypass flags, runtime base URL, routing, proxy settings, attachment limits, shutdown drain) are managed via `workspace/config.json` through `ConfigFileCache`. See the channel-specific sections in `ARCHITECTURE.md` for details.
 
@@ -48,7 +48,7 @@ Routing is configured via workspace config. See `ARCHITECTURE.md` for details.
 
 Webhook registration is now handled automatically by the gateway. On startup, the gateway reconciles the Telegram webhook by registering it at `${ingress.publicBaseUrl}/webhooks/telegram` with the configured secret and allowed updates. This also runs whenever the credential watcher detects changes to the bot token or webhook secret (e.g., secret rotation). If the ingress URL changes (e.g., tunnel restart), the config file watcher detects the change and triggers webhook reconciliation directly — no daemon involvement or gateway restart is needed.
 
-A managed platform pod owns no ingress of its own, so with the `velay-webhooks` flag off it registers a Django-hosted callback route instead of using an ingress URL. With the flag on, a pod claims `/webhooks/telegram` in the webhook ingress route registry and registers its published Velay URL, keeping the Django callback route as the fallback; flipping the flag re-runs the reconcile in either direction. See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full resolution order.
+A managed platform pod owns no ingress of its own, so with the `aria-webhooks` flag off it registers a Django-hosted callback route instead of using an ingress URL. With the flag on, a pod claims `/webhooks/telegram` in the webhook ingress route registry and registers its published Aria URL, keeping the Django callback route as the fallback; flipping the flag re-runs the reconcile in either direction. See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full resolution order.
 
 For manual setup (or reference), register the webhook with Telegram using the `setWebhook` API method. Pass:
 
@@ -156,7 +156,7 @@ Control-plane routes are listed with their flat paths. Clients emit assistant-sc
 | `/v1/contacts/invites/:id`                            | DELETE          | Gateway-native invite revoke                                                                                                                  |
 | `/v1/contacts/invites/:id/call`                       | POST            | Gateway-native invite-call relay — validates the invite row, then delegates the provider call to the assistant                                |
 | `/v1/contacts/invites/redeem`                         | POST            | Gateway-native invite redemption (voice code and link token)                                                                                  |
-| `/v1/shared/invites/redeem`                           | POST            | Unauthenticated `mementra-shared` invite redemption for a contact principal and token pair; 404 while `mementra-trusted-contacts` is off          |
+| `/v1/shared/invites/redeem`                           | POST            | Unauthenticated `mementra-shared` invite redemption for a contact principal and token pair; 404 while `mementra-trusted-contacts` is off      |
 | `/v1/health`                                          | GET             | Authenticated runtime health proxy (`/v1/health` on runtime)                                                                                  |
 | `/healthz`                                            | GET             | Liveness probe                                                                                                                                |
 | `/readyz`                                             | GET             | Readiness probe                                                                                                                               |
@@ -164,9 +164,9 @@ Control-plane routes are listed with their flat paths. Clients emit assistant-sc
 
 ### Webhook Ingress Route Registry
 
-Which of the `/webhooks/*` routes above an assistant actually answers through the Velay tunnel is a per-assistant allowlist, gated on the `velay-webhooks` feature flag. With the flag off the whole namespace is reachable, as it always was; with it on an assistant answers exactly the paths it has claimed.
+Which of the `/webhooks/*` routes above an assistant actually answers through the Aria tunnel is a per-assistant allowlist, gated on the `aria-webhooks` feature flag. With the flag off the whole namespace is reachable, as it always was; with it on an assistant answers exactly the paths it has claimed.
 
-Three layers admit a request, each narrower than the last: Velay drops anything matching none of the RE2 rules the gateway advertises on the tunnel upgrade, the gateway's Velay bridge re-checks the registry as the frame arrives, and the route itself runs its own authentication (Telegram's `secret_token`, Twilio's signature, a plugin webhook's token).
+Three layers admit a request, each narrower than the last: Aria drops anything matching none of the RE2 rules the gateway advertises on the tunnel upgrade, the gateway's Aria bridge re-checks the registry as the frame arrives, and the route itself runs its own authentication (Telegram's `secret_token`, Twilio's signature, a plugin webhook's token).
 
 Claims are rows in `webhook_ingress_routes` in `gateway.sqlite`, which lives in `GATEWAY_SECURITY_DIR` and therefore survives a pod restart. The daemon claims over IPC for plugin webhooks; the gateway claims in-process for Telegram and Twilio. A claim that is unavailable, because the flag is off, no tunnel URL is published, or the write failed, falls back to registering a Django-hosted callback route, which is also the flag-off path. A new claim triggers a debounced tunnel reconnect so the edge rules catch up, so a path is always claimed before its URL is given to a provider.
 
@@ -208,47 +208,47 @@ In local tunnel setups, updating `ingress.publicBaseUrl` in Settings is typicall
 
 The assistant runtime uses this URL to construct all webhook and OAuth callback URLs automatically.
 
-### Velay for Twilio Testing
+### Aria for Twilio Testing
 
-Velay is a managed ingress transport for assistant-hosted HTTP and WebSocket traffic. The gateway starts the Velay tunnel only after Twilio setup has been started in the workspace, or when existing Twilio config shows it was set up before. When Velay registration succeeds, the gateway writes the registered public assistant URL to `ingress.publicBaseUrl` and marks it with `ingress.publicBaseUrlManagedBy: "velay"`. Twilio URL builders use that public base URL for voice, status, and media-stream endpoints.
+Aria is a managed ingress transport for assistant-hosted HTTP and WebSocket traffic. The gateway starts the Aria tunnel only after Twilio setup has been started in the workspace, or when existing Twilio config shows it was set up before. When Aria registration succeeds, the gateway writes the registered public assistant URL to `ingress.publicBaseUrl` and marks it with `ingress.publicBaseUrlManagedBy: "aria"`. Twilio URL builders use that public base URL for voice, status, and media-stream endpoints.
 
-Use Velay when testing Twilio voice webhooks or Twilio WebSocket upgrades through the platform-managed tunnel:
+Use Aria when testing Twilio voice webhooks or Twilio WebSocket upgrades through the platform-managed tunnel:
 
-1. In `mementra-assistant-platform`, start the local Velay service:
-
-   ```bash
-   vel up velay
-   ```
-
-2. Ensure vembda injects the Velay endpoint into assistant gateway containers. For local Docker-hosted assistants, the gateway container must dial the Velay service running on the host:
+1. In `mementra-assistant-platform`, start the local Aria service:
 
    ```bash
-   VELAY_BASE_URL=http://host.docker.internal:8501
+   vel up aria
    ```
 
-   Hosted environments should use their environment's deployed Velay URL instead.
+2. Ensure vembda injects the Aria endpoint into assistant gateway containers. For local Docker-hosted assistants, the gateway container must dial the Aria service running on the host:
+
+   ```bash
+   ARIA_BASE_URL=http://host.docker.internal:8501
+   ```
+
+   Hosted environments should use their environment's deployed Aria URL instead.
 
 3. Start or complete Twilio setup in the workspace so the gateway is allowed to connect the tunnel.
-4. Re-hatch or restart the assistant so the gateway process receives `VELAY_BASE_URL`.
-5. Confirm the gateway logs include `Velay tunnel connected` followed by `Velay tunnel registered`. Registration publishes the returned Velay URL to `ingress.publicBaseUrl`.
+4. Re-hatch or restart the assistant so the gateway process receives `ARIA_BASE_URL`.
+5. Confirm the gateway logs include `Aria tunnel connected` followed by `Aria tunnel registered`. Registration publishes the returned Aria URL to `ingress.publicBaseUrl`.
 
-For an HTTP bridge smoke test, send a request to the registered Velay public URL and confirm it reaches the loopback gateway, for example:
+For an HTTP bridge smoke test, send a request to the registered Aria public URL and confirm it reaches the loopback gateway, for example:
 
 ```bash
-curl -i "$VELAY_PUBLIC_BASE_URL/<assistant-id>/healthz"
-curl -i "$VELAY_PUBLIC_BASE_URL/<assistant-id>/schema"
+curl -i "$ARIA_PUBLIC_BASE_URL/<assistant-id>/healthz"
+curl -i "$ARIA_PUBLIC_BASE_URL/<assistant-id>/schema"
 ```
 
-When testing a JSON webhook route under active development, POST a small JSON body through the same Velay public URL and confirm the gateway logs or handler response show the request reached the loopback listener.
+When testing a JSON webhook route under active development, POST a small JSON body through the same Aria public URL and confirm the gateway logs or handler response show the request reached the loopback listener.
 
-For a synthetic Twilio WebSocket smoke test, connect a local WebSocket client to the Velay public URL using one of the gateway Twilio WebSocket paths, such as:
+For a synthetic Twilio WebSocket smoke test, connect a local WebSocket client to the Aria public URL using one of the gateway Twilio WebSocket paths, such as:
 
 ```bash
 bun -e 'const ws = new WebSocket(process.argv[1]); ws.onopen = () => { console.log("open"); ws.close(); }; ws.onerror = (event) => console.error(event);' \
-  "wss://<velay-host>/<assistant-id>/webhooks/twilio/media-stream/session-123/<edge-token>"
+  "wss://<aria-host>/<assistant-id>/webhooks/twilio/media-stream/session-123/<edge-token>"
 ```
 
-For a real Twilio call, expose local Velay with a public HTTPS/WSS tunnel and configure the platform Velay service with that origin as `VELAY_PUBLIC_BASE_URL`. After the assistant re-registers, Twilio should fetch `/webhooks/twilio/voice` and open `/webhooks/twilio/media-stream/...` through the Velay URL. Use ngrok or another custom tunnel in `ingress.publicBaseUrl` only for local/self-hosted workflows that are not routed through Velay.
+For a real Twilio call, expose local Aria with a public HTTPS/WSS tunnel and configure the platform Aria service with that origin as `ARIA_PUBLIC_BASE_URL`. After the assistant re-registers, Twilio should fetch `/webhooks/twilio/voice` and open `/webhooks/twilio/media-stream/...` through the Aria URL. Use ngrok or another custom tunnel in `ingress.publicBaseUrl` only for local/self-hosted workflows that are not routed through Aria.
 
 ## Ingress Boundary Guarantees
 
@@ -367,7 +367,7 @@ See [`benchmarking/gateway/README.md`](../benchmarking/gateway/README.md) for lo
 | Inbound messages silently dropped | Routing only drops events with no conversation _and_ no actor id (`"No routable identity"` in the `routing` logger). Anything else resolves; if it still never reaches the assistant, check the channel's admission policy floor. |
 | Runtime errors                    | Is the assistant runtime reachable? Check runtime logs.                                                                                                                                                                           |
 | No reply from assistant           | Is the assistant runtime processing messages? Check that the runtime HTTP server is running.                                                                                                                                      |
-| 403 on channel inbound            | The runtime rejected the request because JWT authentication failed. Ensure the gateway and runtime share the same signing key (`~/.mementra/protected/actor-token-signing-key`).                                                    |
+| 403 on channel inbound            | The runtime rejected the request because JWT authentication failed. Ensure the gateway and runtime share the same signing key (`~/.mementra/protected/actor-token-signing-key`).                                                  |
 
 ### Guardian-Specific Troubleshooting
 
@@ -381,12 +381,12 @@ See [`benchmarking/gateway/README.md`](../benchmarking/gateway/README.md) for lo
 
 ### Binary virtual desktop tunnel
 
-The gateway advertises `X-Mementra-Velay-Binary-WebSocket: 1` when registering.
-It uses binary tunnel messages only when Velay sends `binary_messages: true`
+The gateway advertises `X-Mementra-Aria-Binary-WebSocket: 1` when registering.
+It uses binary tunnel messages only when Aria sends `binary_messages: true`
 on a `/v1/desktop/stream` open frame. The envelope is byte `0x01`, 32 lowercase
 ASCII hex connection-ID bytes, then the unchanged payload (including empty
 payloads). Control and text messages remain JSON. Other routes and older relays
-retain JSON/base64 framing. Deploy Velay support before updating gateways;
+retain JSON/base64 framing. Deploy Aria support before updating gateways;
 older gateways can continue using the upgraded relay.
 
 Malformed tunnel messages retain the existing log-and-ignore behavior. Raw binary

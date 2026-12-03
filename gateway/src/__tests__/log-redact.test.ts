@@ -149,12 +149,12 @@ describe("sensitive header redaction", () => {
     });
   });
 
-  test("redacts x-mementra-velay-bridge-auth header", () => {
+  test("redacts x-mementra-aria-bridge-auth header", () => {
     const out = reqSerializer({
-      headers: { "x-mementra-velay-bridge-auth": "bridge-secret-123" },
+      headers: { "x-mementra-aria-bridge-auth": "bridge-secret-123" },
     });
     expect((out as Record<string, unknown>).headers).toEqual({
-      "x-mementra-velay-bridge-auth": "[REDACTED]",
+      "x-mementra-aria-bridge-auth": "[REDACTED]",
     });
   });
 

@@ -32,8 +32,8 @@ import {
   createConnection,
   getConnection,
   listConnections,
-  seedCanonicalConnections,
   MEMENTRA_MANAGED_CONNECTION_NAME,
+  seedCanonicalConnections,
 } from "./connections.js";
 
 const log = getLogger("provider-connections-backfill");

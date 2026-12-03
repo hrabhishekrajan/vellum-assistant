@@ -50,6 +50,12 @@ import {
   getConnection,
   listConnections,
 } from "./inference/connections.js";
+import {
+  getManagedUpstream,
+  isMementraManagedConnection,
+  MANAGED_ROUTABLE_PROVIDERS,
+  MEMENTRA_MANAGED_CONNECTION_NAME,
+} from "./mementra-model-routing.js";
 import { resolveManagedProxyContext } from "./platform-proxy/context.js";
 import { checkCredentialPresence } from "./provider-availability.js";
 import { dispatchProviderResolvable } from "./provider-resolvability.js";
@@ -60,12 +66,6 @@ import {
   resolveRoutingIdentity,
 } from "./routing-identity.js";
 import type { Provider } from "./types.js";
-import {
-  getManagedUpstream,
-  isMementraManagedConnection,
-  MANAGED_ROUTABLE_PROVIDERS,
-  MEMENTRA_MANAGED_CONNECTION_NAME,
-} from "./mementra-model-routing.js";
 
 export { ConnectionResolutionError, resolveRoutingIdentity };
 export { dispatchProviderResolvable } from "./provider-resolvability.js";

@@ -48,8 +48,8 @@ import { withQdrantBreaker } from "./qdrant-circuit-breaker.js";
 import {
   getQdrantClient,
   initQdrantClient,
-  resolveQdrantUrl,
   type MementraQdrantClient,
+  resolveQdrantUrl,
 } from "./qdrant-client.js";
 
 const log = getLogger("plugin-index");

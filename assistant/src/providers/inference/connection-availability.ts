@@ -27,18 +27,18 @@ import {
   connectionProviderKind,
   resolveEntryConnectionName,
 } from "../connection-resolution.js";
-import { PROVIDER_CATALOG } from "../model-catalog.js";
-import { resolveManagedProxyContext } from "../platform-proxy/context.js";
-import {
-  ConnectionResolutionError,
-  resolveRoutingIdentity,
-} from "../routing-identity.js";
 import {
   isMementraManagedConnection,
   MANAGED_ROUTABLE_PROVIDERS,
   MEMENTRA_MANAGED_CONNECTION_NAME,
   MEMENTRA_MANAGED_PROVIDER,
 } from "../mementra-model-routing.js";
+import { PROVIDER_CATALOG } from "../model-catalog.js";
+import { resolveManagedProxyContext } from "../platform-proxy/context.js";
+import {
+  ConnectionResolutionError,
+  resolveRoutingIdentity,
+} from "../routing-identity.js";
 import { ROUTING_IDENTITY_PROVIDERS } from "./auth.js";
 import { getConnection, listConnections } from "./connections.js";
 
@@ -80,7 +80,8 @@ export async function mementraConnectionAvailability(): Promise<ConnectionAvaila
   if (!ctx.platformBaseUrl) {
     return {
       status: "mementra_unauthenticated",
-      message: "Not signed in to Mementra — the platform URL is not configured.",
+      message:
+        "Not signed in to Mementra — the platform URL is not configured.",
     };
   }
   // The context collapses an unreachable credential read into "no key";

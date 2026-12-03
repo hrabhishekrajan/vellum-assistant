@@ -45,11 +45,11 @@ import {
   EndpointCheckSchema,
   testInferenceConnection,
 } from "../../providers/inference/endpoint-probe.js";
-import { PROVIDER_CATALOG } from "../../providers/model-catalog.js";
 import {
   isMementraManagedConnection,
   MEMENTRA_MANAGED_PROVIDER,
 } from "../../providers/mementra-model-routing.js";
+import { PROVIDER_CATALOG } from "../../providers/model-catalog.js";
 import { credentialKey } from "../../security/credential-key.js";
 import { deleteSecureKeyAsync } from "../../security/secure-keys.js";
 import {
@@ -611,7 +611,8 @@ async function handleDeleteConnection({ pathParams = {} }: RouteHandlerArgs) {
   // managed routing ignores. That row must stay deletable, since deleting it
   // is what lets boot seeding restore the real managed connection.
   const claimsManagedName =
-    MANAGED_CONNECTION_NAMES.has(name) && !isMementraManagedConnection(existing);
+    MANAGED_CONNECTION_NAMES.has(name) &&
+    !isMementraManagedConnection(existing);
   if (MANAGED_CONNECTION_NAMES.has(name) && !claimsManagedName) {
     throw new BadRequestError(
       `Cannot delete managed connection "${name}". This is a Mementra-managed connection that is re-seeded on every startup.`,

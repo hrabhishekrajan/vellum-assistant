@@ -5,12 +5,12 @@ import type { DrizzleDb } from "../../persistence/db-connection.js";
 import { providerConnections } from "../../persistence/schema/inference.js";
 import { normalizeCredentialRef } from "../../security/credential-key.js";
 import { getLogger } from "../../util/logger.js";
-import { clearConnectionProviderCache } from "../registry.js";
 import {
   isMementraManagedConnection,
   MEMENTRA_MANAGED_CONNECTION_NAME,
   MEMENTRA_MANAGED_PROVIDER,
 } from "../mementra-model-routing.js";
+import { clearConnectionProviderCache } from "../registry.js";
 
 export { MEMENTRA_MANAGED_CONNECTION_NAME };
 import {

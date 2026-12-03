@@ -15,34 +15,34 @@ import {
 import { ExponentialBackoff } from "../util/exponential-backoff.js";
 import { listWebhookIngressRoutes } from "../db/webhook-ingress-route-store.js";
 import {
-  VELAY_ALLOWED_PATHS_HEADER,
-  buildVelayAllowedPathsHeaderValue,
+  ARIA_ALLOWED_PATHS_HEADER,
+  buildAriaAllowedPathsHeaderValue,
 } from "./allowed-paths.js";
-import { bridgeVelayHttpRequest } from "./http-bridge.js";
+import { bridgeAriaHttpRequest } from "./http-bridge.js";
 import { closeWebSocket } from "./bridge-utils.js";
 import {
-  VELAY_FRAME_TYPES,
-  VELAY_TUNNEL_SUBPROTOCOL,
-  parseVelayFrame,
-  type VelayFrame,
-  type VelayHttpRequestFrame,
-  type VelayRegisteredFrame,
+  ARIA_FRAME_TYPES,
+  ARIA_TUNNEL_SUBPROTOCOL,
+  parseAriaFrame,
+  type AriaFrame,
+  type AriaHttpRequestFrame,
+  type AriaRegisteredFrame,
 } from "./protocol.js";
 import {
   encodeBinaryWebSocketFrame,
-  VELAY_BINARY_WEBSOCKET_HEADER,
+  ARIA_BINARY_WEBSOCKET_HEADER,
 } from "./binary-websocket.js";
-import { VelayWebSocketBridge } from "./websocket-bridge.js";
+import { AriaWebSocketBridge } from "./websocket-bridge.js";
 
-const log = getLogger("velay-client");
+const log = getLogger("aria-client");
 
 const BASE_RECONNECT_DELAY_MS = 500;
 const MAX_RECONNECT_DELAY_MS = 30_000;
 const RECONNECT_JITTER_RATIO = 0.5;
-const VELAY_POLICY_CLOSE_CODE = 4008;
+const ARIA_POLICY_CLOSE_CODE = 4008;
 const HEARTBEAT_INTERVAL_MS = 30_000;
 const HEARTBEAT_READ_TIMEOUT_MS = 60_000;
-// Velay's production load balancer terminates every tunnel connection at
+// Aria's production load balancer terminates every tunnel connection at
 // exactly 3600s (BackendConfig timeoutSec), killing any proxied call
 // mid-stream. Refresh the tunnel ourselves before that deadline (but only
 // while nothing is proxied through it) so the LB's clock resets without
@@ -63,18 +63,18 @@ export type WebSocketConstructorWithOptions = {
   ): WebSocket;
 };
 
-export type VelayTunnelClientOptions = {
-  velayBaseUrl: string;
+export type AriaTunnelClientOptions = {
+  ariaBaseUrl: string;
   gatewayLoopbackBaseUrl: string;
   credentials: CredentialCache;
   configFile: ConfigFileCache;
   webSocketConstructor?: WebSocketConstructorWithOptions;
-  httpBridge?: typeof bridgeVelayHttpRequest;
+  httpBridge?: typeof bridgeAriaHttpRequest;
   webSocketBridgeFactory?: (
     gatewayLoopbackBaseUrl: string,
-    sendFrame: (frame: VelayFrame) => void,
+    sendFrame: (frame: AriaFrame) => void,
     onIdle?: () => void,
-  ) => VelayWebSocketBridge;
+  ) => AriaWebSocketBridge;
   reconnect?: {
     baseDelayMs?: number;
     maxDelayMs?: number;
@@ -97,10 +97,10 @@ export type TimerApi = {
   clearTimeout: (timer: unknown) => void;
 };
 
-export class VelayTunnelClient {
+export class AriaTunnelClient {
   private readonly webSocketConstructor: WebSocketConstructorWithOptions;
-  private readonly httpBridge: typeof bridgeVelayHttpRequest;
-  private readonly webSocketBridge: VelayWebSocketBridge;
+  private readonly httpBridge: typeof bridgeAriaHttpRequest;
+  private readonly webSocketBridge: AriaWebSocketBridge;
   private readonly backoff: ExponentialBackoff;
   private readonly heartbeatIntervalMs: number;
   private readonly heartbeatReadTimeoutMs: number;
@@ -130,11 +130,11 @@ export class VelayTunnelClient {
   // detect a disabled → enabled transition and wake a waiting reconnect.
   private lastPublicIngressDisabled = false;
 
-  constructor(private readonly options: VelayTunnelClientOptions) {
+  constructor(private readonly options: AriaTunnelClientOptions) {
     this.webSocketConstructor =
       options.webSocketConstructor ??
       (WebSocket as unknown as WebSocketConstructorWithOptions);
-    this.httpBridge = options.httpBridge ?? bridgeVelayHttpRequest;
+    this.httpBridge = options.httpBridge ?? bridgeAriaHttpRequest;
     this.webSocketBridge = (
       options.webSocketBridgeFactory ?? defaultWebSocketBridgeFactory
     )(
@@ -183,10 +183,7 @@ export class VelayTunnelClient {
 
     const ws = this.ws;
     if (ws) {
-      log.info(
-        { reason },
-        "Restarting Velay tunnel with refreshed credentials",
-      );
+      log.info({ reason }, "Restarting Aria tunnel with refreshed credentials");
       this.disconnectActiveWebSocket(ws, 1000, "credentials changed");
       return;
     }
@@ -195,7 +192,7 @@ export class VelayTunnelClient {
       this.credentialRefreshPending = true;
       log.info(
         { reason },
-        "Queued Velay credential refresh behind active connect",
+        "Queued Aria credential refresh behind active connect",
       );
       return;
     }
@@ -204,7 +201,7 @@ export class VelayTunnelClient {
   }
 
   /**
-   * Reconnect so Velay sees the current path rules. Only a live tunnel needs
+   * Reconnect so Aria sees the current path rules. Only a live tunnel needs
    * this: the next connect reads the registry itself, so a client that is
    * stopped or disconnected already picks the change up. Deferred while the
    * tunnel is busy, the same way the load-balancer refresh is. The socket to
@@ -226,7 +223,7 @@ export class VelayTunnelClient {
         this.refreshDue = true;
         return;
       }
-      log.info({ reason }, "Reconnecting Velay tunnel to advertise new rules");
+      log.info({ reason }, "Reconnecting Aria tunnel to advertise new rules");
       this.performTunnelRefresh(ws);
     }, RULES_REFRESH_DEBOUNCE_MS);
   }
@@ -242,7 +239,7 @@ export class VelayTunnelClient {
     );
     this.startAsync().catch((err) => {
       this.connecting = false;
-      log.error({ err }, "Failed to start Velay tunnel client");
+      log.error({ err }, "Failed to start Aria tunnel client");
       this.scheduleReconnect();
     });
   }
@@ -303,7 +300,7 @@ export class VelayTunnelClient {
     if (this.isPublicIngressDisabled()) {
       this.connecting = false;
       await this.clearPublishedPublicBaseUrl();
-      log.info("Velay tunnel waiting because public ingress is disabled");
+      log.info("Aria tunnel waiting because public ingress is disabled");
       this.scheduleReconnect();
       return;
     }
@@ -315,7 +312,7 @@ export class VelayTunnelClient {
       );
     } catch (err) {
       this.connecting = false;
-      log.warn({ err }, "Failed to read Velay tunnel credentials");
+      log.warn({ err }, "Failed to read Aria tunnel credentials");
       if (this.consumePendingCredentialRefresh("credentials read failed")) {
         return;
       }
@@ -334,7 +331,7 @@ export class VelayTunnelClient {
       if (this.consumePendingCredentialRefresh("assistant API key missing")) {
         return;
       }
-      log.info("Velay tunnel waiting for assistant API key");
+      log.info("Aria tunnel waiting for assistant API key");
       this.scheduleReconnect();
       return;
     }
@@ -343,11 +340,11 @@ export class VelayTunnelClient {
 
     let registerUrl: string;
     try {
-      registerUrl = buildRegisterWebSocketUrl(this.options.velayBaseUrl);
+      registerUrl = buildRegisterWebSocketUrl(this.options.ariaBaseUrl);
     } catch (err) {
       this.connecting = false;
-      log.error({ err }, "Invalid Velay base URL");
-      if (this.consumePendingCredentialRefresh("Velay base URL invalid")) {
+      log.error({ err }, "Invalid Aria base URL");
+      if (this.consumePendingCredentialRefresh("Aria base URL invalid")) {
         return;
       }
       this.scheduleReconnect();
@@ -356,16 +353,16 @@ export class VelayTunnelClient {
 
     try {
       const ws = new this.webSocketConstructor(registerUrl, {
-        protocols: [VELAY_TUNNEL_SUBPROTOCOL],
+        protocols: [ARIA_TUNNEL_SUBPROTOCOL],
         headers: {
           Authorization: `Api-Key ${apiKey}`,
-          [VELAY_BINARY_WEBSOCKET_HEADER]: "1",
-          // Declares the path allowlist Velay enforces for inbound proxied
+          [ARIA_BINARY_WEBSOCKET_HEADER]: "1",
+          // Declares the path allowlist Aria enforces for inbound proxied
           // traffic on this tunnel. Read per attempt so a reconnect picks up
           // webhook routes registered since the last one. See
           // ./allowed-paths.ts for the route inventory and the platform-side
           // enforcement (ATL-402).
-          [VELAY_ALLOWED_PATHS_HEADER]: buildVelayAllowedPathsHeaderValue(() =>
+          [ARIA_ALLOWED_PATHS_HEADER]: buildAriaAllowedPathsHeaderValue(() =>
             this.readRegisteredWebhookPaths(),
           ),
         },
@@ -376,14 +373,14 @@ export class VelayTunnelClient {
 
       ws.addEventListener("open", () => {
         if (this.ws !== ws || !this.running) return;
-        log.info("Velay tunnel connected");
+        log.info("Aria tunnel connected");
         this.startHeartbeat(ws);
       });
 
       ws.addEventListener("message", (event) => {
         void this.handleMessage(event.data, ws, expectedAssistantId).catch(
           (err) => {
-            log.error({ err }, "Failed to handle Velay frame");
+            log.error({ err }, "Failed to handle Aria frame");
           },
         );
       });
@@ -394,7 +391,7 @@ export class VelayTunnelClient {
 
       ws.addEventListener("error", (event) => {
         if (this.ws !== ws || !this.running) return;
-        log.warn({ error: String(event) }, "Velay tunnel WebSocket error");
+        log.warn({ error: String(event) }, "Aria tunnel WebSocket error");
         if (ws.readyState === WebSocket.CONNECTING) {
           this.disconnectActiveWebSocket(ws);
         }
@@ -403,14 +400,14 @@ export class VelayTunnelClient {
       if (this.credentialRefreshPending) {
         this.credentialRefreshPending = false;
         log.info(
-          "Restarting Velay tunnel because credentials changed during connect",
+          "Restarting Aria tunnel because credentials changed during connect",
         );
         this.disconnectActiveWebSocket(ws, 1000, "credentials changed");
       }
     } catch (err) {
       this.ws = null;
       this.connecting = false;
-      log.warn({ err }, "Failed to connect Velay tunnel");
+      log.warn({ err }, "Failed to connect Aria tunnel");
       if (this.consumePendingCredentialRefresh("WebSocket connect failed")) {
         return;
       }
@@ -421,7 +418,7 @@ export class VelayTunnelClient {
   private connectForCredentialRefresh(reason: string): void {
     this.connect().catch((err) => {
       this.connecting = false;
-      log.error({ err, reason }, "Velay credential refresh reconnect failed");
+      log.error({ err, reason }, "Aria credential refresh reconnect failed");
       this.scheduleReconnect();
     });
   }
@@ -432,7 +429,7 @@ export class VelayTunnelClient {
     this.credentialRefreshPending = false;
     log.info(
       { reason },
-      "Retrying Velay tunnel connect with refreshed credentials",
+      "Retrying Aria tunnel connect with refreshed credentials",
     );
     this.connectForCredentialRefresh(reason);
     return true;
@@ -445,45 +442,45 @@ export class VelayTunnelClient {
   ): Promise<void> {
     if (this.ws !== originWs || !this.running) return;
 
-    const frame = parseVelayFrame(data);
+    const frame = parseAriaFrame(data);
     if (!frame) {
-      log.warn("Ignoring malformed Velay frame");
+      log.warn("Ignoring malformed Aria frame");
       return;
     }
 
     if (
-      frame.type === VELAY_FRAME_TYPES.heartbeat &&
+      frame.type === ARIA_FRAME_TYPES.heartbeat &&
       !this.peerHeartbeatConfirmed
     ) {
       this.peerHeartbeatConfirmed = true;
-      log.info("Velay peer confirmed heartbeat support");
+      log.info("Aria peer confirmed heartbeat support");
     }
     if (this.peerHeartbeatConfirmed || this.readTimeoutTimer) {
       this.resetReadTimeout(originWs);
     }
 
     switch (frame.type) {
-      case VELAY_FRAME_TYPES.registered:
+      case ARIA_FRAME_TYPES.registered:
         await this.handleRegisteredFrame(frame, originWs, platformAssistantId);
         return;
-      case VELAY_FRAME_TYPES.httpRequest:
+      case ARIA_FRAME_TYPES.httpRequest:
         await this.handleHttpRequestFrame(frame, originWs);
         return;
       case "websocket_binary":
-      case VELAY_FRAME_TYPES.websocketOpen:
-      case VELAY_FRAME_TYPES.websocketMessage:
-      case VELAY_FRAME_TYPES.websocketClose:
+      case ARIA_FRAME_TYPES.websocketOpen:
+      case ARIA_FRAME_TYPES.websocketMessage:
+      case ARIA_FRAME_TYPES.websocketClose:
         this.webSocketBridge.handleFrame(frame);
         return;
-      case VELAY_FRAME_TYPES.heartbeat:
+      case ARIA_FRAME_TYPES.heartbeat:
         return;
       default:
-        log.debug({ type: frame.type }, "Ignoring unsupported Velay frame");
+        log.debug({ type: frame.type }, "Ignoring unsupported Aria frame");
     }
   }
 
   private async handleRegisteredFrame(
-    frame: VelayRegisteredFrame,
+    frame: AriaRegisteredFrame,
     originWs: WebSocket,
     platformAssistantId: string | undefined,
   ): Promise<void> {
@@ -493,11 +490,11 @@ export class VelayTunnelClient {
           expectedAssistantId: platformAssistantId,
           receivedAssistantId: frame.assistant_id,
         },
-        "Velay registered assistant ID mismatch",
+        "Aria registered assistant ID mismatch",
       );
       this.disconnectActiveWebSocket(
         originWs,
-        VELAY_POLICY_CLOSE_CODE,
+        ARIA_POLICY_CLOSE_CODE,
         "assistant ID mismatch",
       );
       return;
@@ -507,11 +504,11 @@ export class VelayTunnelClient {
     if (!publicUrl) {
       log.error(
         { publicUrl: frame.public_url },
-        "Velay registered invalid public URL",
+        "Aria registered invalid public URL",
       );
       this.disconnectActiveWebSocket(
         originWs,
-        VELAY_POLICY_CLOSE_CODE,
+        ARIA_POLICY_CLOSE_CODE,
         "invalid public URL",
       );
       return;
@@ -520,7 +517,7 @@ export class VelayTunnelClient {
     if (this.isPublicIngressDisabled()) {
       log.info(
         { publicUrl },
-        "Skipping Velay public URL publish because public ingress is disabled",
+        "Skipping Aria public URL publish because public ingress is disabled",
       );
       this.disconnectActiveWebSocket(originWs, 1000, "public ingress disabled");
       return;
@@ -529,12 +526,12 @@ export class VelayTunnelClient {
     await writeManagedPublicBaseUrl(publicUrl, this.options.configFile);
     this.publishedPublicBaseUrl = publicUrl;
     this.backoff.reset();
-    log.info({ publicUrl }, "Velay tunnel registered");
+    log.info({ publicUrl }, "Aria tunnel registered");
     this.scheduleTunnelRefresh(originWs, this.refreshAfterMs);
   }
 
   private async handleHttpRequestFrame(
-    frame: VelayHttpRequestFrame,
+    frame: AriaHttpRequestFrame,
     originWs: WebSocket,
   ): Promise<void> {
     this.inFlightHttpRequests++;
@@ -564,7 +561,7 @@ export class VelayTunnelClient {
     this.webSocketBridge.closeAll();
     log.info(
       { code: event.code, reason: event.reason },
-      "Velay tunnel disconnected",
+      "Aria tunnel disconnected",
     );
     this.clearPublishedPublicBaseUrlThenReconnect();
   }
@@ -585,7 +582,7 @@ export class VelayTunnelClient {
   }
 
   /**
-   * Restart the tunnel before velay's load balancer terminates it (see
+   * Restart the tunnel before aria's load balancer terminates it (see
    * TUNNEL_REFRESH_AFTER_MS), so proxied calls stop dying at the hourly
    * boundary. Only fires while nothing is proxied through the tunnel; while
    * busy it marks the refresh due, so the tunnel refreshes the moment it
@@ -640,7 +637,7 @@ export class VelayTunnelClient {
   }
 
   private performTunnelRefresh(ws: WebSocket): void {
-    log.info("Refreshing idle Velay tunnel before the load balancer timeout");
+    log.info("Refreshing idle Aria tunnel before the load balancer timeout");
     this.backoff.reset();
     this.disconnectActiveWebSocket(ws, 1000, "proactive tunnel refresh");
   }
@@ -652,21 +649,21 @@ export class VelayTunnelClient {
     try {
       await clearManagedPublicBaseUrl(this.options.configFile, publicUrl);
     } catch (err) {
-      log.error({ err }, "Failed to clear Velay public URL");
+      log.error({ err }, "Failed to clear Aria public URL");
     }
   }
 
   private clearPublishedPublicBaseUrlThenReconnect(): void {
     void this.clearPublishedPublicBaseUrl()
       .catch((err) => {
-        log.error({ err }, "Failed to clear Velay public URL");
+        log.error({ err }, "Failed to clear Aria public URL");
       })
       .finally(() => {
         this.scheduleReconnect();
       });
   }
 
-  private sendFrame(frame: VelayFrame): boolean {
+  private sendFrame(frame: AriaFrame): boolean {
     const ws = this.ws;
     if (!this.running || !ws || ws.readyState !== WebSocket.OPEN) {
       return false;
@@ -680,10 +677,7 @@ export class VelayTunnelClient {
       );
       return true;
     } catch (err) {
-      log.warn(
-        { err },
-        "Velay tunnel WebSocket send failed; forcing reconnect",
-      );
+      log.warn({ err }, "Aria tunnel WebSocket send failed; forcing reconnect");
       this.disconnectActiveWebSocket(ws, 1000, "websocket send failed");
       return false;
     }
@@ -715,7 +709,7 @@ export class VelayTunnelClient {
       if (this.ws !== ws || !this.running || ws.readyState !== WebSocket.OPEN) {
         return;
       }
-      if (!this.sendFrame({ type: VELAY_FRAME_TYPES.heartbeat })) {
+      if (!this.sendFrame({ type: ARIA_FRAME_TYPES.heartbeat })) {
         return;
       }
       this.resetReadTimeout(ws);
@@ -733,7 +727,7 @@ export class VelayTunnelClient {
       if (this.ws !== ws || !this.running) return;
       log.warn(
         { timeoutMs: this.heartbeatReadTimeoutMs },
-        "Velay tunnel heartbeat read-timeout expired; forcing reconnect",
+        "Aria tunnel heartbeat read-timeout expired; forcing reconnect",
       );
       this.disconnectActiveWebSocket(ws, 1000, "heartbeat read timeout");
     }, this.heartbeatReadTimeoutMs);
@@ -748,7 +742,7 @@ export class VelayTunnelClient {
       this.reconnectTimer = null;
       this.connect().catch((err) => {
         this.connecting = false;
-        log.error({ err }, "Velay reconnect failed");
+        log.error({ err }, "Aria reconnect failed");
         this.scheduleReconnect();
       });
     }, delay);
@@ -763,7 +757,7 @@ export class VelayTunnelClient {
 
     if (disabled) {
       if (ws) {
-        log.info("Closing Velay tunnel because public ingress is disabled");
+        log.info("Closing Aria tunnel because public ingress is disabled");
         this.disconnectActiveWebSocket(ws, 1000, "public ingress disabled");
       }
       return;
@@ -782,7 +776,7 @@ export class VelayTunnelClient {
       }
       void this.connect().catch((err) => {
         this.connecting = false;
-        log.error({ err }, "Velay reconnect after ingress enable failed");
+        log.error({ err }, "Aria reconnect after ingress enable failed");
         this.scheduleReconnect();
       });
     }
@@ -797,29 +791,29 @@ export class VelayTunnelClient {
   }
 }
 
-export function createVelayTunnelClient(
+export function createAriaTunnelClient(
   config: GatewayConfig,
   deps: {
     credentials: CredentialCache;
     configFile: ConfigFileCache;
   },
-): VelayTunnelClient | undefined {
-  if (!config.velayBaseUrl) {
+): AriaTunnelClient | undefined {
+  if (!config.ariaBaseUrl) {
     const isPlatform =
       process.env.IS_PLATFORM?.trim().toLowerCase() === "true" ||
       process.env.IS_PLATFORM?.trim() === "1";
     if (isPlatform) {
       log.warn(
-        "VELAY_BASE_URL is not configured on a platform pod — the assistant tunnel will not be established and inbound webhook delivery will fail",
+        "ARIA_BASE_URL is not configured on a platform pod — the assistant tunnel will not be established and inbound webhook delivery will fail",
       );
     }
     void clearManagedPublicBaseUrl(deps.configFile).catch((err) => {
-      log.error({ err }, "Failed to clear disabled Velay public URL");
+      log.error({ err }, "Failed to clear disabled Aria public URL");
     });
     return undefined;
   }
-  return new VelayTunnelClient({
-    velayBaseUrl: config.velayBaseUrl,
+  return new AriaTunnelClient({
+    ariaBaseUrl: config.ariaBaseUrl,
     gatewayLoopbackBaseUrl: config.gatewayInternalBaseUrl,
     credentials: deps.credentials,
     configFile: deps.configFile,
@@ -833,10 +827,10 @@ const defaultTimerApi: TimerApi = {
 
 function defaultWebSocketBridgeFactory(
   gatewayLoopbackBaseUrl: string,
-  sendFrame: (frame: VelayFrame) => void,
+  sendFrame: (frame: AriaFrame) => void,
   onIdle?: () => void,
-): VelayWebSocketBridge {
-  return new VelayWebSocketBridge(gatewayLoopbackBaseUrl, sendFrame, onIdle);
+): AriaWebSocketBridge {
+  return new AriaWebSocketBridge(gatewayLoopbackBaseUrl, sendFrame, onIdle);
 }
 
 async function mutateGatewayConfigFile(
@@ -855,7 +849,7 @@ async function mutateGatewayConfigFile(
   }
 }
 
-const VELAY_MANAGED_BY = "velay";
+const ARIA_MANAGED_BY = "aria";
 
 async function writeManagedPublicBaseUrl(
   publicUrl: string,
@@ -863,18 +857,18 @@ async function writeManagedPublicBaseUrl(
 ): Promise<void> {
   return mutateGatewayConfigFile(
     configFile,
-    "Cannot publish Velay public URL because config.json is malformed",
+    "Cannot publish Aria public URL because config.json is malformed",
     (data) => {
       const ingress = getMutableIngress(data);
       if (
         ingress.publicBaseUrl === publicUrl &&
-        ingress.publicBaseUrlManagedBy === VELAY_MANAGED_BY
+        ingress.publicBaseUrlManagedBy === ARIA_MANAGED_BY
       ) {
         return false;
       }
 
       ingress.publicBaseUrl = publicUrl;
-      ingress.publicBaseUrlManagedBy = VELAY_MANAGED_BY;
+      ingress.publicBaseUrlManagedBy = ARIA_MANAGED_BY;
       data.ingress = ingress;
       return true;
     },
@@ -887,7 +881,7 @@ async function writeManagedPublicBaseUrl(
  * `false`, so nothing is written).
  *
  * Flipping `enabled` from `false` → `true` triggers the gateway config
- * watcher, which lets the Velay reconnect loop (`connect()` re-checks
+ * watcher, which lets the Aria reconnect loop (`connect()` re-checks
  * `isPublicIngressDisabled()` on each attempt) establish the tunnel and
  * publish the public URL.
  */
@@ -915,7 +909,7 @@ export async function clearManagedPublicBaseUrl(
 ): Promise<void> {
   return mutateGatewayConfigFile(
     configFile,
-    "Cannot clear Velay public URL because config.json is malformed",
+    "Cannot clear Aria public URL because config.json is malformed",
     (data) => {
       if (
         !data.ingress ||
@@ -926,7 +920,7 @@ export async function clearManagedPublicBaseUrl(
       }
 
       const ingress = { ...(data.ingress as Record<string, unknown>) };
-      if (ingress.publicBaseUrlManagedBy !== VELAY_MANAGED_BY) {
+      if (ingress.publicBaseUrlManagedBy !== ARIA_MANAGED_BY) {
         return false;
       }
       if (
@@ -962,7 +956,7 @@ function buildRegisterWebSocketUrl(baseUrl: string): string {
   if (url.protocol === "http:") url.protocol = "ws:";
   if (url.protocol === "https:") url.protocol = "wss:";
   if (url.protocol !== "ws:" && url.protocol !== "wss:") {
-    throw new Error("VELAY_BASE_URL must use http, https, ws, or wss");
+    throw new Error("ARIA_BASE_URL must use http, https, ws, or wss");
   }
   return url.toString();
 }

@@ -10,7 +10,7 @@ import {
   trimmedNonEmptyString,
   TUNNEL_PROVIDERS,
   type TunnelRecord,
-  velayHostForPlatformHost,
+  ariaHostForPlatformHost,
 } from "../ingress.js";
 import {
   buildTwilioMediaStreamUrl,
@@ -19,27 +19,27 @@ import {
   resolveTwilioPublicBaseUrl,
 } from "../twilio-ingress.js";
 
-describe("velayHostForPlatformHost", () => {
-  test("maps the prod platform host to prod velay", () => {
-    expect(velayHostForPlatformHost("platform.mementra.ai")).toBe(
-      "velay.mementra.ai",
+describe("ariaHostForPlatformHost", () => {
+  test("maps the prod platform host to prod aria", () => {
+    expect(ariaHostForPlatformHost("platform.mementra.ai")).toBe(
+      "aria.mementra.ai",
     );
   });
 
-  test("maps env-prefixed platform hosts to their env velay", () => {
-    expect(velayHostForPlatformHost("staging-platform.mementra.ai")).toBe(
-      "velay-staging.mementra.ai",
+  test("maps env-prefixed platform hosts to their env aria", () => {
+    expect(ariaHostForPlatformHost("staging-platform.mementra.ai")).toBe(
+      "aria-staging.mementra.ai",
     );
-    expect(velayHostForPlatformHost("dev-platform.mementra.ai")).toBe(
-      "velay-dev.mementra.ai",
+    expect(ariaHostForPlatformHost("dev-platform.mementra.ai")).toBe(
+      "aria-dev.mementra.ai",
     );
   });
 
   test("returns null for hosts outside the deployment convention", () => {
-    expect(velayHostForPlatformHost("localhost")).toBeNull();
-    expect(velayHostForPlatformHost("platform.example.com")).toBeNull();
+    expect(ariaHostForPlatformHost("localhost")).toBeNull();
+    expect(ariaHostForPlatformHost("platform.example.com")).toBeNull();
     expect(
-      velayHostForPlatformHost("staging-platform.mementra.ai.evil.com"),
+      ariaHostForPlatformHost("staging-platform.mementra.ai.evil.com"),
     ).toBeNull();
   });
 });
@@ -134,9 +134,12 @@ describe("Twilio ingress helpers", () => {
       }),
     ).toBeUndefined();
     expect(
-      resolveTwilioPublicBaseUrl({
-        publicBaseUrl: " ",
-      }, "https://fallback.example.test/"),
+      resolveTwilioPublicBaseUrl(
+        {
+          publicBaseUrl: " ",
+        },
+        "https://fallback.example.test/",
+      ),
     ).toBe("https://fallback.example.test");
     expect(
       resolveTwilioPublicBaseUrl({}, "https://fallback.example.test/"),
@@ -179,9 +182,10 @@ describe("parseTunnelRecord", () => {
       `${TUNNEL_URL}/`,
       `${TUNNEL_URL}///`,
     ]) {
-      expect(
-        parseTunnelRecord({ provider: "ngrok", publicBaseUrl }),
-      ).toEqual({ provider: "ngrok", publicBaseUrl: TUNNEL_URL });
+      expect(parseTunnelRecord({ provider: "ngrok", publicBaseUrl })).toEqual({
+        provider: "ngrok",
+        publicBaseUrl: TUNNEL_URL,
+      });
     }
   });
 

@@ -11,7 +11,8 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { slackRequest } from "./slack-client.js";
 
 const CACHE_DIR = join(
-  process.env.MEMENTRA_WORKSPACE_DIR ?? join(homedir(), ".mementra", "workspace"),
+  process.env.MEMENTRA_WORKSPACE_DIR ??
+    join(homedir(), ".mementra", "workspace"),
   "data",
   "slack-skill",
 );

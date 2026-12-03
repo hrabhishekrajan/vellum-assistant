@@ -11,12 +11,12 @@
 
 import { ConfigError } from "../util/errors.js";
 import { CHATGPT_SUBSCRIPTION_CONNECTION_NAME } from "./inference/auth.js";
-import { isCodexSubscriptionModel } from "./openai/codex-models.js";
 import {
   getManagedUpstream,
   MEMENTRA_MANAGED_CONNECTION_NAME,
   MEMENTRA_MANAGED_PROVIDER,
 } from "./mementra-model-routing.js";
+import { isCodexSubscriptionModel } from "./openai/codex-models.js";
 
 /**
  * Error raised when a `provider_connection` reference cannot be resolved

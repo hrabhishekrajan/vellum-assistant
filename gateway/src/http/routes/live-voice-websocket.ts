@@ -9,10 +9,10 @@ import { findMementraGuardian } from "../../auth/guardian-bootstrap.js";
 import { parseSub } from "../../auth/subject.js";
 import type { GatewayConfig } from "../../config.js";
 import { getLogger } from "../../logger.js";
-import { requestHasVelayBridgeAuth } from "../../velay/bridge-auth.js";
+import { requestHasAriaBridgeAuth } from "../../aria/bridge-auth.js";
 import {
-  extractVelayAttestedContext,
-  acceptsVelayAttestation,
+  extractAriaAttestedContext,
+  acceptsAriaAttestation,
   requireBoundGuardian,
   requireManagedGuardian,
 } from "./guardian-pin.js";
@@ -22,7 +22,7 @@ const log = getLogger("live-voice-ws");
 // Cap buffered messages to prevent unbounded memory growth if upstream stalls
 const MAX_PENDING_MESSAGES = 100;
 
-// The velay attestation helpers and both guardian checks live in
+// The aria attestation helpers and both guardian checks live in
 // `guardian-pin.js`, shared with the watch stream so the two guardian-only
 // surfaces cannot drift into two ideas of who owns them.
 
@@ -103,48 +103,48 @@ async function checkLiveVoiceAuth(
     return {};
   }
 
-  // Velay path: velay validates the browser wsToken and injects X-Velay-*
+  // Aria path: aria validates the browser wsToken and injects X-Aria-*
   // context into the tunnel frame. Trust it only when this request also has
   // the process-local proof injected by the gateway's own loopback bridge. A
-  // direct request to a reachable gateway can spoof X-Velay-* names, but
+  // direct request to a reachable gateway can spoof X-Aria-* names, but
   // cannot know the bridge proof value. Taken by managed pods and by locally
-  // hosted gateways with a velay tunnel alike; the Twilio media socket has no
+  // hosted gateways with a aria tunnel alike; the Twilio media socket has no
   // such branch because it authenticates a gateway-minted relay token.
-  if (acceptsVelayAttestation(config)) {
-    const velayContext = extractVelayAttestedContext(req);
-    if (velayContext) {
-      if (requestHasVelayBridgeAuth(req)) {
+  if (acceptsAriaAttestation(config)) {
+    const ariaContext = extractAriaAttestedContext(req);
+    if (ariaContext) {
+      if (requestHasAriaBridgeAuth(req)) {
         // Live voice is a guardian-only surface — the daemon stamps each voice
-        // turn with the guardian's trust context. The velay attestation proves
-        // the caller is *a* platform user who traversed velay, not that they
-        // are THIS assistant's guardian, so cross-check the velay user id
+        // turn with the guardian's trust context. The aria attestation proves
+        // the caller is *a* platform user who traversed aria, not that they
+        // are THIS assistant's guardian, so cross-check the aria user id
         // against the bound platform user id (the same guardian check the
         // edge-auth middleware applies to guardian routes under the managed
-        // bypass). Without it, any velay-authorized org user reaching this
+        // bypass). Without it, any aria-authorized org user reaching this
         // assistant would be stamped guardian downstream.
         const guardianError = await requireManagedGuardian(
-          velayContext.userId,
+          ariaContext.userId,
           log,
         );
         if (guardianError) return { response: guardianError };
-        // Velay attests a platform user, not an actor principal, so the
+        // Aria attests a platform user, not an actor principal, so the
         // principal comes from the gateway's own binding rather than from
         // anything the request carried.
         const guardian = await findMementraGuardian();
         log.info(
           {
-            userId: velayContext.userId,
-            orgId: velayContext.orgId,
+            userId: ariaContext.userId,
+            orgId: ariaContext.orgId,
             guardianPrincipalId: guardian?.principalId,
           },
-          "Live voice WS: authenticated via velay-attested managed context",
+          "Live voice WS: authenticated via aria-attested managed context",
         );
         return { guardianPrincipalId: guardian?.principalId };
       }
-      log.warn("Live voice WS: ignoring velay context without bridge proof");
+      log.warn("Live voice WS: ignoring aria context without bridge proof");
     }
-    // No (or incomplete) velay attestation: fall through to the actor-JWT
-    // path below so a velay-reachable gateway still accepts a valid actor
+    // No (or incomplete) aria attestation: fall through to the actor-JWT
+    // path below so a aria-reachable gateway still accepts a valid actor
     // edge JWT.
   }
 

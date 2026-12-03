@@ -83,16 +83,18 @@ mock.module("../mementra-managed.js", () => ({
   sttErrorFromManagedSpeech: (failure: unknown) => new Error(String(failure)),
 }));
 
-const mementraStreamCtorCalls: Array<{ connection: unknown; options: unknown }> =
-  [];
-let mockVelayConnection: {
+const mementraStreamCtorCalls: Array<{
+  connection: unknown;
+  options: unknown;
+}> = [];
+let mockAriaConnection: {
   wsBaseUrl: string;
   httpBaseUrl: string;
   mintServiceToken: () => string;
 } | null = null;
 
 mock.module("../mementra-speech-relay-connection.js", () => ({
-  resolveSpeechRelayConnection: async () => mockVelayConnection,
+  resolveSpeechRelayConnection: async () => mockAriaConnection,
 }));
 
 mock.module("../mementra-managed-realtime.js", () => ({
@@ -692,7 +694,8 @@ describe("telephony capability catalog alignment", () => {
       expect(credKey).toBeDefined();
 
       mockMementraAvailable = id === "mementra";
-      mockProviderKeys = id === "mementra" ? {} : { [credKey]: `test-key-${id}` };
+      mockProviderKeys =
+        id === "mementra" ? {} : { [credKey]: `test-key-${id}` };
       applyConfig({ provider: id });
 
       const result = await resolveTelephonySttCapability();
@@ -1129,7 +1132,7 @@ describe("mementra-flux managed resolution", () => {
   beforeEach(() => {
     mockMementraAvailable = false;
     mockProviderKeys = {};
-    mockVelayConnection = {
+    mockAriaConnection = {
       wsBaseUrl: "ws://gateway.test",
       httpBaseUrl: "http://gateway.test",
       mintServiceToken: () => "vk-test",
@@ -1148,7 +1151,7 @@ describe("mementra-flux managed resolution", () => {
     expect(transcriber?.providerId).toBe("mementra-flux");
     expect(mementraFluxStreamCtorCalls).toEqual([
       {
-        connection: mockVelayConnection,
+        connection: mockAriaConnection,
         // The relay picks flux-general-en vs flux-general-multi from the
         // language, so forwarding it is the only lever over the model.
         options: { sampleRate: 16000, language: "es" },
@@ -1213,7 +1216,7 @@ describe("mementra managed resolution", () => {
   beforeEach(() => {
     mockMementraAvailable = false;
     mockProviderKeys = {};
-    mockVelayConnection = null;
+    mockAriaConnection = null;
     mementraStreamCtorCalls.length = 0;
   });
 
@@ -1245,9 +1248,9 @@ describe("mementra managed resolution", () => {
     }
   });
 
-  test("streaming resolver constructs the mementra adapter with the velay connection and sample rate", async () => {
+  test("streaming resolver constructs the mementra adapter with the aria connection and sample rate", async () => {
     mockMementraAvailable = true;
-    mockVelayConnection = {
+    mockAriaConnection = {
       wsBaseUrl: "ws://gateway.test",
       httpBaseUrl: "http://gateway.test",
       mintServiceToken: () => "vk-test",
@@ -1260,7 +1263,7 @@ describe("mementra managed resolution", () => {
     expect(transcriber?.providerId).toBe("mementra");
     expect(mementraStreamCtorCalls).toEqual([
       {
-        connection: mockVelayConnection,
+        connection: mockAriaConnection,
         // No language is configured here, so the managed default rides along
         // with the connection plumbing this test is about.
         options: { sampleRate: 24000, language: "multi" },
@@ -1270,7 +1273,7 @@ describe("mementra managed resolution", () => {
 
   test("streaming resolver returns null when the platform connection is unavailable", async () => {
     mockMementraAvailable = false;
-    mockVelayConnection = {
+    mockAriaConnection = {
       wsBaseUrl: "ws://gateway.test",
       httpBaseUrl: "http://gateway.test",
       mintServiceToken: () => "vk-test",
@@ -1281,9 +1284,9 @@ describe("mementra managed resolution", () => {
     expect(mementraStreamCtorCalls).toHaveLength(0);
   });
 
-  test("streaming resolver returns null when the velay connection is missing", async () => {
+  test("streaming resolver returns null when the aria connection is missing", async () => {
     mockMementraAvailable = true;
-    mockVelayConnection = null;
+    mockAriaConnection = null;
     applyConfig({ provider: "mementra" });
 
     expect(await resolveStreamingTranscriber({ sampleRate: 16000 })).toBeNull();
@@ -1308,7 +1311,7 @@ describe("mementra managed resolution", () => {
 describe("resolveStreamingTranscriber language plumbing", () => {
   beforeEach(() => {
     mockMementraAvailable = false;
-    mockVelayConnection = null;
+    mockAriaConnection = null;
     mockProviderKeys = {};
     deepgramCtorCalls.length = 0;
     geminiCtorCalls.length = 0;
@@ -1318,11 +1321,11 @@ describe("resolveStreamingTranscriber language plumbing", () => {
   });
 
   test("managed sessions forward services.stt.language to the relay adapter", async () => {
-    // The managed path is why this plumbing exists: velay allowlists
+    // The managed path is why this plumbing exists: aria allowlists
     // `language` and pins nova-3, so "multi" reaches Deepgram's
     // code-switching mode without any platform-side change.
     mockMementraAvailable = true;
-    mockVelayConnection = {
+    mockAriaConnection = {
       wsBaseUrl: "ws://gateway.test",
       httpBaseUrl: "http://gateway.test",
       mintServiceToken: () => "vk-test",
@@ -1333,7 +1336,7 @@ describe("resolveStreamingTranscriber language plumbing", () => {
 
     expect(mementraStreamCtorCalls).toEqual([
       {
-        connection: mockVelayConnection,
+        connection: mockAriaConnection,
         options: { sampleRate: 24000, language: "multi" },
       },
     ]);
@@ -1418,7 +1421,7 @@ describe("resolveStreamingTranscriber language plumbing", () => {
     // The relay dials Deepgram server-side, so it inherits the same English
     // default and needs the same fill-in.
     mockMementraAvailable = true;
-    mockVelayConnection = {
+    mockAriaConnection = {
       wsBaseUrl: "ws://gateway.test",
       httpBaseUrl: "http://gateway.test",
       mintServiceToken: () => "vk-test",
@@ -1429,7 +1432,7 @@ describe("resolveStreamingTranscriber language plumbing", () => {
 
     expect(mementraStreamCtorCalls).toEqual([
       {
-        connection: mockVelayConnection,
+        connection: mockAriaConnection,
         options: { sampleRate: 24000, language: "multi" },
       },
     ]);
@@ -1633,7 +1636,7 @@ describe("streaming capability matches the streaming factory", () => {
     // than a stored API key, and both dial through the same relay.
     const managed = id === "mementra" || id === "mementra-flux";
     mockMementraAvailable = managed;
-    mockVelayConnection = managed
+    mockAriaConnection = managed
       ? {
           wsBaseUrl: "ws://gateway.test",
           httpBaseUrl: "http://gateway.test",
@@ -1646,7 +1649,7 @@ describe("streaming capability matches the streaming factory", () => {
 
   beforeEach(() => {
     mockMementraAvailable = false;
-    mockVelayConnection = null;
+    mockAriaConnection = null;
     mockProviderKeys = {};
     loggerWarnings.length = 0;
   });
@@ -1673,7 +1676,7 @@ describe("streaming capability matches the streaming factory", () => {
   test("every advertised provider reports missing credentials AND builds nothing without them", async () => {
     for (const id of advertisedStreamingProviders()) {
       mockMementraAvailable = false;
-      mockVelayConnection = null;
+      mockAriaConnection = null;
       mockProviderKeys = {};
       applyConfig({ provider: id });
 
@@ -1691,7 +1694,7 @@ describe("streaming capability matches the streaming factory", () => {
 describe("deepgram-flux streaming resolution", () => {
   beforeEach(() => {
     mockMementraAvailable = false;
-    mockVelayConnection = null;
+    mockAriaConnection = null;
     mockProviderKeys = {};
     loggerWarnings.length = 0;
   });
@@ -1777,7 +1780,7 @@ describe("deepgram-flux streaming resolution", () => {
 describe("deepgram-flux batch resolution", () => {
   beforeEach(() => {
     mockMementraAvailable = false;
-    mockVelayConnection = null;
+    mockAriaConnection = null;
     mockProviderKeys = {};
     loggerWarnings.length = 0;
   });
@@ -1889,7 +1892,7 @@ describe("the multilingual default reaches configs with no stt block", () => {
 describe("services.stt.roles selection", () => {
   beforeEach(() => {
     mockMementraAvailable = false;
-    mockVelayConnection = null;
+    mockAriaConnection = null;
     mockProviderKeys = { deepgram: "dg-key", openai: "oai-key" };
     deepgramCtorCalls.length = 0;
     whisperCtorCalls.length = 0;

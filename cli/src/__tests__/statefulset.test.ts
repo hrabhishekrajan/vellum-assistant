@@ -60,7 +60,7 @@ describe("getBuilderManagedEnvKeys", () => {
       a.name.localeCompare(b.name),
     );
     expect(sorted).toEqual([
-      { name: "VELAY_BASE_URL", hostVar: "VELAY_BASE_URL" },
+      { name: "ARIA_BASE_URL", hostVar: "ARIA_BASE_URL" },
       { name: "MEMENTRA_ENVIRONMENT", hostVar: "MEMENTRA_ENVIRONMENT" },
       { name: "MEMENTRA_PLATFORM_URL", hostVar: "MEMENTRA_PLATFORM_URL" },
     ]);

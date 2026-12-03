@@ -4,26 +4,26 @@ import type { OutgoingHttpHeaders } from "node:http";
 
 /**
  * Process-local proof that a loopback request was opened by this gateway's
- * Velay tunnel bridge. Direct callers can know the header name, but not the
+ * Aria tunnel bridge. Direct callers can know the header name, but not the
  * per-process value.
  */
-export const VELAY_BRIDGE_AUTH_HEADER = "x-mementra-velay-bridge-auth" as const;
+export const ARIA_BRIDGE_AUTH_HEADER = "x-mementra-aria-bridge-auth" as const;
 
 const bridgeAuthValue = randomBytes(32).toString("base64url");
 
-export function addVelayBridgeAuthHeader(
+export function addAriaBridgeAuthHeader(
   headers: OutgoingHttpHeaders,
 ): OutgoingHttpHeaders {
-  headers[VELAY_BRIDGE_AUTH_HEADER] = bridgeAuthValue;
+  headers[ARIA_BRIDGE_AUTH_HEADER] = bridgeAuthValue;
   return headers;
 }
 
-export function setVelayBridgeAuthHeader(headers: Headers): void {
-  headers.set(VELAY_BRIDGE_AUTH_HEADER, bridgeAuthValue);
+export function setAriaBridgeAuthHeader(headers: Headers): void {
+  headers.set(ARIA_BRIDGE_AUTH_HEADER, bridgeAuthValue);
 }
 
-export function requestHasVelayBridgeAuth(req: Request): boolean {
-  const value = req.headers.get(VELAY_BRIDGE_AUTH_HEADER);
+export function requestHasAriaBridgeAuth(req: Request): boolean {
+  const value = req.headers.get(ARIA_BRIDGE_AUTH_HEADER);
   if (!value) return false;
 
   const actual = Buffer.from(value);

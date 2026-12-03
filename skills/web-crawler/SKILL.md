@@ -32,34 +32,34 @@ bun run scripts/crawl.ts watch "<url>" [options]
 
 Fetches the URL, extracts readable text, and prints it.
 
-| Flag            | Required | Description                                                     |
-| --------------- | -------- | --------------------------------------------------------------- |
-| `--timeout <s>` | No       | Request timeout in seconds. Defaults to `20`.                   |
-| `--header <h>`  | No       | Extra request header, repeatable. Format `"Key: value"`.        |
-| `--lines <n>`   | No       | Print only the first `n` extracted lines.                       |
+| Flag            | Required | Description                                              |
+| --------------- | -------- | -------------------------------------------------------- |
+| `--timeout <s>` | No       | Request timeout in seconds. Defaults to `20`.            |
+| `--header <h>`  | No       | Extra request header, repeatable. Format `"Key: value"`. |
+| `--lines <n>`   | No       | Print only the first `n` extracted lines.                |
 
 ### `check` — diff against the last snapshot
 
 Fetches the URL, diffs the extracted text against the stored snapshot, then stores the new snapshot. Prints a line-level summary of what changed and exits `0` either way.
 
-| Flag                 | Required | Description                                                        |
-| -------------------- | -------- | ------------------------------------------------------------------ |
-| `--data-dir <dir>`   | No       | Snapshot directory. Defaults to `.web-crawler-data` under the cwd. |
-| `--timeout <s>`      | No       | Request timeout in seconds. Defaults to `20`.                      |
-| `--header <h>`       | No       | Extra request header, repeatable. Format `"Key: value"`.           |
-| `--context <n>`      | No       | Changed lines to print. Defaults to `10`.                          |
+| Flag               | Required | Description                                                        |
+| ------------------ | -------- | ------------------------------------------------------------------ |
+| `--data-dir <dir>` | No       | Snapshot directory. Defaults to `.web-crawler-data` under the cwd. |
+| `--timeout <s>`    | No       | Request timeout in seconds. Defaults to `20`.                      |
+| `--header <h>`     | No       | Extra request header, repeatable. Format `"Key: value"`.           |
+| `--context <n>`    | No       | Changed lines to print. Defaults to `10`.                          |
 
 ### `watch` — realtime polling
 
 Runs `check` on a loop until the page changes, then prints the change and exits. Use it when the user wants to wait for an update right now; set up a background watcher (see the `watcher` skill) when they want recurring notifications instead.
 
-| Flag                       | Required | Description                                        |
-| -------------------------- | -------- | -------------------------------------------------- |
-| `--interval <s>`           | No       | Seconds between checks. Defaults to `30`.          |
-| `--max-iterations <n>`     | No       | Give up after `n` checks with no change.           |
-| `--data-dir <dir>`         | No       | Snapshot directory. Defaults to `.web-crawler-data`.|
-| `--timeout <s>`            | No       | Request timeout in seconds. Defaults to `20`.      |
-| `--header <h>`             | No       | Extra request header, repeatable.                  |
+| Flag                   | Required | Description                                          |
+| ---------------------- | -------- | ---------------------------------------------------- |
+| `--interval <s>`       | No       | Seconds between checks. Defaults to `30`.            |
+| `--max-iterations <n>` | No       | Give up after `n` checks with no change.             |
+| `--data-dir <dir>`     | No       | Snapshot directory. Defaults to `.web-crawler-data`. |
+| `--timeout <s>`        | No       | Request timeout in seconds. Defaults to `20`.        |
+| `--header <h>`         | No       | Extra request header, repeatable.                    |
 
 ### Examples
 

@@ -92,8 +92,8 @@ import {
   UnprocessableEntityError,
 } from "./errors.js";
 import { setInferenceProfileSession } from "./inference-profile-session-handler.js";
-import type { RouteDefinition, RouteHandlerArgs } from "./types.js";
 import { resolveMementraActorTrustContext } from "./mementra-actor-trust.js";
+import type { RouteDefinition, RouteHandlerArgs } from "./types.js";
 
 const log = getLogger("conversation-management-routes");
 

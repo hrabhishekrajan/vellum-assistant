@@ -2,13 +2,13 @@ import { z } from "zod";
 
 import { ROUTING_IDENTITY_PROVIDERS } from "../providers/inference/auth.js";
 import {
-  getCatalogProviderForModel,
-  isModelInCatalog,
-} from "../providers/model-catalog.js";
-import {
   MANAGED_ROUTABLE_PROVIDERS,
   MEMENTRA_MANAGED_CONNECTION_NAME,
 } from "../providers/mementra-model-routing.js";
+import {
+  getCatalogProviderForModel,
+  isModelInCatalog,
+} from "../providers/model-catalog.js";
 import { CALL_SITE_DEFAULTS } from "./call-site-defaults.js";
 import {
   isDefaultProfileKey,

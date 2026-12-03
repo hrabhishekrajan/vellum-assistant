@@ -22,9 +22,9 @@ import {
 } from "../util/abort-reasons.js";
 import {
   ConfigError,
+  MementraError,
   ProviderError,
   ProviderNotConfiguredError,
-  MementraError,
 } from "../util/errors.js";
 
 describe("isUserCancellation", () => {

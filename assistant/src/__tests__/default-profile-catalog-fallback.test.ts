@@ -42,8 +42,8 @@ import {
   LLMSchema,
   type ProfileEntry,
 } from "../config/schemas/llm.js";
-import { isModelInCatalog } from "../providers/model-catalog.js";
 import { getManagedUpstream } from "../providers/mementra-model-routing.js";
+import { isModelInCatalog } from "../providers/model-catalog.js";
 
 const mementra: DefaultProviderConfig = { provider: "mementra" };
 

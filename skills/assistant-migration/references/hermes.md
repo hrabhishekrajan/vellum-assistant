@@ -18,24 +18,24 @@ Confirm with the creator before bundling — they may have set `HERMES_HOME` to 
 ## What's inside (and how it maps)
 
 | Path inside the data directory   | Mementra destination            | Bucket             |
-| -------------------------------- | ----------------------------- | ------------------ |
-| `AGENTS.md`                      | Identity / `SOUL.md`          | Port               |
+| -------------------------------- | ------------------------------- | ------------------ |
+| `AGENTS.md`                      | Identity / `SOUL.md`            | Port               |
 | `skills/<name>/SKILL.md`         | Mementra skills (same standard) | Port               |
-| `skills/<name>/scripts/*`        | Skill scripts                 | Port               |
-| `memory.db` (SQLite + FTS5)      | Memory                        | Review (see below) |
-| `schedules.json`                 | Schedules                     | Port               |
-| `mcp.json` (URLs only)           | MCP setup tasks               | Re-setup           |
-| `subagents/<name>/AGENTS.md`     | Subagents / additional skills | Review             |
-| `gateway/accounts.json`          | Channels + Contacts           | Port + Review      |
-| `providers.json` (non-secret)    | Inference Profiles            | Review             |
-| Honcho user-model rows           | Memory                        | Review (see below) |
-| `memory.db-wal`, `memory.db-shm` | —                             | Skip (journal)     |
-| `memory.db.fts5*`                | —                             | Skip (rebuildable) |
-| `cache/`, `logs/`                | —                             | Skip               |
-| `tokens/`, `oauth/refresh/`      | —                             | **Skip (secrets)** |
-| `cookies.json`                   | —                             | **Skip (secrets)** |
-| `.env`, `*.key`, `*.pem`         | —                             | **Skip (secrets)** |
-| RL trajectories                  | —                             | Skip               |
+| `skills/<name>/scripts/*`        | Skill scripts                   | Port               |
+| `memory.db` (SQLite + FTS5)      | Memory                          | Review (see below) |
+| `schedules.json`                 | Schedules                       | Port               |
+| `mcp.json` (URLs only)           | MCP setup tasks                 | Re-setup           |
+| `subagents/<name>/AGENTS.md`     | Subagents / additional skills   | Review             |
+| `gateway/accounts.json`          | Channels + Contacts             | Port + Review      |
+| `providers.json` (non-secret)    | Inference Profiles              | Review             |
+| Honcho user-model rows           | Memory                          | Review (see below) |
+| `memory.db-wal`, `memory.db-shm` | —                               | Skip (journal)     |
+| `memory.db.fts5*`                | —                               | Skip (rebuildable) |
+| `cache/`, `logs/`                | —                               | Skip               |
+| `tokens/`, `oauth/refresh/`      | —                               | **Skip (secrets)** |
+| `cookies.json`                   | —                               | **Skip (secrets)** |
+| `.env`, `*.key`, `*.pem`         | —                               | **Skip (secrets)** |
+| RL trajectories                  | —                               | Skip               |
 
 ### Memory extraction (`memory.db`)
 

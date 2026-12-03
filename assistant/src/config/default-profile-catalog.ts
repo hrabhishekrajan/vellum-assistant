@@ -1,4 +1,5 @@
 import { ROUTING_IDENTITY_PROVIDERS } from "../providers/inference/auth.js";
+import { getManagedUpstream } from "../providers/mementra-model-routing.js";
 import {
   catalogMaxOutputTokens,
   isModelInCatalog,
@@ -6,7 +7,6 @@ import {
 import { resolveModelIntent } from "../providers/model-intents.js";
 import { isCodexSubscriptionModel } from "../providers/openai/codex-models.js";
 import type { ModelIntent } from "../providers/types.js";
-import { getManagedUpstream } from "../providers/mementra-model-routing.js";
 import {
   AUTO_PROFILE_KEY,
   BACKUP_PROFILE_KEYS,

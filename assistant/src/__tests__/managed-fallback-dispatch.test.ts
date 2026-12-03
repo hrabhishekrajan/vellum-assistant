@@ -26,12 +26,12 @@ import type {
   ProviderConnection,
   ResolvedAuth,
 } from "../providers/inference/auth.js";
+import { getManagedUpstream } from "../providers/mementra-model-routing.js";
 import type {
   Message,
   Provider,
   ProviderResponse,
 } from "../providers/types.js";
-import { getManagedUpstream } from "../providers/mementra-model-routing.js";
 import { credentialKey } from "../security/credential-key.js";
 import { setSecureKeyAsync } from "../security/secure-keys.js";
 import { setConfig } from "./helpers/set-config.js";

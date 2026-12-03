@@ -190,16 +190,16 @@ export function buildSchema(): Record<string, unknown> {
           },
         },
       },
-      "/v1/velay/status": {
+      "/v1/aria/status": {
         get: {
-          summary: "Velay tunnel status",
+          summary: "Aria tunnel status",
           description:
-            "Returns the current state of the Velay tunnel connection: whether it is connected and its public URL when available. Returns { connected: false, publicUrl: null } when Velay is not configured (VELAY_BASE_URL not set).",
-          operationId: "velayStatus",
+            "Returns the current state of the Aria tunnel connection: whether it is connected and its public URL when available. Returns { connected: false, publicUrl: null } when Aria is not configured (ARIA_BASE_URL not set).",
+          operationId: "ariaStatus",
           security: [{ BearerAuth: [] }],
           responses: {
             "200": {
-              description: "Velay tunnel status returned",
+              description: "Aria tunnel status returned",
               content: {
                 "application/json": {
                   schema: {

@@ -58,8 +58,8 @@ The app uses `window.mementra.*` APIs that are normally injected by the Mementra
 
 **Common APIs to shim (implement only what the app actually uses):**
 
-| Bridge API                    | Standalone replacement                                | Notes                                                                                                                    |
-| ----------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Bridge API                      | Standalone replacement                                | Notes                                                                                                                    |
+| ------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `mementra.data.query()`         | localStorage-backed store                             | Read the app code to determine the record shape — some apps expect `{id, data: {...}}` wrappers, others use flat records |
 | `mementra.data.create(...)`     | localStorage insert with `crypto.randomUUID()`        | Match the argument signature the app passes (some pass a payload, others pass `{id, ...fields}`)                         |
 | `mementra.data.update(...)`     | localStorage update                                   | Match the argument signature (typically `(id, payload)`)                                                                 |
@@ -242,17 +242,17 @@ curl -s <deployed-url>/api/health
 
 ## Gotchas & Limitations
 
-| Issue                       | Solution                                                                 |
-| --------------------------- | ------------------------------------------------------------------------ |
-| SQLite resets on cold start | Seed ALL required data in index.py startup                               |
-| No persistent storage       | Acceptable for demos. For production, use Vercel Postgres or Supabase    |
-| No auth                     | Fine for demos/portfolios. Add auth layer for real apps                  |
-| `requirements.txt` location | Must be inside `api/` folder (next to index.py)                          |
-| Module imports in routers   | Use `sys.path.insert(0, os.path.dirname(__file__))` in index.py          |
-| CORS                        | Set `allow_origins=["*"]` for demo deployments                           |
-| `--name` flag deprecated    | Don't use `--name` with Vercel CLI, just deploy from the directory       |
-| Mementra bridge APIs          | Use the mementra-shim.js to provide localStorage-backed data + no-op stubs |
-| npm not available           | Use `bun install -g vercel` to install Vercel CLI in sandbox             |
+| Issue                       | Solution                                                                   |
+| --------------------------- | -------------------------------------------------------------------------- |
+| SQLite resets on cold start | Seed ALL required data in index.py startup                                 |
+| No persistent storage       | Acceptable for demos. For production, use Vercel Postgres or Supabase      |
+| No auth                     | Fine for demos/portfolios. Add auth layer for real apps                    |
+| `requirements.txt` location | Must be inside `api/` folder (next to index.py)                            |
+| Module imports in routers   | Use `sys.path.insert(0, os.path.dirname(__file__))` in index.py            |
+| CORS                        | Set `allow_origins=["*"]` for demo deployments                             |
+| `--name` flag deprecated    | Don't use `--name` with Vercel CLI, just deploy from the directory         |
+| Mementra bridge APIs        | Use the mementra-shim.js to provide localStorage-backed data + no-op stubs |
+| npm not available           | Use `bun install -g vercel` to install Vercel CLI in sandbox               |
 
 ## Vercel CLI Quick Reference
 

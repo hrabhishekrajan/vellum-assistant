@@ -17,9 +17,9 @@ mock.module("../../../platform/client.js", () => ({
 }));
 
 import {
-  sttErrorFromManagedSpeech,
   mementraManagedSpeechAvailable,
   mementraManagedTranscribe,
+  sttErrorFromManagedSpeech,
 } from "../mementra-managed.js";
 
 describe("mementraManagedSpeechAvailable", () => {

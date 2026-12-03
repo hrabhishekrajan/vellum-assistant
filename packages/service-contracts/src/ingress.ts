@@ -1,17 +1,17 @@
 /**
- * Map a Mementra platform host onto its environment's velay host, following the
- * deployment naming convention (`platform.mementra.ai` → `velay.mementra.ai`,
- * `{env}-platform.mementra.ai` → `velay-{env}.mementra.ai`). Returns null for
+ * Map a Mementra platform host onto its environment's aria host, following the
+ * deployment naming convention (`platform.mementra.ai` → `aria.mementra.ai`,
+ * `{env}-platform.mementra.ai` → `aria-{env}.mementra.ai`). Returns null for
  * hosts outside that convention (localhost, custom domains). Shared by the
  * gateway speech relay and the web live-voice client so the two ends of the
  * managed-speech transport can't drift.
  */
-export function velayHostForPlatformHost(host: string): string | null {
+export function ariaHostForPlatformHost(host: string): string | null {
   if (host === "platform.mementra.ai") {
-    return "velay.mementra.ai";
+    return "aria.mementra.ai";
   }
   const match = /^([a-z0-9-]+)-platform\.mementra\.ai$/.exec(host);
-  return match ? `velay-${match[1]}.mementra.ai` : null;
+  return match ? `aria-${match[1]}.mementra.ai` : null;
 }
 
 export function normalizePublicBaseUrl(value: unknown): string | undefined {
@@ -21,8 +21,8 @@ export function normalizePublicBaseUrl(value: unknown): string | undefined {
 }
 
 /**
- * Application close code the gateway's velay bridge sends to proxied
- * WebSockets when the tunnel itself is lost (velay disconnect, gateway
+ * Application close code the gateway's aria bridge sends to proxied
+ * WebSockets when the tunnel itself is lost (aria disconnect, gateway
  * shutdown). A dedicated code because the natural 1001 (going away) cannot
  * be sent through the JS `close()` API (the bridge would remap it to a
  * misleading 4001), and Bun's WebSocket client drops close reasons, so the

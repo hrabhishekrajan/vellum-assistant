@@ -110,7 +110,7 @@ Base URL: `https://www.mementra.ai/docs`
 
 | Topic                    | Path                                      |
 | ------------------------ | ----------------------------------------- |
-| What is Mementra           | `/getting-started/what-is-mementra`         |
+| What is Mementra         | `/getting-started/what-is-mementra`       |
 | Installation             | `/getting-started/installation`           |
 | Quick start              | `/getting-started/quick-start`            |
 | Your first skill         | `/getting-started/your-first-skill`       |

@@ -12,20 +12,20 @@ one owns the native contracts.
 
 ## What is native and what is not
 
-Nothing about the *conversation* is native. Mic capture (`getUserMedia` →
-AudioWorklet → PCM), the velay WebSocket, TTS playback, turn state, and every
+Nothing about the _conversation_ is native. Mic capture (`getUserMedia` →
+AudioWorklet → PCM), the aria WebSocket, TTS playback, turn state, and every
 user-facing string all live under
 `clients/web/src/domains/chat/voice/live-voice/`. The native side contributes
 exactly four things:
 
-| Native surface | What it is |
-| --- | --- |
-| `VoiceAudioSessionPlugin` | Owns `AVAudioSession` for the duration of a session (`.playAndRecord` / `.voiceChat`), and reports interruptions |
-| `VoiceLiveActivityPlugin` | Requests, updates, and ends the one ActivityKit activity mirroring the session |
-| `VoiceActivity` widget extension | Renders that activity on the Lock Screen and in the Dynamic Island, plus the two Control Center / Lock Screen controls (the voice one below, and the non-voice "Open Mementra" app launcher). The same bundle also hosts three non-voice Home Screen widgets, Catch Up, Status, and Quick Actions, which draw the shared App Group snapshot and carry a voice button of their own |
-| App Intents + `AppShortcutsProvider` | Turn a Siri phrase, a Spotlight hit, an Action Button press, a control tap, or a widget button into a `<scheme>://voice` URL |
+| Native surface                       | What it is                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VoiceAudioSessionPlugin`            | Owns `AVAudioSession` for the duration of a session (`.playAndRecord` / `.voiceChat`), and reports interruptions                                                                                                                                                                                                                                                                  |
+| `VoiceLiveActivityPlugin`            | Requests, updates, and ends the one ActivityKit activity mirroring the session                                                                                                                                                                                                                                                                                                    |
+| `VoiceActivity` widget extension     | Renders that activity on the Lock Screen and in the Dynamic Island, plus the two Control Center / Lock Screen controls (the voice one below, and the non-voice "Open Mementra" app launcher). The same bundle also hosts three non-voice Home Screen widgets, Catch Up, Status, and Quick Actions, which draw the shared App Group snapshot and carry a voice button of their own |
+| App Intents + `AppShortcutsProvider` | Turn a Siri phrase, a Spotlight hit, an Action Button press, a control tap, or a widget button into a `<scheme>://voice` URL                                                                                                                                                                                                                                                      |
 
-Everything native is *additive*. Remove all of it and voice still works — that
+Everything native is _additive_. Remove all of it and voice still works — that
 property is load-bearing, because the shell ships on App Store review cadence
 while the web bundle it hosts deploys continuously.
 
@@ -97,9 +97,9 @@ to, derived rather than restated — so a web-side rename is a compile error on
 the web and a silent decode failure natively. **The native enum is the half that
 has to be remembered.**
 
-Both omissions are the same rule: a Live Activity exists only for a *running*
+Both omissions are the same rule: a Live Activity exists only for a _running_
 session. `idle` is the absence of one, and on a failure `toActivityContent()`
-returns `null` and the mirror *ends* the activity rather than rendering it — the
+returns `null` and the mirror _ends_ the activity rather than rendering it — the
 failure is surfaced in the app, where it can be dismissed, and an island the user
 cannot act on is worse than none. A case for either would be unreachable state
 the island UI would still have to handle.
@@ -108,7 +108,7 @@ the island UI would still have to handle.
 
 `ContentState.label` is a string the web resolves out of its own catalog, keyed
 by `liveVoiceSurfaceLabelKey(state, reconnecting, assistantAudioActive, muted)`:
-the *same call the voice room makes*, so the island reads exactly what the room
+the _same call the voice room makes_, so the island reads exactly what the room
 reads, in the language the app is in. The
 native side never switches on `phase` to produce wording — not in the expanded
 island, not in the compact slots, not on the Lock Screen. Three reasons, in order
@@ -127,14 +127,14 @@ of importance:
    the bridge already translated, so the island follows the app language with no
    catalog on this side.
 
-Wherever the label *is* rendered it is only ever truncated (`.lineLimit(1)` +
+Wherever the label _is_ rendered it is only ever truncated (`.lineLimit(1)` +
 `.truncationMode(.tail)` in `VoiceSessionText`), never swapped for a shorter
 native string. Every phase that reaches an activity has a non-empty label, so
 there is no empty-string case for `VoiceSessionText` to handle.
 
 ### What the native side may derive: the phase glyph
 
-The rule above is about *wording*, and `ContentState.phaseSymbol` is the one
+The rule above is about _wording_, and `ContentState.phaseSymbol` is the one
 place that switches on `phase` without breaking it. An SF Symbol has no
 second source deploying on a different cadence to drift from, and the phase
 vocabulary it switches over is already a contract both sides must change
@@ -143,7 +143,7 @@ together, so a new case is a Swift compile error rather than silent drift.
 It exists because the inline slots are a few characters wide. The passed label
 truncates to a fragment there, and the fragments of "Listening…" and
 "Thinking…" are not worth telling apart. Those slots render the glyph; the
-roomier presentations render glyph *and* label. If short *wording* is ever
+roomier presentations render glyph _and_ label. If short _wording_ is ever
 wanted inline, it belongs to the web layer that owns the wording, as a second
 short label, not to a native `switch`.
 
@@ -187,7 +187,7 @@ approval request the turn is blocked on.
 `ContentState.detail` is one short line saying what the turn is doing right now
 ("Reading a file"), or `""` when nothing nameable is. The phase says whether it
 is your turn to talk; this says what it is busy with, and a turn can be
-thinking *and* reading a file.
+thinking _and_ reading a file.
 
 Its wording comes from neither this shell nor the web layer but from the
 **daemon** (`assistant/src/live-voice/activity-label.ts`). Two reasons, and the
@@ -197,11 +197,11 @@ first is the binding one:
    them runs web code. A label composed in the web layer could not be
    reproduced by the APNs push that takes over once that layer is suspended, so
    both are handed the same string: the daemon sends an `activity` frame down
-   the socket *and* the same text in its dispatch.
+   the socket _and_ the same text in its dispatch.
 2. The daemon is the only layer that knows a tool ran at all.
 
 This does not reopen the cadence question the phase-label rule answers. That
-rule exists because *this shell* ships on App Store review; the daemon deploys
+rule exists because _this shell_ ships on App Store review; the daemon deploys
 continuously, like the web bundle.
 
 The label names what the user would say is happening, never the tool and never
@@ -262,13 +262,13 @@ otherwise arrive as a `prompt` of `Ben ` plus a stray parameter.
 
 ### Producers
 
-| Producer | Mode | Where |
-| --- | --- | --- |
-| `StartVoiceModeIntent` (Siri: "Talk to Mementra") | `resume` | `App/App/Intents/` |
-| `StartNewVoiceConversationIntent` (Action Button, Control Center, Home Screen widgets) | `new` | `App/App/Shared/` |
-| `AskMementraIntent` (Siri collects the question) | `new` + `prompt` | `App/App/Intents/` |
-| Live Activity `widgetURL` (island / Lock Screen tap) | `resume` | `App/VoiceActivity/VoiceSessionLiveActivity.swift` |
-| Safari, a note, another app, a test link | either | — |
+| Producer                                                                               | Mode             | Where                                              |
+| -------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------- |
+| `StartVoiceModeIntent` (Siri: "Talk to Mementra")                                      | `resume`         | `App/App/Intents/`                                 |
+| `StartNewVoiceConversationIntent` (Action Button, Control Center, Home Screen widgets) | `new`            | `App/App/Shared/`                                  |
+| `AskMementraIntent` (Siri collects the question)                                       | `new` + `prompt` | `App/App/Intents/`                                 |
+| Live Activity `widgetURL` (island / Lock Screen tap)                                   | `resume`         | `App/VoiceActivity/VoiceSessionLiveActivity.swift` |
+| Safari, a note, another app, a test link                                               | either           | —                                                  |
 
 ### Delivery paths, and why a cold launch delivers exactly once
 
@@ -281,7 +281,7 @@ and needs no new web code. `AppPlugin` posts that event with
 `retainUntilConsumed: true`, so a command delivered before the SPA registers its
 listener is replayed rather than lost.
 
-That in-process path is also what lets the SPA *trust* an intent's text.
+That in-process path is also what lets the SPA _trust_ an intent's text.
 `deliverCommandURL(_:)` adds a `src=intent` query item, and the two methods
 through which a URL can arrive from outside the process,
 `application(_:open:options:)` and `launchOptions[.url]`, strip it before
@@ -302,7 +302,7 @@ the decoded name and a read keyed on the raw one (or vice versa) leaves a
 spelling such as `s%72c=intent` that one side keeps and the other honors
 (ATL-1293). Both sides therefore work on the raw `&`-split query: the web
 parser honors only an item byte-equal to `src=intent`, and the shell drops
-every item whose raw *or* percent-decoded name is `src`, a strict superset. A
+every item whose raw _or_ percent-decoded name is `src`, a strict superset. A
 URL the shell cannot take apart at all is refused at the entry point rather
 than forwarded unstripped.
 
@@ -311,18 +311,18 @@ opposite of the obvious one: the launch URL arrives **twice**, not zero times.
 
 This app declares no `UIApplicationSceneManifest`, so it is a non-scene app and
 `launchOptions[.url]` is populated ("If the app supports scenes, this is `nil`" —
-[`application(_:didFinishLaunchingWithOptions:)`](https://developer.apple.com/documentation/uikit/uiapplicationdelegate/application(_:didfinishlaunchingwithoptions:))).
+[`application(_:didFinishLaunchingWithOptions:)`](<https://developer.apple.com/documentation/uikit/uiapplicationdelegate/application(_:didfinishlaunchingwithoptions:)>)).
 `application(_:open:options:)` is then called for that same URL as well:
 
 > This method is not called if your implementations return `false` from both the
 > `application(_:willFinishLaunchingWithOptions:)` and
 > `application(_:didFinishLaunchingWithOptions:)` methods.
 >
-> — [`application(_:open:options:)`](https://developer.apple.com/documentation/uikit/uiapplicationdelegate/application(_:open:options:))
+> — [`application(_:open:options:)`](<https://developer.apple.com/documentation/uikit/uiapplicationdelegate/application(_:open:options:)>)
 
 `AppDelegate` implements only `didFinishLaunchingWithOptions` and returns `true`
 unconditionally, so the `open:` call always comes. That is also why a stock
-Capacitor app — whose delegate handles URLs *only* in `application(_:open:)` —
+Capacitor app — whose delegate handles URLs _only_ in `application(_:open:)` —
 receives `appUrlOpen` from a terminated state at all.
 
 So `application(_:open:)` is the delivery. The launch stash is kept as a
@@ -349,7 +349,7 @@ layer exactly once whichever route wins:
   view and registers plugins in one synchronous `viewDidLoad`.
 
 **No `connect` URL ever reaches any of this.** `handleConnectDeepLink` returns
-`true` for *every* URL whose host is `connect`, malformed ones included (it logs
+`true` for _every_ URL whose host is `connect`, malformed ones included (it logs
 and returns `true`), and it is the guard on both the stash in
 `didFinishLaunchingWithOptions` and the early return in `application(_:open:)`.
 A cold-launch connect URL is therefore handled twice by `handleConnectDeepLink`
@@ -430,7 +430,7 @@ drift.
 
 ## `VOICE_ACTIVITY_EXTENSION` — what compiles out of the appex
 
-`App/App/Shared/` is compiled into the app targets *and* the three
+`App/App/Shared/` is compiled into the app targets _and_ the three
 `VoiceActivity` extension targets from one copy on disk. The extension targets
 set `SWIFT_ACTIVE_COMPILATION_CONDITIONS = … VOICE_ACTIVITY_EXTENSION` (see
 `project.yml`'s `ExtensionEnvironment` template), and exactly one body is guarded
@@ -449,7 +449,7 @@ and build `VoiceActivity Dev` to see both:
 
 - **`UIApplication.shared` is unavailable under
   `APPLICATION_EXTENSION_API_ONLY`** — `error: 'shared' is unavailable in
-  application extensions for iOS`. A hard compile error, not a warning. The
+application extensions for iOS`. A hard compile error, not a warning. The
   setting is pinned in
   [`App/Config/Extension-Base.xcconfig`](../App/App/Config/Extension-Base.xcconfig)
   so the guarantee is the repo's rather than an Xcode default's.
@@ -460,7 +460,7 @@ and build `VoiceActivity Dev` to see both:
 The signature stays, so callers compile on both sides. That matters because
 `StartNewVoiceConversationIntent` lives in `Shared/`: `StartVoiceControl` builds
 a `ControlWidgetButton` around that exact type, and a control is code in the
-appex, so the appex needs the intent *type* to exist. It never runs it — both
+appex, so the appex needs the intent _type_ to exist. It never runs it — both
 intents declare `openAppWhenRun` / `.foreground(.immediate)`, so the system
 performs them in the app process even when the tap came from Control Center.
 Sharing one intent type is what makes Control Center, the Action Button, and Siri
@@ -475,7 +475,7 @@ keeps that safe.
 resolves the running bundle's scheme and returns `String?` with **no universal
 fallback**. Substituting the production scheme on a misconfigured Dev or Staging
 build is precisely the cross-environment mis-routing the type exists to prevent:
-if the production app happens to be installed, iOS opens *that* one.
+if the production app happens to be installed, iOS opens _that_ one.
 
 Each caller decides:
 
@@ -488,7 +488,7 @@ Each caller decides:
   opens the wrong app.**
 
 The app and the appex read different keys, because they play different roles. The
-app *registers* the scheme in `CFBundleURLTypes`, which is what iOS routes on, so
+app _registers_ the scheme in `CFBundleURLTypes`, which is what iOS routes on, so
 that is read first. An appex registers nothing — a widget extension must not
 claim a URL type — so it carries the scheme as the plain `MementraURLScheme`
 Info.plist string, populated from the same `$(BUNDLE_URL_SCHEME)` variable. Both
@@ -512,7 +512,7 @@ The app process issues `Activity.update` locally, **and** the platform pushes
 the same content state over APNs. Both drive the same activity; they are not
 alternatives.
 
-*Why both.* The local path is lower-latency and needs no server round trip, but
+_Why both._ The local path is lower-latency and needs no server round trip, but
 it runs on the JS main thread of a `WKWebView` that iOS throttles and eventually
 suspends once the app is backgrounded — which is the only state in which the
 Lock Screen and the Dynamic Island are visible at all. The push path costs a
@@ -595,7 +595,7 @@ healthy session that nobody happens to be talking to.
 carry `assistantName`, `startedAt`, and the
 avatar as `Data`. Nothing on this path touches a shared container.
 
-*Why:* an App Group is only needed to share *files*, and nothing here needs
+_Why:_ an App Group is only needed to share _files_, and nothing here needs
 one. The obvious candidate was the avatar, but `ActivityAttributes` is
 `Codable`, so the bytes travel in the attributes and render via
 `Image(uiImage:)`: nothing the island renders reaches a shared container, and
@@ -610,7 +610,7 @@ before it is sent. See `ISLAND_AVATAR_MAX_BYTES` in
 `clients/web/src/utils/avatar-island-encode.ts`, where oversize kills the whole
 activity rather than degrading the image.
 
-*The appex does carry one App Group, for a different path:* the group named by
+_The appex does carry one App Group, for a different path:_ the group named by
 `APP_GROUP_ID` is the shared container for widget snapshot data, the one place
 the app and its widget extension both reach, since a widget draws from storage
 rather than from an ActivityKit payload. `App/App/Extension.entitlements`
@@ -656,7 +656,7 @@ proposal for getting one there — reading `WKWebsiteDataStore`, minting a scope
 token at session start — is a security question this design never has to ask.
 
 The intent must be a `LiveActivityIntent`, not an `AppIntent`: it is the variant
-performed in the app process without foregrounding. The voice-*launching*
+performed in the app process without foregrounding. The voice-_launching_
 intents deliberately do the opposite (`openAppWhenRun`), because starting a
 conversation means putting the room on screen. Muting a call must not unlock the
 phone.
@@ -669,7 +669,7 @@ Two rules govern what a button may send:
   session state would be self-consistent and still invert what the user asked
   for. A stale absolute command is a no-op the next push corrects.
 - **A decision names the request it is answering.** Approve/Deny carry the
-  `approvalRequestId` they were drawn from, and the web layer answers *that*
+  `approvalRequestId` they were drawn from, and the web layer answers _that_
   request or drops the press. The staleness that makes a mute harmless makes an
   approval dangerous: between the push and the press the request can be decided
   in the app, hit the daemon's 45-second fallback, or be superseded, and a press
@@ -683,11 +683,11 @@ Which presentations carry buttons: the Lock Screen card and the expanded island
 only. The compact and minimal slots stay pure status, because reaching them
 takes no gesture at all and a control there is one a pocket can press.
 
-*Known gap:* `outputMuted` and `approvalRequestId` are local-path only. The
+_Known gap:_ `outputMuted` and `approvalRequestId` are local-path only. The
 platform composes server-driven pushes from the fields registered on the token
 row, which has neither, so an island being driven by APNs shows the assistant as
 audible and offers no approval buttons. The wait itself still shows, because the
-daemon words it into `detail`, which *is* on the push path. Registering the two
+daemon words it into `detail`, which _is_ on the push path. Registering the two
 fields is the fix and it is a platform-side change — though for approvals the
 gap is close to moot: a suspended web layer is precisely the state in which no
 press could be acted on anyway.
@@ -695,14 +695,14 @@ press could be acted on anyway.
 ## Background audio: what is known and what is not
 
 `UIBackgroundModes: audio` (in `App/Info.plist`) plus an active
-`.playAndRecord` / `.voiceChat` session buys the *audio* half: the app keeps its
+`.playAndRecord` / `.voiceChat` session buys the _audio_ half: the app keeps its
 audio session and its route while backgrounded or locked, output goes to the
 loudspeaker rather than the earpiece via `.defaultToSpeaker`, and hardware echo
 cancellation and AGC are engaged.
 
-It does **not** buy the *web* half. WebKit throttles and eventually suspends JS
+It does **not** buy the _web_ half. WebKit throttles and eventually suspends JS
 timers and main-thread work in a backgrounded web process. The AudioWorklet runs
-on the audio render thread, but the velay socket send happens on the main JS
+on the audio render thread, but the aria socket send happens on the main JS
 thread.
 
 **Whether a WKWebView voice session actually survives lock is empirically
@@ -734,19 +734,19 @@ behavior can be compared against a stable baseline.
 An iPhone 17 Pro simulator on the iOS 26.2 runtime covers more than you would
 expect.
 
-| What | How |
-| --- | --- |
-| Deep-link contract, both modes | `xcrun simctl openurl booted "mementra-assistant-dev://voice?mode=new"` — and `…?mode=resume`, and a `&prompt=` variant with `&`, `#`, and emoji to check the round trip |
-| Terminated-launch delivery | Force-quit the app in the simulator first, then `openurl`. This is the path that used to drop; a warm-open pass proves nothing about it |
-| Scheme isolation | Open a `mementra-assistant://` link with only the Dev build installed — nothing should happen |
-| Live Activity presentations | Start a session, then background the app (`xcrun simctl launch booted com.apple.Preferences`; there is no home key). **The Dynamic Island renders in the simulator** on a Pro device: compact inline, and expanded on a touch and hold. Lock (⌘L) for the Lock Screen presentation, and check both appearances (Features → Toggle Appearance) since the accent is an arbitrary avatar color over a wallpaper |
-| The mic privacy indicator competing for the island | Also reproducible: a session holds the mic for the whole call, muted included, so the island is shared and iOS falls back to the minimal presentation. This is the one that decides whether the compact slots are ever seen during a call |
-| App Intents in the Shortcuts app | The three intents appear under the app with their icons and short titles |
-| Control Center control | Add "New voice conversation" from the gallery and tap it |
-| Extension builds (compile check only) | `cd clients/ios/App && xcodebuild -project App.xcodeproj -target "VoiceActivity Dev" -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO` after `bun run ios:setup`. **Never install a build made with that flag**; see below |
+| What                                               | How                                                                                                                                                                                                                                                                                                                                                                                                          |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Deep-link contract, both modes                     | `xcrun simctl openurl booted "mementra-assistant-dev://voice?mode=new"` — and `…?mode=resume`, and a `&prompt=` variant with `&`, `#`, and emoji to check the round trip                                                                                                                                                                                                                                     |
+| Terminated-launch delivery                         | Force-quit the app in the simulator first, then `openurl`. This is the path that used to drop; a warm-open pass proves nothing about it                                                                                                                                                                                                                                                                      |
+| Scheme isolation                                   | Open a `mementra-assistant://` link with only the Dev build installed — nothing should happen                                                                                                                                                                                                                                                                                                                |
+| Live Activity presentations                        | Start a session, then background the app (`xcrun simctl launch booted com.apple.Preferences`; there is no home key). **The Dynamic Island renders in the simulator** on a Pro device: compact inline, and expanded on a touch and hold. Lock (⌘L) for the Lock Screen presentation, and check both appearances (Features → Toggle Appearance) since the accent is an arbitrary avatar color over a wallpaper |
+| The mic privacy indicator competing for the island | Also reproducible: a session holds the mic for the whole call, muted included, so the island is shared and iOS falls back to the minimal presentation. This is the one that decides whether the compact slots are ever seen during a call                                                                                                                                                                    |
+| App Intents in the Shortcuts app                   | The three intents appear under the app with their icons and short titles                                                                                                                                                                                                                                                                                                                                     |
+| Control Center control                             | Add "New voice conversation" from the gallery and tap it                                                                                                                                                                                                                                                                                                                                                     |
+| Extension builds (compile check only)              | `cd clients/ios/App && xcodebuild -project App.xcodeproj -target "VoiceActivity Dev" -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO` after `bun run ios:setup`. **Never install a build made with that flag**; see below                                                                                                                                                                                       |
 
 **`CODE_SIGNING_ALLOWED=NO` silently kills Live Activities.** It is fine for a
-compile check and wrong for anything you install: it strips the signature *and*
+compile check and wrong for anything you install: it strips the signature _and_
 the entitlements, and an unsigned widget extension is never loaded, so the app
 runs, the session runs, and the activity simply has nothing to render it. There
 is no error anywhere, on either side, which makes it look like backgrounding
@@ -766,18 +766,18 @@ independently can still merge into a broken `main`.
 
 The Simulator does not faithfully reproduce any of these.
 
-| What | Why the simulator can't |
-| --- | --- |
-| Backgrounded and locked audio | The simulator does not suspend the web process the way real iOS does — this is exactly the measurement the missing spike needs |
-| Siri phrase matching | Needs the on-device App Intents index and real speech. Allow a few minutes after install before the phrases resolve |
-| Action Button | iPhone 15 Pro or newer. Settings → Action Button → Shortcut → Mementra → "New voice conversation" |
-| Spotlight surfacing | Device-side indexing, which lags install |
-| Apple Intelligence routing | Requires a device where Apple Intelligence is available |
-| `.notifyOthersOnDeactivation` | Start music, run a voice session, end it, confirm the music resumes |
-| Interruption handling | Take a real phone call mid-session; the session should end, not keep "listening" into a dead mic |
-| Bluetooth / AirPods routing | `.voiceChat` HFP routing needs real hardware |
-| No stranded island | Force-quit mid-session; the `applicationWillTerminate` end is fire-and-forget, so it may or may not win the race — relaunch and confirm `load()`'s sweep clears whatever survived. Same check after a crash |
-| Stale island | Background a session and leave it long enough for iOS to suspend the web view; past the two-minute `staleDate` the island must stop showing a phase label rather than keep claiming "Listening…" |
+| What                          | Why the simulator can't                                                                                                                                                                                     |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backgrounded and locked audio | The simulator does not suspend the web process the way real iOS does — this is exactly the measurement the missing spike needs                                                                              |
+| Siri phrase matching          | Needs the on-device App Intents index and real speech. Allow a few minutes after install before the phrases resolve                                                                                         |
+| Action Button                 | iPhone 15 Pro or newer. Settings → Action Button → Shortcut → Mementra → "New voice conversation"                                                                                                           |
+| Spotlight surfacing           | Device-side indexing, which lags install                                                                                                                                                                    |
+| Apple Intelligence routing    | Requires a device where Apple Intelligence is available                                                                                                                                                     |
+| `.notifyOthersOnDeactivation` | Start music, run a voice session, end it, confirm the music resumes                                                                                                                                         |
+| Interruption handling         | Take a real phone call mid-session; the session should end, not keep "listening" into a dead mic                                                                                                            |
+| Bluetooth / AirPods routing   | `.voiceChat` HFP routing needs real hardware                                                                                                                                                                |
+| No stranded island            | Force-quit mid-session; the `applicationWillTerminate` end is fire-and-forget, so it may or may not win the race — relaunch and confirm `load()`'s sweep clears whatever survived. Same check after a crash |
+| Stale island                  | Background a session and leave it long enough for iOS to suspend the web view; past the two-minute `staleDate` the island must stop showing a phase label rather than keep claiming "Listening…"            |
 
 ## Shipping prerequisites
 
@@ -798,35 +798,35 @@ agree character for character across the portal, the xcconfigs, and
 
 ## File map
 
-| Path | Role |
-| --- | --- |
-| `App/App/VoiceAudioSessionPlugin.swift` | `AVAudioSession` ownership, interruption events |
-| `App/App/VoiceLiveActivityPlugin.swift` | ActivityKit lifecycle, at most one activity |
-| `App/App/MyViewController.swift` | Registers all four plugins in `capacitorDidLoad()` |
-| `App/App/AppDelegate.swift` | Voice command stash + replay; `applicationWillTerminate` island teardown |
-| `App/App/Shared/VoiceSessionAttributes.swift` | The ActivityKit wire model (app + appex) |
-| `App/App/Shared/VoiceModeDeepLink.swift` | The one URL builder + the app-only `route()` |
-| `App/App/Shared/BundleURLScheme.swift` | Per-build scheme resolution, deliberately optional |
-| `App/App/Shared/CSSHexColor.swift` | `UIColor`/`Color` from a CSS hex, plus contrast-picking |
-| `App/App/Shared/StartNewVoiceConversationIntent.swift` | In `Shared/` because the Control Center control needs the type |
-| `App/App/Shared/VoiceSessionControlIntent.swift` | The intent behind every island button; in `Shared/` so the appex can name it |
-| `App/App/Intents/` | The other two intents and `VoiceAppShortcuts` |
-| `App/VoiceActivity/` | Widget extension: bundle, Live Activity, island views, Control Center controls |
-| `App/VoiceActivity/Widgets/` | The three Home Screen widgets, their shared snapshot timeline, and the widget palette; snapshot-driven and unrelated to voice apart from a shared voice button |
-| `App/App/Config/Extension*.xcconfig` | Extension build settings; bundle IDs, schemes, profile specifiers |
-| `App/project.yml` | Thirteen targets, `VOICE_ACTIVITY_EXTENSION`, embed relationships |
+| Path                                                   | Role                                                                                                                                                           |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `App/App/VoiceAudioSessionPlugin.swift`                | `AVAudioSession` ownership, interruption events                                                                                                                |
+| `App/App/VoiceLiveActivityPlugin.swift`                | ActivityKit lifecycle, at most one activity                                                                                                                    |
+| `App/App/MyViewController.swift`                       | Registers all four plugins in `capacitorDidLoad()`                                                                                                             |
+| `App/App/AppDelegate.swift`                            | Voice command stash + replay; `applicationWillTerminate` island teardown                                                                                       |
+| `App/App/Shared/VoiceSessionAttributes.swift`          | The ActivityKit wire model (app + appex)                                                                                                                       |
+| `App/App/Shared/VoiceModeDeepLink.swift`               | The one URL builder + the app-only `route()`                                                                                                                   |
+| `App/App/Shared/BundleURLScheme.swift`                 | Per-build scheme resolution, deliberately optional                                                                                                             |
+| `App/App/Shared/CSSHexColor.swift`                     | `UIColor`/`Color` from a CSS hex, plus contrast-picking                                                                                                        |
+| `App/App/Shared/StartNewVoiceConversationIntent.swift` | In `Shared/` because the Control Center control needs the type                                                                                                 |
+| `App/App/Shared/VoiceSessionControlIntent.swift`       | The intent behind every island button; in `Shared/` so the appex can name it                                                                                   |
+| `App/App/Intents/`                                     | The other two intents and `VoiceAppShortcuts`                                                                                                                  |
+| `App/VoiceActivity/`                                   | Widget extension: bundle, Live Activity, island views, Control Center controls                                                                                 |
+| `App/VoiceActivity/Widgets/`                           | The three Home Screen widgets, their shared snapshot timeline, and the widget palette; snapshot-driven and unrelated to voice apart from a shared voice button |
+| `App/App/Config/Extension*.xcconfig`                   | Extension build settings; bundle IDs, schemes, profile specifiers                                                                                              |
+| `App/project.yml`                                      | Thirteen targets, `VOICE_ACTIVITY_EXTENSION`, embed relationships                                                                                              |
 
 Web-side counterparts:
 
-| Path | Role |
-| --- | --- |
-| `clients/web/src/runtime/native-voice.ts` | `callNativeVoice` — the skew-safe seam |
-| `clients/web/src/runtime/native-audio-session.ts` | `VoiceAudioSession` bridge |
-| `clients/web/src/runtime/native-live-activity.ts` | `VoiceLiveActivity` bridge — content out, button presses back |
-| `clients/web/src/runtime/native-deep-link.ts` | `parseStartVoiceDeepLink` and prompt sanitization |
-| `clients/web/src/domains/chat/voice/live-voice/use-live-activity-mirror.ts` | Store → island mirror |
-| `clients/web/src/domains/chat/voice/live-voice/use-live-voice-session-controller.ts` | Mounts the mirror and the audio-session lifecycle |
-| `clients/web/src/hooks/use-global-deep-link-consumer.ts` | `deeplink.startVoice` consumer |
+| Path                                                                                 | Role                                                          |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| `clients/web/src/runtime/native-voice.ts`                                            | `callNativeVoice` — the skew-safe seam                        |
+| `clients/web/src/runtime/native-audio-session.ts`                                    | `VoiceAudioSession` bridge                                    |
+| `clients/web/src/runtime/native-live-activity.ts`                                    | `VoiceLiveActivity` bridge — content out, button presses back |
+| `clients/web/src/runtime/native-deep-link.ts`                                        | `parseStartVoiceDeepLink` and prompt sanitization             |
+| `clients/web/src/domains/chat/voice/live-voice/use-live-activity-mirror.ts`          | Store → island mirror                                         |
+| `clients/web/src/domains/chat/voice/live-voice/use-live-voice-session-controller.ts` | Mounts the mirror and the audio-session lifecycle             |
+| `clients/web/src/hooks/use-global-deep-link-consumer.ts`                             | `deeplink.startVoice` consumer                                |
 
 ## See also
 

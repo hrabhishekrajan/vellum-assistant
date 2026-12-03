@@ -2,7 +2,7 @@
  * Resolving the live-voice WebSocket URL and the credential to open it with.
  *
  * Two transports, chosen by how the assistant is deployed. A cloud assistant
- * goes through velay with a minted WS token (see `./velay.ts`, which owns that
+ * goes through aria with a minted WS token (see `./aria.ts`, which owns that
  * path end to end). Everything below is the local and self-hosted one.
  *
  * The endpoint is the **gateway's** `/v1/live-voice`, not the runtime's. That
@@ -39,24 +39,24 @@ import {
   refreshGuardianToken,
 } from "../guardian-token.js";
 import {
-  buildVelayLiveVoiceUrl,
-  mintVelayWsToken,
-  VelayWsTokenError,
-} from "./velay.js";
+  buildAriaLiveVoiceUrl,
+  mintAriaWsToken,
+  AriaWsTokenError,
+} from "./aria.js";
 
 /**
  * Where the credential goes on the upgrade.
  *
- * A gateway takes a guardian JWT in an `Authorization` header. velay takes a
+ * A gateway takes a guardian JWT in an `Authorization` header. aria takes a
  * minted WS token in the query string and reads no headers, so the two are not
- * interchangeable: sending the header form to velay authenticates nothing.
+ * interchangeable: sending the header form to aria authenticates nothing.
  */
 export type LiveVoiceTokenTransport = "header" | "query";
 
 export interface LiveVoiceConnection {
-  /** `ws(s)://…/v1/live-voice`, on the assistant's gateway or on velay. */
+  /** `ws(s)://…/v1/live-voice`, on the assistant's gateway or on aria. */
   readonly url: string;
-  /** Guardian access token, or a minted velay WS token. */
+  /** Guardian access token, or a minted aria WS token. */
   readonly token: string;
   /** How {@link token} reaches the server. */
   readonly tokenTransport: LiveVoiceTokenTransport;
@@ -88,7 +88,7 @@ export async function resolveLiveVoiceConnection(
     : resolveTargetAssistant();
 
   // Platform-cloud assistants are reached the other way round. Their gateway
-  // is behind velay, which authenticates nobody and forwards an attestation
+  // is behind aria, which authenticates nobody and forwards an attestation
   // the gateway trusts, so the credential is not the guardian JWT below but a
   // WS token minted from the platform session the CLI already holds.
   if (entry.cloud === "mementra") {
@@ -156,20 +156,20 @@ async function resolveCloudConnection(
 
   let token: string;
   try {
-    token = await mintVelayWsToken({
+    token = await mintAriaWsToken({
       platformUrl,
       assistantId: entry.assistantId,
       sessionToken,
     });
   } catch (err) {
-    if (err instanceof VelayWsTokenError) {
+    if (err instanceof AriaWsTokenError) {
       throw new LiveVoiceConnectionError(err.message);
     }
     throw err;
   }
 
   return {
-    url: buildVelayLiveVoiceUrl({
+    url: buildAriaLiveVoiceUrl({
       platformUrl,
       assistantId: entry.assistantId,
       token,

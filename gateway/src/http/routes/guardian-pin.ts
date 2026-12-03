@@ -15,14 +15,14 @@
  *
  * Two callers, two shapes, because there are two ways a caller arrives:
  *
- * - **Through velay.** Velay validates the browser's token, strips any
- *   client-supplied copies of the `X-Velay-*` headers, and injects the
+ * - **Through aria.** Aria validates the browser's token, strips any
+ *   client-supplied copies of the `X-Aria-*` headers, and injects the
  *   authenticated caller. That attestation proves the caller is *a* platform
- *   user who traversed velay, so it is cross-checked against the bound
+ *   user who traversed aria, so it is cross-checked against the bound
  *   platform user id by {@link requireManagedGuardian}. A gateway takes
- *   this path when {@link acceptsVelayAttestation} says it has a velay tunnel
+ *   this path when {@link acceptsAriaAttestation} says it has a aria tunnel
  *   at all: a managed pod, or a locally hosted assistant whose gateway dialed
- *   velay so the mobile app can reach it.
+ *   aria so the mobile app can reach it.
  * - **Everything else.** The caller presents an actor edge JWT and its
  *   principal is compared against the binding by {@link requireBoundGuardian}.
  *
@@ -38,15 +38,15 @@ import type { Logger } from "pino";
 import { authorizeRuntimeAudioStream } from "./runtime-audio-stream.js";
 import { findMementraGuardian } from "../../auth/guardian-bootstrap.js";
 import type { GatewayConfig } from "../../config.js";
-import { requestHasVelayBridgeAuth } from "../../velay/bridge-auth.js";
+import { requestHasAriaBridgeAuth } from "../../aria/bridge-auth.js";
 import { readStoredPlatformUserId } from "../../platform-user-id.js";
 
-const VELAY_USER_ID_HEADER = "x-velay-user-id";
-const VELAY_ORG_ID_HEADER = "x-velay-org-id";
-const VELAY_ACTOR_HEADER = "x-velay-actor";
+const ARIA_USER_ID_HEADER = "x-aria-user-id";
+const ARIA_ORG_ID_HEADER = "x-aria-org-id";
+const ARIA_ACTOR_HEADER = "x-aria-actor";
 
 /**
- * True when the gateway runs in managed/cloud mode (vembda + velay ingress).
+ * True when the gateway runs in managed/cloud mode (vembda + aria ingress).
  * Mirrors the `IS_PLATFORM` check used by the gateway's HTTP edge auth
  * (`src/http/middleware/auth.ts`) and feature-flag resolver.
  */
@@ -56,41 +56,41 @@ export function isPlatformManaged(): boolean {
 }
 
 /**
- * True when a velay-attested caller can reach this gateway at all: a managed
- * pod, or any gateway started with a velay tunnel (`VELAY_BASE_URL`), which is
+ * True when a aria-attested caller can reach this gateway at all: a managed
+ * pod, or any gateway started with a aria tunnel (`ARIA_BASE_URL`), which is
  * how a locally hosted assistant is reachable from the mobile app.
  *
  * Only the bridge proof makes an attestation trustworthy; this predicate says
  * whether there is a bridge to have come through. A gateway with no tunnel
- * never sees velay traffic, so its routes go straight to the token path.
+ * never sees aria traffic, so its routes go straight to the token path.
  */
-export function acceptsVelayAttestation(
-  config: Pick<GatewayConfig, "velayBaseUrl">,
+export function acceptsAriaAttestation(
+  config: Pick<GatewayConfig, "ariaBaseUrl">,
 ): boolean {
-  return isPlatformManaged() || config.velayBaseUrl !== undefined;
+  return isPlatformManaged() || config.ariaBaseUrl !== undefined;
 }
 
-/** Velay-attested managed caller context, extracted from injected headers. */
-export type VelayAttestedContext = {
+/** Aria-attested managed caller context, extracted from injected headers. */
+export type AriaAttestedContext = {
   userId: string;
   orgId: string;
 };
 
 /**
- * Extract a velay-attested managed caller context from the upgrade request.
+ * Extract a aria-attested managed caller context from the upgrade request.
  *
- * Returns null when the request does not carry a complete, well-formed velay
- * attestation (`X-Velay-User-Id` + `X-Velay-Org-Id` both present, with
- * `X-Velay-Actor: user`). Callers MUST only trust the result in managed mode,
+ * Returns null when the request does not carry a complete, well-formed aria
+ * attestation (`X-Aria-User-Id` + `X-Aria-Org-Id` both present, with
+ * `X-Aria-Actor: user`). Callers MUST only trust the result in managed mode,
  * and only alongside the process-local bridge proof: a direct request to a
  * reachable gateway can spoof the header names but not the proof value.
  */
-export function extractVelayAttestedContext(
+export function extractAriaAttestedContext(
   req: Request,
-): VelayAttestedContext | null {
-  const userId = req.headers.get(VELAY_USER_ID_HEADER)?.trim();
-  const orgId = req.headers.get(VELAY_ORG_ID_HEADER)?.trim();
-  const actor = req.headers.get(VELAY_ACTOR_HEADER)?.trim().toLowerCase();
+): AriaAttestedContext | null {
+  const userId = req.headers.get(ARIA_USER_ID_HEADER)?.trim();
+  const orgId = req.headers.get(ARIA_ORG_ID_HEADER)?.trim();
+  const actor = req.headers.get(ARIA_ACTOR_HEADER)?.trim().toLowerCase();
 
   if (!userId || !orgId || actor !== "user") {
     return null;
@@ -99,14 +99,14 @@ export function extractVelayAttestedContext(
 }
 
 /**
- * Managed-mode guardian check: cross-check a velay-attested caller's platform
+ * Managed-mode guardian check: cross-check a aria-attested caller's platform
  * user id against the bound platform user id, the same guard the
  * edge-auth middleware applies to guardian routes under the platform bypass.
  *
  * Returns null when the caller is the guardian, else a 403/503 Response.
  */
 export async function requireManagedGuardian(
-  velayUserId: string,
+  ariaUserId: string,
   log: Logger,
 ): Promise<Response | null> {
   let storedUserId: string | undefined;
@@ -127,8 +127,8 @@ export async function requireManagedGuardian(
     log.warn("guardian pin: no platform user id bound on this assistant");
     return new Response("Forbidden", { status: 403 });
   }
-  if (storedUserId !== velayUserId) {
-    log.warn("guardian pin: velay caller is not the bound guardian");
+  if (storedUserId !== ariaUserId) {
+    log.warn("guardian pin: aria caller is not the bound guardian");
     return new Response("Forbidden", { status: 403 });
   }
   return null;
@@ -162,7 +162,7 @@ export async function requireBoundGuardian(
 }
 
 /**
- * The whole gate for a guardian-only runtime-stream upgrade: the velay-attested
+ * The whole gate for a guardian-only runtime-stream upgrade: the aria-attested
  * managed path first, then the actor-token gate with the pin on top. Returns
  * null when the caller may open the socket, else the Response to send. An
  * incomplete attestation falls through, so managed still accepts an edge JWT.
@@ -179,24 +179,24 @@ export async function authorizeGuardianStream(
     return new Response("Upgrade Required", { status: 426 });
   }
 
-  if (acceptsVelayAttestation(config) && config.runtimeProxyRequireAuth) {
-    const velayContext = extractVelayAttestedContext(req);
-    if (velayContext) {
-      if (requestHasVelayBridgeAuth(req)) {
+  if (acceptsAriaAttestation(config) && config.runtimeProxyRequireAuth) {
+    const ariaContext = extractAriaAttestedContext(req);
+    if (ariaContext) {
+      if (requestHasAriaBridgeAuth(req)) {
         const guardianError = await requireManagedGuardian(
-          velayContext.userId,
+          ariaContext.userId,
           log,
         );
         if (guardianError) {
           return guardianError;
         }
         log.info(
-          { userId: velayContext.userId, orgId: velayContext.orgId },
-          "guardian pin: authenticated via velay-attested managed context",
+          { userId: ariaContext.userId, orgId: ariaContext.orgId },
+          "guardian pin: authenticated via aria-attested managed context",
         );
         return null;
       }
-      log.warn("guardian pin: ignoring velay context without bridge proof");
+      log.warn("guardian pin: ignoring aria context without bridge proof");
     }
   }
 

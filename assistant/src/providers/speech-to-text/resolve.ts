@@ -657,7 +657,7 @@ async function createStreamingTranscriber(
       });
     }
     case "mementra": {
-      // Managed speech dials the GATEWAY's speech relay (velay contact is
+      // Managed speech dials the GATEWAY's speech relay (aria contact is
       // gateway-only); the apiKey argument is unused. Diarization is
       // unsupported (not in the relay's param allowlist) and silently
       // ignored, matching Gemini/Whisper — as is utteranceEndMs (the relay
@@ -685,7 +685,7 @@ async function createStreamingTranscriber(
         // `language` IS in the relay's param allowlist, and the relay pins
         // the STT model to nova-3 server-side, so "multi" code-switching
         // needs nothing from the platform, only this forward. Source:
-        // mementra-assistant-platform: velay/internal/velay/deepgram.go
+        // mementra-assistant-platform: aria/internal/aria/deepgram.go
         // (deepgramSTTParams allowlist; deepgramSTTModel pin).
         ...(options.language ? { language: options.language } : {}),
         ...(options.utteranceBoundaryFinals

@@ -25,9 +25,9 @@ import {
   NotFoundError,
   RouteError,
 } from "./errors.js";
+import { resolveMementraActorTrustContext } from "./mementra-actor-trust.js";
 import { resolveSurfaceConversation } from "./surface-conversation-resolver.js";
 import type { RouteDefinition, RouteHandlerArgs } from "./types.js";
-import { resolveMementraActorTrustContext } from "./mementra-actor-trust.js";
 
 const log = getLogger("surface-action-routes");
 

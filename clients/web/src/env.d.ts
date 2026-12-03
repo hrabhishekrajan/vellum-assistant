@@ -64,12 +64,12 @@ interface ImportMetaEnv {
    */
   readonly VITE_ANDROID_PLAY_STORE_URL?: string;
   /**
-   * Override for the live-voice velay host (no scheme), e.g. `localhost:8501`
-   * for a local `vel up` velay. When unset the host is derived at runtime from
-   * the platform host (`velay.mementra.ai`, `velay-{env}.mementra.ai`). See
+   * Override for the live-voice aria host (no scheme), e.g. `localhost:8501`
+   * for a local `vel up` aria. When unset the host is derived at runtime from
+   * the platform host (`aria.mementra.ai`, `aria-{env}.mementra.ai`). See
    * `domains/chat/voice/live-voice/connection.ts`.
    */
-  readonly VITE_VELAY_HOST?: string;
+  readonly VITE_ARIA_HOST?: string;
 
   /** Feature flag overrides via env vars: `VITE_MEMENTRA_FLAG_<UPPER_SNAKE_KEY>=true|false|string`. */
   readonly [key: `VITE_MEMENTRA_FLAG_${string}`]: string | undefined;

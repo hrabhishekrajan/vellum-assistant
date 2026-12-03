@@ -832,7 +832,7 @@ describe("Twilio webhook signature with canonical ingress base URL", () => {
     );
 
     const handler = createTwilioVoiceWebhookHandler(
-      makeConfig({ velayBaseUrl: "https://velay-staging.mementra.ai" }),
+      makeConfig({ ariaBaseUrl: "https://aria-staging.mementra.ai" }),
       makeCaches(),
     );
 
@@ -857,7 +857,7 @@ describe("Twilio webhook signature with canonical ingress base URL", () => {
     expect(res.status).toBe(200);
     const body = await res.text();
     expect(body).toContain(
-      `url="wss://velay-staging.mementra.ai/${assistantId}/webhooks/twilio/media-stream/sess-1/`,
+      `url="wss://aria-staging.mementra.ai/${assistantId}/webhooks/twilio/media-stream/sess-1/`,
     );
     expect(body).not.toContain("__MEMENTRA_PUBLIC_BASE_URL__");
     expect(body).not.toContain("staging-platform.mementra.ai");

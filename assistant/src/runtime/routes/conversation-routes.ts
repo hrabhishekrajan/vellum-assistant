@@ -176,11 +176,11 @@ import { safeStringSlice } from "../../util/unicode.js";
 import { assistantEventHub, broadcastMessage } from "../assistant-event-hub.js";
 import { getCurrentSeq } from "../assistant-stream-state.js";
 import { ACTOR_PRINCIPALS } from "../auth/route-policy.js";
+import { reResolveTrustOnResetDrift } from "../guardian-mementra-migration.js";
 import {
   type GuardianPendingScope,
   routeGuardianReply,
 } from "../guardian-reply-router.js";
-import { reResolveTrustOnResetDrift } from "../guardian-mementra-migration.js";
 import type {
   ApprovalConversationGenerator,
   RuntimeAttachmentMetadata,

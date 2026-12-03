@@ -11,6 +11,8 @@
  */
 
 import {
+  type AriaStatusIpcResponse,
+  AriaStatusIpcResponseSchema,
   type ClassifyRiskIpcParams,
   type ClassifyRiskIpcResponse,
   ClassifyRiskIpcResponseSchema,
@@ -19,8 +21,6 @@ import {
   type RegisterWebhookRouteIpcParams,
   RegisterWebhookRouteIpcResponseSchema,
   UnregisterWebhookRouteIpcResponseSchema,
-  type VelayStatusIpcResponse,
-  VelayStatusIpcResponseSchema,
   type WebhookIngressRoute,
 } from "@mementra/gateway-client";
 import {
@@ -158,17 +158,17 @@ export async function ipcGetFeatureFlags(
 }
 
 // ---------------------------------------------------------------------------
-// Velay tunnel status
+// Aria tunnel status
 // ---------------------------------------------------------------------------
 
 /**
- * Fetch the current Velay tunnel status from the gateway via IPC.
+ * Fetch the current Aria tunnel status from the gateway via IPC.
  * Returns `null` when the gateway is unreachable or returns an unexpected
  * response — callers should treat `null` as "gateway not running".
  */
-export async function ipcGetVelayStatus(): Promise<VelayStatusIpcResponse | null> {
-  const parsed = VelayStatusIpcResponseSchema.safeParse(
-    await ipcCall("get_velay_status"),
+export async function ipcGetAriaStatus(): Promise<AriaStatusIpcResponse | null> {
+  const parsed = AriaStatusIpcResponseSchema.safeParse(
+    await ipcCall("get_aria_status"),
   );
   return parsed.success ? parsed.data : null;
 }

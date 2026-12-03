@@ -25,21 +25,21 @@ openclaw gateway status --json > /tmp/openclaw-gateway-status.json
 ## What's inside (and how it maps)
 
 | Path / source                             | Mementra destination            | Bucket             |
-| ----------------------------------------- | ----------------------------- | ------------------ |
-| `openclaw-config.json` (CLI dump)         | Settings + Inference Profiles | Port + Review      |
-| `openclaw-health.json` (CLI dump)         | Reference only                | Disregard          |
-| `openclaw-gateway-status.json` (CLI dump) | Channels (URL/account refs)   | Review             |
-| `~/.openclaw/agents/<name>/AGENTS.md`     | Identity / `SOUL.md`          | Port               |
+| ----------------------------------------- | ------------------------------- | ------------------ |
+| `openclaw-config.json` (CLI dump)         | Settings + Inference Profiles   | Port + Review      |
+| `openclaw-health.json` (CLI dump)         | Reference only                  | Disregard          |
+| `openclaw-gateway-status.json` (CLI dump) | Channels (URL/account refs)     | Review             |
+| `~/.openclaw/agents/<name>/AGENTS.md`     | Identity / `SOUL.md`            | Port               |
 | `~/.openclaw/skills/<name>/SKILL.md`      | Mementra skills (same standard) | Port               |
-| `~/.openclaw/memory.db` (SQLite)          | Memory                        | Review (see below) |
-| `~/.openclaw/schedules.json`              | Schedules                     | Port               |
-| `~/.openclaw/mcp.json` (URLs only)        | MCP setup tasks               | Re-setup           |
-| `~/.openclaw/subagents/`                  | Subagents / skills            | Review             |
-| `~/.openclaw/memory.db-wal`, `*-shm`      | —                             | Skip (journal)     |
-| `~/.openclaw/cache/`, `logs/`             | —                             | Skip               |
-| `~/.openclaw/tokens/`                     | —                             | **Skip (secrets)** |
-| `~/.openclaw/.env`, `*.key`, `*.pem`      | —                             | **Skip (secrets)** |
-| `~/.openclaw/gateway/auth/`               | —                             | **Skip (secrets)** |
+| `~/.openclaw/memory.db` (SQLite)          | Memory                          | Review (see below) |
+| `~/.openclaw/schedules.json`              | Schedules                       | Port               |
+| `~/.openclaw/mcp.json` (URLs only)        | MCP setup tasks                 | Re-setup           |
+| `~/.openclaw/subagents/`                  | Subagents / skills              | Review             |
+| `~/.openclaw/memory.db-wal`, `*-shm`      | —                               | Skip (journal)     |
+| `~/.openclaw/cache/`, `logs/`             | —                               | Skip               |
+| `~/.openclaw/tokens/`                     | —                               | **Skip (secrets)** |
+| `~/.openclaw/.env`, `*.key`, `*.pem`      | —                               | **Skip (secrets)** |
+| `~/.openclaw/gateway/auth/`               | —                               | **Skip (secrets)** |
 
 ### Memory extraction (`memory.db`)
 

@@ -28,11 +28,11 @@ mock.module(
   "../../providers/speech-to-text/mementra-speech-relay-connection.js",
   () => ({
     resolveSpeechRelayConnection: async () => mockRelayConnection,
-    mapVelayError: (e: { code: string }) => ({
+    mapAriaError: (e: { code: string }) => ({
       category: "provider-error",
       message: `mapped:${e.code}`,
     }),
-    probeVelayRejection: async () => mockProbeRejection,
+    probeAriaRejection: async () => mockProbeRejection,
   }),
 );
 let mockProbeRejection: { code: string; detail?: string } | null = null;

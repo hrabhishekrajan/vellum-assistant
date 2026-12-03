@@ -395,30 +395,28 @@ function extractPlatformCallbackAssistantId(
   return assistantId || undefined;
 }
 
-function resolveVelayBaseWssUrl(
+function resolveAriaBaseWssUrl(
   config: GatewayConfig,
   platformAssistantId?: string,
 ): string | undefined {
-  if (!config.velayBaseUrl || !platformAssistantId) return undefined;
+  if (!config.ariaBaseUrl || !platformAssistantId) return undefined;
 
   const withPath =
-    config.velayBaseUrl.replace(/\/+$/, "") + "/" + platformAssistantId;
-  const normalizedVelayUrl = normalizePublicBaseUrl(withPath);
-  return normalizedVelayUrl
-    ? toWebSocketBaseUrl(normalizedVelayUrl)
-    : undefined;
+    config.ariaBaseUrl.replace(/\/+$/, "") + "/" + platformAssistantId;
+  const normalizedAriaUrl = normalizePublicBaseUrl(withPath);
+  return normalizedAriaUrl ? toWebSocketBaseUrl(normalizedAriaUrl) : undefined;
 }
 
 /**
  * Resolve the public base URL as a WebSocket URL (`wss://…`).
  *
  * Sources (in priority order):
- * 1. `VELAY_BASE_URL` + the assistant ID from the signed platform callback
+ * 1. `ARIA_BASE_URL` + the assistant ID from the signed platform callback
  *    URL.
  * 2. `ingress.publicBaseUrl` from the config file when it is a real public
- *    gateway base URL — written by Velay after tunnel registration, or set
+ *    gateway base URL — written by Aria after tunnel registration, or set
  *    manually for self-hosted.
- * 3. `VELAY_BASE_URL` + the platform assistant ID from a configured callback
+ * 3. `ARIA_BASE_URL` + the platform assistant ID from a configured callback
  *    URL or credential cache.
  *
  * Returns `undefined` when no source provides a value — the placeholder
@@ -436,7 +434,7 @@ export function resolvePublicBaseWssUrl(
 
   const validatedCallbackAssistantId =
     extractPlatformCallbackAssistantId(validatedPublicUrl);
-  const validatedCallbackWssUrl = resolveVelayBaseWssUrl(
+  const validatedCallbackWssUrl = resolveAriaBaseWssUrl(
     config,
     validatedCallbackAssistantId,
   );
@@ -448,7 +446,7 @@ export function resolvePublicBaseWssUrl(
     return toWebSocketBaseUrl(normalized);
   }
 
-  return resolveVelayBaseWssUrl(
+  return resolveAriaBaseWssUrl(
     config,
     configuredCallbackAssistantId ?? platformAssistantId,
   );
@@ -460,11 +458,11 @@ export function resolvePublicBaseWssUrl(
  * browser-facing link (credential-collection links, the A2A agent card).
  *
  * Sources (in priority order):
- * 1. `ingress.publicBaseUrl` from the config file — written by Velay after
+ * 1. `ingress.publicBaseUrl` from the config file — written by Aria after
  *    tunnel registration, or set manually for self-hosted.
- * 2. `VELAY_BASE_URL` + the platform assistant ID. This mirrors the Twilio
+ * 2. `ARIA_BASE_URL` + the platform assistant ID. This mirrors the Twilio
  *    resolver's fallback and stays valid even while the tunnel is briefly
- *    disconnected (Velay clears the config value on every reconnect), so
+ *    disconnected (Aria clears the config value on every reconnect), so
  *    these links no longer break on a tunnel flap.
  *
  * The platform assistant ID is read through a lazy getter so callers that
@@ -483,7 +481,7 @@ export async function resolvePublicHttpBaseUrl(
       configFile?.getString("ingress", "publicBaseUrl"),
     ) ??
     normalizeHttpPublicBaseUrl(
-      await resolveVelayHttpFallback(config, getPlatformAssistantId),
+      await resolveAriaHttpFallback(config, getPlatformAssistantId),
     );
 
   // Drop a root-path trailing slash so callers can append `/…` without
@@ -492,18 +490,18 @@ export async function resolvePublicHttpBaseUrl(
 }
 
 /**
- * Build the `VELAY_BASE_URL/<platform-assistant-id>` fallback base URL. Only
- * reads the platform assistant ID (via the getter) when `velayBaseUrl` is
+ * Build the `ARIA_BASE_URL/<platform-assistant-id>` fallback base URL. Only
+ * reads the platform assistant ID (via the getter) when `ariaBaseUrl` is
  * configured, so it's skipped entirely on self-hosted deployments.
  */
-async function resolveVelayHttpFallback(
+async function resolveAriaHttpFallback(
   config: GatewayConfig,
   getPlatformAssistantId?: () => Promise<string | undefined>,
 ): Promise<string | undefined> {
-  if (!config.velayBaseUrl || !getPlatformAssistantId) return undefined;
+  if (!config.ariaBaseUrl || !getPlatformAssistantId) return undefined;
   const platformAssistantId = await getPlatformAssistantId();
   if (!platformAssistantId) return undefined;
-  return config.velayBaseUrl.replace(/\/+$/, "") + "/" + platformAssistantId;
+  return config.ariaBaseUrl.replace(/\/+$/, "") + "/" + platformAssistantId;
 }
 
 /**
@@ -573,7 +571,7 @@ export async function forwardTwilioVoiceWebhook(
     } else {
       log.error(
         "TwiML contains public URL placeholder but no public base URL is configured. " +
-          "Twilio will fail to connect. Wait for Velay tunnel registration or set ingress.publicBaseUrl.",
+          "Twilio will fail to connect. Wait for Aria tunnel registration or set ingress.publicBaseUrl.",
       );
     }
   }

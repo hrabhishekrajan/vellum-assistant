@@ -641,13 +641,13 @@ describe("remote web pairing token exchange", () => {
     const gwDb = getGatewayDb();
     const realTransaction = gwDb.transaction.bind(gwDb);
     let failedOnce = false;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
     (gwDb as any).transaction = (...args: unknown[]) => {
       if (!failedOnce) {
         failedOnce = true;
         throw new Error("gateway binding write failed");
       }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
       return (realTransaction as any)(...args);
     };
 
@@ -658,7 +658,6 @@ describe("remote web pairing token exchange", () => {
         ),
       ).rejects.toThrow("gateway binding write failed");
     } finally {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (gwDb as any).transaction = realTransaction;
     }
 
