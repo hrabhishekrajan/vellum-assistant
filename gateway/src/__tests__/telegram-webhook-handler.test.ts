@@ -766,7 +766,7 @@ describe("telegram webhook handler: rooms", () => {
       message: {
         message_id: updateId,
         text: "@mementra_bot how is it going",
-        entities: [{ type: "mention", offset: 0, length: 11 }],
+        entities: [{ type: "mention", offset: 0, length: 13 }],
         chat: { id: GROUP_CHAT_ID, type: "supergroup" },
         from: { id: 67890, is_bot: false, username: "testuser" },
         ...overrides,
@@ -862,7 +862,7 @@ describe("telegram webhook handler: rooms", () => {
       makeWebhookRequest(
         makeGroupPayload(5401, {
           text: "/new@mementra_bot",
-          entities: [{ type: "bot_command", offset: 0, length: 15 }],
+          entities: [{ type: "bot_command", offset: 0, length: 17 }],
         }),
       ),
     );

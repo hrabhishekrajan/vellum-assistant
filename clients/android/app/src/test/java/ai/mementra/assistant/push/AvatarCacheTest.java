@@ -23,7 +23,7 @@ import org.junit.rules.TemporaryFolder;
 
 public class AvatarCacheTest {
     private static final String MEMENTRA_SHA256 =
-        "2fc2a6dd013e7ab41c5a54ab8a254031ff329aa42c5815ac420f1facfe2542d1";
+        "2724d85745942f374f2b33bbacc43cd0314d032ff178b0fea4e25ceb8c8ccb61";
     private static final long NO_DEADLINE = 0;
 
     @Rule

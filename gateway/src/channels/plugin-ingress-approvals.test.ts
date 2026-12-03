@@ -134,7 +134,7 @@ describe("ingressDeclarationDigest", () => {
     ).toBe("a32e2511180b489c31e147ebb926e72b");
     expect(
       ingressDeclarationDigest([route({ path: "hook", signer: "mementra" })]),
-    ).toBe("db809d978434fd3804c8faad82851069");
+    ).toBe("54cc384e9d93fd67c4b0f7bc28780581");
   });
 
   it("keeps the digest a route had before verification existed", () => {
@@ -406,7 +406,9 @@ describe("findServableRoute", () => {
         { plugin: "p", routes: [http("mementra")], digest: "d".repeat(32) },
       ],
     });
-    expect(findServableRoute(res, "p", "hook", "http")?.signer).toBe("mementra");
+    expect(findServableRoute(res, "p", "hook", "http")?.signer).toBe(
+      "mementra",
+    );
   });
 
   it("still matches on kind and path exactly", () => {
